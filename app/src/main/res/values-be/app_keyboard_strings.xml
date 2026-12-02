@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_keyboard_service_label">Voice Keyboard для выбраных праграм</string>
+    <string name="app_keyboard_service_description">Калі вы адкрываеце выбраную праграму, уключаецца Voice Keyboard. Пры выхадзе вяртаецца папярэдняя клавіятура. Служба спецыяльных магчымасцей правярае ідэнтыфікатары праграм і іх экранаў на вашай прыладзе.</string>
+    <string name="app_keyboard_add">Дадаць праграму</string>
+    <string name="app_keyboard_remove">Выдаліць %1$s</string>
+    <string name="app_keyboard_empty">Выберыце праграму для Voice Keyboard.</string>
+    <string name="app_keyboard_no_apps">Больш няма праграм для дадання.</string>
+    <string name="app_keyboard_accessibility_settings">Адкрыць спецыяльныя магчымасці</string>
+    <string name="app_keyboard_service_off">У наладах спецыяльных магчымасцей Android уключыце службу «Voice Keyboard для выбраных праграм».</string>
+    <string name="app_keyboard_service_on">Служба спецыяльных магчымасцей уключана</string>
+    <string name="app_keyboard_settings_unavailable">Адкрыйце раздзел спецыяльных магчымасцей у наладах Android.</string>
+</resources>

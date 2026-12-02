@@ -56,6 +56,31 @@ class PendingTranscriptStore internal constructor(
     }
 
     /**
+     * Keep the prepared text private while the live editor decides whether to accept it. After
+     * process death the existing startup loader exposes this same file as a saved dictation.
+     * Rejected editor delivery promotes it through [save] without rewriting the text.
+     */
+    suspend fun checkpointEditorDelivery(id: String, text: String, trailing: Boolean, createdAt: Long) =
+        withContext(dispatcher) {
+            mutex.withLock {
+                loadIfNeeded()
+                val destination = fileFor(id)
+                if (destination.exists() || hasCompletionMarker(id)) throw IOException("Dictation already completed")
+                val result = PendingTranscript(id, text, trailing, createdAt)
+                writeAtomically(destination, serialize(result, acknowledged = false))
+            }
+        }
+
+    /** The editor accepted the text and its durable audio has been removed. Nothing was published. */
+    suspend fun discardEditorCheckpoint(id: String) = withContext(dispatcher) {
+        mutex.withLock {
+            loadIfNeeded()
+            val file = fileFor(id)
+            if (id !in items && file.exists() && !file.delete()) throw IOException("Could not remove delivered text")
+        }
+    }
+
+    /**
      * Completion outlives consuming the text until its original audio is cleaned up. A crash
      * between saving text and deleting parked audio must not transcribe a consumed result again.
      */

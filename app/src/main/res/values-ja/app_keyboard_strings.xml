@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_keyboard_service_label">選択したアプリで Voice Keyboard を使用</string>
+    <string name="app_keyboard_service_description">選択したアプリを開くと Voice Keyboard に切り替わり、アプリを離れると元のキーボードに戻ります。ユーザー補助サービスは端末内でアプリとアクティビティの識別子を確認します。</string>
+    <string name="app_keyboard_add">アプリを追加</string>
+    <string name="app_keyboard_remove">%1$s を削除</string>
+    <string name="app_keyboard_empty">Voice Keyboard を使うアプリを選んでください。</string>
+    <string name="app_keyboard_no_apps">追加できるアプリはほかにありません。</string>
+    <string name="app_keyboard_accessibility_settings">ユーザー補助の設定を開く</string>
+    <string name="app_keyboard_service_off">Android のユーザー補助設定で「選択したアプリで Voice Keyboard を使用」をオンにしてください。</string>
+    <string name="app_keyboard_service_on">ユーザー補助サービスは有効です</string>
+    <string name="app_keyboard_settings_unavailable">Android の設定で「ユーザー補助」を開いてください。</string>
+</resources>

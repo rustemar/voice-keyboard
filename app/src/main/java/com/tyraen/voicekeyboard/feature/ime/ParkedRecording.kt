@@ -38,6 +38,9 @@ data class ParkedRecording(
     val replacementRules: String = ""
 ) {
     enum class State {
+        /** The live queue owns the first attempt. On startup the previous owner is gone. */
+        QUEUED,
+
         /** Transient failure — keep auto-retrying whenever the network is available. */
         WAITING_NETWORK,
 
@@ -160,6 +163,7 @@ data class ParkedRecording(
             ppTranslate = flags.translate,
             ppTerminal = flags.terminal,
             parkedId = id,
+            isReplay = true,
             workId = workId,
             createdAt = createdAt,
             postProcessingVocabulary = postProcessingVocabulary,

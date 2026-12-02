@@ -15,6 +15,7 @@ import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.Window
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
@@ -84,6 +85,7 @@ class DictationInputMethod : InputMethodService() {
     private var currentUiLanguage: String = ""
     private var clipboardListener: ClipboardManager.OnPrimaryClipChangedListener? = null
     private var keyboardVisible = false
+    private var hidingWindow = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private var lastDictationInserted = false
     private var savedResultSinceShown = false
@@ -92,6 +94,29 @@ class DictationInputMethod : InputMethodService() {
     private var hideIfSwitchFails = false
 
     override fun onEvaluateFullscreenMode(): Boolean = false
+
+    override fun hideWindow() {
+        hidingWindow = true
+        try {
+            super.hideWindow()
+        } finally {
+            hidingWindow = false
+        }
+    }
+
+    override fun onConfigureWindow(win: Window, isFullscreen: Boolean, isCandidatesOnly: Boolean) {
+        // Android can request one last resize during hide, after removing the IME window.
+        // The initial show also configures an unattached window and needs the normal layout.
+        if (hidingWindow && win.peekDecorView()?.isAttachedToWindow != true) return
+        try {
+            super.onConfigureWindow(win, isFullscreen, isCandidatesOnly)
+        } catch (e: IllegalArgumentException) {
+            val origin = e.stackTrace.firstOrNull()
+            if (!hidingWindow || origin?.className != "android.view.WindowManagerGlobal" ||
+                origin.methodName != "findViewLocked") throw e
+            DiagnosticLog.record(TAG, "Skipped final resize of detached keyboard window")
+        }
+    }
 
     override fun onCreateInputView(): View {
         DiagnosticLog.record(TAG, "onCreateInputView")

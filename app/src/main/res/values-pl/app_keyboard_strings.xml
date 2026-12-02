@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_keyboard_service_label">Voice Keyboard w wybranych aplikacjach</string>
+    <string name="app_keyboard_service_description">Po otwarciu wybranej aplikacji włącza się Voice Keyboard. Po jej opuszczeniu wraca poprzednia klawiatura. Usługa ułatwień dostępu sprawdza identyfikatory aplikacji i aktywności na urządzeniu.</string>
+    <string name="app_keyboard_add">Dodaj aplikację</string>
+    <string name="app_keyboard_remove">Usuń %1$s</string>
+    <string name="app_keyboard_empty">Wybierz aplikację, w której chcesz używać Voice Keyboard.</string>
+    <string name="app_keyboard_no_apps">Brak kolejnych aplikacji do dodania.</string>
+    <string name="app_keyboard_accessibility_settings">Otwórz ustawienia ułatwień dostępu</string>
+    <string name="app_keyboard_service_off">Włącz „Voice Keyboard w wybranych aplikacjach” w ustawieniach ułatwień dostępu Androida.</string>
+    <string name="app_keyboard_service_on">Usługa ułatwień dostępu jest włączona</string>
+    <string name="app_keyboard_settings_unavailable">Otwórz Ułatwienia dostępu w ustawieniach Androida.</string>
+</resources>

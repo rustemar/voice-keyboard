@@ -1,0 +1,3 @@
+On Android 11 and newer, choose apps where Voice Keyboard takes over automatically. Turn on the option in Advanced settings and enable its service in Android accessibility settings. Leaving a selected app restores your previous keyboard. Manual changes are respected.
+
+Queued dictations can now recover after the keyboard process restarts. Fixed a crash when Android tried to resize a keyboard window that had already closed.

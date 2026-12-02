@@ -4,8 +4,14 @@ import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
@@ -19,8 +25,9 @@ import java.io.IOException
 class ProcessingQueueDeliveryTest {
     @get:Rule val temporary = TemporaryFolder()
 
-    private inner class Fixture(val test: TestScope) {
-        val dir = temporary.newFolder()
+    private inner class Fixture(val test: TestScope, val dir: File = temporary.newFolder()) {
+        val scope = CoroutineScope(test.backgroundScope.coroutineContext +
+            SupervisorJob(test.backgroundScope.coroutineContext[Job]))
         val dispatcher = StandardTestDispatcher(test.testScheduler)
         val store = ParkedRecordingStore(File(dir, "parked"), dispatcher)
         val saved = PendingTranscriptStore(File(dir, "saved"), dispatcher)
@@ -32,6 +39,7 @@ class ProcessingQueueDeliveryTest {
         var insertAttempts = 0
         var transcribe: suspend (String) -> Result<String> = { Result.success(it) }
         var beforeSave: suspend () -> Unit = {}
+        var afterInsertion: () -> Unit = {}
         var savedExists: suspend (String) -> Boolean = { saved.isCompleted(it) }
         val queue = ProcessingQueue(
             object : SpeechToTextClient {
@@ -51,13 +59,16 @@ class ProcessingQueueDeliveryTest {
                 beforeSave()
                 saved.save(identity.workId, text, trailing, identity.createdAt)
             },
-            test.backgroundScope, { 0L }, { savedExists(it) }, { saved.acknowledgeAudioCleanup(it) }
+            scope, { 0L }, { savedExists(it) }, { saved.acknowledgeAudioCleanup(it) },
+            checkpointEditorDelivery = saved::checkpointEditorDelivery,
+            discardEditorCheckpoint = saved::discardEditorCheckpoint
         )
         val listener = object : ProcessingQueue.Listener {
             override fun onTextReady(text: String, addTrailingSpace: Boolean, editorSessionToken: Long): Boolean {
                 insertAttempts++
                 if (editorSessionToken != currentEditor || !acceptsInsertion) return false
                 inserted += text
+                afterInsertion()
                 return true
             }
 
@@ -85,8 +96,30 @@ class ProcessingQueueDeliveryTest {
         f.queue.enqueue(item); runCurrent()
         assertEquals(listOf("first"), f.inserted)
         assertTrue(f.saved.transcripts.value.isEmpty())
+        assertTrue(File(f.dir, "saved").listFiles()!!.isEmpty())
         assertFalse(item.audioFile.exists())
         assertFalse(f.queue.hasCancellableWork)
+    }
+
+    @Test fun `process loss at editor acknowledgement restores the finished text without recognition or insertion`() = runTest {
+        val original = Fixture(this)
+        original.afterInsertion = {
+            assertTrue(original.saved.transcripts.value.isEmpty())
+            assertTrue(File(original.dir, "saved").listFiles()!!.any { it.extension == "json" })
+            assertTrue(File(original.dir, "parked").listFiles()!!.any { it.extension == "ogg" })
+            original.scope.cancel()
+        }
+        original.queue.enqueue(original.item("acknowledged-by-editor"))
+        runCurrent()
+        assertEquals(listOf("acknowledged-by-editor"), original.inserted)
+
+        val restored = Fixture(this, original.dir)
+        restored.queue.bootstrap()
+        runCurrent()
+        assertTrue(restored.requested.isEmpty())
+        assertEquals(0, restored.insertAttempts)
+        assertEquals(listOf("acknowledged-by-editor"), restored.saved.transcripts.value.map { it.text })
+        assertTrue(File(restored.dir, "parked").listFiles()!!.isEmpty())
     }
 
     @Test fun `a delayed result is saved when a different editor becomes active`() = runTest {
@@ -140,6 +173,94 @@ class ProcessingQueueDeliveryTest {
         assertEquals("restored", f.saved.transcripts.value.single().text)
         assertFalse(File(parked.audioPath).exists())
         assertEquals(0, f.store.count.value)
+    }
+
+    @Test fun `process restart recovers both the first request and a newer queued recording exactly once`() = runTest {
+        val original = Fixture(this)
+        original.transcribe = { awaitCancellation() }
+        val first = original.item("first", 1)
+        original.queue.enqueue(first)
+        runCurrent()
+        original.queue.enqueue(original.item("second", 2))
+        original.queue.retryFailed()
+        original.queue.onNetworkAvailable()
+        runCurrent()
+        assertEquals(listOf("first"), original.requested)
+        assertEquals(2, original.queue.pendingCount)
+        assertEquals(0, original.store.count.value)
+        assertEquals(0, original.store.discardUnsent())
+        val sidecars = File(original.dir, "parked").listFiles()!!.filter { it.extension == "json" }
+        assertEquals(2, sidecars.size)
+        for (file in sidecars) {
+            assertFalse(file.readText().contains(first.transcriptionConfig.apiKey))
+            val rec = ParkedRecording.fromJson(file.readText())!!
+            assertEquals(ParkedRecording.State.QUEUED, rec.state)
+            assertEquals(rec.workId, File(rec.audioPath).readText())
+        }
+        original.scope.cancel()
+        runCurrent()
+
+        val restored = Fixture(this, original.dir)
+        restored.online = false
+        restored.queue.bootstrap()
+        runCurrent()
+        assertEquals(listOf("first", "second"), restored.store.recordings.value.map { it.workId })
+        assertTrue(restored.requested.isEmpty())
+        restored.online = true
+        restored.queue.onNetworkAvailable()
+        restored.queue.retryFailed()
+        runCurrent()
+        assertEquals(listOf("first", "second"), restored.requested)
+        assertEquals(0, restored.insertAttempts)
+        assertEquals(listOf("first", "second"), restored.saved.transcripts.value.map { it.text })
+        assertTrue(File(original.dir, "parked").listFiles()!!.isEmpty())
+        restored.scope.cancel()
+
+        val third = Fixture(this, original.dir)
+        third.queue.bootstrap()
+        runCurrent()
+        assertTrue(third.requested.isEmpty())
+        assertEquals(0, third.store.count.value)
+    }
+
+    @Test fun `temporary storage failure keeps the source and waits to contact the provider`() = runTest {
+        val f = Fixture(this)
+        val dir = File(f.dir, "parked")
+        assertTrue(dir.delete())
+        dir.writeText("Storage unavailable")
+        val first = f.item("waiting-for-storage")
+        f.queue.enqueue(first)
+        runCurrent()
+        assertTrue(first.audioFile.exists())
+        assertTrue(f.requested.isEmpty())
+        assertEquals(1, f.queue.pendingCount)
+
+        assertTrue(dir.delete())
+        assertTrue(dir.mkdir())
+        advanceTimeBy(1000)
+        runCurrent()
+        assertEquals(listOf("waiting-for-storage"), f.inserted)
+        assertEquals(1, f.requested.size)
+        assertFalse(first.audioFile.exists())
+        assertTrue(dir.listFiles()!!.isEmpty())
+    }
+
+    @Test fun `failed recording cap protects live queued audio and claimed retries`() = runTest {
+        val f = Fixture(this)
+        val claimedItem = f.item("claimed")
+        val claimed = f.store.park(claimedItem, claimedItem.audioFile, ParkedRecording.State.WAITING_NETWORK, 1)!!
+        assertEquals(listOf(claimed), f.store.claimWaiting())
+        val active = f.item("live")
+        val queued = f.store.park(active, active.audioFile, ParkedRecording.State.QUEUED, 0)!!
+        repeat(50) { index ->
+            val item = f.item("failed-$index")
+            val rec = f.store.park(item, item.audioFile, ParkedRecording.State.QUEUED, 0)!!
+            f.store.update(rec.id, ParkedRecording.State.NEEDS_ATTENTION)
+        }
+        assertEquals(50, f.store.count.value)
+        assertTrue(File(claimed.audioPath).isFile)
+        assertTrue(File(queued.audioPath).isFile)
+        assertFalse(f.store.recordings.value.any { it.workId == "failed-0" })
     }
 
     @Test fun `same-process retry retains its original editor instead of following the new one`() = runTest {
@@ -268,13 +389,15 @@ class ProcessingQueueDeliveryTest {
         val first = f.item("first", 1); val second = f.item("second", 2)
         f.queue.enqueue(first); f.queue.enqueue(second); runCurrent()
         assertTrue(f.saved.transcripts.value.isEmpty())
-        assertTrue(first.audioFile.exists())
+        val durableAudio = File(f.dir, "parked").listFiles()!!.filter { it.extension == "ogg" }
+        assertEquals(setOf("first", "second"), durableAudio.map { it.readText() }.toSet())
         assertTrue(f.queue.cancelLatest()); runCurrent()
         assertFalse(second.audioFile.exists())
         assertFalse("The result is already committing to durable storage", f.queue.cancelLatest())
         saving.complete(Unit); runCurrent()
         assertEquals(listOf("first"), f.saved.transcripts.value.map { it.text })
         assertFalse(first.audioFile.exists())
+        assertTrue(durableAudio.none { it.exists() })
         assertFalse(f.queue.hasCancellableWork)
         assertEquals(0, f.queue.pendingCount)
     }

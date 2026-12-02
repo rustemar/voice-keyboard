@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_keyboard_service_label">Voice Keyboard for selected apps</string>
+    <string name="app_keyboard_service_description">Switch to Voice Keyboard when you open a selected app and return to your previous keyboard when you leave. The accessibility service checks app and activity identifiers on your device.</string>
+    <string name="app_keyboard_add">Add an app</string>
+    <string name="app_keyboard_remove">Remove %1$s</string>
+    <string name="app_keyboard_empty">Choose an app to use with Voice Keyboard.</string>
+    <string name="app_keyboard_no_apps">No more apps available to add.</string>
+    <string name="app_keyboard_accessibility_settings">Open accessibility settings</string>
+    <string name="app_keyboard_service_off">Enable “Voice Keyboard for selected apps” in Android accessibility settings.</string>
+    <string name="app_keyboard_service_on">Accessibility service enabled</string>
+    <string name="app_keyboard_settings_unavailable">Open Accessibility in Android settings.</string>
+</resources>

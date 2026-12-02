@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 class AdvancedSettingsActivity : AppCompatActivity() {
     private val scope = MainScope()
     private lateinit var options: AdvancedPreferences
+    private var appKeyboard: AppKeyboardSettings? = null
 
     override fun attachBaseContext(newBase: Context) =
         super.attachBaseContext(InterfaceLanguageManager.applyTo(newBase))
@@ -30,6 +31,9 @@ class AdvancedSettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_advanced_settings)
         options = AdvancedPreferences(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            appKeyboard = AppKeyboardSettings(this, scope)
+        }
         findViewById<Switch>(R.id.switchQuickCorrection).apply {
             isChecked = options.quickCorrectionEnabled
             setOnCheckedChangeListener { _, enabled -> options.quickCorrectionEnabled = enabled }
@@ -71,6 +75,11 @@ class AdvancedSettingsActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnRecognitionGuide).setOnClickListener {
             LinkOpener.open(this, "https://github.com/rustemar/voice-keyboard#voice-input-for-other-apps")
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        appKeyboard?.refresh()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

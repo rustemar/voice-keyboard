@@ -31,7 +31,8 @@ import java.util.concurrent.atomic.AtomicLong
  * Offline resilience:
  * - Before each attempt it checks availability for that provider ([ConnectivityMonitor]). Public
  *   APIs require validated internet; loopback and private-network servers do not.
- * - On transient failure a recording is parked durably ([ParkedRecordingStore]) and retried
+ * - Fresh recordings enter [ParkedRecordingStore] before transcription. After process death or
+ *   transient failure they are retried
  *   indefinitely with capped exponential backoff, driven both by a timer and by a
  *   network-available callback. It never gives up and never deletes a parked recording on teardown.
  * - Permanent failures (bad/missing key, 4xx other than 408 and a rate-limit 429) are parked as
@@ -54,7 +55,9 @@ class ProcessingQueue internal constructor(
     private val isTranscriptCompleted: suspend (String) -> Boolean = { false },
     private val acknowledgeTranscriptCleanup: suspend (String) -> Unit = {},
     private val canAccessEndpoint: suspend (String) -> Boolean = { isOnline() },
-    private val dictionaryDispatcher: CoroutineDispatcher = Dispatchers.Unconfined
+    private val dictionaryDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
+    private val checkpointEditorDelivery: suspend (String, String, Boolean, Long) -> Unit = { _, _, _, _ -> },
+    private val discardEditorCheckpoint: suspend (String) -> Unit = {}
 ) {
     constructor(
         speechClient: SpeechToTextClient,
@@ -78,7 +81,9 @@ class ProcessingQueue internal constructor(
         pendingTranscriptStore::isCompleted,
         pendingTranscriptStore::acknowledgeAudioCleanup,
         connectivity::canAccessEndpoint,
-        Dispatchers.Default
+        Dispatchers.Default,
+        pendingTranscriptStore::checkpointEditorDelivery,
+        pendingTranscriptStore::discardEditorCheckpoint
     )
 
     enum class ProcessingPhase { TRANSCRIBING, POST_PROCESSING }
@@ -165,7 +170,7 @@ class ProcessingQueue internal constructor(
         val ppRhyme: Boolean,
         val ppTranslate: Boolean,
         val ppTerminal: Boolean,
-        /** Non-null when this item came from the durable parked store (vs a fresh capture). */
+        /** Identity of the durable source once admission completes. */
         val parkedId: String? = null,
         /** RAM-only capture generation. Restored parked recordings deliberately have none. */
         val contextToken: Long? = null,
@@ -177,10 +182,15 @@ class ProcessingQueue internal constructor(
         val createdAt: Long = nextCreatedAt(),
         /** Capture-time text preferences; never sent to the speech provider. */
         val postProcessingVocabulary: String = "",
-        val replacementRules: String = ""
+        val replacementRules: String = "",
+        /** Retries never inherit one-shot automatic-send consent. */
+        val isReplay: Boolean = false
     )
 
     private val queue = ConcurrentLinkedQueue<QueueItem>()
+    // Admission runs for every finished capture, even while the provider is busy with an older one.
+    // The single consumer awaits these writes in original queue order.
+    private val admissions = HashMap<String, Deferred<ParkedRecording?>>()
     private var processingJob: Job? = null
     private var isProcessing = false
     private var activeItem: QueueItem? = null
@@ -323,10 +333,38 @@ class ProcessingQueue internal constructor(
             return
         }
         item.editorSessionToken?.let { editorSessionTokens[item.workId] = it }
+        if (item.parkedId == null) {
+            admissions[item.workId] = scope.async {
+                retryStorage("save queued audio") {
+                    checkActive(item)
+                    store.park(item, item.audioFile, ParkedRecording.State.QUEUED, attemptCount = 0)
+                }
+            }
+        }
         queue.add(item)
         DiagnosticLog.record(TAG, "Enqueued item, pending=$pendingCount")
         pushQueueCount()
         if (!isProcessing) processNext()
+    }
+
+    private suspend fun <T> retryStorage(operation: String, action: suspend () -> T): T {
+        var retryDelay = IMMEDIATE_BACKOFF_MS
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            try {
+                return action()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (retryDelay == IMMEDIATE_BACKOFF_MS) {
+                    invalidatePendingAutoSend("queue_storage")
+                    DiagnosticLog.recordFailure(TAG, "Waiting to $operation", error)
+                    notifyListener("queue storage") { it.onError(error.message ?: "Recording storage unavailable") }
+                }
+                delay(retryDelay)
+                retryDelay = (retryDelay * 2).coerceAtMost(MAX_RETRY_BACKOFF_MS)
+            }
+        }
     }
 
     /** A network link changed: reset backoff and check each parked provider right away. */
@@ -374,15 +412,26 @@ class ProcessingQueue internal constructor(
 
         // Assign before starting: a synchronous cancellation must always reach this exact job.
         val job = scope.launch(start = CoroutineStart.LAZY) {
+            var ownedItem = item
+            val admission = admissions[item.workId]
+            if (admission != null) {
+                val durable = admission.await()
+                checkActive(item)
+                if (durable == null) {
+                    invalidatePendingAutoSend("audio_missing")
+                    return@launch
+                }
+                ownedItem = item.copy(audioFile = File(durable.audioPath), parkedId = durable.id)
+            }
             try {
-                processItem(item)
+                processItem(ownedItem)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 currentCoroutineContext().ensureActive()
                 DiagnosticLog.recordFailure(TAG, "Processing failed", e)
                 notifyListener("processing error") { it.onError(e.message ?: "Unknown error") }
-                handleFailure(item, permanent = false)
+                handleFailure(ownedItem, permanent = false)
             }
         }
         processingJob = job
@@ -390,12 +439,11 @@ class ProcessingQueue internal constructor(
         job.invokeOnCompletion { cause ->
             if (cause is CancellationException) cancelledWork.add(item.workId)
             scope.launch {
+                admissions.remove(item.workId)?.cancel()
                 if (item.workId in cancelledWork) {
-                    withContext(NonCancellable) {
-                        store.cancel(item.workId)
-                        item.audioFile.delete()
-                        editorSessionTokens.remove(item.workId)
-                    }
+                    cleanCancelledWork(item.workId)
+                    item.audioFile.delete()
+                    editorSessionTokens.remove(item.workId)
                 }
                 deliveredWork.remove(item.workId)
                 if (activeItem === item) processNext()
@@ -429,7 +477,7 @@ class ProcessingQueue internal constructor(
             checkActive(item)
             deliveredWork.add(item.workId)
             pushCancellableWork()
-            withContext(NonCancellable) { complete(item) }
+            complete(item)
             DiagnosticLog.record(TAG, "Finished transcript already saved — released leftover audio")
             return
         }
@@ -534,36 +582,43 @@ class ProcessingQueue internal constructor(
         committingWork.add(item.workId)
         pushCancellableWork()
         try {
-            deliver(item, output, pipelineSucceeded)
+            val inserted = deliver(item, output, pipelineSucceeded)
             deliveredWork.add(item.workId)
             if (remember) recentContext.remember(item.contextToken, output)
             // Insertion or durable save has succeeded. Finish releasing owned audio even if the
             // UI/process-wide scope is torn down while the parked store switches dispatchers.
-            withContext(NonCancellable) { complete(item) }
+            complete(item, inserted)
         } finally {
             committingWork.remove(item.workId)
             pushCancellableWork()
         }
     }
 
-    private suspend fun complete(item: QueueItem) {
+    private suspend fun complete(item: QueueItem, inserted: Boolean = false) {
         item.autoSendRequest?.cancel()
-        if (item.parkedId != null) store.markDone(item.parkedId) else item.audioFile.delete()
-        // Never clear the durable completion marker while replayable source audio remains.
-        if (item.audioFile.exists()) throw IOException("Could not release the completed dictation audio")
-        acknowledgeTranscriptCleanup(item.workId)
+        retryStorage("clean up delivered dictation") {
+            withContext(NonCancellable) {
+                if (item.parkedId != null) store.markDone(item.parkedId) else item.audioFile.delete()
+                if (item.audioFile.exists()) throw IOException("Could not release the completed dictation audio")
+                if (inserted) discardEditorCheckpoint(item.workId)
+                acknowledgeTranscriptCleanup(item.workId)
+            }
+        }
         editorSessionTokens.remove(item.workId)
     }
 
     /** Inserting cannot suspend; an unavailable/changed editor instead gets a durable result. */
-    private suspend fun deliver(item: QueueItem, text: String, pipelineSucceeded: Boolean) {
+    private suspend fun deliver(item: QueueItem, text: String, pipelineSucceeded: Boolean): Boolean {
         val l = listener
         val editorToken = item.editorSessionToken
+        if (l != null && editorToken != null) {
+            checkpointEditorDelivery(item.workId, text, item.addTrailingSpace, item.createdAt)
+        }
         // A newer capture can begin after the error itself. Revoke its intention at delivery
         // too, so recovered/fallback, parked and terminal chunks never enter an automatic send.
         val pipelineReason = when {
             !pipelineSucceeded -> "pipeline_fallback"
-            item.parkedId != null -> "parked_replay"
+            item.isReplay -> "parked_replay"
             item.ppTerminal -> "terminal_mode"
             else -> null
         }
@@ -572,13 +627,13 @@ class ProcessingQueue internal constructor(
         if (item.autoSendRequest?.isPending == true && !isolated) {
             DiagnosticLog.record(TAG, "Auto-send blocked reason=queue_work")
         }
-        if (item.parkedId != null || item.ppTerminal || !isolated) item.autoSendRequest?.cancel()
+        if (item.isReplay || item.ppTerminal || !isolated) item.autoSendRequest?.cancel()
         if (editorToken != null && notifyListener("text delivery", l) {
                 // Preserve overrides on delegated legacy listeners: Kotlin delegation of the
                 // overload would otherwise bypass their three-argument delivery callback.
                 if (item.autoSendRequest == null) it.onTextReady(text, item.addTrailingSpace, editorToken)
                 else it.onTextReady(text, item.addTrailingSpace, editorToken, item.autoSendRequest)
-            } == true) return
+            } == true) return true
         invalidatePendingAutoSend("editor_unavailable")
         // A save failure must propagate: processNext parks the original audio and retries instead
         // of deleting the only copy of a dictation. No system clipboard is changed automatically.
@@ -586,6 +641,7 @@ class ProcessingQueue internal constructor(
             savedTranscriptDelivery(WorkIdentity(item.workId, item.createdAt), text, item.addTrailingSpace)
         }
         DiagnosticLog.record(TAG, "Original editor unavailable — saved transcript for later")
+        return false
     }
 
     /**
@@ -598,9 +654,9 @@ class ProcessingQueue internal constructor(
         val state = if (permanent) ParkedRecording.State.NEEDS_ATTENTION else ParkedRecording.State.WAITING_NETWORK
         // Once disk mutation starts, finish it even if cancelled. The completion handler then
         // serializes exact cancellation behind that mutation, including a just-created sidecar.
-        withContext(NonCancellable) {
-            if (item.parkedId != null) store.update(item.parkedId, state)
-            else store.park(item, item.audioFile, state, attemptCount = 1)
+        retryStorage("save the retry state") {
+            checkActive(item)
+            withContext(NonCancellable) { store.update(checkNotNull(item.parkedId), state) }
         }
         checkActive(item)
         if (!permanent) ensureRetryLoop()
@@ -617,17 +673,27 @@ class ProcessingQueue internal constructor(
             .map { it.endpoint }.distinct().toList()
         val eligibleEndpoints = endpoints.filter { canAccessEndpoint(it) }.toSet()
         if (eligibleEndpoints.isEmpty()) return
+        // A temporary settings read failure must not strand recovered audio in a claimed state.
+        val apiKey: String
+        val ppApiKey: String
+        try {
+            apiKey = loadApiKey()
+            ppApiKey = loadPostProcessing().apiKey
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            DiagnosticLog.recordFailure(TAG, "Waiting for settings to resume recordings", error)
+            return
+        }
         val claimed = store.claimWaiting(eligibleEndpoints)
         if (claimed.isEmpty()) return
 
-        val apiKey = loadApiKey()
-        val ppApiKey = loadPostProcessing().apiKey
         var enqueued = 0
         for (rec in claimed) {
             if (rec.workId in cancelledWork || rec.workId in deliveredWork) continue
             if (apiKey.isBlank()) {
                 // Can't transcribe without a key — surface for attention instead of looping.
-                store.update(rec.id, ParkedRecording.State.NEEDS_ATTENTION)
+                retryStorage("save the retry state") { store.update(rec.id, ParkedRecording.State.NEEDS_ATTENTION) }
                 continue
             }
             queue.add(rec.toQueueItem(apiKey, ppApiKey).copy(editorSessionToken = editorSessionTokens[rec.workId]))
@@ -647,7 +713,7 @@ class ProcessingQueue internal constructor(
             if (activeItem?.workId == rec.workId || queue.any { it.workId == rec.workId }) continue
             try {
                 if (isTranscriptCompleted(rec.workId)) {
-                    withContext(NonCancellable) { complete(rec.toQueueItem("", "")) }
+                    complete(rec.toQueueItem("", ""))
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -804,6 +870,15 @@ class ProcessingQueue internal constructor(
         if (item.workId in cancelledWork) throw CancellationException("Dictation cancelled")
     }
 
+    private suspend fun cleanCancelledWork(workId: String) {
+        retryStorage("discard cancelled recording") {
+            withContext(NonCancellable) {
+                store.cancel(workId)
+                discardEditorCheckpoint(workId)
+            }
+        }
+    }
+
     private fun latestWork(): WorkIdentity? {
         val candidates = sequence {
             reservations.values.forEach { yield(it.identity) }
@@ -831,6 +906,7 @@ class ProcessingQueue internal constructor(
         val reservation = reservations.remove(identity.workId)
         val removed = queue.filter { it.workId == identity.workId }
         removed.forEach(queue::remove)
+        admissions.remove(identity.workId)?.cancel()
         if (activeItem?.workId == identity.workId) processingJob?.cancel()
         try {
             reservation?.onCancel?.invoke()
@@ -838,10 +914,8 @@ class ProcessingQueue internal constructor(
             DiagnosticLog.recordFailure(TAG, "Capture cancellation failed", e)
         }
         scope.launch {
-            withContext(NonCancellable) {
-                store.cancel(identity.workId)
-                removed.forEach { it.audioFile.delete() }
-            }
+            cleanCancelledWork(identity.workId)
+            removed.forEach { it.audioFile.delete() }
         }
         pushQueueCount()
         return true
@@ -849,13 +923,19 @@ class ProcessingQueue internal constructor(
 
     /** Legacy teardown action. Parked recordings remain durable; the cancel button uses cancelLatest. */
     fun cancelPending() {
-        val fresh = queue.filter { it.parkedId == null }
+        val fresh = queue.filter { !it.isReplay }
         fresh.forEach {
-            cancelledWork.add(it.workId); queue.remove(it); it.audioFile.delete()
+            cancelledWork.add(it.workId)
+            queue.remove(it)
+            admissions.remove(it.workId)?.cancel()
+            scope.launch {
+                cleanCancelledWork(it.workId)
+                it.audioFile.delete()
+            }
             editorSessionTokens.remove(it.workId)
         }
         activeItem?.takeIf {
-            it.parkedId == null && it.workId !in committingWork && it.workId !in deliveredWork
+            !it.isReplay && it.workId !in committingWork && it.workId !in deliveredWork
         }?.let {
             cancelledWork.add(it.workId)
             editorSessionTokens.remove(it.workId)

@@ -2,7 +2,7 @@
 
 **Voice Keyboard** is an Android keyboard (input method) that converts speech to text using third‑party transcription APIs. This document describes what data the app handles, where it goes, and what stays on your device.
 
-_Last updated: 2026‑11‑02_
+_Last updated: 2026‑12‑02_
 
 ## TL;DR
 
@@ -17,7 +17,7 @@ _Last updated: 2026‑11‑02_
 
 ### Audio
 
-For keyboard dictation, when you press the microphone button (or open the keyboard with optional auto-start enabled), the app records audio from the device microphone and sends it to the transcription endpoint you configured in settings (by default, Groq Whisper). In the keyboard, password fields disable the microphone and auto-record. The audio is sent together with your API key, over HTTPS unless you type a plain `http://` address yourself (see below). Recordings live briefly in the app's private cache directory and are deleted after the text is inserted or safely saved for later insertion. A recording that could **not** be transcribed or whose result could not be saved is kept in the app's private storage. If the cause was an unavailable provider connection, it is resent automatically once that connection returns and deleted after successful delivery; if the provider rejected it (wrong key, provider error), it waits until you tap the resend key. Either way you can delete every unsent recording from the keyboard by holding the resend key twice. Nothing leaves the device meanwhile.
+For keyboard dictation, when you press the microphone button (or open the keyboard with optional auto-start enabled), the app records audio from the device microphone and sends it to the transcription endpoint you configured in settings (by default, Groq Whisper). In the keyboard, password fields disable the microphone and auto-record. The audio is sent together with your API key, over HTTPS unless you type a plain `http://` address yourself (see below). The keyboard captures audio in its private cache. Before the first transcription attempt, it saves the queued audio and the settings needed to retry in private app storage. If the process stops during recognition, the queue can resume after restart and place the result in Saved texts. The app deletes completed audio after inserting or saving the text. A recording that could **not** be transcribed or whose result could not be saved is kept in the app's private storage. If the cause was an unavailable provider connection, it is resent automatically once that connection returns and deleted after successful delivery; if the provider rejected it (wrong key, provider error), it waits until you tap the resend key. Either way you can delete every unsent recording from the keyboard by holding the resend key twice. Nothing leaves the device meanwhile.
 
 Keyboard dictation also uses a bundled, on-device speech detector (Silero VAD with ONNX Runtime) to support optional stopping after a pause. The detector processes microphone samples locally; it does not download a model or send audio to another service. The configured transcription provider still receives the recording. Temporary raw PCM files used during recording and encoding stay in the app’s private cache.
 
@@ -47,6 +47,8 @@ Unsent keyboard recordings retain a private snapshot of these settings for consi
 
 ### Saved dictations
 
+Just before delivering a finished dictation to the keyboard’s current editor, the app temporarily saves its text in private storage. A successful insertion clears that copy. If the process stops during delivery, the text is available in **Saved texts** after restart.
+
 If the original editor is no longer available when a keyboard dictation finishes, the completed text is saved in the app's private storage. Each result remains available through **Saved texts** on the keyboard until you insert it or explicitly delete it. There is no automatic expiry. These saved results survive app restarts, are excluded from cloud backup and device transfer, and are deleted if you uninstall the app. They are not automatically copied to the system clipboard; **Copy** does that only when you press it and leaves the saved result available. Other apps may read text you explicitly copy according to Android's clipboard rules.
 
 ### Optional correction tools
@@ -63,6 +65,12 @@ The app sends this additional text to your chosen post-processing provider with 
 
 The buffer is cleared when you switch apps, enter a password field or a field that requests no personalized learning, turn off context or post-processing, save a different post-processing provider or endpoint, or restart the app process. It also expires after 30 minutes of inactivity. The provider's own policy governs text already sent to it.
 
+### Voice Keyboard for selected apps
+
+On Android 11 and newer, you can select apps that should use Voice Keyboard when opened. This option is off by default. Turn it on in Advanced settings, then enable its accessibility service in Android settings. The service uses app and activity identifiers from window changes to recognize when you enter or leave a selected app. It processes these identifiers on your device without reading screen or field contents, recording an app usage history, or sending switching data to a provider.
+
+Tap **Add an app** to open the system app picker. If the device lacks that picker, Voice Keyboard lists apps with launcher entries locally while you choose. Your selected app identifiers and the current switching session (the selected app and previous keyboard) stay in private storage. You can remove individual apps, turn off switching in Advanced settings, or revoke service access in Android accessibility settings.
+
 ### Voice input for other apps
 
 This separate integration is **off by default**. If you enable it in Advanced settings, compatible apps can request speech recognition using Android’s speech-recognition service or a visible dictation window. You choose the default recognition service in Android settings; some apps select a service themselves. The app sends each recording to your saved speech provider using your API key and returns the transcript to the requesting app. The device needs network access to your configured speech provider, including a local server if you use one.
@@ -71,7 +79,7 @@ These requests do not use keyboard post-processing, custom vocabulary, recent di
 
 The service uses Android’s caller permissions and attribution checks. It receives a recognition request, not the requesting app’s focused field or chat history, so the keyboard’s password-field detection does not apply to this separate interface. On modern Android, microphone access is attributed to the requesting app through the platform API. Apps that use their own fixed recognition engine are outside this integration.
 
-The app declares `QUERY_ALL_PACKAGES`, which allows package visibility on Android 11 and newer. Android’s speech-service permission checks need this visibility to verify microphone grants for arbitrary requesting apps; otherwise, a hidden caller can be rejected despite having microphone permission. Voice Keyboard does not enumerate, store or transmit a list of installed apps. This permission does not enable the integration or grant microphone access: the integration remains off by default, and Android’s microphone permission and attribution checks still apply.
+The app declares `QUERY_ALL_PACKAGES`, which allows package visibility on Android 11 and newer. Android’s speech-service permission checks need this visibility to verify microphone grants for arbitrary requesting apps; otherwise, a hidden caller can be rejected despite having microphone permission. The integration remains off by default, and Android’s microphone permission and attribution checks still apply.
 
 ### API keys
 
@@ -104,7 +112,8 @@ The pending crash file is deleted whether you choose to save it or not.
 | Permission | Purpose |
 |---|---|
 | `RECORD_AUDIO` | To capture speech for keyboard dictation, a settings test, or an explicitly enabled Android speech-recognition request. Recording ends when you finish or cancel; recognition sessions also stop after a pause or a bounded timeout. |
-| `QUERY_ALL_PACKAGES` | To let Android’s speech-service permission checks verify microphone grants for any requesting app. The app does not enumerate, store or transmit your installed-app list. |
+| `QUERY_ALL_PACKAGES` | Allows Android’s speech-service permission checks to verify microphone grants for any requesting app. The optional keyboard-switching feature uses package visibility to identify activities. Its fallback picker lists launchable apps locally when you tap **Add an app**. |
+| Accessibility service access | Optional Android system setting for switching keyboards when you enter or leave an app you selected. |
 | `INTERNET` | To send recorded audio to your transcription provider, and transcribed or explicitly selected text to your post-processing provider when you choose those features. |
 | `REQUEST_INSTALL_PACKAGES` | To let you install a newer version directly from inside the app. The app looks for one only if you switch the GitHub update check on (it is off by default) or press “Check for updates” yourself; it then offers to download and install a newer APK signed with the same key. You can also obtain updates entirely outside the app (e.g. via Obtainium, F‑Droid, or by downloading the APK from GitHub manually). |
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_keyboard_service_label">Voice Keyboard للتطبيقات المحددة</string>
+    <string name="app_keyboard_service_description">عند فتح تطبيق محدد، يتم التبديل إلى Voice Keyboard. وعند مغادرته، تعود لوحة المفاتيح السابقة. تتحقق خدمة تسهيل الاستخدام من معرّفات التطبيقات والأنشطة على جهازك.</string>
+    <string name="app_keyboard_add">إضافة تطبيق</string>
+    <string name="app_keyboard_remove">إزالة %1$s</string>
+    <string name="app_keyboard_empty">اختر تطبيقًا لاستخدام Voice Keyboard فيه.</string>
+    <string name="app_keyboard_no_apps">لا توجد تطبيقات أخرى لإضافتها.</string>
+    <string name="app_keyboard_accessibility_settings">فتح إعدادات تسهيل الاستخدام</string>
+    <string name="app_keyboard_service_off">فعّل «Voice Keyboard للتطبيقات المحددة» في إعدادات تسهيل الاستخدام في Android.</string>
+    <string name="app_keyboard_service_on">خدمة تسهيل الاستخدام مفعّلة</string>
+    <string name="app_keyboard_settings_unavailable">افتح قسم تسهيل الاستخدام في إعدادات Android.</string>
+</resources>

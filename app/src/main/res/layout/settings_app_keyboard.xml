@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/appKeyboardSection" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:background="@color/divider" android:layout_marginBottom="16dp" />
+    <androidx.appcompat.widget.SwitchCompat android:id="@+id/switchAppKeyboard" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="48dp"
+        android:text="@string/app_keyboard_service_label" android:textColor="@color/key_text"
+        app:thumbTint="@color/switch_thumb_color" app:trackTint="@color/switch_track_color" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/app_keyboard_service_description" android:textColor="@color/status_text"
+        android:textSize="14sp" android:layout_marginTop="8dp" android:layout_marginBottom="16dp" />
+    <LinearLayout android:id="@+id/appKeyboardControls" android:orientation="vertical"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/appKeyboardEmpty" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/app_keyboard_empty"
+            android:textSize="14sp" android:textColor="@color/status_text" />
+        <LinearLayout android:id="@+id/appKeyboardSelected" android:orientation="vertical"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <Button android:id="@+id/btnAppKeyboardAdd" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/app_keyboard_add" android:textColor="@color/text_primary"
+            android:backgroundTint="@color/key_bg" />
+        <Button android:id="@+id/btnAppKeyboardEnableIme" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/keyboard_open_settings" android:textColor="@color/text_primary"
+            android:backgroundTint="@color/key_bg" />
+    </LinearLayout>
+    <TextView android:id="@+id/appKeyboardServiceStatus" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/status_text"
+        android:layout_marginTop="8dp" />
+    <Button android:id="@+id/btnAppKeyboardAccessibility" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="48dp"
+        android:text="@string/app_keyboard_accessibility_settings" android:textColor="@color/text_primary"
+        android:backgroundTint="@color/key_bg" android:layout_marginBottom="16dp" />
+</LinearLayout>

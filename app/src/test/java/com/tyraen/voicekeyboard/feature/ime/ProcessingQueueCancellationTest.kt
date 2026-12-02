@@ -93,7 +93,8 @@ class ProcessingQueueCancellationTest {
         assertTrue(f.queue.cancelLatest())
         runCurrent()
         assertFalse(c.audioFile.exists())
-        assertTrue(a.audioFile.exists()); assertTrue(b.audioFile.exists())
+        val remaining = File(f.dir, "parked").listFiles()!!.filter { it.extension == "ogg" }
+        assertEquals(setOf("A", "B"), remaining.map { it.readText() }.toSet())
         assertEquals(2, f.queue.pendingCount)
         release.complete(Unit); runCurrent()
         assertEquals(listOf("A", "B"), f.delivered)
@@ -185,7 +186,9 @@ class ProcessingQueueCancellationTest {
         f.queue.enqueue(c); runCurrent()
         // The store operation writes the sidecar/audio, but the caller has not resumed on Main.
         assertTrue(parkedDispatcher.runAll())
-        assertEquals(1, f.store.count.value)
+        assertEquals(0, f.store.count.value)
+        assertEquals(listOf("C"), File(f.dir, "parked").listFiles()!!
+            .filter { it.extension == "ogg" }.map { it.readText() })
         assertTrue(f.queue.cancelLatest())
         repeat(5) { runCurrent(); parkedDispatcher.runAll() }
         runCurrent()

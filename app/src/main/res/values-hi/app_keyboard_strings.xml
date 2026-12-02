@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_keyboard_service_label">चुने हुए ऐप्लिकेशन के लिए Voice Keyboard</string>
+    <string name="app_keyboard_service_description">चुना हुआ ऐप्लिकेशन खोलने पर Voice Keyboard चालू हो जाता है। उससे बाहर निकलने पर पिछला कीबोर्ड वापस आ जाता है। सुलभता सेवा आपके डिवाइस पर ऐप्लिकेशन और गतिविधियों के पहचानकर्ताओं की जाँच करती है।</string>
+    <string name="app_keyboard_add">ऐप्लिकेशन जोड़ें</string>
+    <string name="app_keyboard_remove">%1$s हटाएँ</string>
+    <string name="app_keyboard_empty">Voice Keyboard के साथ इस्तेमाल करने के लिए ऐप्लिकेशन चुनें।</string>
+    <string name="app_keyboard_no_apps">जोड़ने के लिए कोई और ऐप्लिकेशन उपलब्ध नहीं है।</string>
+    <string name="app_keyboard_accessibility_settings">सुलभता सेटिंग खोलें</string>
+    <string name="app_keyboard_service_off">Android की सुलभता सेटिंग में “चुने हुए ऐप्लिकेशन के लिए Voice Keyboard” चालू करें।</string>
+    <string name="app_keyboard_service_on">सुलभता सेवा चालू है</string>
+    <string name="app_keyboard_settings_unavailable">Android सेटिंग में सुलभता खोलें।</string>
+</resources>

@@ -8,11 +8,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Durable, process-wide store of recordings that failed to transcribe. The audio lives in
+ * Durable, process-wide store of queued and failed recordings. The audio lives in
  * `filesDir/parked/<id>.<ext>` (NOT externalCacheDir, which the OS may evict) with a JSON sidecar
  * `<id>.json` holding the non-secret config snapshot ([ParkedRecording]).
  *
@@ -37,6 +38,7 @@ class ParkedRecordingStore internal constructor(
     companion object {
         private const val TAG = "ParkedStore"
         private const val DIR_NAME = "parked"
+        private const val CANCELLED_SUFFIX = ".json.cancelled"
         /** Safety valve so a permanently-failing endpoint can't fill storage without bound. */
         private const val MAX_ITEMS = 50
         private val seq = AtomicLong(0)
@@ -51,7 +53,7 @@ class ParkedRecordingStore internal constructor(
     // ---
 
     private val _count = MutableStateFlow(0)
-    /** Total parked recordings (any state). Drives the resend badge; survives view rebuilds. */
+    /** Recordings available for retry. Fresh captures in the live queue use its separate badge. */
     val count: StateFlow<Int> = _count
 
     private val _recordings = MutableStateFlow<List<ParkedRecording>>(emptyList())
@@ -63,22 +65,34 @@ class ParkedRecordingStore internal constructor(
     val isLoaded: Boolean get() = loadPublished
 
     /** Scan disk and load any parked recordings. Idempotent; safe to call from app startup. */
-    suspend fun ensureLoaded() = withContext(dispatcher) { loadIfNeeded() }
+    suspend fun ensureLoaded() = withContext(dispatcher) {
+        // A restart drops the cancellation coroutine. Subsequent connectivity/manual drains
+        // can finish deleting its durable tombstone even if startup cleanup still failed.
+        if (loaded) items.removeAll { it.state == ParkedRecording.State.CANCELLED && deleteRecording(it) }
+        loadIfNeeded()
+    }
 
     private fun loadIfNeeded() {
         if (loaded) return
         loaded = true
         val files = dir.listFiles() ?: emptyArray()
         for (sidecar in files) {
-            if (!sidecar.name.endsWith(".json")) continue
-            val rec = runCatching { ParkedRecording.fromJson(sidecar.readText()) }.getOrNull()
+            val cancelledFile = sidecar.name.endsWith(CANCELLED_SUFFIX)
+            if (!cancelledFile && !sidecar.name.endsWith(".json")) continue
+            val rec = try {
+                ParkedRecording.fromJson(sidecar.readText())
+            } catch (error: IOException) {
+                DiagnosticLog.recordFailure(TAG, "Could not read recording details; retained for recovery", error)
+                continue
+            }
             if (rec == null) {
                 sidecar.delete() // unparseable sidecar — drop it
                 continue
             }
-            if (rec.state == ParkedRecording.State.CANCELLED) {
+            if (cancelledFile || rec.state == ParkedRecording.State.CANCELLED) {
                 cancelledWork.add(rec.workId)
-                deleteRecording(rec)
+                val cancelled = rec.copy(state = ParkedRecording.State.CANCELLED)
+                if (!deleteRecording(cancelled)) items.add(cancelled)
                 continue
             }
             if (!File(rec.audioPath).exists()) {
@@ -117,7 +131,7 @@ class ParkedRecordingStore internal constructor(
         claimable
     }
 
-    /** Park a brand-new failed recording: move its audio into the store and write the sidecar. */
+    /** Save the audio and capture-time config together before the first attempt. */
     suspend fun park(
         item: ProcessingQueue.QueueItem,
         source: File,
@@ -140,22 +154,17 @@ class ParkedRecordingStore internal constructor(
         // has no sidecar (which loadIfNeeded can't reconstruct and would silently leak). If the
         // move then fails, the sidecar points at missing audio and is dropped on the next load.
         val rec = ParkedRecording.fromQueueItem(item, id, dest.absolutePath, state, attemptCount)
-        if (!writeSidecar(rec)) {
-            DiagnosticLog.record(TAG, "park: failed to write sidecar for $id")
-            return@withContext null
-        }
-        val moved = source.renameTo(dest) || runCatching {
-            source.copyTo(dest, overwrite = true); source.delete(); true
-        }.getOrDefault(false)
-        if (!moved || !dest.exists()) {
-            DiagnosticLog.record(TAG, "park: failed to move audio for $id")
+        if (!writeSidecar(rec)) throw IOException("Could not save recording details")
+        // Both directories are in private internal storage. An atomic move prevents a crash
+        // halfway through copying from exposing a partial audio file to the provider.
+        if (!source.renameTo(dest)) {
             File(dir, sidecarName(id)).delete()
-            return@withContext null
+            throw IOException("Could not move the recording into the queue")
         }
         items.add(rec)
         enforceCap()
         publish()
-        DiagnosticLog.record(TAG, "Parked $id state=$state total=${items.size}")
+        DiagnosticLog.record(TAG, "Stored $id state=$state")
         rec
     }
 
@@ -163,12 +172,13 @@ class ParkedRecordingStore internal constructor(
     suspend fun update(id: String, state: ParkedRecording.State) = withContext(dispatcher) {
         loadIfNeeded()
         val idx = items.indexOfFirst { it.id == id }
-        if (idx >= 0) {
+        if (idx >= 0 && items[idx].workId !in cancelledWork) {
             val updated = items[idx].copy(state = state, attemptCount = items[idx].attemptCount + 1)
+            if (!writeSidecar(updated)) throw IOException("Could not save recording state")
             items[idx] = updated
-            writeSidecar(updated)
         }
         inFlight.remove(id)
+        enforceCap()
         publish()
     }
 
@@ -177,12 +187,8 @@ class ParkedRecordingStore internal constructor(
         loadIfNeeded()
         val idx = items.indexOfFirst { it.id == id }
         if (idx >= 0) {
-            val rec = items.removeAt(idx)
-            // Delete audio first: if the process is killed between the two deletes, a sidecar
-            // pointing at missing audio is cleaned up on the next load, whereas an orphan audio
-            // with no sidecar would leak forever.
-            File(rec.audioPath).delete()
-            File(dir, sidecarName(id)).delete()
+            if (!deleteRecording(items[idx])) throw IOException("Could not release the completed recording")
+            items.removeAt(idx)
         }
         inFlight.remove(id)
         publish()
@@ -197,18 +203,36 @@ class ParkedRecordingStore internal constructor(
         loadIfNeeded()
         cancelledWork.add(workId)
         val doomed = items.filter { it.workId == workId }
+        var cleanupPending = false
         for (rec in doomed) {
-            writeSidecar(rec.copy(state = ParkedRecording.State.CANCELLED))
-            items.remove(rec)
+            val cancelled = rec.copy(state = ParkedRecording.State.CANCELLED)
+            val renamed = File(dir, "${rec.id}$CANCELLED_SUFFIX")
+            if (!renamed.isFile && !writeSidecar(cancelled)) {
+                // Low storage can prevent a new JSON write. Renaming the original sidecar
+                // fences replay without writing another copy of the recording details.
+                File(dir, sidecarName(rec.id)).renameTo(renamed)
+            }
+            if (deleteRecording(cancelled)) {
+                items.remove(rec)
+            } else {
+                items[items.indexOf(rec)] = cancelled
+                cleanupPending = true
+            }
             inFlight.remove(rec.id)
-            deleteRecording(rec)
         }
         if (doomed.isNotEmpty()) publish()
+        if (cleanupPending) throw IOException("Could not finish deleting the cancelled recording")
     }
 
-    private fun deleteRecording(rec: ParkedRecording) {
+    private fun deleteRecording(rec: ParkedRecording): Boolean {
+        // Keep the sidecar until the audio is gone. Failed cleanup can be attempted again.
         val audio = File(rec.audioPath)
-        if (!audio.exists() || audio.delete()) File(dir, sidecarName(rec.id)).delete()
+        if (audio.exists() && !audio.delete()) return false
+        val sidecar = File(dir, sidecarName(rec.id))
+        if (sidecar.exists() && !sidecar.delete()) return false
+        if (rec.state != ParkedRecording.State.CANCELLED) return true
+        val renamed = File(dir, "${rec.id}$CANCELLED_SUFFIX")
+        return !renamed.exists() || renamed.delete()
     }
 
     /** Manual resend: give every NEEDS_ATTENTION item another chance (user likely fixed the key). */
@@ -217,8 +241,9 @@ class ParkedRecordingStore internal constructor(
         var changed = false
         for (i in items.indices) {
             if (items[i].state == ParkedRecording.State.NEEDS_ATTENTION) {
-                items[i] = items[i].copy(state = ParkedRecording.State.WAITING_NETWORK)
-                writeSidecar(items[i])
+                val updated = items[i].copy(state = ParkedRecording.State.WAITING_NETWORK)
+                if (!writeSidecar(updated)) continue
+                items[i] = updated
                 changed = true
             }
         }
@@ -232,46 +257,48 @@ class ParkedRecordingStore internal constructor(
      */
     suspend fun discardUnsent(): Int = withContext(dispatcher) {
         loadIfNeeded()
-        val doomed = items.filter { it.id !in inFlight }
-        for (rec in doomed) {
+        val doomed = items.filter { it.isAvailableForRetry && it.id !in inFlight }
+        val deleted = doomed.filter(::deleteRecording)
+        for (rec in deleted) {
             items.remove(rec)
-            File(rec.audioPath).delete()
-            File(dir, sidecarName(rec.id)).delete()
-            inFlight.remove(rec.id)
         }
-        if (doomed.isNotEmpty()) publish()
-        DiagnosticLog.record(TAG, "Discarded ${doomed.size} unsent item(s), total=${items.size}")
-        doomed.size
+        if (deleted.isNotEmpty()) publish()
+        DiagnosticLog.record(TAG, "Discarded ${deleted.size} unsent item(s), total=${items.size}")
+        deleted.size
     }
 
     private fun enforceCap() {
-        while (items.size > MAX_ITEMS) {
-            val rec = items.removeAt(0) // drop oldest; keep the most recent dictations
-            File(dir, sidecarName(rec.id)).delete()
-            File(rec.audioPath).delete()
-            inFlight.remove(rec.id)
+        val failed = items.filter { it.isAvailableForRetry && it.attemptCount > 0 }
+        val excess = (failed.size - MAX_ITEMS).coerceAtLeast(0)
+        for (rec in failed.filter { it.id !in inFlight }.take(excess)) {
+            if (!deleteRecording(rec)) continue
+            items.remove(rec)
             DiagnosticLog.record(TAG, "Cap exceeded — dropped oldest ${rec.id}")
         }
     }
 
     private fun sidecarName(id: String) = "$id.json"
 
-    private fun writeSidecar(rec: ParkedRecording): Boolean = try {
+    private fun writeSidecar(rec: ParkedRecording): Boolean {
         val tmp = File(dir, "${rec.id}.json.tmp")
-        tmp.writeText(rec.toJson())
-        val finalFile = File(dir, sidecarName(rec.id))
-        if (!tmp.renameTo(finalFile)) {
-            finalFile.writeText(rec.toJson())
+        return try {
+            tmp.writeText(rec.toJson())
+            if (!tmp.renameTo(File(dir, sidecarName(rec.id)))) throw IOException("Could not commit recording details")
+            true
+        } catch (e: Exception) {
+            DiagnosticLog.recordFailure(TAG, "writeSidecar failed for ${rec.id}", e)
+            false
+        } finally {
             tmp.delete()
         }
-        true
-    } catch (e: Exception) {
-        DiagnosticLog.recordFailure(TAG, "writeSidecar failed for ${rec.id}", e)
-        false
     }
 
     private fun publish() {
-        _recordings.value = items.toList()
-        _count.value = items.size
+        val parked = items.filter { it.isAvailableForRetry }
+        _recordings.value = parked
+        _count.value = parked.size
     }
+
+    private val ParkedRecording.isAvailableForRetry: Boolean
+        get() = state == ParkedRecording.State.WAITING_NETWORK || state == ParkedRecording.State.NEEDS_ATTENTION
 }

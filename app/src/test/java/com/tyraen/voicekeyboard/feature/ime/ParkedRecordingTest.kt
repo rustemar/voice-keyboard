@@ -2,14 +2,20 @@ package com.tyraen.voicekeyboard.feature.ime
 
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 
 class ParkedRecordingTest {
+    @get:Rule val temporary = TemporaryFolder()
 
     private fun sampleItem(withPp: Boolean): ProcessingQueue.QueueItem {
         val pp = if (withPp) PostProcessingPreferences(
@@ -146,6 +152,99 @@ class ParkedRecordingTest {
         assertEquals("parked_987654_0", restored.workId)
         assertEquals(987654L, restored.createdAt)
         assertEquals(987654L, restored.toQueueItem("KEY", "").createdAt)
+    }
+
+    @Test fun `a failed state write retains the old metadata and claim until a successful retry`() = runTest {
+        val directory = temporary.newFolder()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val store = ParkedRecordingStore(directory, dispatcher)
+        val item = sampleItem(false).copy(audioFile = temporary.newFile("speech.ogg").apply { writeText("audio") })
+        val record = store.park(item, item.audioFile, ParkedRecording.State.WAITING_NETWORK, 1)!!
+        assertEquals(listOf(record), store.claimWaiting())
+        val tempFile = File(directory, "${record.id}.json.tmp")
+        tempFile.mkdir()
+        File(tempFile, "obstruction").createNewFile()
+        assertTrue(runCatching { store.update(record.id, ParkedRecording.State.NEEDS_ATTENTION) }
+            .exceptionOrNull() is IOException)
+        assertEquals(listOf(record), store.recordings.value)
+        assertTrue(store.claimWaiting().isEmpty())
+        val sidecar = File(directory, "${record.id}.json")
+        assertEquals(record, ParkedRecording.fromJson(sidecar.readText()))
+
+        assertTrue(tempFile.deleteRecursively())
+        store.update(record.id, ParkedRecording.State.NEEDS_ATTENTION)
+        val restored = ParkedRecordingStore(directory, dispatcher)
+        restored.ensureLoaded()
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, restored.recordings.value.single().state)
+        assertEquals(2, restored.recordings.value.single().attemptCount)
+        assertTrue(restored.claimWaiting().isEmpty())
+    }
+
+    @Test fun `failed audio cleanup retains the sidecar and other recordings continue independently`() = runTest {
+        val directory = temporary.newFolder()
+        val store = ParkedRecordingStore(directory, StandardTestDispatcher(testScheduler))
+        suspend fun record(name: String): ParkedRecording {
+            val item = sampleItem(false).copy(audioFile = temporary.newFile(name).apply { writeText(name) })
+            return store.park(item, item.audioFile, ParkedRecording.State.WAITING_NETWORK, 1)!!
+        }
+        val first = record("first.ogg")
+        val second = record("second.ogg")
+        val audio = File(first.audioPath)
+        val sidecar = File(directory, "${first.id}.json")
+        assertTrue(audio.delete())
+        assertTrue(audio.mkdir())
+        val obstruction = File(audio, "obstruction").apply { createNewFile() }
+        assertEquals(listOf(first, second), store.claimWaiting())
+        assertTrue(runCatching { store.markDone(first.id) }.exceptionOrNull() is IOException)
+        assertTrue(sidecar.exists())
+        assertEquals(listOf(first, second), store.recordings.value)
+        assertTrue(store.claimWaiting().isEmpty())
+        store.markDone(second.id)
+        assertEquals(listOf(first), store.recordings.value)
+        assertTrue(obstruction.delete())
+        store.markDone(first.id)
+        assertTrue(store.recordings.value.isEmpty())
+        assertFalse(sidecar.exists())
+        assertFalse(audio.exists())
+    }
+
+    @Test fun `cancel retries failed writes and deletion without replaying audio after restart`() = runTest {
+        val directory = temporary.newFolder()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val store = ParkedRecordingStore(directory, dispatcher)
+        val item = sampleItem(false).copy(audioFile = temporary.newFile("cancel.ogg"))
+        val rec = store.park(item, item.audioFile, ParkedRecording.State.WAITING_NETWORK, 1)!!
+        val audio = File(rec.audioPath)
+        val sidecar = File(directory, "${rec.id}.json")
+        val tempFile = File(directory, "${rec.id}.json.tmp")
+        val marker = File(directory, "${rec.id}.json.cancelled")
+        assertTrue(audio.delete())
+        for (blocked in listOf(audio, tempFile, marker)) {
+            assertTrue(blocked.mkdir())
+            File(blocked, "obstruction").createNewFile()
+        }
+
+        assertTrue(runCatching { store.cancel(rec.workId) }.exceptionOrNull() is IOException)
+        assertTrue(sidecar.exists())
+        assertEquals(0, store.count.value)
+        assertTrue(store.claimWaiting().isEmpty())
+        store.update(rec.id, ParkedRecording.State.WAITING_NETWORK)
+        assertTrue(store.recordings.value.isEmpty())
+
+        // The metadata rename becomes possible while JSON writes and audio deletion still fail.
+        assertTrue(marker.deleteRecursively())
+        assertTrue(runCatching { store.cancel(rec.workId) }.exceptionOrNull() is IOException)
+        assertFalse(sidecar.exists())
+        assertTrue(marker.isFile)
+        val restarted = ParkedRecordingStore(directory, dispatcher)
+        restarted.ensureLoaded()
+        assertTrue(restarted.recordings.value.isEmpty())
+        assertTrue(restarted.claimWaiting().isEmpty())
+        assertTrue(tempFile.deleteRecursively())
+        assertTrue(File(audio, "obstruction").delete())
+        restarted.ensureLoaded()
+        assertFalse(marker.exists())
+        assertFalse(audio.exists())
     }
 
 }
