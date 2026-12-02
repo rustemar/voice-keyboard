@@ -32,7 +32,7 @@ class AdvancedSettingsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_advanced_settings)
         options = AdvancedPreferences(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            appKeyboard = AppKeyboardSettings(this, scope)
+            appKeyboard = AppKeyboardSettings(this)
         }
         findViewById<Switch>(R.id.switchQuickCorrection).apply {
             isChecked = options.quickCorrectionEnabled

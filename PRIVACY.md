@@ -69,7 +69,7 @@ The buffer is cleared when you switch apps, enter a password field or a field th
 
 On Android 11 and newer, you can select apps that should use Voice Keyboard when opened. This option is off by default. Turn it on in Advanced settings, then enable its accessibility service in Android settings. The service uses app and activity identifiers from window changes to recognize when you enter or leave a selected app. It processes these identifiers on your device without reading screen or field contents, recording an app usage history, or sending switching data to a provider.
 
-Tap **Add an app** to open the system app picker. If the device lacks that picker, Voice Keyboard lists apps with launcher entries locally while you choose. Your selected app identifiers and the current switching session (the selected app and previous keyboard) stay in private storage. You can remove individual apps, turn off switching in Advanced settings, or revoke service access in Android accessibility settings.
+When you tap **Add an app**, Voice Keyboard loads a list of apps with launcher entries. Loading the list and searching it by app or package name both happen on your device. Your selected app identifiers and the current switching session (the selected app and previous keyboard) stay in private storage. You can remove individual apps, turn off switching in Advanced settings, or revoke service access in Android accessibility settings.
 
 ### Voice input for other apps
 
@@ -112,7 +112,7 @@ The pending crash file is deleted whether you choose to save it or not.
 | Permission | Purpose |
 |---|---|
 | `RECORD_AUDIO` | To capture speech for keyboard dictation, a settings test, or an explicitly enabled Android speech-recognition request. Recording ends when you finish or cancel; recognition sessions also stop after a pause or a bounded timeout. |
-| `QUERY_ALL_PACKAGES` | Allows Android’s speech-service permission checks to verify microphone grants for any requesting app. The optional keyboard-switching feature uses package visibility to identify activities. Its fallback picker lists launchable apps locally when you tap **Add an app**. |
+| `QUERY_ALL_PACKAGES` | Allows Android’s speech-service permission checks to verify microphone grants for any requesting app. The optional keyboard-switching feature uses package visibility to identify activities. Its picker lists launchable apps on your device when you tap **Add an app**. |
 | Accessibility service access | Optional Android system setting for switching keyboards when you enter or leave an app you selected. |
 | `INTERNET` | To send recorded audio to your transcription provider, and transcribed or explicitly selected text to your post-processing provider when you choose those features. |
 | `REQUEST_INSTALL_PACKAGES` | To let you install a newer version directly from inside the app. The app looks for one only if you switch the GitHub update check on (it is off by default) or press “Check for updates” yourself; it then offers to download and install a newer APK signed with the same key. You can also obtain updates entirely outside the app (e.g. via Obtainium, F‑Droid, or by downloading the APK from GitHub manually). |

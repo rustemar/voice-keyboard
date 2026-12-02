@@ -6,6 +6,10 @@
     <string name="app_keyboard_remove">%1$s を削除</string>
     <string name="app_keyboard_empty">Voice Keyboard を使うアプリを選んでください。</string>
     <string name="app_keyboard_no_apps">追加できるアプリはほかにありません。</string>
+    <string name="app_keyboard_loading">アプリ一覧を読み込み中…</string>
+    <string name="app_keyboard_search">アプリ名またはパッケージ名で検索</string>
+    <string name="app_keyboard_no_matches">一致するアプリはありません</string>
+    <string name="app_keyboard_load_failed">アプリ一覧を読み込めませんでした</string>
     <string name="app_keyboard_accessibility_settings">ユーザー補助の設定を開く</string>
     <string name="app_keyboard_service_off">Android のユーザー補助設定で「選択したアプリで Voice Keyboard を使用」をオンにしてください。</string>
     <string name="app_keyboard_service_on">ユーザー補助サービスは有効です</string>

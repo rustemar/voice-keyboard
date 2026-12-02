@@ -6,6 +6,10 @@
     <string name="app_keyboard_remove">Remover %1$s</string>
     <string name="app_keyboard_empty">Escolha um app para usar com o Voice Keyboard.</string>
     <string name="app_keyboard_no_apps">Não há mais apps para adicionar.</string>
+    <string name="app_keyboard_loading">Carregando apps…</string>
+    <string name="app_keyboard_search">Buscar por nome do app ou do pacote</string>
+    <string name="app_keyboard_no_matches">Nenhum app encontrado</string>
+    <string name="app_keyboard_load_failed">Não foi possível carregar a lista de apps</string>
     <string name="app_keyboard_accessibility_settings">Abrir configurações de acessibilidade</string>
     <string name="app_keyboard_service_off">Ative “Voice Keyboard nos apps selecionados” nas configurações de acessibilidade do Android.</string>
     <string name="app_keyboard_service_on">Serviço de acessibilidade ativado</string>

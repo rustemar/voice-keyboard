@@ -6,6 +6,10 @@
     <string name="app_keyboard_remove">إزالة %1$s</string>
     <string name="app_keyboard_empty">اختر تطبيقًا لاستخدام Voice Keyboard فيه.</string>
     <string name="app_keyboard_no_apps">لا توجد تطبيقات أخرى لإضافتها.</string>
+    <string name="app_keyboard_loading">جارٍ تحميل قائمة التطبيقات…</string>
+    <string name="app_keyboard_search">بحث باسم التطبيق أو الحزمة</string>
+    <string name="app_keyboard_no_matches">لا توجد تطبيقات مطابقة</string>
+    <string name="app_keyboard_load_failed">تعذّر تحميل قائمة التطبيقات</string>
     <string name="app_keyboard_accessibility_settings">فتح إعدادات تسهيل الاستخدام</string>
     <string name="app_keyboard_service_off">فعّل «Voice Keyboard للتطبيقات المحددة» في إعدادات تسهيل الاستخدام في Android.</string>
     <string name="app_keyboard_service_on">خدمة تسهيل الاستخدام مفعّلة</string>

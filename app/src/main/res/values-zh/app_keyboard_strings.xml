@@ -6,6 +6,10 @@
     <string name="app_keyboard_remove">移除 %1$s</string>
     <string name="app_keyboard_empty">选择要使用 Voice Keyboard 的应用。</string>
     <string name="app_keyboard_no_apps">没有其他可添加的应用。</string>
+    <string name="app_keyboard_loading">正在加载应用列表…</string>
+    <string name="app_keyboard_search">按应用名称或包名搜索</string>
+    <string name="app_keyboard_no_matches">未找到匹配的应用</string>
+    <string name="app_keyboard_load_failed">无法加载应用列表</string>
     <string name="app_keyboard_accessibility_settings">打开无障碍设置</string>
     <string name="app_keyboard_service_off">请在 Android 无障碍设置中启用“在所选应用中使用 Voice Keyboard”。</string>
     <string name="app_keyboard_service_on">无障碍服务已启用</string>

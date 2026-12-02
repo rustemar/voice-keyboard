@@ -6,6 +6,10 @@
     <string name="app_keyboard_remove">Удалить %1$s</string>
     <string name="app_keyboard_empty">Выберите приложение для Voice Keyboard.</string>
     <string name="app_keyboard_no_apps">Больше нет приложений для добавления.</string>
+    <string name="app_keyboard_loading">Загрузка списка приложений…</string>
+    <string name="app_keyboard_search">Поиск по названию или пакету</string>
+    <string name="app_keyboard_no_matches">Приложения не найдены</string>
+    <string name="app_keyboard_load_failed">Не удалось загрузить список приложений</string>
     <string name="app_keyboard_accessibility_settings">Открыть специальные возможности</string>
     <string name="app_keyboard_service_off">В настройках специальных возможностей Android включите службу «Voice Keyboard для выбранных приложений».</string>
     <string name="app_keyboard_service_on">Служба специальных возможностей включена</string>

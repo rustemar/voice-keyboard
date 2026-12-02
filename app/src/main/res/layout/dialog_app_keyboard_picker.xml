@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:focusableInTouchMode="true">
+    <EditText android:id="@+id/appKeyboardSearch"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="8dp"
+        android:minHeight="48dp" android:singleLine="true" android:inputType="text"
+        android:imeOptions="actionDone|flagNoExtractUi" android:importantForAutofill="no"
+        android:hint="@string/app_keyboard_search" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="24dp" android:paddingEnd="24dp">
+        <ProgressBar android:id="@+id/appKeyboardLoading" style="?android:attr/progressBarStyleSmall"
+            android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="12dp"
+            android:importantForAccessibility="no" />
+        <TextView android:id="@+id/appKeyboardPickerStatus"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minHeight="64dp" android:gravity="center_vertical" android:textSize="16sp"
+            android:accessibilityLiveRegion="polite" android:text="@string/app_keyboard_loading" />
+    </LinearLayout>
+    <ListView android:id="@+id/appKeyboardChoices"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:visibility="gone" />
+</LinearLayout>
