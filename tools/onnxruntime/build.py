@@ -8,17 +8,21 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path, PurePosixPath
 import platform
 import shutil
+import ssl
 import stat
 import struct
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
+import urllib.error
 import urllib.request
 import venv
 import zipfile
@@ -112,6 +116,12 @@ def cache_path(tools: Path, spec: dict) -> Path:
     return tools / "archives" / (spec["sha256"] + "-" + spec["url"].rsplit("/", 1)[-1])
 
 
+def fetch_archive(url: str, destination: Path) -> None:
+    print(f"Downloading {url}", flush=True)
+    with urllib.request.urlopen(url, timeout=90) as src, destination.open("wb") as dst:
+        shutil.copyfileobj(src, dst)
+
+
 def download(tools: Path, spec: dict, offline: bool) -> Path:
     target = cache_path(tools, spec)
     if target.exists():
@@ -120,15 +130,17 @@ def download(tools: Path, spec: dict, offline: bool) -> Path:
     if offline:
         raise RuntimeError(f"Offline preparation needs cached input: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
-    print(f"Downloading {spec.get('name', 'onnxruntime')}: {spec['url']}", flush=True)
-    partial = target.with_name(target.name + ".partial")
-    try:
-        with urllib.request.urlopen(spec["url"], timeout=90) as src, partial.open("wb") as dst:
-            shutil.copyfileobj(src, dst)
+    with tempfile.TemporaryDirectory(dir=target.parent) as staging:
+        partial = Path(staging) / target.name
+        try:
+            fetch_archive(spec["url"], partial)
+        except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError, ssl.SSLError) as error:
+            if "fallback_url" not in spec:
+                raise
+            print(f"Primary download failed ({error}). Trying fallback.", flush=True)
+            fetch_archive(spec["fallback_url"], partial)
         require_hash(partial, spec["sha256"])
         partial.replace(target)
-    finally:
-        partial.unlink(missing_ok=True)
     return target
 
 

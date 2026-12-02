@@ -4,6 +4,7 @@
     "version": "1.24.3",
     "commit": "3a728b75062256951b6e19ce718907cf1a1d4cf0",
     "url": "https://codeload.github.com/microsoft/onnxruntime/tar.gz/3a728b75062256951b6e19ce718907cf1a1d4cf0",
+    "fallback_url": "https://codeload.github.com/amd/onnxruntime/tar.gz/3a728b75062256951b6e19ce718907cf1a1d4cf0",
     "sha256": "2afd2ff42ec2381937e095f0ab9929bb535db10e42f4004f5022c136beabbdd2",
     "deps_file_sha256": "0ef6f9d7d8945b56b759ae29108ecc61d8ee7242e282cfc6ceae4be72ddee15d"
   },

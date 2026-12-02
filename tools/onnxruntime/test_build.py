@@ -1,6 +1,8 @@
 """Host checks for archive, provenance and deterministic packaging boundaries."""
 import copy
+import hashlib
 import importlib.util
+import io
 import json
 import shutil
 import subprocess
@@ -10,6 +12,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 import zipfile
 
 SPEC = importlib.util.spec_from_file_location("runtime_build", Path(__file__).with_name("build.py"))
@@ -63,6 +66,66 @@ def model_asset(root: Path, lock: dict) -> Path:
     model.write_bytes(b"\x08\x00\x00\x00ORTMtest asset")
     lock["runtime_asset"]["sha256"] = build.digest(model)
     return model
+
+
+class DownloadTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.tools = Path(temp.name)
+        self.payload = b"pinned source archive"
+        self.spec = build.read_lock()["onnxruntime"]
+        self.spec["sha256"] = hashlib.sha256(self.payload).hexdigest()
+        self.primary = self.spec["url"]
+        self.mirror = f"https://codeload.github.com/amd/onnxruntime/tar.gz/{self.spec['commit']}"
+        self.target = build.cache_path(self.tools, self.spec)
+        self.unavailable = HTTPError(self.primary, 404, "Not Found", {}, None)
+
+    def test_primary_download_and_offline_cache_hit(self):
+        with patch.object(build.urllib.request, "urlopen", return_value=io.BytesIO(self.payload)) as fetch:
+            self.assertEqual(build.download(self.tools, self.spec, offline=False), self.target)
+            self.assertEqual(build.download(self.tools, self.spec, offline=True), self.target)
+        self.assertEqual([c.args[0] for c in fetch.call_args_list], [self.primary])
+        self.assertEqual(self.target.read_bytes(), self.payload)
+
+    def test_missing_primary_downloads_same_archive_from_amd(self):
+        responses = [self.unavailable, io.BytesIO(self.payload)]
+        with patch.object(build.urllib.request, "urlopen", side_effect=responses) as fetch:
+            self.assertEqual(build.download(self.tools, self.spec, offline=False), self.target)
+        self.assertEqual([c.args[0] for c in fetch.call_args_list], [self.primary, self.mirror])
+        self.assertEqual(self.target.read_bytes(), self.payload)
+        self.assertEqual(list(self.target.parent.iterdir()), [self.target])
+
+    def test_hash_mismatch_at_either_source_stops_download(self):
+        cases = [
+            ([], [self.primary]),
+            ([self.unavailable], [self.primary, self.mirror]),
+        ]
+        for failed_requests, expected_urls in cases:
+            with self.subTest(expected_urls=expected_urls):
+                responses = [*failed_requests, io.BytesIO(b"corrupt archive")]
+                with patch.object(build.urllib.request, "urlopen", side_effect=responses) as fetch:
+                    with self.assertRaisesRegex(RuntimeError, "mismatched SHA-256"):
+                        build.download(self.tools, self.spec, offline=False)
+                self.assertEqual([c.args[0] for c in fetch.call_args_list], expected_urls)
+                self.assertEqual(list(self.target.parent.iterdir()), [])
+
+    def test_offline_cache_miss_skips_both_sources(self):
+        with patch.object(build.urllib.request, "urlopen") as fetch:
+            with self.assertRaisesRegex(RuntimeError, "Offline preparation"):
+                build.download(self.tools, self.spec, offline=True)
+            fetch.assert_not_called()
+
+    def test_all_configured_sources_unavailable(self):
+        primary_only = {"url": self.primary, "sha256": self.spec["sha256"]}
+        cases = [(primary_only, [self.primary]), (self.spec, [self.primary, self.mirror])]
+        for spec, expected_urls in cases:
+            with self.subTest(expected_urls=expected_urls):
+                with patch.object(build.urllib.request, "urlopen", side_effect=self.unavailable) as fetch:
+                    with self.assertRaises(HTTPError):
+                        build.download(self.tools, spec, offline=False)
+                self.assertEqual([c.args[0] for c in fetch.call_args_list], expected_urls)
+                self.assertEqual(list(self.target.parent.iterdir()), [])
 
 
 class RuntimeBuildTests(unittest.TestCase):

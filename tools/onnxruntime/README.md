@@ -6,6 +6,9 @@ exceptions enabled. Model parameters remain float32; quantization and operator
 type reduction are disabled. All four Android ABIs and 16 KB pages are supported.
 
 `source-lock.json` pins every source archive, upstream patch, build tool and model.
+If the Microsoft ONNX Runtime source download fails, preparation retries the same
+commit from AMD's fork. The archive from either source must match the pinned
+SHA-256 before entering the cache. A checksum mismatch stops preparation immediately.
 The generated AAR keeps the Java API and metadata from the matching trusted
 Maven Central artifact and replaces its native libraries with source-built ones.
 The source trees are checked before compilation. Verified per-ABI cache receipts
