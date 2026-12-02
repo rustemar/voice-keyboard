@@ -65,12 +65,6 @@ The app sends this additional text to your chosen post-processing provider with 
 
 The buffer is cleared when you switch apps, enter a password field or a field that requests no personalized learning, turn off context or post-processing, save a different post-processing provider or endpoint, or restart the app process. It also expires after 30 minutes of inactivity. The provider's own policy governs text already sent to it.
 
-### Voice Keyboard for selected apps
-
-On Android 11 and newer, you can select apps that should use Voice Keyboard when opened. This option is off by default. Turn it on in Advanced settings, then enable its accessibility service in Android settings. The service uses app and activity identifiers from window changes to recognize when you enter or leave a selected app. It processes these identifiers on your device without reading screen or field contents, recording an app usage history, or sending switching data to a provider.
-
-When you tap **Add an app**, Voice Keyboard loads a list of apps with launcher entries. Loading the list and searching it by app or package name both happen on your device. Your selected app identifiers and the current switching session (the selected app and previous keyboard) stay in private storage. You can remove individual apps, turn off switching in Advanced settings, or revoke service access in Android accessibility settings.
-
 ### Voice input for other apps
 
 This separate integration is **off by default**. If you enable it in Advanced settings, compatible apps can request speech recognition using Android’s speech-recognition service or a visible dictation window. You choose the default recognition service in Android settings; some apps select a service themselves. The app sends each recording to your saved speech provider using your API key and returns the transcript to the requesting app. The device needs network access to your configured speech provider, including a local server if you use one.
@@ -79,7 +73,7 @@ These requests do not use keyboard post-processing, custom vocabulary, recent di
 
 The service uses Android’s caller permissions and attribution checks. It receives a recognition request, not the requesting app’s focused field or chat history, so the keyboard’s password-field detection does not apply to this separate interface. On modern Android, microphone access is attributed to the requesting app through the platform API. Apps that use their own fixed recognition engine are outside this integration.
 
-The app declares `QUERY_ALL_PACKAGES`, which allows package visibility on Android 11 and newer. Android’s speech-service permission checks need this visibility to verify microphone grants for arbitrary requesting apps; otherwise, a hidden caller can be rejected despite having microphone permission. The integration remains off by default, and Android’s microphone permission and attribution checks still apply.
+The app declares `QUERY_ALL_PACKAGES`, which allows package visibility on Android 11 and newer. Android’s speech-service permission checks need this visibility to verify microphone grants for arbitrary requesting apps; otherwise, a hidden caller can be rejected despite having microphone permission. Voice Keyboard does not enumerate, store or transmit a list of installed apps. This permission does not enable the integration or grant microphone access: the integration remains off by default, and Android’s microphone permission and attribution checks still apply.
 
 ### API keys
 
@@ -112,8 +106,7 @@ The pending crash file is deleted whether you choose to save it or not.
 | Permission | Purpose |
 |---|---|
 | `RECORD_AUDIO` | To capture speech for keyboard dictation, a settings test, or an explicitly enabled Android speech-recognition request. Recording ends when you finish or cancel; recognition sessions also stop after a pause or a bounded timeout. |
-| `QUERY_ALL_PACKAGES` | Allows Android’s speech-service permission checks to verify microphone grants for any requesting app. The optional keyboard-switching feature uses package visibility to identify activities. Its picker lists launchable apps on your device when you tap **Add an app**. |
-| Accessibility service access | Optional Android system setting for switching keyboards when you enter or leave an app you selected. |
+| `QUERY_ALL_PACKAGES` | To let Android’s speech-service permission checks verify microphone grants for any requesting app. The app does not enumerate, store or transmit your installed-app list. |
 | `INTERNET` | To send recorded audio to your transcription provider, and transcribed or explicitly selected text to your post-processing provider when you choose those features. |
 | `REQUEST_INSTALL_PACKAGES` | To let you install a newer version directly from inside the app. The app looks for one only if you switch the GitHub update check on (it is off by default) or press “Check for updates” yourself; it then offers to download and install a newer APK signed with the same key. You can also obtain updates entirely outside the app (e.g. via Obtainium, F‑Droid, or by downloading the APK from GitHub manually). |
 

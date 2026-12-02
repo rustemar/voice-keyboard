@@ -46,6 +46,12 @@ class DictationApp : Application() {
             }
             ServiceLocator.preferenceStore.normalizeStoredPrompts()
             MicrophoneCaptureSession.deleteLegacyRecordings(this@DictationApp)
+            // Releases 1.17.0 and 1.17.1 saved the per-app keyboard selection here.
+            try {
+                deleteSharedPreferences("app_keyboards")
+            } catch (e: RuntimeException) {
+                DiagnosticLog.recordFailure("App", "Could not remove retired keyboard preferences", e)
+            }
         }
     }
 }

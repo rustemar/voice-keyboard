@@ -14,7 +14,6 @@
         <activity android:name=".feature.postprocessing.PostProcessingActivity" tools:node="remove" />
         <activity android:name=".feature.vocabulary.VocabularyActivity" tools:node="remove" />
         <service android:name=".feature.ime.DictationInputMethod" tools:node="remove" />
-        <service android:name=".feature.appswitch.AppKeyboardService" tools:node="remove" />
         <provider android:name="androidx.core.content.FileProvider" tools:node="remove" />
         <activity android:name=".feature.audio.diagnostics.AudioComparisonActivity"
             android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden"

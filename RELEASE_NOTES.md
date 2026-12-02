@@ -1,4 +1,4 @@
-v1.17.1 — Search the app picker
+v1.17.2 — Remove per-app keyboard switching
 
-- Search by app name or package name when choosing where to switch keyboards automatically.
-- Tapping **Add an app** opens one window immediately and shows progress while the list loads. Repeated taps keep the same window open.
+- Remove automatic keyboard switching for selected apps and its Android accessibility service. You can still select Voice Keyboard in the system keyboard picker.
+- Update over 1.17.x to keep your settings and saved texts. The keyboard still recovers interrupted transcriptions and includes the fix for the Android 16 window crash.
