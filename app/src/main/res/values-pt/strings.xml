@@ -12,6 +12,7 @@
     <string name="settings_endpoint">Endpoint da API</string>
     <string name="settings_auto_record">Gravação automática</string>
     <string name="settings_auto_record_hint">Iniciar a gravação automaticamente ao abrir o Voice Keyboard. Desativado por padrão. A paragem automática no silêncio controla separadamente quando a gravação termina.</string>
+    <string name="keep_screen_on_while_recording">Manter a tela ligada durante a gravação</string>
     <string name="subtype_label">Entrada por voz</string>
     <string name="settings_return_to_previous_keyboard">Voltar ao teclado anterior após ditar</string>
     <string name="settings_return_to_previous_keyboard_hint">Ative se você abre o Voice Keyboard só para ditar, com a tecla de microfone de outro teclado ou pela lista de teclados: assim que o texto é digitado, esse teclado volta sozinho. Deixe desativado se você dita várias vezes seguidas ou se o Voice Keyboard for seu teclado principal. A tecla no canto superior sempre leva você de volta.</string>

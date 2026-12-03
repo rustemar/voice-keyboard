@@ -12,6 +12,7 @@
     <string name="settings_endpoint">API 地址</string>
     <string name="settings_auto_record">自动录音</string>
     <string name="settings_auto_record_hint">打开 Voice Keyboard 时自动开始录音。默认关闭。录音何时结束由静音时自动停止设置单独控制。</string>
+    <string name="keep_screen_on_while_recording">录音时保持屏幕常亮</string>
     <string name="subtype_label">语音输入</string>
     <string name="settings_return_to_previous_keyboard">语音输入后返回上一个键盘</string>
     <string name="settings_return_to_previous_keyboard_hint">如果你只是为了语音输入才打开 Voice Keyboard（通过其他键盘的麦克风键或键盘列表），请开启此项：文字输入后会自动切换回那个键盘。如果你要连续多次语音输入，或者 Voice Keyboard 是你的主键盘，请保持关闭。上角的按键随时可以带你回到上一个键盘。</string>

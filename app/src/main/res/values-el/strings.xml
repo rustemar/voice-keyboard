@@ -12,6 +12,7 @@
     <string name="settings_endpoint">Διεύθυνση API</string>
     <string name="settings_auto_record">Αυτόματη εγγραφή</string>
     <string name="settings_auto_record_hint">Έναρξη εγγραφής αυτόματα όταν ανοίγει το Voice Keyboard. Απενεργοποιημένο από προεπιλογή. Η αυτόματη διακοπή στη σιωπή ελέγχει ξεχωριστά πότε τελειώνει η εγγραφή.</string>
+    <string name="keep_screen_on_while_recording">Να παραμένει η οθόνη αναμμένη κατά την εγγραφή</string>
     <string name="subtype_label">Φωνητική πληκτρολόγηση</string>
     <string name="settings_return_to_previous_keyboard">Επιστροφή στο προηγούμενο πληκτρολόγιο μετά την υπαγόρευση</string>
     <string name="settings_return_to_previous_keyboard_hint">Ενεργοποιήστε το αν ανοίγετε το Voice Keyboard μόνο για υπαγόρευση, με το πλήκτρο μικροφώνου άλλου πληκτρολογίου ή από τη λίστα πληκτρολογίων: μόλις εισαχθεί το κείμενο, εκείνο το πληκτρολόγιο επιστρέφει αυτόματα. Αφήστε το απενεργοποιημένο αν υπαγορεύετε πολλές φορές στη σειρά ή αν το Voice Keyboard είναι το κύριο πληκτρολόγιό σας. Το πλήκτρο στην επάνω γωνία σάς επιστρέφει πάντα πίσω.</string>

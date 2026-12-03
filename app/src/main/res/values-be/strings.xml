@@ -12,6 +12,7 @@
     <string name="settings_endpoint">Адрас API</string>
     <string name="settings_auto_record">Аўтаматычны запіс</string>
     <string name="settings_auto_record_hint">Пачынаць запіс аўтаматычна пры адкрыцці Voice Keyboard. Па змаўчанні выключана. Аўтаспыненне пры цішыні асобна кіруе завяршэннем запісу.</string>
+    <string name="keep_screen_on_while_recording">Не выключаць экран падчас дыктоўкі</string>
     <string name="subtype_label">Галасавы ўвод</string>
     <string name="settings_return_to_previous_keyboard">Вяртацца да папярэдняй клавіятуры пасля дыктоўкі</string>
     <string name="settings_return_to_previous_keyboard_hint">Уключыце, калі адкрываеце Voice Keyboard толькі для дыктоўкі — кнопкай мікрафона іншай клавіятуры або са спісу клавіятур: калі тэкст устаўлены, тая клавіятура вяртаецца сама. Пакіньце выключаным, калі дыктуеце некалькі разоў запар або Voice Keyboard — ваша асноўная клавіятура. Кнопка ў верхнім куце заўсёды вяртае назад.</string>

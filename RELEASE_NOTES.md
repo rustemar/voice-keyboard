@@ -1,4 +1,4 @@
-v1.17.2 — Remove per-app keyboard switching
+v1.18.0 — Keep the screen on during dictation
 
-- Remove automatic keyboard switching for selected apps and its Android accessibility service. You can still select Voice Keyboard in the system keyboard picker.
-- Update over 1.17.x to keep your settings and saved texts. The keyboard still recovers interrupted transcriptions and includes the fix for the Android 16 window crash.
+- Long dictations can continue past the screen timeout while the keyboard is recording. The usual timeout resumes as soon as recording stops, and the power button still locks the screen.
+- **Keep screen on while recording** is enabled by default. You can turn it off under **Keyboard and appearance** in settings.

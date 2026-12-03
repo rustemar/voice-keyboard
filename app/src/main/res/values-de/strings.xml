@@ -12,6 +12,7 @@
     <string name="settings_endpoint">API-Endpunkt</string>
     <string name="settings_auto_record">Automatische Aufnahme</string>
     <string name="settings_auto_record_hint">Aufnahme beim Öffnen von Voice Keyboard automatisch starten. Standardmäßig aus. Der automatische Stopp bei Sprechpause steuert separat, wann die Aufnahme endet.</string>
+    <string name="keep_screen_on_while_recording">Bildschirm während der Aufnahme eingeschaltet lassen</string>
     <string name="subtype_label">Spracheingabe</string>
     <string name="settings_return_to_previous_keyboard">Nach dem Diktieren zur vorherigen Tastatur zurückkehren</string>
     <string name="settings_return_to_previous_keyboard_hint">Aktivieren Sie das, wenn Sie Voice Keyboard nur zum Diktieren öffnen, über die Mikrofontaste einer anderen Tastatur oder die Tastaturliste: Sobald der Text eingefügt ist, kehrt diese Tastatur von selbst zurück. Lassen Sie es aus, wenn Sie mehrmals hintereinander diktieren oder Voice Keyboard Ihre Haupttastatur ist. Die Taste in der oberen Ecke bringt Sie immer zurück.</string>

@@ -62,8 +62,8 @@ android {
         applicationId = "com.tyraen.voicekeyboard"
         minSdk = 24
         targetSdk = 34
-        versionCode = 75
-        versionName = "1.17.2"
+        versionCode = 76
+        versionName = "1.18.0"
     }
 
     signingConfigs {

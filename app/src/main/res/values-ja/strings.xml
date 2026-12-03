@@ -12,6 +12,7 @@
     <string name="settings_endpoint">APIエンドポイント</string>
     <string name="settings_auto_record">自動録音</string>
     <string name="settings_auto_record_hint">Voice Keyboard を開くと自動的に録音を開始します。初期設定ではオフです。録音を終了するタイミングは「無音時に自動停止」で別途設定します。</string>
+    <string name="keep_screen_on_while_recording">録音中は画面をオンのままにする</string>
     <string name="subtype_label">音声入力</string>
     <string name="settings_return_to_previous_keyboard">音声入力の後に前のキーボードに戻る</string>
     <string name="settings_return_to_previous_keyboard_hint">音声入力のためだけに Voice Keyboard を開く場合（他のキーボードのマイクキーやキーボードの一覧から）はオンにしてください。テキストが入力されると、そのキーボードに自動で戻ります。続けて何度も音声入力する場合や、Voice Keyboard をメインのキーボードとして使う場合はオフのままにしてください。上の隅のキーでいつでも前のキーボードに戻れます。</string>

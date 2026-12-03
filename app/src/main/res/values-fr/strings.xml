@@ -12,6 +12,7 @@
     <string name="settings_endpoint">Point d\'accès API</string>
     <string name="settings_auto_record">Enregistrement automatique</string>
     <string name="settings_auto_record_hint">Démarrer l’enregistrement automatiquement à l’ouverture de Voice Keyboard. Désactivé par défaut. L’arrêt automatique en cas de silence détermine séparément quand l’enregistrement se termine.</string>
+    <string name="keep_screen_on_while_recording">Garder l’écran allumé pendant l’enregistrement</string>
     <string name="subtype_label">Saisie vocale</string>
     <string name="settings_return_to_previous_keyboard">Revenir au clavier précédent après la dictée</string>
     <string name="settings_return_to_previous_keyboard_hint">À activer si vous ouvrez Voice Keyboard uniquement pour dicter, avec la touche micro d\'un autre clavier ou depuis la liste des claviers : dès que le texte est saisi, ce clavier revient tout seul. Laissez désactivé si vous dictez plusieurs fois de suite ou si Voice Keyboard est votre clavier principal. La touche du coin supérieur vous ramène toujours au clavier précédent.</string>

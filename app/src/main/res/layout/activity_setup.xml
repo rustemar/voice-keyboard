@@ -439,6 +439,16 @@
             android:textSize="12sp"
             android:layout_marginBottom="12dp" />
 
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchKeepScreenOnWhileRecording"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/keep_screen_on_while_recording"
+            android:textColor="@color/key_text"
+            app:thumbTint="@color/switch_thumb_color"
+            app:trackTint="@color/switch_track_color" />
+
         <Switch
             android:id="@+id/switchRecordingSounds"
             android:layout_width="match_parent"

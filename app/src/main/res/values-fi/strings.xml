@@ -12,6 +12,7 @@
     <string name="settings_endpoint">API-osoite</string>
     <string name="settings_auto_record">Automaattinen nauhoitus</string>
     <string name="settings_auto_record_hint">Aloita tallennus automaattisesti, kun Voice Keyboard avautuu. Oletuksena pois käytöstä. Automaattinen pysäytys puhetauon jälkeen määrittää erikseen, milloin tallennus päättyy.</string>
+    <string name="keep_screen_on_while_recording">Pidä näyttö päällä nauhoituksen aikana</string>
     <string name="subtype_label">Puhesyöte</string>
     <string name="settings_return_to_previous_keyboard">Palaa edelliseen näppäimistöön sanelun jälkeen</string>
     <string name="settings_return_to_previous_keyboard_hint">Ota käyttöön, jos avaat Voice Keyboardin vain sanellaksesi, toisen näppäimistön mikrofoninäppäimellä tai näppäimistöluettelosta: kun teksti on kirjoitettu, se näppäimistö palaa itsestään. Jätä pois päältä, jos sanelet useita kertoja peräkkäin tai Voice Keyboard on pääasiallinen näppäimistösi. Yläkulman näppäin vie sinut aina takaisin.</string>

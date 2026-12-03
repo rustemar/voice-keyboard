@@ -12,6 +12,7 @@
     <string name="settings_endpoint">API एंडपॉइंट</string>
     <string name="settings_auto_record">स्वतः रिकॉर्डिंग</string>
     <string name="settings_auto_record_hint">Voice Keyboard खुलने पर रिकॉर्डिंग अपने आप शुरू करें। डिफ़ॉल्ट रूप से बंद। चुप्पी पर अपने आप रोकने की सेटिंग अलग से तय करती है कि रिकॉर्डिंग कब खत्म होगी।</string>
+    <string name="keep_screen_on_while_recording">रिकॉर्डिंग के दौरान स्क्रीन चालू रखें</string>
     <string name="subtype_label">वॉइस इनपुट</string>
     <string name="settings_return_to_previous_keyboard">डिक्टेशन के बाद पिछले कीबोर्ड पर लौटें</string>
     <string name="settings_return_to_previous_keyboard_hint">अगर आप Voice Keyboard को सिर्फ़ डिक्टेशन के लिए खोलते हैं — किसी दूसरे कीबोर्ड की माइक कुंजी से या कीबोर्ड सूची से — तो इसे चालू करें: टेक्स्ट डलते ही वही कीबोर्ड अपने-आप वापस आ जाता है। अगर आप लगातार कई बार डिक्टेशन करते हैं या Voice Keyboard आपका मुख्य कीबोर्ड है, तो इसे बंद रखें। ऊपरी कोने की कुंजी हमेशा आपको वापस ले जाती है।</string>

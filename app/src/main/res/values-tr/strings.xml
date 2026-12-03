@@ -12,6 +12,7 @@
     <string name="settings_endpoint">API Adresi</string>
     <string name="settings_auto_record">Otomatik kayıt</string>
     <string name="settings_auto_record_hint">Voice Keyboard açıldığında kaydı otomatik başlatın. Varsayılan olarak kapalıdır. Sessizlikte otomatik durdurma, kaydın ne zaman biteceğini ayrıca kontrol eder.</string>
+    <string name="keep_screen_on_while_recording">Kayıt sırasında ekranı açık tut</string>
     <string name="subtype_label">Sesle giriş</string>
     <string name="settings_return_to_previous_keyboard">Dikteden sonra önceki klavyeye dön</string>
     <string name="settings_return_to_previous_keyboard_hint">Voice Keyboard\'u yalnızca dikte etmek için, başka bir klavyenin mikrofon tuşuyla ya da klavye listesinden açıyorsanız etkinleştirin: metin yazılınca o klavye kendiliğinden geri gelir. Art arda birkaç kez dikte ediyorsanız veya Voice Keyboard ana klavyenizse kapalı bırakın. Üst köşedeki tuş sizi her zaman geri götürür.</string>

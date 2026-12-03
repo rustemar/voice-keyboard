@@ -1,0 +1,1 @@
+The screen now stays on during keyboard dictation so a long recording can continue past the screen timeout. The usual timeout resumes when recording stops. You can still lock the screen with the power button. To use the usual timeout during dictation, turn off “Keep screen on while recording” under “Keyboard and appearance” in settings.

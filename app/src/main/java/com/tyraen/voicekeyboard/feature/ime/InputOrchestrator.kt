@@ -237,6 +237,9 @@ class InputOrchestrator(
 
     fun isPostProcessingEnabled(): Boolean = ppPreferences?.enabled == true
 
+    val shouldKeepScreenOn: Boolean
+        get() = currentPhase is InputPhase.Capturing && preferences?.keepScreenOnWhileRecording == true
+
     fun isReturnToPreviousKeyboardEnabled(): Boolean = preferences?.returnToPreviousKeyboard == true
 
     fun isSilenceAutoStopEnabled(): Boolean = silenceAutoStopEnabled

@@ -12,6 +12,7 @@
     <string name="settings_endpoint">Punkt końcowy API</string>
     <string name="settings_auto_record">Automatyczne nagrywanie</string>
     <string name="settings_auto_record_hint">Rozpoczynaj nagrywanie automatycznie po otwarciu Voice Keyboard. Domyślnie wyłączone. Automatyczne zatrzymanie po ciszy osobno określa, kiedy nagrywanie się kończy.</string>
+    <string name="keep_screen_on_while_recording">Nie wygaszaj ekranu podczas nagrywania</string>
     <string name="subtype_label">Wprowadzanie głosowe</string>
     <string name="settings_return_to_previous_keyboard">Powrót do poprzedniej klawiatury po dyktowaniu</string>
     <string name="settings_return_to_previous_keyboard_hint">Włącz, jeśli otwierasz Voice Keyboard tylko po to, by dyktować — przyciskiem mikrofonu innej klawiatury lub z listy klawiatur: gdy tekst zostanie wpisany, tamta klawiatura wraca sama. Zostaw wyłączone, jeśli dyktujesz kilka razy z rzędu lub Voice Keyboard jest Twoją główną klawiaturą. Przycisk w górnym rogu zawsze przełącza z powrotem.</string>

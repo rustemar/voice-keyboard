@@ -12,6 +12,7 @@
     <string name="settings_endpoint">عنوان API</string>
     <string name="settings_auto_record">تسجيل تلقائي</string>
     <string name="settings_auto_record_hint">بدء التسجيل تلقائيًا عند فتح Voice Keyboard. معطّل افتراضيًا. يتحكم الإيقاف التلقائي عند الصمت في وقت انتهاء التسجيل بشكل مستقل.</string>
+    <string name="keep_screen_on_while_recording">إبقاء الشاشة مضاءة أثناء التسجيل</string>
     <string name="subtype_label">الإدخال الصوتي</string>
     <string name="settings_return_to_previous_keyboard">العودة إلى لوحة المفاتيح السابقة بعد الإملاء</string>
     <string name="settings_return_to_previous_keyboard_hint">فعّله إذا كنت تفتح Voice Keyboard للإملاء فقط، بزر الميكروفون في لوحة مفاتيح أخرى أو من قائمة لوحات المفاتيح: بمجرد إدخال النص تعود تلك اللوحة تلقائيًا. اتركه معطّلًا إذا كنت تُملي عدة مرات متتالية أو إذا كانت Voice Keyboard لوحة مفاتيحك الرئيسية. الزر في الزاوية العلوية يعيدك دائمًا إلى لوحة المفاتيح السابقة.</string>

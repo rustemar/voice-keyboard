@@ -85,6 +85,7 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var editPrompt: EditText
     private lateinit var switchSavedActionsLeft: Switch
     private lateinit var switchAutoRecord: Switch
+    private lateinit var switchKeepScreenOnWhileRecording: CompoundButton
     private lateinit var switchRecordingSounds: Switch
     private lateinit var switchMicrophoneHaptics: Switch
     private lateinit var btnPreviewRecordingSounds: Button
@@ -207,6 +208,7 @@ class SetupActivity : AppCompatActivity() {
         editPrompt = findViewById(R.id.editPrompt)
         switchSavedActionsLeft = findViewById(R.id.switchSavedActionsLeft)
         switchAutoRecord = findViewById(R.id.switchAutoRecord)
+        switchKeepScreenOnWhileRecording = findViewById(R.id.switchKeepScreenOnWhileRecording)
         switchRecordingSounds = findViewById(R.id.switchRecordingSounds)
         switchMicrophoneHaptics = findViewById(R.id.switchMicrophoneHaptics)
         btnPreviewRecordingSounds = findViewById(R.id.btnPreviewRecordingSounds)
@@ -226,7 +228,7 @@ class SetupActivity : AppCompatActivity() {
         // These controls reload from their own preferences. A stale framework view snapshot must
         // not trigger their listeners after a newer narrow write has already been loaded.
         listOf<View>(spinnerTheme, spinnerLanguage, spinnerSttPreset, switchSavedActionsLeft, switchAutoRecord,
-            switchRecordingSounds, switchMicrophoneHaptics,
+            switchKeepScreenOnWhileRecording, switchRecordingSounds, switchMicrophoneHaptics,
             switchReturnToPreviousKeyboard, switchSilenceAutoStop, switchAutoSendAfterSilence,
             seekSilenceAutoStopPause,
             switchAddSpace, switchSingleWordStripPunct, switchUpdateCheck
@@ -329,6 +331,11 @@ class SetupActivity : AppCompatActivity() {
             if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
             val store = preferenceStore
             enqueueSettingsWrite { store.setAutoRecord(isChecked) }
+        }
+        switchKeepScreenOnWhileRecording.setOnCheckedChangeListener { _, isChecked ->
+            if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
+            val store = preferenceStore
+            enqueueSettingsWrite { store.setKeepScreenOnWhileRecording(isChecked) }
         }
         switchRecordingSounds.setOnCheckedChangeListener { _, isChecked ->
             if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
@@ -581,6 +588,7 @@ class SetupActivity : AppCompatActivity() {
             bindingKeyboardOptions = true
             switchSavedActionsLeft.isChecked = savedActionsLeft
             switchAutoRecord.isChecked = p.autoRecord
+            switchKeepScreenOnWhileRecording.isChecked = p.keepScreenOnWhileRecording
             switchRecordingSounds.isChecked = p.recordingSoundsEnabled
             switchMicrophoneHaptics.isChecked = p.microphoneHapticsEnabled
             switchReturnToPreviousKeyboard.isChecked = p.returnToPreviousKeyboard
@@ -739,6 +747,7 @@ class SetupActivity : AppCompatActivity() {
         ),
         activeLanguage = activeLanguage,
         autoRecord = switchAutoRecord.isChecked,
+        keepScreenOnWhileRecording = switchKeepScreenOnWhileRecording.isChecked,
         addTrailingSpace = switchAddSpace.isChecked,
         prompt = editPrompt.text.toString().trim(),
         singleWordStripPunctuation = switchSingleWordStripPunct.isChecked,
@@ -844,6 +853,7 @@ class SetupActivity : AppCompatActivity() {
     private fun setKeyboardOptionsEnabled(enabled: Boolean) {
         switchSavedActionsLeft.isEnabled = enabled
         switchAutoRecord.isEnabled = enabled
+        switchKeepScreenOnWhileRecording.isEnabled = enabled
         switchRecordingSounds.isEnabled = enabled
         switchMicrophoneHaptics.isEnabled = enabled
         switchAddSpace.isEnabled = enabled

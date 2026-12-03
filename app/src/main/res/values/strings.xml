@@ -13,6 +13,7 @@
     <string name="settings_endpoint">API Endpoint</string>
     <string name="settings_auto_record">Auto-start recording</string>
     <string name="settings_auto_record_hint">Start recording automatically when Voice Keyboard opens. Off by default. Auto-stop on silence controls when recording ends.</string>
+    <string name="keep_screen_on_while_recording">Keep screen on while recording</string>
     <string name="subtype_label">Voice input</string>
     <string name="settings_return_to_previous_keyboard">Return to previous keyboard after dictation</string>
     <string name="settings_return_to_previous_keyboard_hint">Turn on if you open Voice Keyboard only to dictate, from another keyboard\'s mic key or the keyboard list: once your text is typed, that keyboard comes back by itself. Leave off to dictate several times in a row, or if Voice Keyboard is your main keyboard. The key in the top corner always takes you back.</string>

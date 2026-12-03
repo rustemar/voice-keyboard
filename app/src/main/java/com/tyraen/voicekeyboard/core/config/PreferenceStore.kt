@@ -39,6 +39,7 @@ class PreferenceStore(private val context: Context) {
         val LANGUAGE = stringPreferencesKey("language")
         val ACTIVE_LANGUAGE = stringPreferencesKey("active_language")
         val AUTO_RECORD = booleanPreferencesKey("auto_record")
+        val KEEP_SCREEN_ON_WHILE_RECORDING = booleanPreferencesKey("keep_screen_on_while_recording")
         val RECORDING_SOUNDS_ENABLED = RecordingFeedbackMigration.SOUNDS_ENABLED
         val MICROPHONE_HAPTICS_ENABLED = RecordingFeedbackMigration.HAPTICS_ENABLED
         val SAVED_ACTIONS_LEFT = booleanPreferencesKey("saved_actions_left")
@@ -104,6 +105,7 @@ class PreferenceStore(private val context: Context) {
             languages = prefs[Keys.LANGUAGE] ?: defaultLang,
             activeLanguage = prefs[Keys.ACTIVE_LANGUAGE] ?: "",
             autoRecord = prefs[Keys.AUTO_RECORD] ?: false,
+            keepScreenOnWhileRecording = prefs[Keys.KEEP_SCREEN_ON_WHILE_RECORDING] ?: true,
             recordingSoundsEnabled = prefs[Keys.RECORDING_SOUNDS_ENABLED] ?: false,
             microphoneHapticsEnabled = prefs[Keys.MICROPHONE_HAPTICS_ENABLED] ?: false,
             addTrailingSpace = prefs[Keys.ADD_TRAILING_SPACE] ?: true,
@@ -126,6 +128,7 @@ class PreferenceStore(private val context: Context) {
             data[Keys.LANGUAGE] = prefs.languages
             data[Keys.ACTIVE_LANGUAGE] = prefs.effectiveLanguage
             data[Keys.AUTO_RECORD] = prefs.autoRecord
+            data[Keys.KEEP_SCREEN_ON_WHILE_RECORDING] = prefs.keepScreenOnWhileRecording
             data[Keys.RECORDING_SOUNDS_ENABLED] = prefs.recordingSoundsEnabled
             data[Keys.MICROPHONE_HAPTICS_ENABLED] = prefs.microphoneHapticsEnabled
             data[Keys.ADD_TRAILING_SPACE] = prefs.addTrailingSpace
@@ -284,6 +287,10 @@ class PreferenceStore(private val context: Context) {
     /** Keyboard switches save only their own value, without applying unfinished provider edits. */
     suspend fun setAutoRecord(value: Boolean) {
         context.store.edit { it[Keys.AUTO_RECORD] = value }
+    }
+
+    suspend fun setKeepScreenOnWhileRecording(value: Boolean) {
+        context.store.edit { it[Keys.KEEP_SCREEN_ON_WHILE_RECORDING] = value }
     }
 
     suspend fun setRecordingSoundsEnabled(value: Boolean) {

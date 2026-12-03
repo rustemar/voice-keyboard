@@ -12,6 +12,7 @@
     <string name="settings_endpoint">Endpoint API</string>
     <string name="settings_auto_record">Registrazione automatica</string>
     <string name="settings_auto_record_hint">Avviare automaticamente la registrazione quando si apre Voice Keyboard. Disattivato per impostazione predefinita. L’arresto automatico in caso di silenzio controlla separatamente quando termina la registrazione.</string>
+    <string name="keep_screen_on_while_recording">Mantieni lo schermo acceso durante la registrazione</string>
     <string name="subtype_label">Input vocale</string>
     <string name="settings_return_to_previous_keyboard">Torna alla tastiera precedente dopo la dettatura</string>
     <string name="settings_return_to_previous_keyboard_hint">Attivalo se apri Voice Keyboard solo per dettare, con il tasto microfono di un\'altra tastiera o dall\'elenco delle tastiere: appena il testo viene inserito, quella tastiera torna da sola. Lascialo disattivato se detti più volte di seguito o se Voice Keyboard è la tua tastiera principale. Il tasto nell\'angolo in alto ti riporta sempre indietro.</string>

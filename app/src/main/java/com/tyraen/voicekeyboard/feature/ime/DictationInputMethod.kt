@@ -164,7 +164,10 @@ class DictationInputMethod : InputMethodService() {
             onTextReady = { text, addTrailingSpace, originSessionToken, autoSendRequest ->
                 acceptDictation(text, addTrailingSpace, originSessionToken, autoSendRequest)
             },
-            onPhaseChanged = { phase -> panel.transitionTo(phase) },
+            onPhaseChanged = { phase ->
+                view.keepScreenOn = orchestrator.shouldKeepScreenOn
+                panel.transitionTo(phase)
+            },
             onAmplitude = { level -> panel.animator.adjustForAmplitude(level) },
             onQueueCountChanged = { count ->
                 panel.updateQueueCount(count)
@@ -175,6 +178,8 @@ class DictationInputMethod : InputMethodService() {
             onFailedCountChanged = { count -> panel.updateFailedCount(count) },
             onCancellableWorkChanged = { available -> panel.updateCancellableWork(available) },
             onPreferencesLoaded = {
+                // A manual recording can start while the saved setting is still loading.
+                view.keepScreenOn = orchestrator.shouldKeepScreenOn
                 panel.renderSilenceAutoStop(orchestrator.isSilenceAutoStopEnabled())
                 refreshPostProcessingUI()
                 refreshLanguageKey()
