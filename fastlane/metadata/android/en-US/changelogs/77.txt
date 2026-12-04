@@ -1,0 +1,1 @@
+The microphone notice now explains in all 17 languages that audio goes to your chosen speech provider after recording stops. The keyboard can send or retry queued recordings in the background after you close it. The app remembers your previous acceptance when you update. The recording test now points to the “Save and check key” button if your API key is missing.

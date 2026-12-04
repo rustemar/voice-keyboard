@@ -161,7 +161,7 @@ Audio goes only to your chosen speech provider. Before sending a keyboard record
 
 Optional text processing sends your transcript to your chosen text provider. If you also enable recent context, that request can include earlier dictations from the same app. The selected-text beta sends the passage, instruction and reference vocabulary when you choose an editing action. Voice Keyboard has no ads, analytics or telemetry. [Full privacy policy](PRIVACY.md)
 
-The app shows its microphone notice before requesting access from Android. The screenshot shows the updated wording. The notice in version 1.18.0 incorrectly says that audio is sent only while recording.
+The app shows its microphone notice before requesting access from Android. Starting with version 1.18.1, the notice explains that queued keyboard recordings can be sent in the background after you close the keyboard.
 
 <p align="center">
   <img src="docs/screenshots/privacy_disclosure.png" alt="Microphone notice explaining when recording starts, where audio is sent and how queued recordings are retried" width="260">
