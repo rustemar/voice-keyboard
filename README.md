@@ -1,14 +1,25 @@
 # Voice Keyboard
 
-Android keyboard (IME) for speech-to-text. Sends audio to OpenAI-compatible transcription endpoints or chat endpoints accepting `input_audio` — by default Groq (free tier available), with optional LLM post-processing.
+Voice Keyboard is an open-source keyboard for Android 7.0 or later. Dictate messages, notes and searches using your own API key for Groq or another speech provider, or connect a compatible server you host. You can also have a text provider clean up, shorten or translate your dictation.
+
+[Get it on F-Droid](https://f-droid.org/packages/com.tyraen.voicekeyboard/) · [Latest stable APK on GitHub](https://github.com/rustemar/voice-keyboard/releases/latest) · [Setup](#setup) · [Official website and FAQ](https://voice.rustemar.dev/#faq)
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Voice Keyboard in a messaging app, with the post-processing toggles and the dictation-language key" width="260">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Voice Keyboard in a messaging app, with its microphone and silence timer" width="260">
   &nbsp;
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Setup screen" width="260">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Speech recognition settings for choosing a provider, entering an API key and setting dictation languages" width="260">
   &nbsp;
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Post-processing settings" width="260">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Post-processing settings showing the Anthropic (Claude) preset and the recent dictation context switch" width="260">
 </p>
+
+## Setup
+
+1. Install Voice Keyboard from F-Droid or download `VoiceKeyboard.apk` from the stable GitHub release above. Open the app, tap **Enable keyboard** and turn on **Voice Keyboard** in Android's keyboard list.
+2. Return to the app with your usual keyboard still selected. Under **Speech recognition**, enter your [Groq API key](https://console.groq.com/keys) or choose [another speech provider or your own server](#speech-providers). Tap **Save and check key**. The app saves the settings and sends a short, silent WAV file to check the connection.
+3. To try it in settings, expand **Tests and diagnostics**. Under **Test Voice Recognition**, tap **Record**. If Android asks for microphone access, grant it and tap **Record** again. Speak a short phrase and tap **Stop & Transcribe** to see your transcript.
+4. Tap the **Switch keyboard** icon at the top of settings and choose **Voice Keyboard**. Open a text field in another app, tap the microphone, speak and tap it again to finish. If you prefer to dictate from your usual keyboard, see [Using it with another keyboard](#using-it-with-another-keyboard).
+
+For ongoing updates, see [Installation and updates](#installation-and-updates).
 
 ## Features
 
@@ -16,14 +27,15 @@ Android keyboard (IME) for speech-to-text. Sends audio to OpenAI-compatible tran
 - Real-time voice recording with amplitude visualization
 - **Processing queue** — start a new recording immediately, previous ones transcribe in the background
 - **Cancel the latest dictation** — the × button stays available during recognition and post-processing. It cancels only the newest unfinished recording, including one waiting to be resent; earlier recordings continue.
-- **Offline-proof recovery** — recordings that can't be transcribed are saved on the device and resent automatically as soon as the configured provider is reachable; they survive closing the keyboard, app rebuilds, and reboots, and are kept until successfully sent (a "resend" button is also available to force a retry)
-- **Saved texts** — if you leave the original text field or switch keyboards before recognition finishes, the result stays in the app instead of replacing your clipboard. A button with a count appears on the keyboard: open it to insert, copy or delete individual results. Saved texts survive app restarts; copying happens only when you choose it.
-- Works with OpenAI-compatible `/audio/transcriptions` and `/chat/completions` audio APIs; ships with Groq as the default (whisper-large-v3-turbo). Free keys are available from both Groq and Mistral
+- **Record now, transcribe later** — queued keyboard recordings are saved privately on the device. If the provider is unreachable, the keyboard retries automatically and can resume after an app restart. For a rejected API key, correct the key and tap Resend. When more than 50 recordings have been set aside after a failure, the app may discard the oldest ones waiting for retry. An unavailable connection counts as a failure even before the first upload.
+- **Saved texts** — if the original text field is unavailable when a dictation finishes, or the app restarts and recovers a queued dictation, the result appears in Saved texts. Tap the count on the keyboard to insert, copy or delete a result. Saved texts survive app restarts. Copying is always your choice.
+- Works with OpenAI-compatible `/audio/transcriptions` and `/chat/completions` audio APIs. Groq with `whisper-large-v3-turbo` is the default. Provider pricing and usage limits depend on your account.
 - **Your own server** — a speech server on your home network works too, over plain `http://` if need be; the settings warn that such an address is not encrypted
 - Configurable API endpoint, model, and language
 - **Multiple dictation languages** — list several language codes in settings and a language key appears on the keyboard: tap to cycle, long-press to pick one. The formatting prompt follows the language you switch to
 - **Auto-start recording** (off by default) — start the microphone when Voice Keyboard opens. This is separate from automatic stopping. Keyboard switches save immediately; the speech-provider form uses **Save and check key**.
 - **Keep screen on while recording** (on by default) — the screen stays on during keyboard dictation. The usual screen timeout resumes when recording stops. You can still lock the screen with the power button.
+- **Recording feedback** — short sounds and keyboard vibration mark the start and end of dictation. You can adjust them independently under **Keyboard and appearance**.
 - **Auto-stop on silence** (off by default) — the timer below Backspace turns automatic stopping on or off, including during a recording. Set the pause in Settings → Keyboard and appearance: 0.3–3 seconds in 0.1-second steps, initially 1.2 seconds. Speech detection runs on your device to distinguish pauses from background noise. Other voices, singing or difficult noise can still affect stopping; this does not identify individual speakers. Manual stop remains available.
 - **Send after a pause · Beta** (off by default) — with silence auto-stop enabled, send the entire draft, including previously typed text, after recognition and text processing finish. Manual stops leave text for review. Support varies by app.
 - **Voice input for your other keyboard** — a keyboard with a mic key, such as HeliBoard, can open Voice Keyboard for dictation; with *Return to previous keyboard after dictation* on, your keyboard comes back as soon as the text is typed
@@ -37,15 +49,16 @@ Android keyboard (IME) for speech-to-text. Sends audio to OpenAI-compatible tran
 - **Emoji** — adds relevant emoji to your messages
 - **Rhyme** — rewrites dictated text as poetry
 - **Translate** — translates into any of the supported languages; the toggle shows the target, e.g. →EN
+- **Terminal** turns dictation into a shell command. Enable **Show terminal mode button** in post-processing settings to add it to the keyboard.
 - Modes are switched with toggle buttons right on the keyboard, per recording; on Android 8 and newer, long-press a button to see what it does
 - Works with OpenAI, Claude, or any OpenAI-compatible provider (OpenRouter, Groq, …)
-- Customizable prompts and temperature for each mode
+- Customize the prompts for Fix, Shorten and Emoji. The modes share one temperature setting.
 - Reasoning models work too: their `<think>` blocks are stripped before the text is inserted, and models that reject a custom temperature are retried without it
 - Provider presets (OpenAI, Claude, OpenRouter, Groq, Mistral, DeepSeek) fill in the endpoint and a model that exists there
-- **Recent dictation context** (off by default) — optionally send up to 5 of your own recent dictations to the post-processing provider to help correct names and terms misheard by speech recognition. Kept only in memory and cleared when you change apps or turn it off. It does not read your chats; context is shared between chats within the same app.
+- **Recent dictation context** (off by default) — include up to five of your own recent dictations from the same app when requesting text processing. This helps the provider recognize names and terms. The context stays in memory, can carry across chats in the same app, and clears when you change apps, turn it off or leave it idle for 30 minutes. The history comes from your dictations.
 
 ### Keyboard
-- **Quick corrections · Beta** (off by default) — enable the optional letter layout in Advanced settings → Experimental features. Its keyboard icon opens 14 basic layouts: English, French (AZERTY), German (QWERTZ), Spanish, Italian, Portuguese, Polish, Finnish, Turkish, Greek, Belarusian, Russian, Hindi and Arabic. Layouts matching your configured dictation languages appear first; hold the space bar to cycle between them, or choose any layout independently. Hold a letter to pick a related accented or additional character. Includes a permanent number row, Shift and symbols. No predictions, swipe typing or Chinese/Japanese/Korean input conversion.
+- **Quick corrections · Beta** (off by default) — enable the optional letter layout in Advanced settings → Experimental features. Its keyboard icon opens 14 basic layouts, including English, French (AZERTY), German (QWERTZ), Hindi and Arabic. Layouts matching your configured dictation languages appear first; hold the space bar to cycle between them, or choose any layout independently. Hold a letter to pick a related accented or additional character. Includes a permanent number row, Shift and symbols. No predictions, swipe typing or Chinese/Japanese/Korean input conversion.
 - **Selected-text actions · Beta** (off by default) — select text in another app, then open Text actions to proofread, translate or enter a one-time instruction. Uses your existing post-processing provider; the selected passage, editing instruction and reference vocabulary are sent after you choose an action. Review a preview before applying it. Apply and Undo check that the original editor, selection and surrounding text still match. Closing an unapplied preview keeps it in Saved texts. Custom instructions use local correction keys or explicit paste, without switching Android keyboards.
 - **Back to your keyboard** — the key in the top corner takes you straight back to the keyboard you came from (Gboard, HeliBoard, …). If Android has no usable keyboard history, it offers the keyboard picker; to just hide the panel, use the system back gesture or button
 - **Send button** (paper plane) — uses the field's Send action or a chat compatibility route, including when Enter stays a newline. Other fields retain Ctrl+Enter; some apps may not expose an action the keyboard can use.
@@ -68,22 +81,20 @@ Android keyboard (IME) for speech-to-text. Sends audio to OpenAI-compatible tran
 - Optional update check from GitHub Releases (off by default; the app asks once and the switch is in settings)
 - Recordings that failed permanently can be resent or deleted from the keyboard (hold the resend key twice)
 
-## Setup
+## Speech providers
 
-1. Install Voice Keyboard from [F-Droid](https://f-droid.org/en/packages/com.tyraen.voicekeyboard/) or [GitHub Releases](https://github.com/rustemar/voice-keyboard/releases). For automatic updates from GitHub, see [Installation and updates](#installation-and-updates).
-2. Open the app and tap **Enable keyboard** (or go to Settings → System → Languages & input → On-screen keyboard)
-3. Enable "Voice Keyboard"; the app shows whether it is enabled and which keyboard is active
-4. Enter a speech-to-text API key. Supported endpoints:
-   - **Groq** (default, free) — get a key at [console.groq.com/keys](https://console.groq.com/keys); nothing else to change.
-   - **Mistral** (free) — get a key at [console.mistral.ai](https://console.mistral.ai/api-keys), then pick *Mistral* in the provider preset list (or set the endpoint to `https://api.mistral.ai/v1/audio/transcriptions` and the model to `voxtral-mini-latest`).
-   - **OpenRouter** — pick *OpenRouter* and enter your [OpenRouter API key](https://openrouter.ai/settings/keys). The preset uses `openai/whisper-large-v3-turbo`; **Choose model** offers Whisper and Mistral alternatives. **Other model** opens the editable model field: copy a full ID, including its provider prefix, from the [speech-to-text catalog](https://openrouter.ai/collections/speech-to-text-models). OpenRouter ignores the formatting hint and custom vocabulary on this transcription endpoint. **Apply** checks a silent WAV; use **Test Recording** to check your device’s OGG/Opus or M4A/AAC recording with the selected model.
-   - **OpenAI** or any other compatible provider — pick the preset, or set the endpoint and model in the same screen.
-   - **Your own server** — anything with an OpenAI-compatible `/v1/audio/transcriptions` endpoint, such as Speaches, LocalAI or whisper.cpp's server (started with `--inference-path /v1/audio/transcriptions`). Set the endpoint to its address, e.g. `http://192.168.1.50:8000/v1`, and the model to one the server has; if it needs no key, type anything in the key field. Keyboard dictation can attempt loopback without a network, and private LAN/VPN addresses over an available link, even when Android reports no validated internet connection. Hostnames must resolve to a local address; the phone still needs a working route to the server. Public endpoints still require Android-validated internet before queued keyboard dictation is attempted. Plain `http://` is not encrypted, and the settings show a warning.
-   - **Chat Completions audio** — for servers accepting OpenAI-style `input_audio`, enter the **full** `/v1/chat/completions` URL and the model. No separate mode setting is needed. A base URL ending in `/v1` still uses `/audio/transcriptions` by default. Chat uploads the device's recorded OGG/Opus (Android 10+) or MP4/AAC (older Android), so the server must accept that audio format. **Apply** only checks a silent WAV; use **Test Recording** to confirm that the provider supports the device's recorded format.
-5. (Optional) Configure post-processing with an OpenAI or Claude API key, or any OpenAI-compatible provider:
-   - Choosing a provider preset also resets the separate translation/rhyme model to its default. The field's hint shows the effective default for the current endpoint and main model.
-   - **OpenRouter** — provider "OpenAI-compatible", endpoint `https://openrouter.ai/api/v1` (the rest of the path is added automatically), model with the vendor prefix, e.g. `openai/gpt-4o-mini`. The translation model can stay empty; it reuses the model you set.
-   - Once post-processing is enabled, a row of toggle buttons (fix, shorten, emoji, rhyme, translate) appears on the keyboard above the space bar.
+- **Groq** is the default. Get a [Groq API key](https://console.groq.com/keys) and leave the preset selected.
+- **Mistral** — get a [Mistral API key](https://console.mistral.ai/api-keys) and select the Mistral preset. It fills in `https://api.mistral.ai/v1/audio/transcriptions` and `voxtral-mini-latest`.
+- **OpenRouter** — select the preset and enter your [OpenRouter API key](https://openrouter.ai/settings/keys). The preset uses `openai/whisper-large-v3-turbo`. **Choose model** offers Whisper and Mistral alternatives. With **Other model**, enter the full ID from the [speech-to-text catalog](https://openrouter.ai/collections/speech-to-text-models), including its provider prefix. OpenRouter ignores formatting hints and custom vocabulary on this transcription endpoint.
+- **OpenAI** — select the OpenAI preset. For another compatible provider, set the endpoint and model under **Connection and recognition details**.
+- **Your own server** — use an OpenAI-compatible `/v1/audio/transcriptions` endpoint, such as Speaches, LocalAI or whisper.cpp's server (started with `--inference-path /v1/audio/transcriptions`). Enter its address (for example, `http://192.168.1.50:8000/v1`) and a model it serves. If it needs no key, enter any placeholder in the key field. Keyboard dictation can reach a server on the phone without a network connection, or a private LAN/VPN server over a working local connection. A local hostname must resolve to a local address. Public endpoints require an internet connection validated by Android. Plain `http://` sends audio unencrypted, and the app shows a warning.
+- **Chat Completions audio** — for a server that accepts OpenAI-style `input_audio`, enter its full `/v1/chat/completions` URL and model. A base URL ending in `/v1` uses `/audio/transcriptions` by default. Keyboard dictation normally sends OGG/Opus on Android 10+ or M4A/AAC on older versions and can fall back to WAV. After checking the key, try a short dictation to confirm the server accepts your device's audio.
+
+### Optional text provider
+
+Open **Post-processing (optional)** in the app to enable text cleanup or translation and configure a separate provider. Choosing a preset also resets the translation/rhyme model to its default. The field's hint shows the effective default for the current endpoint and main model.
+
+For **OpenRouter**, choose the OpenRouter preset or set the provider to **OpenAI-compatible**, enter `https://openrouter.ai/api/v1` and use a model ID with its vendor prefix, such as `openai/gpt-4o-mini`. Leave the translation model empty to reuse the main model with this endpoint. The enabled keyboard shows buttons for Fix, Shorten, Emoji, Rhyme and Translate above the space bar.
 
 ### Personal dictionary
 
@@ -99,7 +110,7 @@ The rule list stays on your device. Your resulting corrected transcript is sent 
 
 The default voice panel has no letter keys. For full typing features, keep your usual keyboard and let its mic key open Voice Keyboard. An optional basic correction layout is available separately as a beta:
 
-1. Enable Voice Keyboard in the system keyboard list (step 3 above); you don't have to switch to it.
+1. Enable Voice Keyboard in Android's keyboard list as described in [Setup](#setup). Leave your usual keyboard selected.
 2. In your keyboard, turn on the voice input key (in HeliBoard it sits in the toolbar).
 3. In Voice Keyboard settings, turn on **Return to previous keyboard after dictation** if your keyboard should come back by itself, and **Auto-start recording** if the mic key should start recording right away.
 
@@ -122,9 +133,11 @@ The service uses the language requested by the calling app and returns the trans
 
 Apps choosing a fixed component or using their own speech/pronunciation engine may ignore Android’s default service. AnkiDroid-style service calls and Tasks-style dictation windows are useful examples of the two interfaces; compatibility with a particular app/version still depends on that app. Duolingo has not yet been verified.
 
-### Installation and updates
+## Installation and updates
 
 **F-Droid:** install [Voice Keyboard](https://f-droid.org/en/packages/com.tyraen.voicekeyboard/) through your F-Droid client to manage updates. New releases may appear there later than on GitHub.
+
+**GitHub Releases** — download `VoiceKeyboard.apk` from the [latest stable release](https://github.com/rustemar/voice-keyboard/releases/latest). In the app, **Updates and about → Check for updates** works even with automatic checks turned off. You choose whether to download the update.
 
 **Obtainium:** use [Obtainium](https://github.com/ImranR98/Obtainium) to install and track Voice Keyboard releases directly from GitHub.
 
@@ -136,20 +149,22 @@ Apps choosing a fixed component or using their own speech/pronunciation engine m
 
 - **Termius says voice input is off in password fields** — update Voice Keyboard to 1.9.10 or newer. Earlier versions also work with Termius Settings → Terminal → Experimental Keyboard Support enabled.
 - **The keyboard is not in the list** — tap *Enable keyboard* in the app; it opens the system screen where "Voice Keyboard" has to be switched on.
-- **I can't type my API key** — while Voice Keyboard is the active keyboard its panel has no letter keys. The settings screen says so and offers *Switch keyboard*; long-pressing the space bar on the keyboard does the same. To type by hand and still dictate, see *Using it with another keyboard*.
+- **I can't type my API key** — the default voice panel has no letter keys. Tap the **Switch keyboard** icon at the top of settings and choose your usual keyboard to enter the key.
 - **"Microphone permission required"** — tap the mic again and the system prompt appears. After "Don't ask again" the app opens its settings page instead; allow the microphone there.
-- **Apply says "Not found"** — the provider's own message in brackets tells whether the address or the model name is wrong. A retired model looks the same as a wrong URL without it.
-- **A red counter under backspace** — recordings that could not be transcribed yet. Ones waiting for internet resend themselves; tap to resend after fixing a key; hold twice to delete all of them.
-- **Text arrives without a space, or with a stray one** — spacing follows the character next to the cursor; a field that hides its text from keyboards falls back to the configured trailing space.
+- **Save and check key says "Not found"** — check the endpoint and model ID. The provider's message in brackets may identify a mistyped address or a retired model.
+- **A red recording counter** — the keyboard is holding recordings for retry. Connection failures retry automatically. Tap Resend after fixing a key, or hold the resend button twice to delete recordings waiting for retry.
+- **My dictation didn’t appear in the field** — open **Saved texts** on the keyboard. If you switched fields or the app did not provide the text around the cursor, Voice Keyboard keeps the result there. Open the field you want and tap **Insert**, or use **Copy** to paste the text yourself.
 
 ## Privacy
 
-No analytics, no telemetry, no advertising. Audio is sent only to the transcription provider you configure, using your own API key. Optional post-processing sends text to your chosen provider, including recent dictations if you enable context. See [PRIVACY.md](PRIVACY.md) for the full policy.
+Audio goes only to your chosen speech provider. Before sending a keyboard recording, the app saves it in private storage. Sending and retries can continue after you close the keyboard. Saved texts stay on the device until you insert or delete them.
 
-Before first use of the microphone, the app shows a one-time disclosure explaining what is recorded, where it is sent, and what is **not** collected:
+Optional text processing sends your transcript to your chosen text provider. If you also enable recent context, that request can include earlier dictations from the same app. The selected-text beta sends the passage, instruction and reference vocabulary when you choose an editing action. Voice Keyboard has no ads, analytics or telemetry. [Full privacy policy](PRIVACY.md)
+
+The app shows its microphone notice before requesting access from Android. The screenshot shows the updated wording. The notice in version 1.18.0 incorrectly says that audio is sent only while recording.
 
 <p align="center">
-  <img src="docs/screenshots/privacy_disclosure.png" alt="Microphone disclosure dialog" width="260">
+  <img src="docs/screenshots/privacy_disclosure.png" alt="Microphone notice explaining when recording starts, where audio is sent and how queued recordings are retried" width="260">
 </p>
 
 ## Building from source
@@ -162,7 +177,7 @@ cd voice-keyboard
 
 ## Third-party components
 
-Keyboard pause detection uses [Silero VAD](https://github.com/snakers4/silero-vad) by the Silero Team and [ONNX Runtime](https://github.com/microsoft/onnxruntime) by its contributors, both under the MIT license. The model runs locally and is included in the app; it does not introduce another audio recipient. The source revision, original and bundled model checksums, and license texts are included in `app/src/main/assets/third_party/`. Release builds use the compact runtime built from pinned sources; see [the build recipe](tools/onnxruntime/README.md). Speech-to-text still uses your configured provider.
+Keyboard pause detection uses [Silero VAD](https://github.com/snakers4/silero-vad) by the Silero Team and [ONNX Runtime](https://onnxruntime.ai/) by its contributors, both under the MIT license. The model runs locally and is included in the app; it does not introduce another audio recipient. The source revision, original and bundled model checksums, and license texts are included in `app/src/main/assets/third_party/`. Release builds use the compact runtime built from pinned sources; see [the build recipe](tools/onnxruntime/README.md). Speech-to-text still uses your configured provider.
 
 ## License
 

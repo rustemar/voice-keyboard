@@ -99,7 +99,7 @@
     <string name="settings_postprocessing_hint">文本优化的 API 密钥需单独设置。语音识别无需启用后处理。</string>
 
     <string name="mic_disclosure_title">Voice Keyboard 使用您的麦克风</string>
-    <string name="mic_disclosure_body">当您点按麦克风按钮时，此键盘会录制音频并将其发送至语音转文字服务，以将您的语音转换为文字。\n\n• 发送内容：仅发送您自己开始的录音音频。\n• 发送至哪里：默认发送至 Groq Whisper。您可以在设置中切换至任何兼容 OpenAI 的 Whisper 端点，包括 OpenAI 自身。\n• 身份验证：请求使用您自己的 API 密钥；应用本身不内置任何帐户。\n• 不收集的内容：不进行任何分析，无广告；您的音频不会上传到您配置的端点以外的任何地方。\n\n仅在您主动录音时发送音频 — 绝不会在后台发送。</string>
+    <string name="mic_disclosure_body">开始语音输入或测试录音时，Voice Keyboard 会录音。如果启用自动开始录音，打开键盘时就可能开始录音。如果为其他应用启用语音输入，这些应用也可以请求录音。\n\n录音结束后，音频只会通过您自己的 API 密钥发送给您选择的语音识别服务（默认为 Groq Whisper）。键盘也可能随音频发送识别提示。如果启用文本处理，转写文本会发送给您为此选择的服务。\n\n待发送的键盘录音保存在此设备上应用的私有存储空间中。关闭键盘后，录音仍可能在后台发送或重试发送。本应用没有广告，也不分析使用情况。</string>
     <string name="mic_disclosure_privacy">打开隐私政策</string>
     <string name="mic_disclosure_continue">明白，继续</string>
     <string name="vocabulary_open_settings">自定义词汇</string>
@@ -145,7 +145,7 @@
     <string name="keyboard_open_settings">启用键盘</string>
     <string name="keyboard_switch">切换键盘</string>
     <string name="settings_saved">设置已保存。</string>
-    <string name="test_status_set_key">请先输入 API 密钥并点击“应用”</string>
+    <string name="test_status_set_key">请先输入 API 密钥并点击“%1$s”</string>
     <string name="test_status_recording">录音中… 完成后点击“停止并识别”</string>
     <string name="test_status_failed">录音失败</string>
     <string name="test_status_success">成功</string>

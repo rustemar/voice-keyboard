@@ -99,7 +99,7 @@
     <string name="settings_postprocessing_hint">Metin düzenleme için API anahtarı ayrıca yapılandırılır. Konuşma tanıma, son işleme olmadan çalışır.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard mikrofonunuzu kullanır</string>
-    <string name="mic_disclosure_body">Mikrofon düğmesine dokunduğunuzda, bu klavye sesi kaydeder ve sesinizi metne dönüştürmek için bir konuşma tanıma hizmetine gönderir.\n\n• Ne gönderilir: yalnızca sizin başlattığınız bir kaydın sesi.\n• Nereye gider: varsayılan olarak Groq Whisper\'a. Ayarlardan OpenAI ile uyumlu herhangi bir Whisper uç noktasına (OpenAI dahil) değiştirebilirsiniz.\n• Kimlik doğrulama: istekler kendi API anahtarınızla yapılır; uygulamada yerleşik bir hesap yoktur.\n• Toplanmayanlar: analitik yok, reklam yok; sesiniz, yapılandırdığınız uç nokta dışında hiçbir yere yüklenmez.\n\nSes yalnızca aktif kayıt sırasında gönderilir — asla arka planda gönderilmez.</string>
+    <string name="mic_disclosure_body">Voice Keyboard, dikteyi veya deneme kaydını başlattığınızda ses kaydeder. Otomatik başlatmayı açarsanız klavye açıldığında kayıt başlayabilir. Diğer uygulamalar için sesle girişi etkinleştirirseniz bu uygulamalar ses kaydı isteyebilir.\n\nKayıt bittiğinde ses, API anahtarınız kullanılarak yalnızca seçtiğiniz konuşma tanıma hizmetine (varsayılan olarak Groq Whisper) gönderilir. Klavye, sesi tanımayı kolaylaştıran ipuçlarını da gönderebilir. Metin işlemeyi açarsanız yazıya dökülen metin bu amaçla seçtiğiniz hizmete gönderilir.\n\nGönderilmeyi bekleyen kayıtlar bu cihazda uygulamanın özel depolama alanında saklanır. Klavyeyi kapattıktan sonra bile kayıtlar arka planda gönderilebilir veya gönderim yeniden denenebilir. Uygulamada reklam veya kullanım analizi yoktur.</string>
     <string name="mic_disclosure_privacy">Gizlilik politikasını aç</string>
     <string name="mic_disclosure_continue">Anladım, devam et</string>
     <string name="vocabulary_open_settings">Özel sözlük</string>
@@ -145,7 +145,7 @@
     <string name="keyboard_open_settings">Klavyeyi etkinleştir</string>
     <string name="keyboard_switch">Klavye değiştir</string>
     <string name="settings_saved">Ayarlar kaydedildi.</string>
-    <string name="test_status_set_key">Önce API anahtarını girip «Uygula» düğmesine dokunun</string>
+    <string name="test_status_set_key">Önce API anahtarını girip «%1$s» düğmesine dokunun</string>
     <string name="test_status_recording">Kaydediliyor… bitince «Durdur ve dönüştür» düğmesine dokunun</string>
     <string name="test_status_failed">Kayıt başarısız</string>
     <string name="test_status_success">Başarılı</string>

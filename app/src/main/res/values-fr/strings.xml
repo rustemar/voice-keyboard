@@ -99,7 +99,7 @@
     <string name="settings_postprocessing_hint">La clé API du traitement du texte se configure séparément. La reconnaissance vocale fonctionne sans post-traitement.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard utilise votre microphone</string>
-    <string name="mic_disclosure_body">Lorsque vous appuyez sur le bouton du microphone, ce clavier enregistre l\'audio et l\'envoie à un service de reconnaissance vocale pour le convertir en texte.\n\n• Ce qui est envoyé : uniquement l\'audio d\'un enregistrement que vous avez lancé vous-même.\n• Vers où : par défaut, vers Groq Whisper. Vous pouvez changer cela dans les paramètres pour tout point de terminaison Whisper compatible OpenAI, y compris OpenAI lui-même.\n• Authentification : les requêtes sont effectuées avec votre propre clé API ; l\'application n\'inclut aucun compte intégré.\n• Ce qui n\'est pas collecté : aucune analytique, aucune publicité ; votre audio n\'est téléversé nulle part en dehors du point de terminaison que vous configurez.\n\nL\'audio n\'est envoyé que pendant un enregistrement actif — jamais en arrière-plan.</string>
+    <string name="mic_disclosure_body">Voice Keyboard enregistre le son quand vous lancez une dictée ou un enregistrement de test. Avec le démarrage automatique, ouvrir le clavier peut lancer un enregistrement. Si vous activez la saisie vocale pour d’autres applications, elles peuvent demander un enregistrement.\n\nUne fois l’enregistrement terminé, le clavier envoie l’audio uniquement au service de reconnaissance vocale choisi (Groq Whisper par défaut) avec votre clé API. Il peut y joindre des indications pour la reconnaissance. Si vous activez le traitement du texte, la transcription est envoyée au service choisi à cet effet.\n\nLes enregistrements en attente sont conservés dans le stockage privé de l’application sur cet appareil. Leur envoi peut se faire ou être retenté en arrière-plan après la fermeture du clavier. Aucune publicité ni analyse d’usage.</string>
     <string name="mic_disclosure_privacy">Voir la politique de confidentialité</string>
     <string name="mic_disclosure_continue">J\'ai compris, continuer</string>
     <string name="vocabulary_open_settings">Vocabulaire personnalisé</string>
@@ -145,7 +145,7 @@
     <string name="keyboard_open_settings">Activer le clavier</string>
     <string name="keyboard_switch">Changer de clavier</string>
     <string name="settings_saved">Paramètres enregistrés.</string>
-    <string name="test_status_set_key">Saisissez d\'abord la clé API et appuyez sur « Appliquer »</string>
+    <string name="test_status_set_key">Saisissez d\'abord la clé API et appuyez sur « %1$s »</string>
     <string name="test_status_recording">Enregistrement… appuyez sur « Arrêter et transcrire » quand vous avez terminé</string>
     <string name="test_status_failed">Échec de l\'enregistrement</string>
     <string name="test_status_success">Réussi</string>

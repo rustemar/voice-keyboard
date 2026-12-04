@@ -671,7 +671,10 @@ class SetupActivity : AppCompatActivity() {
         }
 
         if (editApiKey.text.toString().trim().isBlank()) {
-            showTestStatus(getString(R.string.test_status_set_key), Color.parseColor(COLOR_ERROR))
+            showTestStatus(
+                getString(R.string.test_status_set_key, getString(R.string.settings_apply)),
+                Color.parseColor(COLOR_ERROR)
+            )
             return
         }
 

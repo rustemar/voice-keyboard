@@ -99,7 +99,7 @@
     <string name="settings_postprocessing_hint">텍스트 수정을 위한 API 키는 별도로 설정합니다. 음성 인식은 후처리 없이도 작동합니다.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard에서 마이크를 사용합니다</string>
-    <string name="mic_disclosure_body">마이크 버튼을 누르면 이 키보드가 오디오를 녹음하여 음성‑텍스트 변환 서비스로 전송합니다.\n\n• 전송되는 항목: 사용자가 직접 시작한 녹음의 오디오만.\n• 전송 대상: 기본값은 Groq Whisper. 설정에서 OpenAI 호환 Whisper 엔드포인트(OpenAI 자체 포함)로 변경할 수 있습니다.\n• 인증: 요청은 사용자의 API 키로 이루어지며, 앱 자체 계정은 없습니다.\n• 수집하지 않는 것: 분석, 광고 없음. 사용자가 설정한 엔드포인트 외에는 오디오를 어디에도 업로드하지 않습니다.\n\n오디오는 활성 녹음 중에만 전송되며, 백그라운드에서는 절대 전송되지 않습니다.</string>
+    <string name="mic_disclosure_body">받아쓰기나 테스트 녹음을 시작하면 Voice Keyboard가 소리를 녹음합니다. 자동 시작을 켜면 키보드를 열 때 녹음이 시작될 수 있습니다. 다른 앱의 음성 입력을 허용하면 해당 앱에서도 녹음을 요청할 수 있습니다.\n\n녹음이 끝나면 사용자의 API 키를 사용해 선택한 음성 인식 서비스(기본값은 Groq Whisper)로만 오디오를 보냅니다. 키보드가 음성 인식에 도움이 되는 힌트도 함께 보낼 수 있습니다. 텍스트 처리를 켜면 받아쓴 텍스트를 해당 용도로 선택한 서비스에 보냅니다.\n\n전송 대기 중인 녹음은 이 기기의 앱 전용 저장공간에 보관됩니다. 키보드를 닫은 뒤에도 백그라운드에서 녹음을 전송하거나 전송을 다시 시도할 수 있습니다. 광고나 사용 분석 기능은 없습니다.</string>
     <string name="mic_disclosure_privacy">개인정보 처리방침 열기</string>
     <string name="mic_disclosure_continue">이해했습니다, 계속</string>
     <string name="vocabulary_open_settings">사용자 사전</string>
@@ -145,7 +145,7 @@
     <string name="keyboard_open_settings">키보드 활성화</string>
     <string name="keyboard_switch">키보드 전환</string>
     <string name="settings_saved">설정이 저장되었습니다.</string>
-    <string name="test_status_set_key">먼저 API 키를 입력하고 «적용»을 누르세요</string>
+    <string name="test_status_set_key">먼저 API 키를 입력하고 «%1$s»을 누르세요</string>
     <string name="test_status_recording">녹음 중… 끝나면 «중지 및 변환»을 누르세요</string>
     <string name="test_status_failed">녹음에 실패했습니다</string>
     <string name="test_status_success">성공</string>

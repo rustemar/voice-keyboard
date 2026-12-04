@@ -99,7 +99,7 @@
     <string name="settings_postprocessing_hint">يُضبط مفتاح API لتحسين النص بشكل منفصل. يعمل التعرف على الكلام دون المعالجة اللاحقة.</string>
 
     <string name="mic_disclosure_title">يستخدم Voice Keyboard الميكروفون</string>
-    <string name="mic_disclosure_body">عند الضغط على زر الميكروفون، تُسجّل هذه اللوحة الصوت وترسله إلى خدمة تحويل الكلام إلى نص.\n\n• ما الذي يُرسَل: فقط الصوت من تسجيل تبدؤه أنت بنفسك.\n• إلى أين: افتراضيًا، إلى Groq Whisper. يمكنك تغيير ذلك في الإعدادات إلى أي نقطة نهاية متوافقة مع OpenAI Whisper، بما في ذلك OpenAI نفسها.\n• المصادقة: تُرسَل الطلبات بمفتاح API الخاص بك؛ لا يوجد حساب مدمج في التطبيق.\n• ما لا يُجمَع: لا تتبُّع، ولا إعلانات، ولا يُرفَع الصوت إلى أي مكان غير نقطة النهاية التي تختارها.\n\nلا يُرسَل الصوت إلا أثناء التسجيل النشط فقط — أبدًا في الخلفية.</string>
+    <string name="mic_disclosure_body">يسجّل Voice Keyboard الصوت عند بدء الإملاء أو إجراء تسجيل تجريبي. إذا فعّلت البدء التلقائي، فقد يبدأ التسجيل عند فتح لوحة المفاتيح. وإذا فعّلت الإدخال الصوتي للتطبيقات الأخرى، فبإمكانها طلب تسجيل الصوت.\n\nبعد انتهاء التسجيل، يُرسل الصوت فقط إلى خدمة التعرّف على الكلام التي اخترتها (Groq Whisper افتراضيًا) باستخدام مفتاح API الخاص بك. قد ترسل لوحة المفاتيح مع الصوت تلميحات تساعد على التعرّف على الكلمات. وإذا فعّلت معالجة النص، يُرسل نص الإملاء إلى الخدمة التي اخترتها لهذا الغرض.\n\nتُحفظ التسجيلات التي تنتظر الإرسال في مساحة التخزين الخاصة بالتطبيق على هذا الجهاز. وقد تُرسل في الخلفية أو يُعاد إرسالها حتى بعد إغلاق لوحة المفاتيح. لا يتضمن التطبيق إعلانات أو تحليلات للاستخدام.</string>
     <string name="mic_disclosure_privacy">عرض سياسة الخصوصية</string>
     <string name="mic_disclosure_continue">فهمت، متابعة</string>
     <string name="vocabulary_open_settings">قاموس مخصص</string>
@@ -145,7 +145,7 @@
     <string name="keyboard_open_settings">تفعيل لوحة المفاتيح</string>
     <string name="keyboard_switch">تبديل لوحة المفاتيح</string>
     <string name="settings_saved">تم حفظ الإعدادات.</string>
-    <string name="test_status_set_key">أدخل مفتاح API أولًا ثم اضغط «تطبيق»</string>
+    <string name="test_status_set_key">أدخل مفتاح API أولًا ثم اضغط «%1$s»</string>
     <string name="test_status_recording">جارٍ التسجيل… اضغط «إيقاف وتحويل» عند الانتهاء</string>
     <string name="test_status_failed">فشل التسجيل</string>
     <string name="test_status_success">تم بنجاح</string>

@@ -99,7 +99,7 @@
     <string name="settings_postprocessing_hint">La chiave API per migliorare il testo va configurata separatamente. Il riconoscimento vocale funziona anche senza post-elaborazione.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard usa il tuo microfono</string>
-    <string name="mic_disclosure_body">Quando tocchi il pulsante del microfono, questa tastiera registra l\'audio e lo invia a un servizio di riconoscimento vocale per convertirlo in testo.\n\n• Cosa viene inviato: solo l\'audio di una registrazione che avvii tu stesso.\n• Dove va: per impostazione predefinita, a Groq Whisper. Nelle impostazioni puoi cambiarlo con qualsiasi endpoint Whisper compatibile con OpenAI, incluso OpenAI stesso.\n• Autenticazione: le richieste vengono effettuate con la tua chiave API; l\'app non include alcun account integrato.\n• Cosa non viene raccolto: nessuna analisi, nessuna pubblicità; il tuo audio non viene caricato da nessuna parte tranne sull\'endpoint che configuri.\n\nL\'audio viene inviato solo durante una registrazione attiva — mai in background.</string>
+    <string name="mic_disclosure_body">Voice Keyboard registra quando avvii una dettatura o una registrazione di prova. Se attivi l’avvio automatico, la registrazione può iniziare quando apri la tastiera. Se abiliti l’input vocale per altre app, potranno richiedere una registrazione.\n\nAl termine della registrazione, l’audio viene inviato solo al servizio di riconoscimento vocale che hai scelto (Groq Whisper per impostazione predefinita), usando la tua chiave API. La tastiera può inviare anche suggerimenti per il riconoscimento. Se attivi l’elaborazione del testo, la trascrizione viene inviata al servizio scelto per questo scopo.\n\nLe registrazioni in coda vengono salvate nella memoria privata dell’app su questo dispositivo. La tastiera può inviarle o ritentare l’invio in background anche dopo la chiusura della tastiera. Nessuna pubblicità o analisi dell’utilizzo.</string>
     <string name="mic_disclosure_privacy">Apri l\'informativa sulla privacy</string>
     <string name="mic_disclosure_continue">Ho capito, continua</string>
     <string name="vocabulary_open_settings">Vocabolario personalizzato</string>
@@ -145,7 +145,7 @@
     <string name="keyboard_open_settings">Attiva tastiera</string>
     <string name="keyboard_switch">Cambia tastiera</string>
     <string name="settings_saved">Impostazioni salvate.</string>
-    <string name="test_status_set_key">Inserisci prima la chiave API e tocca «Applica»</string>
+    <string name="test_status_set_key">Inserisci prima la chiave API e tocca «%1$s»</string>
     <string name="test_status_recording">Registrazione… tocca «Ferma e trascrivi» quando hai finito</string>
     <string name="test_status_failed">Registrazione non riuscita</string>
     <string name="test_status_success">Riuscito</string>

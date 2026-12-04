@@ -99,7 +99,7 @@
     <string name="settings_postprocessing_hint">Für die Textüberarbeitung wird der API-Schlüssel separat eingerichtet. Spracherkennung funktioniert auch ohne Nachbearbeitung.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard verwendet das Mikrofon</string>
-    <string name="mic_disclosure_body">Wenn Sie auf die Mikrofontaste tippen, nimmt diese Tastatur Audio auf und sendet es an einen Spracherkennungsdienst, um Ihre Stimme in Text umzuwandeln.\n\n• Was gesendet wird: nur das Audio einer Aufnahme, die Sie selbst gestartet haben.\n• Wohin: standardmäßig an Groq Whisper. In den Einstellungen können Sie auf jeden mit OpenAI kompatiblen Whisper-Endpunkt wechseln, einschließlich OpenAI selbst.\n• Authentifizierung: Anfragen werden mit Ihrem eigenen API-Schlüssel gestellt; die App hat kein integriertes Konto.\n• Was nicht erfasst wird: keine Analytik, keine Werbung; Ihr Audio wird nirgendwo hochgeladen außer an den von Ihnen konfigurierten Endpunkt.\n\nAudio wird nur während einer aktiven Aufnahme gesendet — niemals im Hintergrund.</string>
+    <string name="mic_disclosure_body">Voice Keyboard nimmt Ton auf, wenn Sie ein Diktat oder eine Testaufnahme starten. Bei aktiviertem Autostart kann die Aufnahme beim Öffnen der Tastatur beginnen. Wenn Sie die Spracheingabe für andere Apps aktivieren, können diese eine Aufnahme anfordern.\n\nNach der Aufnahme geht das Audio mit Ihrem API-Schlüssel ausschließlich an den gewählten Spracherkennungsdienst (standardmäßig Groq Whisper). Die Tastatur kann Hinweise zur Erkennung mitsenden. Bei aktivierter Textverarbeitung geht das Transkript an den dafür gewählten Dienst.\n\nDie Tastatur speichert Aufnahmen in der Warteschlange im privaten App-Speicher auf diesem Gerät. Sie kann sie nach dem Schließen der Tastatur im Hintergrund senden oder den Versand erneut versuchen. Keine Werbung oder Nutzungsanalyse.</string>
     <string name="mic_disclosure_privacy">Datenschutzerklärung öffnen</string>
     <string name="mic_disclosure_continue">Verstanden, fortfahren</string>
     <string name="vocabulary_open_settings">Eigenes Wörterbuch</string>
@@ -145,7 +145,7 @@
     <string name="keyboard_open_settings">Tastatur aktivieren</string>
     <string name="keyboard_switch">Tastatur wechseln</string>
     <string name="settings_saved">Einstellungen gespeichert.</string>
-    <string name="test_status_set_key">Zuerst den API-Schlüssel eingeben und auf „Übernehmen“ tippen</string>
+    <string name="test_status_set_key">Zuerst den API-Schlüssel eingeben und auf „%1$s“ tippen</string>
     <string name="test_status_recording">Aufnahme… tippen Sie auf „Stopp und transkribieren“, wenn Sie fertig sind</string>
     <string name="test_status_failed">Aufnahme fehlgeschlagen</string>
     <string name="test_status_success">Erfolgreich</string>

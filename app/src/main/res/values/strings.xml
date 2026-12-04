@@ -9,7 +9,7 @@
     <string name="settings_api_key">Speech-to-text API key</string>
     <string name="settings_model">Model</string>
     <string name="settings_language">Dictation Languages</string>
-    <string name="settings_language_hint">Comma-separated codes, for example: en, ru. Add more than one and a language key appears on the keyboard. Leave empty to detect automatically.</string>
+    <string name="settings_language_hint">Comma-separated codes, for example: en, es. Add more than one and a language key appears on the keyboard. Leave empty to detect automatically.</string>
     <string name="settings_endpoint">API Endpoint</string>
     <string name="settings_auto_record">Auto-start recording</string>
     <string name="settings_auto_record_hint">Start recording automatically when Voice Keyboard opens. Off by default. Auto-stop on silence controls when recording ends.</string>
@@ -143,7 +143,7 @@
 
     <!-- Microphone prominent disclosure (shown once, before requesting mic permission) -->
     <string name="mic_disclosure_title">Voice Keyboard uses your microphone</string>
-    <string name="mic_disclosure_body">When you tap the microphone button, this keyboard records audio and sends it to a speech‑to‑text service to turn your voice into text.\n\n• What is sent: only the audio from a recording you start.\n• Where it goes: by default, to Groq Whisper. You can change this in settings to any OpenAI‑compatible Whisper endpoint, including OpenAI itself.\n• Authentication: requests are made with the API key you provide; the app has no built‑in account.\n• What is not collected: the app has no analytics, no advertising, and never uploads your audio anywhere except to the endpoint you configured.\n\nAudio is sent only while you are actively recording — never in the background.</string>
+    <string name="mic_disclosure_body">Voice Keyboard records when you start dictation or a recording test. If you enable auto-start, opening the keyboard can start recording. If you enable voice input for other apps, they can request a recording.\n\nAfter recording, audio goes only to your chosen speech provider (Groq Whisper by default), using your API key. Keyboard recordings can include recognition hints. Optional text processing sends the transcript to your chosen text provider.\n\nQueued keyboard recordings are saved privately on this device. They can be sent or retried in the background after you close the keyboard. No ads or analytics.</string>
     <string name="mic_disclosure_privacy">View privacy policy</string>
     <string name="mic_disclosure_continue">I understand, continue</string>
     <string name="mic_permission_open_settings">Microphone access was denied. Allow it in the app settings that just opened.</string>
@@ -162,7 +162,7 @@
     <string name="keyboard_open_settings">Enable keyboard</string>
     <string name="keyboard_switch">Switch keyboard</string>
     <string name="settings_saved">Settings saved.</string>
-    <string name="test_status_set_key">Set the API key first and press \"Apply\"</string>
+    <string name="test_status_set_key">Set the API key first and press \"%1$s\"</string>
     <string name="test_status_recording">Recording… tap \"Stop &amp; Transcribe\" when done</string>
     <string name="test_status_failed">Recording failed</string>
     <string name="test_status_success">Success</string>

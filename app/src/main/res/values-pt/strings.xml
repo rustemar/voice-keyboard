@@ -99,7 +99,7 @@
     <string name="settings_postprocessing_hint">A chave API para melhorar o texto é configurada separadamente. O reconhecimento de voz funciona sem pós-processamento.</string>
 
     <string name="mic_disclosure_title">O Voice Keyboard usa o seu microfone</string>
-    <string name="mic_disclosure_body">Quando você toca no botão do microfone, este teclado grava áudio e o envia para um serviço de reconhecimento de fala para convertê-lo em texto.\n\n• O que é enviado: apenas o áudio de uma gravação que você mesmo inicia.\n• Para onde vai: por padrão, para o Groq Whisper. Nas configurações, você pode mudar para qualquer endpoint Whisper compatível com OpenAI, incluindo o próprio OpenAI.\n• Autenticação: as requisições são feitas com a sua própria chave de API; o app não inclui conta integrada.\n• O que não é coletado: sem analytics, sem publicidade; seu áudio não é enviado para lugar algum além do endpoint que você configurar.\n\nO áudio só é enviado durante uma gravação ativa — nunca em segundo plano.</string>
+    <string name="mic_disclosure_body">O Voice Keyboard grava quando você inicia um ditado ou uma gravação de teste. Se ativar o início automático, a gravação pode começar quando você abrir o teclado. Se ativar a entrada de voz para outros apps, eles poderão solicitar uma gravação.\n\nDepois de gravado, o áudio é enviado apenas ao serviço de reconhecimento de fala escolhido (Groq Whisper por padrão), com sua chave de API. O teclado pode enviar dicas de reconhecimento junto com o áudio. Se você ativar o processamento de texto, a transcrição será enviada ao serviço escolhido para isso.\n\nAs gravações na fila ficam no armazenamento privado do app neste dispositivo. O envio e novas tentativas podem ocorrer em segundo plano mesmo depois que você fechar o teclado. Sem anúncios ou análise de uso.</string>
     <string name="mic_disclosure_privacy">Abrir política de privacidade</string>
     <string name="mic_disclosure_continue">Entendi, continuar</string>
     <string name="vocabulary_open_settings">Vocabulário personalizado</string>
@@ -145,7 +145,7 @@
     <string name="keyboard_open_settings">Ativar teclado</string>
     <string name="keyboard_switch">Trocar teclado</string>
     <string name="settings_saved">Configurações salvas.</string>
-    <string name="test_status_set_key">Informe primeiro a chave de API e toque em «Aplicar»</string>
+    <string name="test_status_set_key">Informe primeiro a chave de API e toque em «%1$s»</string>
     <string name="test_status_recording">Gravando… toque em «Parar e transcrever» quando terminar</string>
     <string name="test_status_failed">Falha na gravação</string>
     <string name="test_status_success">Sucesso</string>

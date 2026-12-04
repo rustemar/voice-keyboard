@@ -99,7 +99,7 @@
     <string name="settings_postprocessing_hint">Tekstin muokkauksen API-avain määritetään erikseen. Puheentunnistus toimii ilman jälkikäsittelyä.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard käyttää mikrofonia</string>
-    <string name="mic_disclosure_body">Kun napautat mikrofoni­painiketta, tämä näppäimistö tallentaa ääntä ja lähettää sen puheentunnistus­palveluun muunnettavaksi tekstiksi.\n\n• Mitä lähetetään: vain itse aloittamasi tallennuksen ääni.\n• Minne menee: oletuksena Groq Whisperiin. Voit vaihtaa asetuksista mihin tahansa OpenAI-yhteensopivaan Whisper-päätepisteeseen, mukaan lukien OpenAI itse.\n• Tunnistautuminen: pyynnöt tehdään omalla API-avaimellasi; sovelluksessa ei ole sisäänrakennettua tiliä.\n• Mitä ei kerätä: ei analytiikkaa, ei mainoksia; ääntäsi ei ladata mihinkään paitsi määrittämääsi päätepisteeseen.\n\nÄänitietoa lähetetään vain aktiivisen tallennuksen aikana — ei koskaan taustalla.</string>
+    <string name="mic_disclosure_body">Voice Keyboard tallentaa ääntä, kun aloitat sanelun tai testitallennuksen. Jos otat automaattisen käynnistyksen käyttöön, tallennus voi alkaa näppäimistön avautuessa. Jos sallit puhesyötön muille sovelluksille, ne voivat pyytää tallennusta.\n\nTallennuksen jälkeen ääni lähetetään omalla API-avaimellasi vain valitsemaasi puheentunnistuspalveluun (oletuksena Groq Whisper). Näppäimistö voi lähettää mukana tunnistusta helpottavia vihjeitä. Jos otat tekstinkäsittelyn käyttöön, sanelun teksti lähetetään siihen valitsemaasi palveluun.\n\nJonossa olevat tallenteet säilytetään tällä laitteella sovelluksen yksityisessä tallennustilassa. Näppäimistö voi lähettää ne tai yrittää lähetystä uudelleen taustalla myös sulkemisen jälkeen. Ei mainoksia eikä käyttöanalytiikkaa.</string>
     <string name="mic_disclosure_privacy">Avaa tietosuojakäytäntö</string>
     <string name="mic_disclosure_continue">Selvä, jatka</string>
     <string name="vocabulary_open_settings">Oma sanasto</string>
@@ -145,7 +145,7 @@
     <string name="keyboard_open_settings">Ota näppäimistö käyttöön</string>
     <string name="keyboard_switch">Vaihda näppäimistöä</string>
     <string name="settings_saved">Asetukset tallennettu.</string>
-    <string name="test_status_set_key">Anna ensin API-avain ja napauta ”Ota käyttöön”</string>
+    <string name="test_status_set_key">Anna ensin API-avain ja napauta ”%1$s”</string>
     <string name="test_status_recording">Tallennetaan… napauta ”Pysäytä ja litteroi”, kun olet valmis</string>
     <string name="test_status_failed">Tallennus epäonnistui</string>
     <string name="test_status_success">Onnistui</string>
