@@ -51,7 +51,7 @@
     <string name="update_no_updates">最新バージョンです</string>
     <string name="update_check_failed">アップデートを確認できませんでした。インターネット接続を確認してください。</string>
     <string name="settings_get_api_key">無料のGroqキー → console.groq.com</string>
-    <string name="settings_get_api_key_alt">無料のMistralキー → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">Mistral API キー → console.mistral.ai</string>
     <string name="settings_provider_hint">選択した音声サービスの API キーを使用してください。プリセットでアドレスとモデルが入力されます。</string>
     <string name="about_project">GitHub — プロジェクトについて</string>
     <string name="link_copied">リンクをコピーしました</string>

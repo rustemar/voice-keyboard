@@ -8,6 +8,24 @@ import org.junit.Test
 
 class PostProcessingPreferencesTest {
 
+    @Test fun `blank model on direct OpenAI resolves to Luna and preserves the translation default`() {
+        for (endpoint in listOf("", "api.openai.com/v1", PostProcessingPreferences.DEFAULT_OPENAI_ENDPOINT)) {
+            val prefs = PostProcessingPreferences(provider = PROVIDER_OPENAI, endpoint = endpoint)
+            assertEquals("gpt-6-luna", prefs.resolvedModel())
+            assertEquals("gpt-4o", prefs.resolvedTranslateModel())
+            assertEquals("gpt-4o-mini", prefs.copy(model = "gpt-4o-mini").resolvedModel())
+        }
+    }
+
+    @Test fun `compatible endpoints retain their previous defaults and explicit model IDs`() {
+        for (endpoint in listOf("https://openrouter.ai/api/v1", "https://api.openai.com.example/v1")) {
+            val prefs = PostProcessingPreferences(provider = PROVIDER_OPENAI, endpoint = endpoint)
+            assertEquals("gpt-4o-mini", prefs.resolvedModel())
+            assertEquals("openai/gpt-4o-mini", prefs.copy(model = "openai/gpt-4o-mini").resolvedModel())
+        }
+        assertEquals("claude-sonnet-4-6", PostProcessingPreferences(provider = PROVIDER_CLAUDE).resolvedModel())
+    }
+
     @Test fun `blank endpoint resolves to the provider default`() {
         assertEquals(PostProcessingPreferences.DEFAULT_OPENAI_ENDPOINT, PostProcessingPreferences(provider = PROVIDER_OPENAI).resolvedEndpoint())
         assertEquals(PostProcessingPreferences.DEFAULT_CLAUDE_ENDPOINT, PostProcessingPreferences(provider = PROVIDER_CLAUDE).resolvedEndpoint())

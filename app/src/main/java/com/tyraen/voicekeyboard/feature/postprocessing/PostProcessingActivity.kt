@@ -139,9 +139,8 @@ class PostProcessingActivity : AppCompatActivity() {
                 if (suppressProviderChange) return
                 val provider = providers[position]
                 editEndpoint.hint = PostProcessingPreferences.defaultEndpoint(provider)
-                editModel.hint = PostProcessingPreferences.defaultModel(provider)
                 updatePresetSelection()
-                updateTranslateModelHint()
+                updateModelHints()
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
@@ -171,7 +170,7 @@ class PostProcessingActivity : AppCompatActivity() {
                 editEndpoint.setText(preset.endpoint)
                 editModel.setText(preset.model)
                 editTranslateModel.setText("")
-                updateTranslateModelHint()
+                updateModelHints()
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
@@ -182,7 +181,7 @@ class PostProcessingActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {
                 txtEndpointWarning.isVisible = ApiEndpoint.isUnencrypted(s?.toString() ?: "")
                 updatePresetSelection()
-                updateTranslateModelHint()
+                updateModelHints()
             }
         })
     }
@@ -199,16 +198,18 @@ class PostProcessingActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateTranslateModelHint() {
+    private fun updateModelHints() {
         val selectedProvider = providers.getOrNull(spinnerProvider.selectedItemPosition) ?: return
         val endpoint = editEndpoint.text.toString().trim()
         // Apply follows a recognized address even when the dialect spinner still differs.
         val provider = PostProcessingPreferences.providerFor(endpoint) ?: selectedProvider
-        editTranslateModel.hint = PostProcessingPreferences(
+        val preferences = PostProcessingPreferences(
             provider = provider,
             endpoint = endpoint,
             model = editModel.text.toString().trim()
-        ).resolvedTranslateModel()
+        )
+        editModel.hint = preferences.defaultModel()
+        editTranslateModel.hint = preferences.resolvedTranslateModel()
     }
 
     private fun setupTranslateLangSpinner() {
@@ -221,7 +222,7 @@ class PostProcessingActivity : AppCompatActivity() {
 
     private fun setupActions() {
         btnApply.setOnClickListener { saveAndValidate() }
-        editModel.doAfterTextChanged { updateTranslateModelHint() }
+        editModel.doAfterTextChanged { updateModelHints() }
 
         switchEnabled.setOnCheckedChangeListener { _, isChecked ->
             if (loadingPreferences) return@setOnCheckedChangeListener
@@ -275,7 +276,6 @@ class PostProcessingActivity : AppCompatActivity() {
             editTemperature.setText(pp.temperature.toString())
 
             editEndpoint.hint = PostProcessingPreferences.defaultEndpoint(pp.provider)
-            editModel.hint = PostProcessingPreferences.defaultModel(pp.provider)
 
             editPromptFix.setText(pp.promptFix.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_FIX })
             editPromptShorten.setText(pp.promptShorten.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_SHORTEN })
@@ -285,7 +285,7 @@ class PostProcessingActivity : AppCompatActivity() {
             spinnerTranslateLang.setSelection(TranscriptionLocale.positionOf(pp.translateLang))
             editTranslateModel.setText(pp.translateModel)
             updatePresetSelection()
-            updateTranslateModelHint()
+            updateModelHints()
             loadingPreferences = false
             switchEnabled.isEnabled = true
             switchContextEnabled.isEnabled = true

@@ -51,7 +51,7 @@
     <string name="update_no_updates">已是最新版本</string>
     <string name="update_check_failed">无法检查更新，请检查网络连接。</string>
     <string name="settings_get_api_key">免费 Groq 密钥 → console.groq.com</string>
-    <string name="settings_get_api_key_alt">免费 Mistral 密钥 → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">Mistral API 密钥 → console.mistral.ai</string>
     <string name="settings_provider_hint">请使用所选语音服务商的 API 密钥。预设会自动填写地址和模型。</string>
     <string name="about_project">GitHub — 关于项目</string>
     <string name="link_copied">链接已复制</string>

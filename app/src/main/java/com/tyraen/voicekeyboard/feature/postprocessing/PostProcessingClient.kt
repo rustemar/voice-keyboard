@@ -129,6 +129,9 @@ class PostProcessingClient(private val httpClient: OkHttpClient) {
 
         fun body(withTemperature: Boolean) = JSONObject().apply {
             put("model", model)
+            if (model == PostProcessingPreferences.OPENAI_LUNA_MODEL && prefs.usesDirectOpenAi()) {
+                put("reasoning_effort", "none")
+            }
             if (withTemperature) put("temperature", prefs.resolvedTemperature().toDouble())
             if (maxTokens != null) put("max_tokens", maxTokens)
             put("messages", messages)

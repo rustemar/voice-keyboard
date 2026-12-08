@@ -51,7 +51,7 @@
     <string name="update_no_updates">Sie haben die neueste Version</string>
     <string name="update_check_failed">Updates konnten nicht geprüft werden. Überprüfen Sie Ihre Internetverbindung.</string>
     <string name="settings_get_api_key">Kostenloser Groq-Schlüssel → console.groq.com</string>
-    <string name="settings_get_api_key_alt">Kostenloser Mistral-Schlüssel → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">Mistral-API-Schlüssel → console.mistral.ai</string>
     <string name="settings_provider_hint">Verwende einen API-Schlüssel des gewählten Sprachanbieters. Voreinstellungen tragen Adresse und Modell ein.</string>
     <string name="about_project">GitHub — Über das Projekt</string>
     <string name="link_copied">Link kopiert</string>

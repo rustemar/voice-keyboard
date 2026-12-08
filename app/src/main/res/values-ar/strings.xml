@@ -51,7 +51,7 @@
     <string name="update_no_updates">لديك أحدث إصدار</string>
     <string name="update_check_failed">تعذّر التحقق من التحديثات. تحقق من اتصالك بالإنترنت.</string>
     <string name="settings_get_api_key">مفتاح Groq مجاني ← console.groq.com</string>
-    <string name="settings_get_api_key_alt">مفتاح Mistral مجاني ← console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">مفتاح Mistral API ← console.mistral.ai</string>
     <string name="settings_provider_hint">استخدم مفتاح API لمزود التعرف على الكلام المحدد. تملأ الإعدادات المسبقة العنوان والنموذج.</string>
     <string name="about_project">GitHub — حول المشروع</string>
     <string name="link_copied">تم نسخ الرابط</string>

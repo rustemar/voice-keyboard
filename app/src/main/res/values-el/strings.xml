@@ -51,7 +51,7 @@
     <string name="update_no_updates">Έχετε την τελευταία έκδοση</string>
     <string name="update_check_failed">Δεν ήταν δυνατός ο έλεγχος ενημερώσεων. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο.</string>
     <string name="settings_get_api_key">Δωρεάν κλειδί Groq → console.groq.com</string>
-    <string name="settings_get_api_key_alt">Δωρεάν κλειδί Mistral → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">Κλειδί API Mistral → console.mistral.ai</string>
     <string name="settings_provider_hint">Χρησιμοποιήστε κλειδί API του επιλεγμένου παρόχου ομιλίας. Τα προφίλ συμπληρώνουν τη διεύθυνση και το μοντέλο.</string>
     <string name="about_project">GitHub — Σχετικά με το έργο</string>
     <string name="link_copied">Ο σύνδεσμος αντιγράφηκε</string>

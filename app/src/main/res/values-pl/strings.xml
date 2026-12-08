@@ -51,7 +51,7 @@
     <string name="update_no_updates">Masz najnowszą wersję</string>
     <string name="update_check_failed">Nie udało się sprawdzić aktualizacji. Sprawdź połączenie z internetem.</string>
     <string name="settings_get_api_key">Darmowy klucz Groq → console.groq.com</string>
-    <string name="settings_get_api_key_alt">Darmowy klucz Mistral → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">Klucz API Mistral → console.mistral.ai</string>
     <string name="settings_provider_hint">Użyj klucza API wybranego dostawcy rozpoznawania mowy. Profile uzupełniają adres i model.</string>
     <string name="about_project">GitHub — O projekcie</string>
     <string name="link_copied">Link skopiowany</string>

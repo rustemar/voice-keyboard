@@ -1,5 +1,4 @@
-v1.18.1 — Clearer microphone notice
+v1.18.2 — Updated Mistral and OpenAI models
 
-- The microphone notice now explains in all 17 languages that audio goes to your chosen speech provider after recording stops. The keyboard can send or retry queued recordings in the background after you close it.
-- If you already accepted the notice, the app remembers your choice when you update.
-- When a test recording needs an API key, the app points you to the **Save and check key** button.
+- The Mistral speech preset now uses Voxtral Mini Transcribe 3. If you were using the old Mistral preset, the app switches to the new model when you update. Custom model choices stay saved.
+- Post-processing with OpenAI now defaults to GPT-6 Luna when the model field is empty and the app connects directly to OpenAI.

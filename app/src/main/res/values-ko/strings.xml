@@ -51,7 +51,7 @@
     <string name="update_no_updates">최신 버전입니다</string>
     <string name="update_check_failed">업데이트를 확인할 수 없습니다. 인터넷 연결을 확인하세요.</string>
     <string name="settings_get_api_key">무료 Groq 키 → console.groq.com</string>
-    <string name="settings_get_api_key_alt">무료 Mistral 키 → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">Mistral API 키 → console.mistral.ai</string>
     <string name="settings_provider_hint">선택한 음성 서비스의 API 키를 사용하세요. 프리셋은 주소와 모델을 채워 줍니다.</string>
     <string name="about_project">GitHub — 프로젝트 소개</string>
     <string name="link_copied">링크가 복사되었습니다</string>

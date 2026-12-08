@@ -51,7 +51,7 @@
     <string name="update_no_updates">У вас апошняя версія</string>
     <string name="update_check_failed">Не ўдалося праверыць абнаўленні. Праверце падключэнне да інтэрнэту.</string>
     <string name="settings_get_api_key">Бясплатны ключ Groq → console.groq.com</string>
-    <string name="settings_get_api_key_alt">Бясплатны ключ Mistral → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">Ключ API Mistral → console.mistral.ai</string>
     <string name="settings_provider_hint">Выкарыстоўвайце API-ключ выбранага сэрвісу распазнавання. Гатовы профіль падстаўляе адрас і мадэль.</string>
     <string name="about_project">GitHub — Пра праект</string>
     <string name="link_copied">Спасылка скапіравана</string>

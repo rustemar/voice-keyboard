@@ -84,7 +84,7 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 ## Speech providers
 
 - **Groq** is the default. Get a [Groq API key](https://console.groq.com/keys) and leave the preset selected.
-- **Mistral** — get a [Mistral API key](https://console.mistral.ai/api-keys) and select the Mistral preset. It fills in `https://api.mistral.ai/v1/audio/transcriptions` and `voxtral-mini-latest`.
+- **Mistral** — select the Mistral preset and enter your [API key](https://console.mistral.ai/api-keys). It uses Voxtral Mini Transcribe 3 (`voxtral-mini-transcribe-3-0`) at `https://api.mistral.ai/v1/audio/transcriptions`. To use Voxtral Small Transcribe 3, enter `voxtral-small-transcribe-3-0` under **Connection and recognition details**. On upgrade, the previous `voxtral-mini-latest` setting at the direct Mistral endpoint switches to Mini 3. Other saved model choices are preserved. Mistral API calls require a plan with API usage or prepaid pay-as-you-go credits. [Mistral billing and usage](https://docs.mistral.ai/admin/billing-usage/usage-limits/)
 - **OpenRouter** — select the preset and enter your [OpenRouter API key](https://openrouter.ai/settings/keys). The preset uses `openai/whisper-large-v3-turbo`. **Choose model** offers Whisper and Mistral alternatives. With **Other model**, enter the full ID from the [speech-to-text catalog](https://openrouter.ai/collections/speech-to-text-models), including its provider prefix. OpenRouter ignores formatting hints and custom vocabulary on this transcription endpoint.
 - **OpenAI** — select the OpenAI preset. For another compatible provider, set the endpoint and model under **Connection and recognition details**.
 - **Your own server** — use an OpenAI-compatible `/v1/audio/transcriptions` endpoint, such as Speaches, LocalAI or whisper.cpp's server (started with `--inference-path /v1/audio/transcriptions`). Enter its address (for example, `http://192.168.1.50:8000/v1`) and a model it serves. If it needs no key, enter any placeholder in the key field. Keyboard dictation can reach a server on the phone without a network connection, or a private LAN/VPN server over a working local connection. A local hostname must resolve to a local address. Public endpoints require an internet connection validated by Android. Plain `http://` sends audio unencrypted, and the app shows a warning.
@@ -93,6 +93,8 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 ### Optional text provider
 
 Open **Post-processing (optional)** in the app to enable text cleanup or translation and configure a separate provider. Choosing a preset also resets the translation/rhyme model to its default. The field's hint shows the effective default for the current endpoint and main model.
+
+For **OpenAI**, leave the main model field empty to use GPT-6 Luna when connecting directly to OpenAI. You can enter a model ID to override it.
 
 For **OpenRouter**, choose the OpenRouter preset or set the provider to **OpenAI-compatible**, enter `https://openrouter.ai/api/v1` and use a model ID with its vendor prefix, such as `openai/gpt-4o-mini`. Leave the translation model empty to reuse the main model with this endpoint. The enabled keyboard shows buttons for Fix, Shorten, Emoji, Rhyme and Translate above the space bar.
 

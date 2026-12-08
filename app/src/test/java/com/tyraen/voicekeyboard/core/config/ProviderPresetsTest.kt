@@ -42,6 +42,12 @@ class ProviderPresetsTest {
         ))
     }
 
+    @Test fun `Mistral speech preset uses Mini Transcribe 3 at the file transcription endpoint`() {
+        val preset = ProviderPresets.speechToText.single { it.name == "Mistral" }
+        assertEquals("https://api.mistral.ai/v1/audio/transcriptions", preset.endpoint)
+        assertEquals("voxtral-mini-transcribe-3-0", preset.model)
+    }
+
     @Test fun `OpenRouter speech preset uses a namespaced transcription model`() {
         val preset = ProviderPresets.speechToText.single { it.name == "OpenRouter" }
         assertEquals("openai/whisper-large-v3-turbo", preset.model)

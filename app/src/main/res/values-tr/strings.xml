@@ -51,7 +51,7 @@
     <string name="update_no_updates">En son sürüme sahipsiniz</string>
     <string name="update_check_failed">Güncellemeler kontrol edilemedi. İnternet bağlantınızı kontrol edin.</string>
     <string name="settings_get_api_key">Ücretsiz Groq anahtarı → console.groq.com</string>
-    <string name="settings_get_api_key_alt">Ücretsiz Mistral anahtarı → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">Mistral API anahtarı → console.mistral.ai</string>
     <string name="settings_provider_hint">Seçili konuşma sağlayıcısının API anahtarını kullanın. Hazır ayarlar adresi ve modeli doldurur.</string>
     <string name="about_project">GitHub — Proje hakkında</string>
     <string name="link_copied">Bağlantı kopyalandı</string>

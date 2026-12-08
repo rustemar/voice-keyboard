@@ -1,6 +1,7 @@
 package com.tyraen.voicekeyboard.core.config
 
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 data class PostProcessingPreferences(
     val enabled: Boolean = false,
@@ -24,7 +25,8 @@ data class PostProcessingPreferences(
 
         const val OPENAI_REQUEST_PATH = "/chat/completions"
         const val DEFAULT_OPENAI_ENDPOINT = "https://api.openai.com/v1$OPENAI_REQUEST_PATH"
-        const val DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
+        const val OPENAI_LUNA_MODEL = "gpt-6-luna"
+        private const val DEFAULT_OPENAI_COMPATIBLE_MODEL = "gpt-4o-mini"
 
         const val CLAUDE_REQUEST_PATH = "/messages"
         const val DEFAULT_CLAUDE_ENDPOINT = "https://api.anthropic.com/v1$CLAUDE_REQUEST_PATH"
@@ -144,11 +146,6 @@ data class PostProcessingPreferences(
             }
         }
 
-        fun defaultModel(provider: String): String = when (provider) {
-            PROVIDER_CLAUDE -> DEFAULT_CLAUDE_MODEL
-            else -> DEFAULT_OPENAI_MODEL
-        }
-
         fun defaultTranslateModel(provider: String): String = when (provider) {
             PROVIDER_CLAUDE -> DEFAULT_CLAUDE_TRANSLATE_MODEL
             else -> DEFAULT_OPENAI_TRANSLATE_MODEL
@@ -159,7 +156,16 @@ data class PostProcessingPreferences(
     fun resolvedEndpoint(): String =
         ApiEndpoint.complete(endpoint, defaultPath(provider)).ifBlank { defaultEndpoint(provider) }
 
-    fun resolvedModel(): String = model.ifBlank { defaultModel(provider) }
+    fun usesDirectOpenAi(): Boolean =
+        provider == PROVIDER_OPENAI && resolvedEndpoint().toHttpUrlOrNull()?.host == "api.openai.com"
+
+    fun defaultModel(): String = when {
+        provider == PROVIDER_CLAUDE -> DEFAULT_CLAUDE_MODEL
+        usesDirectOpenAi() -> OPENAI_LUNA_MODEL
+        else -> DEFAULT_OPENAI_COMPATIBLE_MODEL
+    }
+
+    fun resolvedModel(): String = model.ifBlank { defaultModel() }
 
     /**
      * Model for translate / rhyme: the explicit override, else a stronger default. That default

@@ -51,7 +51,7 @@
     <string name="update_no_updates">Vous avez la dernière version</string>
     <string name="update_check_failed">Impossible de vérifier les mises à jour. Vérifiez votre connexion internet.</string>
     <string name="settings_get_api_key">Clé Groq gratuite → console.groq.com</string>
-    <string name="settings_get_api_key_alt">Clé Mistral gratuite → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">Clé API Mistral → console.mistral.ai</string>
     <string name="settings_provider_hint">Utilisez une clé API du service de reconnaissance choisi. Les préréglages renseignent l’adresse et le modèle.</string>
     <string name="about_project">GitHub — À propos du projet</string>
     <string name="link_copied">Lien copié</string>

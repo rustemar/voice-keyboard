@@ -51,7 +51,7 @@
     <string name="update_no_updates">Sinulla on uusin versio</string>
     <string name="update_check_failed">Päivityksiä ei voitu tarkistaa. Tarkista internet-yhteytesi.</string>
     <string name="settings_get_api_key">Ilmainen Groq-avain → console.groq.com</string>
-    <string name="settings_get_api_key_alt">Ilmainen Mistral-avain → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">Mistralin API-avain → console.mistral.ai</string>
     <string name="settings_provider_hint">Käytä valitun puhepalvelun API-avainta. Esiasetukset täyttävät osoitteen ja mallin.</string>
     <string name="about_project">GitHub — Tietoa projektista</string>
     <string name="link_copied">Linkki kopioitu</string>

@@ -51,7 +51,7 @@
     <string name="update_no_updates">आपके पास नवीनतम संस्करण है</string>
     <string name="update_check_failed">अपडेट की जाँच नहीं हो सकी। अपना इंटरनेट कनेक्शन जाँचें।</string>
     <string name="settings_get_api_key">मुफ़्त Groq कुंजी → console.groq.com</string>
-    <string name="settings_get_api_key_alt">मुफ़्त Mistral कुंजी → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">Mistral API कुंजी → console.mistral.ai</string>
     <string name="settings_provider_hint">चुने गए वाक् सेवा प्रदाता की API कुंजी इस्तेमाल करें। प्रीसेट पता और मॉडल भर देते हैं।</string>
     <string name="about_project">GitHub — परियोजना के बारे में</string>
     <string name="link_copied">लिंक कॉपी किया गया</string>

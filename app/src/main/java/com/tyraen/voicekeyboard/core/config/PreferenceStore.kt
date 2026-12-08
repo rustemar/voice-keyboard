@@ -26,7 +26,7 @@ private val Context.store: DataStore<Preferences> by preferencesDataStore(
         val hasOtherSavedSettings =
             context.getSharedPreferences("theme_prefs", Context.MODE_PRIVATE).contains("app_theme") ||
                 context.getSharedPreferences("advanced_options", Context.MODE_PRIVATE).all.isNotEmpty()
-        listOf(RecordingFeedbackMigration { hasOtherSavedSettings })
+        listOf(RecordingFeedbackMigration { hasOtherSavedSettings }, MistralTranscribe3Migration)
     }
 )
 
@@ -34,8 +34,8 @@ class PreferenceStore(private val context: Context) {
 
     private object Keys {
         val API_KEY = stringPreferencesKey("api_key")
-        val ENDPOINT = stringPreferencesKey("endpoint")
-        val MODEL = stringPreferencesKey("model")
+        val ENDPOINT = MistralTranscribe3Migration.ENDPOINT
+        val MODEL = MistralTranscribe3Migration.MODEL
         val LANGUAGE = stringPreferencesKey("language")
         val ACTIVE_LANGUAGE = stringPreferencesKey("active_language")
         val AUTO_RECORD = booleanPreferencesKey("auto_record")

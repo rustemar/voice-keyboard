@@ -51,7 +51,7 @@
     <string name="update_no_updates">У вас последняя версия</string>
     <string name="update_check_failed">Не удалось проверить обновления. Проверьте подключение к интернету.</string>
     <string name="settings_get_api_key">Бесплатный ключ Groq → console.groq.com</string>
-    <string name="settings_get_api_key_alt">Бесплатный ключ Mistral → console.mistral.ai</string>
+    <string name="settings_get_api_key_alt">API-ключ Mistral → console.mistral.ai</string>
     <string name="settings_provider_hint">Используйте API-ключ выбранного сервиса распознавания. Готовый профиль подставляет адрес и модель.</string>
     <string name="about_project">GitHub — О проекте</string>
     <string name="link_copied">Ссылка скопирована</string>

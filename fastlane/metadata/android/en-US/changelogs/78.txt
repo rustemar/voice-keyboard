@@ -1,0 +1,1 @@
+The Mistral speech preset now uses Voxtral Mini Transcribe 3. The old preset switches to the new model on update, and custom model choices stay saved. Post-processing with OpenAI now defaults to GPT-6 Luna when the model field is empty and the app connects directly to OpenAI.

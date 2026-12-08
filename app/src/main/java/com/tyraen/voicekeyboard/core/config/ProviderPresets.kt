@@ -9,6 +9,9 @@ import com.tyraen.voicekeyboard.core.network.ApiEndpoint
  */
 object ProviderPresets {
 
+    internal const val MISTRAL_TRANSCRIPTIONS_URL = "https://api.mistral.ai/v1/audio/transcriptions"
+    internal const val VOXTRAL_MINI_TRANSCRIBE_3 = "voxtral-mini-transcribe-3-0"
+
     data class Preset(
         val name: String,
         val endpoint: String,
@@ -30,7 +33,7 @@ object ProviderPresets {
     val speechToText: List<Preset> = listOf(
         Preset("Groq", "https://api.groq.com/openai/v1/audio/transcriptions", "whisper-large-v3-turbo"),
         Preset("OpenAI", "https://api.openai.com/v1/audio/transcriptions", "whisper-1"),
-        Preset("Mistral", "https://api.mistral.ai/v1/audio/transcriptions", "voxtral-mini-latest"),
+        Preset("Mistral", MISTRAL_TRANSCRIPTIONS_URL, VOXTRAL_MINI_TRANSCRIBE_3),
         Preset("OpenRouter", "https://openrouter.ai/api/v1/audio/transcriptions", openRouterSpeechModels.first().id),
     )
 
