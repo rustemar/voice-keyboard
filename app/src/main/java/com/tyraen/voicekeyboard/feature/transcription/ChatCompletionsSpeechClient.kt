@@ -86,7 +86,7 @@ class ChatCompletionsSpeechClient(private val http: OkHttpClient) : SpeechToText
             try {
                 require(apiKey.isNotBlank()) { "API key is empty" }
                 post(SilentWavGenerator.generate(), "wav", TranscriptionConfig(apiKey, endpoint, model, "", ""))
-                Result.success("WAV probe passed. Use Test Recording below to check OGG/Opus or M4A/AAC support.")
+                Result.success("WAV probe passed. Use Test Voice Recognition to check the selected audio format.")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

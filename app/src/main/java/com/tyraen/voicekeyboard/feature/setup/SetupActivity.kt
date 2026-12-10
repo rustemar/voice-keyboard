@@ -22,6 +22,7 @@ import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.PreferenceStore
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
+import com.tyraen.voicekeyboard.core.config.AudioUploadFormat
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
 import com.tyraen.voicekeyboard.core.config.SilenceAutoStopSettings
 import com.tyraen.voicekeyboard.core.config.ThemeManager
@@ -35,6 +36,7 @@ import com.tyraen.voicekeyboard.core.ui.LinkOpener
 import com.tyraen.voicekeyboard.feature.audio.MicrophoneCaptureSession
 import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingActivity
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
+import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import com.tyraen.voicekeyboard.feature.transcription.WhisperPromptBuilder
 import com.tyraen.voicekeyboard.feature.vocabulary.VocabularyActivity
 import kotlinx.coroutines.flow.first
@@ -45,6 +47,7 @@ class SetupActivity : AppCompatActivity() {
 
     companion object {
         private const val RECOGNITION_FORM_STATE = "recognition_form"
+        private const val AUDIO_UPLOAD_FORMAT_STATE = "audioUploadFormat"
         private const val COLOR_OK = "#4CAF50"
         private const val COLOR_ERROR = "#EF4444"
         private const val COLOR_WARN = "#FBBF24"
@@ -75,6 +78,7 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var spinnerTheme: Spinner
     private lateinit var spinnerLanguage: Spinner
     private lateinit var spinnerSttPreset: Spinner
+    private lateinit var spinnerAudioUploadFormat: Spinner
     private lateinit var openRouterSpeechOptions: View
     private lateinit var txtOpenRouterModel: TextView
     private lateinit var editApiKey: EditText
@@ -125,8 +129,6 @@ class SetupActivity : AppCompatActivity() {
     private var activeLanguage: String = ""
 
     private var capture: MicrophoneCaptureSession? = null
-    private var isTestRecording = false
-    private var activeJob: Job? = null
     private val scope = MainScope()
 
     /** Position the code itself put the preset spinner at; its echo callback is ignored. */
@@ -198,6 +200,8 @@ class SetupActivity : AppCompatActivity() {
         spinnerTheme = findViewById(R.id.spinnerTheme)
         spinnerLanguage = findViewById(R.id.spinnerLanguage)
         spinnerSttPreset = findViewById(R.id.spinnerSttPreset)
+        spinnerAudioUploadFormat = findViewById(R.id.spinnerAudioUploadFormat)
+        spinnerAudioUploadFormat.isSaveEnabled = false
         openRouterSpeechOptions = findViewById(R.id.openRouterSpeechOptions)
         txtOpenRouterModel = findViewById(R.id.txtOpenRouterModel)
         editApiKey = findViewById(R.id.editApiKey)
@@ -283,7 +287,8 @@ class SetupActivity : AppCompatActivity() {
         }
 
         btnTestRecord.setOnClickListener {
-            if (isTestRecording) stopTestAndTranscribe() else startTestRecording()
+            val session = capture
+            if (session != null) stopTestAndTranscribe(session) else startTestRecording()
         }
 
         btnTestClear.setOnClickListener {
@@ -573,6 +578,7 @@ class SetupActivity : AppCompatActivity() {
     private fun loadCurrentPreferences() {
         preferencesLoad?.cancel()
         preferencesLoaded = false
+        spinnerAudioUploadFormat.isEnabled = false
         setKeyboardOptionsEnabled(false)
         preferencesLoad = scope.launch {
             pendingSettingsWrite?.join()
@@ -584,6 +590,7 @@ class SetupActivity : AppCompatActivity() {
             editLanguage.setText(p.languages)
             activeLanguage = p.effectiveLanguage
             editPrompt.setText(p.prompt)
+            spinnerAudioUploadFormat.setSelection(p.audioUploadFormat.ordinal)
             restoreRecognitionForm()
             bindingKeyboardOptions = true
             switchSavedActionsLeft.isChecked = savedActionsLeft
@@ -601,6 +608,7 @@ class SetupActivity : AppCompatActivity() {
             bindingKeyboardOptions = false
             setUpdateSwitch(preferenceStore.isUpdateCheckEnabled())
             preferencesLoaded = true
+            spinnerAudioUploadFormat.isEnabled = true
             setKeyboardOptionsEnabled(true)
             if (ProviderPresets.indexOf(ProviderPresets.speechToText, editEndpoint.text.toString()) < 0) {
                 sections.setExpanded(R.id.btnRecognitionDetails, true)
@@ -617,6 +625,7 @@ class SetupActivity : AppCompatActivity() {
     private fun captureRecognitionForm() = Bundle().apply {
         recognitionFormFields().forEach { (key, field) -> putString(key, field.text.toString()) }
         putString("activeLanguage", activeLanguage)
+        putString(AUDIO_UPLOAD_FORMAT_STATE, selectedAudioUploadFormat().storageValue)
     }
 
     private fun restoreRecognitionForm() {
@@ -626,6 +635,9 @@ class SetupActivity : AppCompatActivity() {
             form.getString(key)?.let { field.setText(it) }
         }
         activeLanguage = form.getString("activeLanguage", activeLanguage)
+        form.getString(AUDIO_UPLOAD_FORMAT_STATE)?.let {
+            spinnerAudioUploadFormat.setSelection(AudioUploadFormat.fromStorage(it).ordinal)
+        }
     }
 
     private fun saveAndValidate() {
@@ -638,7 +650,7 @@ class SetupActivity : AppCompatActivity() {
 
         val store = preferenceStore
         val save = enqueueSettingsWrite { store.save(prefs) }
-        activeJob = scope.launch {
+        scope.launch {
             if (save.await().isFailure) {
                 showApiStatus(getString(R.string.settings_save_failed), Color.parseColor(COLOR_ERROR))
                 btnApply.isEnabled = true
@@ -664,6 +676,7 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun startTestRecording() {
+        if (!preferencesLoaded) return
         if (!MicPermission.isGranted(this)) {
             showTestStatus(getString(R.string.error_mic_permission), Color.parseColor(COLOR_ERROR))
             scope.launch { MicPermission.requestOrOpenSettings(this@SetupActivity, preferenceStore) }
@@ -679,64 +692,80 @@ class SetupActivity : AppCompatActivity() {
         }
 
         val session = MicrophoneCaptureSession(this)
-        if (!session.begin { }) {
+        val started = session.beginForUpload(
+            format = selectedAudioUploadFormat(),
+            onAmplitude = {},
+            onUnexpectedStop = {
+                if (capture === session) stopTestAndTranscribe(session)
+            }
+        )
+        if (!started) {
+            session.release()
             showTestStatus(getString(R.string.error_mic_unavailable), Color.parseColor(COLOR_ERROR))
             return
         }
         capture = session
 
-        isTestRecording = true
         btnTestRecord.text = getString(R.string.test_stop)
         btnTestRecord.backgroundTintList = ContextCompat.getColorStateList(this, R.color.mic_transcribing)
         showTestStatus(getString(R.string.test_status_recording), Color.parseColor(COLOR_WARN))
     }
 
-    private fun stopTestAndTranscribe() {
-        val file = capture?.finalize()
-        isTestRecording = false
+    private fun stopTestAndTranscribe(session: MicrophoneCaptureSession) {
+        capture = null
+        val finalization = session.finalizeAsync()
+        session.release()
         btnTestRecord.text = getString(R.string.test_record)
         btnTestRecord.backgroundTintList = ContextCompat.getColorStateList(this, R.color.mic_recording)
-
-        if (file == null || !file.exists()) {
-            showTestStatus(getString(R.string.test_status_failed), Color.parseColor(COLOR_ERROR))
-            return
-        }
 
         btnTestRecord.isEnabled = false
         showTestStatus(getString(R.string.status_transcribing), Color.GRAY)
 
         val prefs = buildPreferences()
 
-        activeJob = scope.launch {
-            val vocabulary = preferenceStore.loadVocabulary()
-            val config = com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig(
-                apiKey = prefs.apiKey,
-                endpoint = prefs.endpoint,
-                model = prefs.model,
-                language = prefs.effectiveLanguage,
-                prompt = WhisperPromptBuilder.build(
-                    TranscriptionLocale.promptFor(prefs.effectiveLanguage, prefs.prompt), vocabulary
-                )
-            )
-
-            val result = speechClient.transcribe(file, config)
-            file.delete()
-
-            result.onSuccess { text ->
-                if (text.isNotBlank()) {
-                    txtTestResult.text = text
-                    showTestStatus(getString(R.string.test_status_success), Color.parseColor(COLOR_OK))
-                } else {
-                    txtTestResult.text = ""
-                    showTestStatus(getString(R.string.test_status_no_speech), Color.parseColor(COLOR_WARN))
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                val file = finalization.result.await()
+                if (file == null || !file.exists()) {
+                    showTestStatus(getString(R.string.test_status_failed), Color.parseColor(COLOR_ERROR))
+                    return@launch
                 }
-            }.onFailure { error ->
-                showTestStatus(getString(R.string.status_error, error.message), Color.parseColor(COLOR_ERROR))
-            }
 
-            btnTestRecord.isEnabled = true
+                val vocabulary = preferenceStore.loadVocabulary()
+                val config = TranscriptionConfig(
+                    apiKey = prefs.apiKey,
+                    endpoint = prefs.endpoint,
+                    model = prefs.model,
+                    language = prefs.effectiveLanguage,
+                    prompt = WhisperPromptBuilder.build(
+                        TranscriptionLocale.promptFor(prefs.effectiveLanguage, prefs.prompt), vocabulary
+                    )
+                )
+
+                speechClient.transcribe(file, config).onSuccess { text ->
+                    txtTestResult.text = text
+                    if (text.isNotBlank()) {
+                        showTestStatus(getString(R.string.test_status_success), Color.parseColor(COLOR_OK))
+                    } else {
+                        showTestStatus(getString(R.string.test_status_no_speech), Color.parseColor(COLOR_WARN))
+                    }
+                }.onFailure { error ->
+                    showTestStatus(getString(R.string.status_error, error.message), Color.parseColor(COLOR_ERROR))
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                showTestStatus(getString(R.string.status_error, error.message), Color.parseColor(COLOR_ERROR))
+            } finally {
+                finalization.cancel()
+                btnTestRecord.isEnabled = true
+            }
         }
     }
+
+    private fun selectedAudioUploadFormat(): AudioUploadFormat =
+        AudioUploadFormat.entries.getOrNull(spinnerAudioUploadFormat.selectedItemPosition)
+            ?: AudioUploadFormat.AUTO
 
     private fun buildPreferences() = UserPreferences(
         apiKey = editApiKey.text.toString().trim(),
@@ -759,7 +788,8 @@ class SetupActivity : AppCompatActivity() {
         silenceAutoStopPauseMs = SilenceAutoStopSettings.pauseMsForProgress(seekSilenceAutoStopPause.progress),
         autoSendAfterSilenceEnabled = switchAutoSendAfterSilence.isChecked,
         recordingSoundsEnabled = switchRecordingSounds.isChecked,
-        microphoneHapticsEnabled = switchMicrophoneHaptics.isChecked
+        microphoneHapticsEnabled = switchMicrophoneHaptics.isChecked,
+        audioUploadFormat = selectedAudioUploadFormat()
     )
 
     private fun formatSilencePause(pauseMs: Int): String {

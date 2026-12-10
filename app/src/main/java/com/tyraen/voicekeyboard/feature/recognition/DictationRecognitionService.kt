@@ -14,6 +14,7 @@ import android.speech.SpeechRecognizer
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
+import com.tyraen.voicekeyboard.feature.audio.CaptureFinalization
 import com.tyraen.voicekeyboard.feature.audio.MicrophoneCaptureSession
 import com.tyraen.voicekeyboard.feature.audio.MicrophoneGate
 import com.tyraen.voicekeyboard.feature.audio.RecordingFeedbackSession
@@ -123,15 +124,16 @@ class DictationRecognitionService : RecognitionService() {
                     capture = object : RecognitionSession.Capture {
                         override fun start(onAmplitude: (Int) -> Unit): Boolean {
                             if (!MicPermission.isGranted(this@DictationRecognitionService)) throw SecurityException()
-                            val began = capture.begin(onAmplitude)
+                            val began = capture.beginForUpload(prefs.audioUploadFormat, onAmplitude) {
+                                request.session?.stop()
+                            }
                             if (began) request.recordingFeedback.started(prefs.recordingSoundsEnabled)
                             return began
                         }
-                        override fun finish(): RecognitionSession.CapturedAudio? {
-                            val file = capture.finalize()
+                        override fun finish(): CaptureFinalization {
+                            val pending = capture.finalizeAsync()
                             request.recordingFeedback.stopped()
-                            if (file == null) return null
-                            return RecognitionSession.CapturedAudio(file, capture.lastDurationMs)
+                            return pending
                         }
                         override fun abort() {
                             capture.abort()

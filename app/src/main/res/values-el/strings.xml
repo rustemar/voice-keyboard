@@ -7,6 +7,10 @@
     <string name="settings_title">Ρυθμίσεις Voice Keyboard</string>
     <string name="settings_api_key">Κλειδί API μετατροπής ομιλίας σε κείμενο</string>
     <string name="settings_model">Μοντέλο</string>
+    <string name="audio_upload_format_label">Μορφή ήχου για αποστολή</string>
+    <string name="audio_upload_format_auto">Αυτόματα</string>
+    <string name="audio_upload_format_wav">WAV (16 kHz, μονοφωνικό)</string>
+    <string name="audio_upload_format_hint">Η αυτόματη επιλογή συνήθως στέλνει μικρότερο αρχείο. Επιλέξτε WAV αν το απαιτεί η υπηρεσία αναγνώρισης ομιλίας.</string>
     <string name="settings_language">Γλώσσες υπαγόρευσης</string>
     <string name="settings_language_hint">Κωδικοί χωρισμένοι με κόμμα, για παράδειγμα: el, en. Αν προσθέσετε περισσότερους από έναν, εμφανίζεται πλήκτρο γλώσσας στο πληκτρολόγιο. Αφήστε το κενό για αυτόματη ανίχνευση.</string>
     <string name="settings_endpoint">Διεύθυνση API</string>

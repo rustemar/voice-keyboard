@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.feature.recognition
 
+import com.tyraen.voicekeyboard.feature.audio.CaptureFinalization
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import kotlinx.coroutines.CancellationException
@@ -32,6 +33,7 @@ class RecognitionSessionTest {
         val requests = ArrayList<TranscriptionConfig>()
         var captureDurationMs = 800L
         var finishUsable = true
+        var finalizing: CompletableDeferred<File?>? = null
         var canStart = true
         var startFailure: Exception? = null
         var readyAction: () -> Unit = {}
@@ -48,11 +50,12 @@ class RecognitionSessionTest {
                 microphoneHeld = canStart
                 return canStart
             }
-            override fun finish(): RecognitionSession.CapturedAudio? {
+            override fun finish(): CaptureFinalization {
                 microphoneHeld = false
-                return if (finishUsable) RecognitionSession.CapturedAudio(file, captureDurationMs) else {
+                val result = finalizing ?: CompletableDeferred(file.takeIf { finishUsable })
+                return CaptureFinalization(captureDurationMs, result) {
                     file.delete()
-                    null
+                    result.complete(null)
                 }
             }
             override fun abort() {
@@ -179,6 +182,26 @@ class RecognitionSessionTest {
         assertEquals(0, f.calls)
         assertEquals(listOf("ready", "end"), f.events)
         assertFalse(f.file.exists())
+    }
+
+    @Test fun `WAV upload waits for finalization and cancellation removes detached audio`() = runTest {
+        for (cancel in listOf(false, true)) {
+            val f = Fixture(this)
+            val pending = CompletableDeferred<File?>()
+            f.finalizing = pending
+            f.start()
+            f.session.stop()
+            runCurrent()
+            assertFalse(f.microphoneHeld)
+            assertEquals(listOf("ready", "end"), f.events)
+            assertEquals(0, f.calls)
+            if (cancel) f.session.cancel()
+            pending.complete(f.file)
+            runCurrent()
+            assertEquals(if (cancel) 0 else 1, f.calls)
+            assertEquals(if (cancel) "end" else "result:recognized words", f.events.last())
+            assertFalse(f.file.exists())
+        }
     }
 
     @Test fun `cancel upload suppresses noncooperative late success and leaves no retry`() = runTest {

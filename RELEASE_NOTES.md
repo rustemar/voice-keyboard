@@ -1,4 +1,4 @@
-v1.18.2 — Updated Mistral and OpenAI models
+v1.18.3 — WAV audio uploads
 
-- The Mistral speech preset now uses Voxtral Mini Transcribe 3. If you were using the old Mistral preset, the app switches to the new model when you update. Custom model choices stay saved.
-- Post-processing with OpenAI now defaults to GPT-6 Luna when the model field is empty and the app connects directly to OpenAI.
+- Choose WAV under Connection and recognition details → Audio upload format if your speech model or server requires it. This applies to new recordings, including the test recording in settings.
+- Automatic remains the default. Saved recordings are resent in their original format.

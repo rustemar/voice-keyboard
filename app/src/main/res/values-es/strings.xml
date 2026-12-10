@@ -7,6 +7,10 @@
     <string name="settings_title">Ajustes de Voice Keyboard</string>
     <string name="settings_api_key">Clave API de voz a texto</string>
     <string name="settings_model">Modelo</string>
+    <string name="audio_upload_format_label">Formato de audio para el envío</string>
+    <string name="audio_upload_format_auto">Automático</string>
+    <string name="audio_upload_format_wav">WAV (16 kHz, mono)</string>
+    <string name="audio_upload_format_hint">El modo automático suele enviar un archivo más pequeño. Elige WAV si tu servicio de reconocimiento de voz lo requiere.</string>
     <string name="settings_language">Idiomas de dictado</string>
     <string name="settings_language_hint">Códigos separados por comas, por ejemplo: es, en. Si añades más de uno, aparece una tecla de idioma en el teclado. Déjalo vacío para detectarlo automáticamente.</string>
     <string name="settings_endpoint">Endpoint de API</string>

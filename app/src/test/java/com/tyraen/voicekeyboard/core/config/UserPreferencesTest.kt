@@ -43,4 +43,16 @@ class UserPreferencesTest {
         val p = prefs("en", "en").copy(silenceAutoStopEnabled = true)
         assertFalse(p.autoSendAfterSilenceEnabled)
     }
+
+    @Test fun `new missing and unknown upload settings use automatic format`() {
+        assertEquals(AudioUploadFormat.AUTO, prefs("en", "en").audioUploadFormat)
+        assertEquals(AudioUploadFormat.AUTO, AudioUploadFormat.fromStorage(null))
+        assertEquals(AudioUploadFormat.AUTO, AudioUploadFormat.fromStorage("unsupported"))
+    }
+
+    @Test fun `saved upload format identifiers are stable`() {
+        assertEquals("auto", AudioUploadFormat.AUTO.storageValue)
+        assertEquals("wav", AudioUploadFormat.WAV.storageValue)
+        AudioUploadFormat.entries.forEach { assertEquals(it, AudioUploadFormat.fromStorage(it.storageValue)) }
+    }
 }

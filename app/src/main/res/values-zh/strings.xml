@@ -7,6 +7,10 @@
     <string name="settings_title">Voice Keyboard 设置</string>
     <string name="settings_api_key">语音转文字 API 密钥</string>
     <string name="settings_model">模型</string>
+    <string name="audio_upload_format_label">发送的音频格式</string>
+    <string name="audio_upload_format_auto">自动</string>
+    <string name="audio_upload_format_wav">WAV（16 kHz，单声道）</string>
+    <string name="audio_upload_format_hint">自动模式通常会发送较小的文件。如果语音识别服务要求使用 WAV，请选择 WAV。</string>
     <string name="settings_language">语音输入语言</string>
     <string name="settings_language_hint">以逗号分隔的代码，例如：zh, en。指定多个时，键盘上会出现语言切换键。留空则自动检测。</string>
     <string name="settings_endpoint">API 地址</string>

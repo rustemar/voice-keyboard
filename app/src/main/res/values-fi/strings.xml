@@ -7,6 +7,10 @@
     <string name="settings_title">Voice Keyboard -asetukset</string>
     <string name="settings_api_key">Puheentunnistuksen API-avain</string>
     <string name="settings_model">Malli</string>
+    <string name="audio_upload_format_label">Lähetettävän äänen muoto</string>
+    <string name="audio_upload_format_auto">Automaattinen</string>
+    <string name="audio_upload_format_wav">WAV (16 kHz, mono)</string>
+    <string name="audio_upload_format_hint">Automaattitilassa lähetettävä tiedosto on yleensä pienempi. Valitse WAV, jos puheentunnistuspalvelusi vaatii sitä.</string>
     <string name="settings_language">Sanelukielet</string>
     <string name="settings_language_hint">Pilkulla erotetut koodit, esimerkiksi: fi, en. Jos lisäät useamman, näppäimistölle ilmestyy kielinäppäin. Jätä tyhjäksi automaattista tunnistusta varten.</string>
     <string name="settings_endpoint">API-osoite</string>

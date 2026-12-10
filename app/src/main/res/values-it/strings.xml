@@ -7,6 +7,10 @@
     <string name="settings_title">Impostazioni Voice Keyboard</string>
     <string name="settings_api_key">Chiave API per il riconoscimento vocale</string>
     <string name="settings_model">Modello</string>
+    <string name="audio_upload_format_label">Formato audio da inviare</string>
+    <string name="audio_upload_format_auto">Automatico</string>
+    <string name="audio_upload_format_wav">WAV (16 kHz, mono)</string>
+    <string name="audio_upload_format_hint">La modalità automatica di solito invia un file più piccolo. Scegli WAV se il servizio di riconoscimento vocale lo richiede.</string>
     <string name="settings_language">Lingue di dettatura</string>
     <string name="settings_language_hint">Codici separati da virgole, ad esempio: it, en. Indicandone più di una, sulla tastiera compare un tasto della lingua. Lascia vuoto per il rilevamento automatico.</string>
     <string name="settings_endpoint">Endpoint API</string>

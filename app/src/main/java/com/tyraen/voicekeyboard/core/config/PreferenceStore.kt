@@ -36,6 +36,7 @@ class PreferenceStore(private val context: Context) {
         val API_KEY = stringPreferencesKey("api_key")
         val ENDPOINT = MistralTranscribe3Migration.ENDPOINT
         val MODEL = MistralTranscribe3Migration.MODEL
+        val AUDIO_UPLOAD_FORMAT = stringPreferencesKey("audio_upload_format")
         val LANGUAGE = stringPreferencesKey("language")
         val ACTIVE_LANGUAGE = stringPreferencesKey("active_language")
         val AUTO_RECORD = booleanPreferencesKey("auto_record")
@@ -102,6 +103,7 @@ class PreferenceStore(private val context: Context) {
             apiKey = prefs[Keys.API_KEY] ?: "",
             endpoint = prefs[Keys.ENDPOINT] ?: context.getString(R.string.default_endpoint),
             model = prefs[Keys.MODEL] ?: context.getString(R.string.default_model),
+            audioUploadFormat = AudioUploadFormat.fromStorage(prefs[Keys.AUDIO_UPLOAD_FORMAT]),
             languages = prefs[Keys.LANGUAGE] ?: defaultLang,
             activeLanguage = prefs[Keys.ACTIVE_LANGUAGE] ?: "",
             autoRecord = prefs[Keys.AUTO_RECORD] ?: false,
@@ -125,6 +127,7 @@ class PreferenceStore(private val context: Context) {
             data[Keys.API_KEY] = prefs.apiKey
             data[Keys.ENDPOINT] = prefs.endpoint
             data[Keys.MODEL] = prefs.model
+            data[Keys.AUDIO_UPLOAD_FORMAT] = prefs.audioUploadFormat.storageValue
             data[Keys.LANGUAGE] = prefs.languages
             data[Keys.ACTIVE_LANGUAGE] = prefs.effectiveLanguage
             data[Keys.AUTO_RECORD] = prefs.autoRecord

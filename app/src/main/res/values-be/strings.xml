@@ -7,6 +7,10 @@
     <string name="settings_title">Налады Voice Keyboard</string>
     <string name="settings_api_key">API-ключ распазнавання маўлення</string>
     <string name="settings_model">Мадэль</string>
+    <string name="audio_upload_format_label">Фармат аўдыя для адпраўкі</string>
+    <string name="audio_upload_format_auto">Аўтаматычна</string>
+    <string name="audio_upload_format_wav">WAV (16 кГц, мона)</string>
+    <string name="audio_upload_format_hint">У аўтаматычным рэжыме звычайна адпраўляецца меншы файл. Выберыце WAV, калі гэтага патрабуе ваш сэрвіс распазнавання маўлення.</string>
     <string name="settings_language">Мовы дыктоўкі</string>
     <string name="settings_language_hint">Коды праз коску, напрыклад: be, en. Калі ўказаць некалькі, на клавіятуры з\'явіцца кнопка пераключэння мовы. Пакіньце пустым для аўтаматычнага вызначэння.</string>
     <string name="settings_endpoint">Адрас API</string>

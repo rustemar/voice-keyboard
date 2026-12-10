@@ -490,7 +490,7 @@ class InputOrchestrator(
                 currentCoroutineContext().ensureActive()
                 val readySnapshot = snapshot ?: loadEnqueueSnapshotUntilAvailable()
                 currentCoroutineContext().ensureActive()
-                prepared = UploadAudioEncoder.prepare(file)
+                prepared = UploadAudioEncoder.prepare(file, readySnapshot.prefs.audioUploadFormat)
                 currentCoroutineContext().ensureActive()
                 val upload = prepared.file
                 DiagnosticLog.record(TAG, "finishCapture, file=${upload.name}, size=${upload.length()}, dur=${pending.durationMs}ms")

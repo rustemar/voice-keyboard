@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -21,13 +22,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-/** Keyboard capture: one microphone feeds a private WAV and a separately bounded detector. */
+/** One microphone feeds a private WAV and, for keyboard dictation, a separately bounded detector. */
 internal class PcmCaptureSession private constructor(
     private val recorder: AudioRecord,
     private val spool: PcmCaptureFile,
     private val lease: MicrophoneGate.Lease,
     private val onAmplitude: (Int) -> Unit,
-    onPcm: (ShortArray, Int, Long) -> Unit,
+    onPcm: ((ShortArray, Int, Long) -> Unit)?,
     onClosed: () -> Unit,
     private val onUnexpectedStop: () -> Unit,
     private val startedAtMs: Long
@@ -40,7 +41,7 @@ internal class PcmCaptureSession private constructor(
     private val amplitudeEnabled = AtomicBoolean(true)
     private val completion = CompletableDeferred<File?>()
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val analysis = PcmCaptureAnalysis(onPcm, onClosed)
+    private val analysis = onPcm?.let { PcmCaptureAnalysis(it, onClosed) }
     private val worker = Thread({ capture() }, "PcmCaptureWriter").apply { isDaemon = true }
 
     init {
@@ -64,7 +65,7 @@ internal class PcmCaptureSession private constructor(
 
     private fun requestStop() {
         stopRequested.set(true)
-        analysis.close()
+        analysis?.close()
         // AudioRecord.read is nonblocking and the lock never covers file IO or detector calls.
         // The next capture can acquire the microphone as soon as this method returns.
         stopMicrophone()
@@ -124,7 +125,7 @@ internal class PcmCaptureSession private constructor(
                 if (cancelled.get() || !spool.append(samples, read)) break
                 sampleCount += read
                 val sampleAtMs = startedAtMs + sampleCount * 1_000 / SAMPLE_RATE
-                analysis.offer(samples, read, sampleAtMs)
+                analysis?.offer(samples, read, sampleAtMs)
                 val now = SystemClock.elapsedRealtime()
                 if (now - lastAmplitudeAt >= 150) {
                     lastAmplitudeAt = now
@@ -153,7 +154,7 @@ internal class PcmCaptureSession private constructor(
             stopRequested.set(true)
             stopMicrophone()
             releaseRecorder()
-            analysis.close()
+            analysis?.close()
             var file: File? = null
             try {
                 if (cancelled.get()) spool.cancel()
@@ -202,7 +203,7 @@ internal class PcmCaptureSession private constructor(
             file: File,
             lease: MicrophoneGate.Lease,
             onAmplitude: (Int) -> Unit,
-            onPcm: (ShortArray, Int, Long) -> Unit,
+            onPcm: ((ShortArray, Int, Long) -> Unit)?,
             onClosed: () -> Unit,
             onUnexpectedStop: () -> Unit
         ): PcmCaptureSession {
@@ -220,6 +221,10 @@ internal class PcmCaptureSession private constructor(
                 val output = PcmCaptureFile(file, SAMPLE_RATE)
                 spool = output
                 val source = AudioRecord.Builder()
+                    .apply {
+                        // SpeechRecognizer supplies the caller's attribution chain through this context.
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setContext(context)
+                    }
                     .setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
                     .setAudioFormat(AudioFormat.Builder().setSampleRate(SAMPLE_RATE)
                         .setChannelMask(AudioFormat.CHANNEL_IN_MONO)

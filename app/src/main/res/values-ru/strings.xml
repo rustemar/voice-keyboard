@@ -7,6 +7,10 @@
     <string name="settings_title">Настройки Voice Keyboard</string>
     <string name="settings_api_key">API-ключ для распознавания речи</string>
     <string name="settings_model">Модель</string>
+    <string name="audio_upload_format_label">Формат отправляемого аудио</string>
+    <string name="audio_upload_format_auto">Автоматически</string>
+    <string name="audio_upload_format_wav">WAV (16 кГц, моно)</string>
+    <string name="audio_upload_format_hint">В автоматическом режиме обычно отправляется файл меньшего размера. Выберите WAV, если этого требует ваш сервис распознавания речи.</string>
     <string name="settings_language">Языки диктовки</string>
     <string name="settings_language_hint">Коды через запятую, например: ru, en. Если указать несколько, на клавиатуре появится кнопка переключения языка. Оставьте пустым для автоопределения.</string>
     <string name="settings_endpoint">Адрес API</string>

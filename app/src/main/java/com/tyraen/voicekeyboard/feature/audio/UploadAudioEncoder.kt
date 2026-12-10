@@ -9,6 +9,7 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.os.Build
 import android.os.SystemClock
+import com.tyraen.voicekeyboard.core.config.AudioUploadFormat
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import java.io.File
 import java.io.InputStream
@@ -34,7 +35,8 @@ object UploadAudioEncoder {
     // beyond the dictated samples, including recordings whose length is not a codec-frame size.
     private const val OPUS_PADDING_SAMPLES = 640L
 
-    suspend fun prepare(sourceFile: File): PreparedUploadAudio {
+    suspend fun prepare(sourceFile: File, format: AudioUploadFormat): PreparedUploadAudio {
+        if (format == AudioUploadFormat.WAV) return PreparedUploadAudio(sourceFile, sourceFile)
         var derivative: File? = null
         try {
             return withContext(Dispatchers.IO) {

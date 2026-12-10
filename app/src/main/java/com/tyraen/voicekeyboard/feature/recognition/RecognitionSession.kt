@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.feature.recognition
 
+import com.tyraen.voicekeyboard.feature.audio.CaptureFinalization
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import kotlinx.coroutines.CancellationException
@@ -12,7 +13,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import java.io.File
 import java.io.IOException
 import java.net.SocketTimeoutException
 import kotlin.math.log10
@@ -31,13 +31,11 @@ internal class RecognitionSession(
 ) {
     interface Capture {
         fun start(onAmplitude: (Int) -> Unit): Boolean
-        /** Stops the microphone and transfers ownership of a usable file to this session. */
-        fun finish(): CapturedAudio?
+        /** Stops the microphone and detaches the recording. Its WAV header may still be closing. */
+        fun finish(): CaptureFinalization
         /** Releases the microphone and deletes only audio still owned by the capture. */
         fun abort()
     }
-
-    data class CapturedAudio(val file: File, val durationMs: Long)
 
     interface Callbacks {
         fun onReady()
@@ -75,7 +73,7 @@ internal class RecognitionSession(
     private var endpointer: AmplitudeEndpointer? = null
     private var monitorJob: Job? = null
     private var requestJob: Job? = null
-    private var ownedAudio: File? = null
+    private var pendingAudio: CaptureFinalization? = null
 
     val isActive: Boolean get() = state == State.RECORDING || state == State.PROCESSING
     val isRecording: Boolean get() = state == State.RECORDING
@@ -150,9 +148,9 @@ internal class RecognitionSession(
             fail(Error.AUDIO)
             return
         }
-        ownedAudio = audio?.file
+        pendingAudio = audio
         if (!emit { onEndOfSpeech() } || state != State.PROCESSING) return
-        if (audio == null || audio.durationMs < 300 || !audio.file.isFile || audio.file.length() == 0L) {
+        if (audio.durationMs < 300) {
             fail(Error.NO_MATCH)
             return
         }
@@ -161,7 +159,13 @@ internal class RecognitionSession(
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 val result = withTimeout(limits.maximumRequestMs) {
-                    speechClient.transcribe(audio.file, requestConfig)
+                    val file = audio.result.await()
+                    if (file == null || !file.isFile || file.length() == 0L) return@withTimeout null
+                    speechClient.transcribe(file, requestConfig)
+                }
+                if (result == null) {
+                    fail(Error.NO_MATCH)
+                    return@launch
                 }
                 currentCoroutineContext().ensureActive()
                 if (state != State.PROCESSING) return@launch
@@ -186,17 +190,11 @@ internal class RecognitionSession(
                 else throw e
             } catch (e: Exception) {
                 if (state == State.PROCESSING) fail(classifyError(e))
-            } finally {
-                audio.file.delete()
-                if (ownedAudio === audio.file) ownedAudio = null
             }
         }
         requestJob = job
-        // Also handles cancellation before the dispatched coroutine body/finally starts.
-        job.invokeOnCompletion {
-            audio.file.delete()
-            if (ownedAudio === audio.file) ownedAudio = null
-        }
+        // Includes cancellation before the coroutine starts or before a WAV is finalized.
+        job.invokeOnCompletion { discardAudio() }
         job.start()
     }
 
@@ -207,8 +205,7 @@ internal class RecognitionSession(
         monitorJob?.cancel()
         requestJob?.cancel()
         runCatching { capture.abort() }
-        ownedAudio?.delete()
-        ownedAudio = null
+        discardAudio()
     }
 
     private fun fail(error: Error) {
@@ -217,9 +214,14 @@ internal class RecognitionSession(
         monitorJob?.cancel()
         requestJob?.cancel()
         runCatching { capture.abort() }
-        ownedAudio?.delete()
-        ownedAudio = null
+        discardAudio()
         emit { onError(error) }
+    }
+
+    private fun discardAudio() {
+        val audio = pendingAudio
+        pendingAudio = null
+        audio?.cancel()
     }
 
     private fun emit(block: Callbacks.() -> Unit): Boolean = try {

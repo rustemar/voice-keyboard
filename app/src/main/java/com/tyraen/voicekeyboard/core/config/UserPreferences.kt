@@ -27,7 +27,8 @@ data class UserPreferences(
     /** First-install defaults are resolved and persisted by the DataStore migration, not here. */
     val recordingSoundsEnabled: Boolean = false,
     val microphoneHapticsEnabled: Boolean = false,
-    val keepScreenOnWhileRecording: Boolean = true
+    val keepScreenOnWhileRecording: Boolean = true,
+    val audioUploadFormat: AudioUploadFormat = AudioUploadFormat.AUTO
 ) {
     val languageCodes: List<String> get() = TranscriptionLocale.parseCodes(languages)
 

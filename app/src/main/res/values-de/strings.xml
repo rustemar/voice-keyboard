@@ -7,6 +7,10 @@
     <string name="settings_title">Voice Keyboard Einstellungen</string>
     <string name="settings_api_key">API-Schlüssel für Spracherkennung</string>
     <string name="settings_model">Modell</string>
+    <string name="audio_upload_format_label">Audioformat für den Upload</string>
+    <string name="audio_upload_format_auto">Automatisch</string>
+    <string name="audio_upload_format_wav">WAV (16 kHz, Mono)</string>
+    <string name="audio_upload_format_hint">Im Automatikmodus wird meist eine kleinere Datei gesendet. Wählen Sie WAV, wenn Ihr Spracherkennungsdienst dieses Format benötigt.</string>
     <string name="settings_language">Diktatsprachen</string>
     <string name="settings_language_hint">Codes durch Komma getrennt, zum Beispiel: de, en. Bei mehreren Sprachen erscheint eine Sprachtaste auf der Tastatur. Leer lassen für automatische Erkennung.</string>
     <string name="settings_endpoint">API-Endpunkt</string>

@@ -3,6 +3,7 @@ package com.tyraen.voicekeyboard.feature.audio
 import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
+import com.tyraen.voicekeyboard.core.config.AudioUploadFormat
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import kotlinx.coroutines.*
 import java.io.File
@@ -51,10 +52,20 @@ class MicrophoneCaptureSession(private val context: Context) {
     val isActive: Boolean
         get() = recorder != null || pcmCapture != null
 
-    /** Capture PCM privately while an independent worker detects speech locally. */
+    /** Setup and external recognition capture directly in the requested upload format. */
+    fun beginForUpload(
+        format: AudioUploadFormat,
+        onAmplitude: (Int) -> Unit,
+        onUnexpectedStop: () -> Unit = {}
+    ): Boolean = when (format) {
+        AudioUploadFormat.AUTO -> begin(onAmplitude)
+        AudioUploadFormat.WAV -> beginPcm(onAmplitude, onPcm = null, onUnexpectedStop = onUnexpectedStop)
+    }
+
+    /** Capture PCM privately, optionally feeding a separate speech detector. */
     fun beginPcm(
         onAmplitude: (Int) -> Unit,
-        onPcm: (ShortArray, Int, Long) -> Unit,
+        onPcm: ((ShortArray, Int, Long) -> Unit)?,
         onClosed: () -> Unit = {},
         onUnexpectedStop: () -> Unit = {}
     ): Boolean {

@@ -7,6 +7,10 @@
     <string name="settings_title">Voice Keyboard Ayarları</string>
     <string name="settings_api_key">Konuşmayı metne çevirme API anahtarı</string>
     <string name="settings_model">Model</string>
+    <string name="audio_upload_format_label">Gönderilecek ses biçimi</string>
+    <string name="audio_upload_format_auto">Otomatik</string>
+    <string name="audio_upload_format_wav">WAV (16 kHz, mono)</string>
+    <string name="audio_upload_format_hint">Otomatik mod genellikle daha küçük bir dosya gönderir. Konuşma tanıma hizmetiniz WAV gerektiriyorsa bu biçimi seçin.</string>
     <string name="settings_language">Dikte dilleri</string>
     <string name="settings_language_hint">Virgülle ayrılmış kodlar, örneğin: tr, en. Birden fazla eklerseniz klavyede bir dil tuşu görünür. Otomatik algılama için boş bırakın.</string>
     <string name="settings_endpoint">API Adresi</string>

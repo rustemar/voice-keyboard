@@ -7,6 +7,10 @@
     <string name="settings_title">Voice Keyboard 設定</string>
     <string name="settings_api_key">音声認識APIキー</string>
     <string name="settings_model">モデル</string>
+    <string name="audio_upload_format_label">送信する音声の形式</string>
+    <string name="audio_upload_format_auto">自動</string>
+    <string name="audio_upload_format_wav">WAV（16 kHz、モノラル）</string>
+    <string name="audio_upload_format_hint">自動では通常、ファイルサイズが小さくなります。音声認識サービスで WAV が必要な場合は、WAV を選んでください。</string>
     <string name="settings_language">音声入力の言語</string>
     <string name="settings_language_hint">コンマ区切りのコード（例: ja, en）。複数指定すると、キーボードに言語切り替えキーが表示されます。空欄にすると自動判定します。</string>
     <string name="settings_endpoint">APIエンドポイント</string>

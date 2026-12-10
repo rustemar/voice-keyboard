@@ -7,6 +7,10 @@
     <string name="settings_title">Ustawienia Voice Keyboard</string>
     <string name="settings_api_key">Klucz API zamiany mowy na tekst</string>
     <string name="settings_model">Model</string>
+    <string name="audio_upload_format_label">Format wysyłanego dźwięku</string>
+    <string name="audio_upload_format_auto">Automatyczny</string>
+    <string name="audio_upload_format_wav">WAV (16 kHz, mono)</string>
+    <string name="audio_upload_format_hint">W trybie automatycznym wysyłany plik jest zwykle mniejszy. Wybierz WAV, jeśli wymaga tego usługa rozpoznawania mowy.</string>
     <string name="settings_language">Języki dyktowania</string>
     <string name="settings_language_hint">Kody oddzielone przecinkami, na przykład: pl, en. Po podaniu kilku na klawiaturze pojawi się klawisz języka. Zostaw puste, aby wykrywać automatycznie.</string>
     <string name="settings_endpoint">Punkt końcowy API</string>

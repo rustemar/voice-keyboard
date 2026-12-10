@@ -8,6 +8,14 @@
     <string name="settings_title">Voice Keyboard Settings</string>
     <string name="settings_api_key">Speech-to-text API key</string>
     <string name="settings_model">Model</string>
+    <string name="audio_upload_format_label">Audio upload format</string>
+    <string name="audio_upload_format_auto">Automatic</string>
+    <string name="audio_upload_format_wav">WAV (16 kHz, mono)</string>
+    <string name="audio_upload_format_hint">Automatic usually sends a smaller file. Choose WAV if your speech service requires it.</string>
+    <string-array name="audio_upload_formats" translatable="false">
+        <item>@string/audio_upload_format_auto</item>
+        <item>@string/audio_upload_format_wav</item>
+    </string-array>
     <string name="settings_language">Dictation Languages</string>
     <string name="settings_language_hint">Comma-separated codes, for example: en, es. Add more than one and a language key appears on the keyboard. Leave empty to detect automatically.</string>
     <string name="settings_endpoint">API Endpoint</string>

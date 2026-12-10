@@ -7,6 +7,10 @@
     <string name="settings_title">Voice Keyboard सेटिंग्स</string>
     <string name="settings_api_key">स्पीच-टू-टेक्स्ट API कुंजी</string>
     <string name="settings_model">मॉडल</string>
+    <string name="audio_upload_format_label">भेजे जाने वाले ऑडियो का फ़ॉर्मैट</string>
+    <string name="audio_upload_format_auto">अपने आप</string>
+    <string name="audio_upload_format_wav">WAV (16 kHz, मोनो)</string>
+    <string name="audio_upload_format_hint">अपने आप चुने गए फ़ॉर्मैट में फ़ाइल आम तौर पर छोटी होती है। अगर आपकी वाक् पहचान सेवा को WAV चाहिए, तो WAV चुनें।</string>
     <string name="settings_language">डिक्टेशन भाषाएँ</string>
     <string name="settings_language_hint">अल्पविराम से अलग किए गए कोड, उदाहरण: hi, en. एक से अधिक जोड़ने पर कीबोर्ड पर भाषा कुंजी दिखाई देती है। स्वचालित पहचान के लिए खाली छोड़ें।</string>
     <string name="settings_endpoint">API एंडपॉइंट</string>

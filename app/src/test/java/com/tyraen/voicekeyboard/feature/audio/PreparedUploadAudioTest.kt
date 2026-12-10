@@ -1,7 +1,10 @@
 package com.tyraen.voicekeyboard.feature.audio
 
+import com.tyraen.voicekeyboard.core.config.AudioUploadFormat
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -58,6 +61,21 @@ class PreparedUploadAudioTest {
 
         assertTrue(source.exists())
         assertFalse(upload.exists())
+    }
+
+    @Test fun `explicit WAV hands the exact captured samples to the queue`() = runTest {
+        val file = temporary.newFile("dictation.wav")
+        val samples = ShortArray(8_000) { (it * 5).toShort() }
+        val capture = PcmCaptureFile(file)
+        capture.append(samples, samples.size)
+        assertEquals(file, capture.finish(300L))
+        val original = file.readBytes()
+
+        val upload = UploadAudioEncoder.prepare(file, AudioUploadFormat.WAV)
+        assertEquals(file, upload.file)
+        upload.markEnqueued()
+        upload.cancel()
+        assertArrayEquals(original, file.readBytes())
     }
 
     @Test fun `WAV fallback remains queue owned on admission or recoverable on error`() {
