@@ -1,5 +1,7 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+import com.tyraen.voicekeyboard.core.config.EndpointProfile
+import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -116,6 +118,21 @@ class ParkedRecordingTest {
         assertEquals(5, restored.attemptCount)
         val rebuilt = restored.toQueueItem(apiKey = "K", ppApiKey = "")
         assertNull(rebuilt.ppPreferences)
+    }
+
+    @Test fun `legacy sidecar uses only the migrated profile at its full original URL`() {
+        val record = ParkedRecording.fromQueueItem(sampleItem(false), "record", "/files/record.ogg",
+            ParkedRecording.State.WAITING_NETWORK, 1)
+        val json = org.json.JSONObject(record.toJson()).apply { remove("endpointProfileId") }
+        val legacy = ParkedRecording.fromJson(json.toString())!!
+        val original = queueTestProfile("rotated", endpoint = record.endpoint)
+        val other = queueTestProfile("another-account", "other", record.endpoint)
+        val profiles = EndpointProfiles(listOf(original, other), other.id)
+        assertEquals(EndpointProfile.DEFAULT_ID, legacy.endpointProfileId)
+        assertEquals(original.apiKey, legacy.speechKeyFrom(profiles))
+        assertNull(legacy.speechKeyFrom(profiles.copy(profiles = listOf(other))))
+        val moved = original.copy(endpoint = record.endpoint.replace("openai/v1", "proxy/v1"))
+        assertNull(legacy.speechKeyFrom(profiles.copy(profiles = listOf(moved, other))))
     }
 
     @Test fun `malformed json returns null instead of throwing`() {

@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">音声認識プロファイル</string>
+    <string name="endpoint_profile_default">デフォルト</string>
+    <string name="endpoint_profile_manage">プロファイルを管理</string>
+    <string name="endpoint_profile_new">新規プロファイル</string>
+    <string name="endpoint_profile_rename">プロファイル名を変更</string>
+    <string name="endpoint_profile_delete">プロファイルを削除</string>
+    <string name="endpoint_profile_name">プロファイル名</string>
+    <string name="endpoint_profile_discard">変更を破棄</string>
+    <string name="endpoint_profile_discard_confirm">このプロファイルの接続設定に対する未保存の変更を破棄しますか？</string>
+    <string name="endpoint_profile_delete_confirm">「%1$s」と未保存の変更を削除しますか？ このプロファイルの送信待ちの録音は送信できなくなります。録音はキーボードから削除できます。</string>
     <string name="status_idle">マイクをタップ</string>
     <string name="status_recording">録音中\u2026</string>
     <string name="status_transcribing">文字起こし中\u2026</string>

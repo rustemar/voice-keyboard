@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">Recognition profile</string>
+    <string name="endpoint_profile_default">Default</string>
+    <string name="endpoint_profile_manage">Manage profiles</string>
+    <string name="endpoint_profile_new">New profile</string>
+    <string name="endpoint_profile_rename">Rename profile</string>
+    <string name="endpoint_profile_delete">Delete profile</string>
+    <string name="endpoint_profile_name">Profile name</string>
+    <string name="endpoint_profile_discard">Discard changes</string>
+    <string name="endpoint_profile_discard_confirm">Discard unsaved connection changes for this profile?</string>
+    <string name="endpoint_profile_delete_confirm">Delete “%1$s” and its unsaved changes? Pending recordings from this profile can no longer be sent. You can remove them from the keyboard.</string>
+    <item type="id" name="editEndpointProfileName" />
     <string name="app_name" translatable="false">Voice Keyboard</string>
     <string name="status_idle">Tap mic to record</string>
     <string name="status_recording">Recording\u2026</string>

@@ -83,6 +83,8 @@ Your API keys are stored on your device using Android's `DataStore`, in the app'
 - never sent to any server other than the corresponding provider's own API,
 - explicitly excluded from Android cloud backup and device‑transfer (see `AndroidManifest.xml` and `res/xml/data_extraction_rules.xml`).
 
+Saved speech profiles keep their API keys in the same private settings store. Queued audio keeps the original transcription endpoint, model, and a profile identifier. A retry reads the key from that profile if its endpoint still matches the recording's endpoint.
+
 If you uninstall the app, the keys are deleted with it.
 
 ### Settings

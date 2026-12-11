@@ -124,22 +124,8 @@ class InputOrchestrator(
         processingQueue.bindListener(queueListener)
     }
 
-    /**
-     * Re-send every recording that failed transcription and is waiting for retry. Without a key
-     * nothing can go out, and the queue would park everything again without a word, so the user
-     * is sent to the settings instead.
-     */
-    fun retryFailed() {
-        scope.launch {
-            // Only the key is read: a full reload could overwrite a toggle change still being saved.
-            if (preferenceStore.load().apiKey.isBlank()) {
-                if (currentPhase !is InputPhase.Capturing) moveTo(InputPhase.Failed(R.string.error_api_key_missing))
-                onApiKeyNeeded()
-                return@launch
-            }
-            processingQueue.retryFailed()
-        }
-    }
+    /** Retry with the credentials of each recording's original speech profile. */
+    fun retryFailed() = processingQueue.retryFailed()
 
     /** Delete every recording that failed permanently; [onDone] receives how many were removed. */
     fun discardFailed(onDone: (Int) -> Unit) {
@@ -566,6 +552,7 @@ class InputOrchestrator(
         val item = ProcessingQueue.QueueItem(
             audioFile = file,
             transcriptionConfig = config,
+            endpointProfileId = prefs.endpointProfileId,
             addTrailingSpace = prefs.addTrailingSpace,
             singleWordStripPunctuation = prefs.singleWordStripPunctuation,
             vocabulary = snapshot.vocabulary,

@@ -1,6 +1,8 @@
 package com.tyraen.voicekeyboard.feature.ime
 
 import android.os.SystemClock
+import com.tyraen.voicekeyboard.core.config.EndpointProfile
+import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.config.PreferenceStore
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
@@ -47,7 +49,7 @@ class ProcessingQueue internal constructor(
     private val processText: suspend (PromptParts, PostProcessingPreferences, String?) -> Result<String>,
     private val store: ParkedRecordingStore,
     private val isOnline: () -> Boolean,
-    private val loadApiKey: suspend () -> String,
+    private val loadEndpointProfiles: suspend () -> EndpointProfiles,
     private val loadPostProcessing: suspend () -> PostProcessingPreferences,
     private val savedTranscriptDelivery: suspend (WorkIdentity, String, Boolean) -> Unit,
     private val scope: CoroutineScope,
@@ -71,7 +73,7 @@ class ProcessingQueue internal constructor(
         { prompt, prefs, model -> postProcessingClient.process(prompt, prefs, model) },
         store,
         connectivity::isOnline,
-        { preferenceStore.load().apiKey },
+        preferenceStore::loadEndpointProfiles,
         preferenceStore::loadPostProcessing,
         { identity, text, trailingSpace ->
             pendingTranscriptStore.save(identity.workId, text, trailingSpace, identity.createdAt)
@@ -184,7 +186,8 @@ class ProcessingQueue internal constructor(
         val postProcessingVocabulary: String = "",
         val replacementRules: String = "",
         /** Retries never inherit one-shot automatic-send consent. */
-        val isReplay: Boolean = false
+        val isReplay: Boolean = false,
+        val endpointProfileId: String = EndpointProfile.DEFAULT_ID
     )
 
     private val queue = ConcurrentLinkedQueue<QueueItem>()
@@ -668,16 +671,13 @@ class ProcessingQueue internal constructor(
         // restart. Release crash leftovers before applying the connectivity gate to real retries.
         store.ensureLoaded()
         reconcileCompletedRecordings()
-        val endpoints = store.recordings.value.asSequence()
-            .filter { it.state == ParkedRecording.State.WAITING_NETWORK }
-            .map { it.endpoint }.distinct().toList()
-        val eligibleEndpoints = endpoints.filter { canAccessEndpoint(it) }.toSet()
-        if (eligibleEndpoints.isEmpty()) return
-        // A temporary settings read failure must not strand recovered audio in a claimed state.
-        val apiKey: String
+        val waiting = store.recordings.value.filter { it.state == ParkedRecording.State.WAITING_NETWORK }
+        if (waiting.isEmpty()) return
+        // Read a single profile snapshot before claiming files. A temporary settings error can retry later.
+        val profiles: EndpointProfiles
         val ppApiKey: String
         try {
-            apiKey = loadApiKey()
+            profiles = loadEndpointProfiles()
             ppApiKey = loadPostProcessing().apiKey
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -685,14 +685,19 @@ class ProcessingQueue internal constructor(
             DiagnosticLog.recordFailure(TAG, "Waiting for settings to resume recordings", error)
             return
         }
-        val claimed = store.claimWaiting(eligibleEndpoints)
+        val keys = waiting.associate { it.id to it.speechKeyFrom(profiles) }
+        val reachable = waiting.filter { keys[it.id] != null }.map { it.endpoint }.distinct()
+            .filter { canAccessEndpoint(it) }.toSet()
+        // Missing credentials need attention even offline. Keep valid but unreachable routes waiting.
+        val ids = waiting.filter { keys[it.id] == null || it.endpoint in reachable }.map { it.id }.toSet()
+        val claimed = store.claimWaiting(ids)
         if (claimed.isEmpty()) return
 
         var enqueued = 0
         for (rec in claimed) {
             if (rec.workId in cancelledWork || rec.workId in deliveredWork) continue
-            if (apiKey.isBlank()) {
-                // Can't transcribe without a key — surface for attention instead of looping.
+            val apiKey = keys[rec.id]
+            if (apiKey == null) {
                 retryStorage("save the retry state") { store.update(rec.id, ParkedRecording.State.NEEDS_ATTENTION) }
                 continue
             }

@@ -94,6 +94,42 @@
             android:textStyle="bold"
             android:layout_marginBottom="12dp" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:labelFor="@id/btnEndpointProfile"
+            android:text="@string/endpoint_profile_label"
+            android:textColor="@color/key_text"
+            android:textSize="14sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btnEndpointProfile"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:minHeight="48dp"
+                android:enabled="false"
+                android:gravity="start|center_vertical"
+                android:text="@string/endpoint_profile_default"
+                android:textAllCaps="false"
+                android:textColor="@color/text_primary"
+                android:backgroundTint="@color/key_bg"
+                android:drawableEnd="@drawable/ic_section_expand" />
+            <com.tyraen.voicekeyboard.core.ui.IconActionButton
+                android:id="@+id/btnManageEndpointProfiles"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:enabled="false"
+                android:contentDescription="@string/endpoint_profile_manage"
+                app:icon="@drawable/ic_correction_more" />
+        </LinearLayout>
+
         <!-- Provider preset: fills endpoint + model -->
         <TextView
             android:layout_width="wrap_content"

@@ -28,7 +28,8 @@ data class UserPreferences(
     val recordingSoundsEnabled: Boolean = false,
     val microphoneHapticsEnabled: Boolean = false,
     val keepScreenOnWhileRecording: Boolean = true,
-    val audioUploadFormat: AudioUploadFormat = AudioUploadFormat.AUTO
+    val audioUploadFormat: AudioUploadFormat = AudioUploadFormat.AUTO,
+    val endpointProfileId: String = EndpointProfile.DEFAULT_ID
 ) {
     val languageCodes: List<String> get() = TranscriptionLocale.parseCodes(languages)
 

@@ -46,7 +46,7 @@ class ProcessingQueueListenerSafetyTest {
                 ) = Result.success("OK")
             },
             { _, _, _ -> error("Post-processing is disabled") },
-            store, { true }, { "synthetic-key" }, { PostProcessingPreferences() },
+            store, { true }, { queueTestProfiles("synthetic-key") }, { PostProcessingPreferences() },
             { _, text, _ -> saved += text }, test.backgroundScope, { 0L }
         )
 

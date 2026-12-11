@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">음성 인식 프로필</string>
+    <string name="endpoint_profile_default">기본값</string>
+    <string name="endpoint_profile_manage">프로필 관리</string>
+    <string name="endpoint_profile_new">새 프로필</string>
+    <string name="endpoint_profile_rename">프로필 이름 변경</string>
+    <string name="endpoint_profile_delete">프로필 삭제</string>
+    <string name="endpoint_profile_name">프로필 이름</string>
+    <string name="endpoint_profile_discard">변경사항 버리기</string>
+    <string name="endpoint_profile_discard_confirm">이 프로필의 연결 설정에서 저장하지 않은 변경사항을 버릴까요?</string>
+    <string name="endpoint_profile_delete_confirm">‘%1$s’ 프로필과 저장하지 않은 변경사항을 삭제할까요? 이 프로필에서 전송 대기 중인 녹음은 더 이상 보낼 수 없습니다. 키보드에서 삭제할 수 있습니다.</string>
     <string name="status_idle">마이크를 탭하세요</string>
     <string name="status_recording">녹음 중\u2026</string>
     <string name="status_transcribing">변환 중\u2026</string>

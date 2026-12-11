@@ -57,7 +57,7 @@ class ProcessingQueueCancellationTest {
                 override suspend fun validateCredentials(apiKey: String, endpoint: String, model: String, cacheDir: File) = Result.success("OK")
             },
             { prompt, _, _ -> ppRequests += prompt; postProcess(prompt) },
-            store, { online }, { apiKey() }, { prefs },
+            store, { online }, { queueTestProfiles(apiKey()) }, { prefs },
             { _, text, _ -> saved += text }, test.backgroundScope, { 0L }
         )
         val listener = object : ProcessingQueue.Listener {

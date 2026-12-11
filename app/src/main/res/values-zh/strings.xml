@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">语音识别配置</string>
+    <string name="endpoint_profile_default">默认</string>
+    <string name="endpoint_profile_manage">管理配置</string>
+    <string name="endpoint_profile_new">新建配置</string>
+    <string name="endpoint_profile_rename">重命名配置</string>
+    <string name="endpoint_profile_delete">删除配置</string>
+    <string name="endpoint_profile_name">配置名称</string>
+    <string name="endpoint_profile_discard">放弃更改</string>
+    <string name="endpoint_profile_discard_confirm">要放弃此配置中尚未保存的连接设置更改吗？</string>
+    <string name="endpoint_profile_delete_confirm">要删除“%1$s”及其未保存的更改吗？使用此配置的待发送录音将无法再发送。你可以通过键盘删除这些录音。</string>
     <string name="status_idle">点击麦克风开始录音</string>
     <string name="status_recording">录音中\u2026</string>
     <string name="status_transcribing">识别中\u2026</string>

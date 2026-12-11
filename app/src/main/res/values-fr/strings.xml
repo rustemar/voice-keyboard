@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">Profil de reconnaissance vocale</string>
+    <string name="endpoint_profile_default">Par défaut</string>
+    <string name="endpoint_profile_manage">Gérer les profils</string>
+    <string name="endpoint_profile_new">Nouveau profil</string>
+    <string name="endpoint_profile_rename">Renommer le profil</string>
+    <string name="endpoint_profile_delete">Supprimer le profil</string>
+    <string name="endpoint_profile_name">Nom du profil</string>
+    <string name="endpoint_profile_discard">Abandonner les modifications</string>
+    <string name="endpoint_profile_discard_confirm">Abandonner les modifications non enregistrées des paramètres de connexion de ce profil ?</string>
+    <string name="endpoint_profile_delete_confirm">Supprimer « %1$s » et ses modifications non enregistrées ? Les enregistrements en attente de ce profil ne pourront plus être envoyés. Vous pourrez les supprimer depuis le clavier.</string>
     <string name="status_idle">Appuyez sur le micro</string>
     <string name="status_recording">Enregistrement\u2026</string>
     <string name="status_transcribing">Transcription\u2026</string>

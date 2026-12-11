@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">Προφίλ αναγνώρισης</string>
+    <string name="endpoint_profile_default">Προεπιλογή</string>
+    <string name="endpoint_profile_manage">Διαχείριση προφίλ</string>
+    <string name="endpoint_profile_new">Νέο προφίλ</string>
+    <string name="endpoint_profile_rename">Μετονομασία προφίλ</string>
+    <string name="endpoint_profile_delete">Διαγραφή προφίλ</string>
+    <string name="endpoint_profile_name">Όνομα προφίλ</string>
+    <string name="endpoint_profile_discard">Απόρριψη αλλαγών</string>
+    <string name="endpoint_profile_discard_confirm">Να απορριφθούν οι μη αποθηκευμένες αλλαγές στις ρυθμίσεις σύνδεσης αυτού του προφίλ;</string>
+    <string name="endpoint_profile_delete_confirm">Να διαγραφεί το «%1$s» μαζί με τις μη αποθηκευμένες αλλαγές του; Οι εκκρεμείς ηχογραφήσεις αυτού του προφίλ δεν θα μπορούν πλέον να σταλούν. Μπορείτε να τις διαγράψετε από το πληκτρολόγιο.</string>
     <string name="status_idle">Πατήστε το μικρόφωνο</string>
     <string name="status_recording">Εγγραφή\u2026</string>
     <string name="status_transcribing">Μεταγραφή\u2026</string>

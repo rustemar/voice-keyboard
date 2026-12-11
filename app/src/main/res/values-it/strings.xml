@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">Profilo di riconoscimento vocale</string>
+    <string name="endpoint_profile_default">Predefinito</string>
+    <string name="endpoint_profile_manage">Gestisci profili</string>
+    <string name="endpoint_profile_new">Nuovo profilo</string>
+    <string name="endpoint_profile_rename">Rinomina profilo</string>
+    <string name="endpoint_profile_delete">Elimina profilo</string>
+    <string name="endpoint_profile_name">Nome del profilo</string>
+    <string name="endpoint_profile_discard">Scarta modifiche</string>
+    <string name="endpoint_profile_discard_confirm">Scartare le modifiche non salvate alle impostazioni di connessione di questo profilo?</string>
+    <string name="endpoint_profile_delete_confirm">Eliminare «%1$s» e le modifiche non salvate? Le registrazioni in attesa di questo profilo non potranno più essere inviate. Puoi eliminarle dalla tastiera.</string>
     <string name="status_idle">Tocca il microfono</string>
     <string name="status_recording">Registrazione\u2026</string>
     <string name="status_transcribing">Trascrizione\u2026</string>

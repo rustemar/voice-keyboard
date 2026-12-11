@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.network.EndpointConnectivityPolicy
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
@@ -23,26 +24,32 @@ import java.net.InetAddress
 class ProcessingQueueConnectivityTest {
     @get:Rule val temporary = TemporaryFolder()
 
-    private inner class Fixture(val test: TestScope) {
-        val dir = temporary.newFolder()
+    private inner class Fixture(val test: TestScope, val dir: File = temporary.newFolder()) {
         val store = ParkedRecordingStore(File(dir, "parked"), StandardTestDispatcher(test.testScheduler))
         var internet = false
         var link = true
         var resolve: suspend (String) -> List<InetAddress> = { emptyList() }
         val policy = EndpointConnectivityPolicy({ internet }, { link }) { resolve(it) }
         val requested = ArrayList<Pair<String, String>>()
+        val configs = ArrayList<TranscriptionConfig>()
         val saved = ArrayList<String>()
+        var profiles = EndpointProfiles(listOf(
+            queueTestProfile("cloud-key", "cloud", "https://api.groq.com/openai/v1"),
+            queueTestProfile("local-key", "local", "http://192.168.1.5:8000/v1"),
+            queueTestProfile("phone-key", "phone", "http://127.0.0.1:8000/v1")
+        ), "cloud")
         val queue = ProcessingQueue(
             object : SpeechToTextClient {
                 override suspend fun transcribe(audioFile: File, config: TranscriptionConfig): Result<String> {
                     val text = audioFile.readText()
                     requested += text to config.endpoint
+                    configs += config
                     return Result.success(text)
                 }
                 override suspend fun validateCredentials(apiKey: String, endpoint: String, model: String, cacheDir: File) = Result.success("OK")
             },
             { _, _, _ -> error("Post-processing not enabled") },
-            store, { internet }, { "current-key" }, { PostProcessingPreferences() },
+            store, { internet }, { profiles }, { PostProcessingPreferences() },
             { _, text, _ -> saved += text }, test.backgroundScope, { 0L },
             canAccessEndpoint = policy::canAccessEndpoint
         )
@@ -53,7 +60,8 @@ class ProcessingQueueConnectivityTest {
             addTrailingSpace = false, singleWordStripPunctuation = false, vocabulary = "",
             ppPreferences = null, ppFix = false, ppShorten = false, ppEmoji = false,
             ppRhyme = false, ppTranslate = false, ppTerminal = false,
-            workId = name
+            workId = name,
+            endpointProfileId = profiles.profiles.firstOrNull { it.endpoint == endpoint }?.id ?: "missing"
         )
     }
 
@@ -143,6 +151,55 @@ class ProcessingQueueConnectivityTest {
         assertEquals(listOf("phone-server"), f.saved)
         assertTrue(f.store.recordings.value.isEmpty())
         assertFalse(f.internet)
+    }
+
+    @Test fun `restart uses each recording's account at a shared endpoint and its capture-time model`() = runTest {
+        val f = Fixture(this)
+        val shared = "https://speech.example.org/v1/audio/transcriptions"
+        val first = queueTestProfile("new-personal-key", "personal", shared)
+        val second = queueTestProfile("work-key", "work", shared)
+        for (profile in listOf(first, second)) {
+            val item = f.item(profile.id, shared).copy(endpointProfileId = profile.id)
+            f.store.park(item, item.audioFile, ParkedRecording.State.QUEUED, 0)
+        }
+        val restarted = Fixture(this, f.dir)
+        restarted.internet = true
+        restarted.profiles = EndpointProfiles(listOf(first, second), second.id)
+        restarted.queue.bootstrap()
+        runCurrent()
+        assertEquals(listOf("personal", "work"), restarted.saved)
+        assertEquals(listOf(first.apiKey, second.apiKey), restarted.configs.map { it.apiKey })
+        assertTrue(restarted.configs.all { it.endpoint == shared && it.model == "test-model" })
+        assertTrue(restarted.store.recordings.value.isEmpty())
+    }
+
+    @Test fun `missing profile changed destination or blank key parks for attention even when offline`() = runTest {
+        val f = Fixture(this)
+        val shared = "https://speech.example.org/v1/audio/transcriptions?project=one"
+        val changed = queueTestProfile("updated-key", "changed", shared.replace("one", "two"))
+        val blank = queueTestProfile("", "blank", shared)
+        val other = queueTestProfile("different-account", "other", shared)
+        f.profiles = EndpointProfiles(listOf(changed, blank, other), other.id)
+        for (id in listOf("deleted", "changed", "blank")) {
+            val item = f.item(id, shared).copy(endpointProfileId = id)
+            f.store.park(item, item.audioFile, ParkedRecording.State.WAITING_NETWORK, 1)
+        }
+        f.queue.bootstrap()
+        runCurrent()
+        assertTrue(f.requested.isEmpty())
+        assertEquals(3, f.store.recordings.value.size)
+        for (recording in f.store.recordings.value) {
+            assertEquals(ParkedRecording.State.NEEDS_ATTENTION, recording.state)
+            assertTrue(File(recording.audioPath).isFile)
+        }
+
+        f.internet = true
+        f.profiles = EndpointProfiles(listOf(changed.copy(endpoint = shared), blank, other), blank.id)
+        f.queue.retryFailed()
+        runCurrent()
+        assertEquals(listOf("changed"), f.saved)
+        assertEquals(changed.apiKey, f.configs.single().apiKey)
+        assertEquals(setOf("deleted", "blank"), f.store.recordings.value.map { it.workId }.toSet())
     }
 
     @Test fun `cancelling during endpoint resolution cannot later send or deliver the recording`() = runTest {

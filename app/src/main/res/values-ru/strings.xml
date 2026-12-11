@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">Профиль распознавания</string>
+    <string name="endpoint_profile_default">По умолчанию</string>
+    <string name="endpoint_profile_manage">Управление профилями</string>
+    <string name="endpoint_profile_new">Новый профиль</string>
+    <string name="endpoint_profile_rename">Переименовать профиль</string>
+    <string name="endpoint_profile_delete">Удалить профиль</string>
+    <string name="endpoint_profile_name">Название профиля</string>
+    <string name="endpoint_profile_discard">Отбросить изменения</string>
+    <string name="endpoint_profile_discard_confirm">Отбросить несохранённые изменения настроек подключения этого профиля?</string>
+    <string name="endpoint_profile_delete_confirm">Удалить «%1$s» вместе с несохранёнными изменениями? Записи в очереди этого профиля больше нельзя будет отправить. Их можно удалить с клавиатуры.</string>
     <string name="status_idle">Нажмите на микрофон</string>
     <string name="status_recording">Запись\u2026</string>
     <string name="status_transcribing">Распознавание\u2026</string>

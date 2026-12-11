@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">Профіль распазнавання</string>
+    <string name="endpoint_profile_default">Стандартны</string>
+    <string name="endpoint_profile_manage">Кіраванне профілямі</string>
+    <string name="endpoint_profile_new">Новы профіль</string>
+    <string name="endpoint_profile_rename">Перайменаваць профіль</string>
+    <string name="endpoint_profile_delete">Выдаліць профіль</string>
+    <string name="endpoint_profile_name">Назва профілю</string>
+    <string name="endpoint_profile_discard">Адкінуць змены</string>
+    <string name="endpoint_profile_discard_confirm">Адкінуць незахаваныя змены налад злучэння для гэтага профілю?</string>
+    <string name="endpoint_profile_delete_confirm">Выдаліць «%1$s» разам з незахаванымі зменамі? Запісы ў чарзе для гэтага профілю больш нельга будзе адправіць. Іх можна выдаліць з клавіятуры.</string>
     <string name="status_idle">Націсніце на мікрафон</string>
     <string name="status_recording">Запіс\u2026</string>
     <string name="status_transcribing">Распазнаванне\u2026</string>

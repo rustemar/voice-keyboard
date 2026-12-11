@@ -2,6 +2,7 @@ package com.tyraen.voicekeyboard.core.config
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -13,9 +14,11 @@ import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 import com.tyraen.voicekeyboard.feature.vocabulary.TextDictionary
 import com.tyraen.voicekeyboard.feature.vocabulary.TextReplacementRules
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.util.Locale
+import java.util.UUID
 
 private val Context.store: DataStore<Preferences> by preferencesDataStore(
     name = "settings",
@@ -32,11 +35,20 @@ private val Context.store: DataStore<Preferences> by preferencesDataStore(
 
 class PreferenceStore(private val context: Context) {
 
+    @Volatile
+    private var pendingEndpointWrite: Job? = null
+
+    /** A return to the keyboard can race a profile change admitted by the settings screen. */
+    internal fun trackEndpointWrite(write: Job) {
+        pendingEndpointWrite = write
+    }
+
     private object Keys {
         val API_KEY = stringPreferencesKey("api_key")
         val ENDPOINT = MistralTranscribe3Migration.ENDPOINT
         val MODEL = MistralTranscribe3Migration.MODEL
         val AUDIO_UPLOAD_FORMAT = stringPreferencesKey("audio_upload_format")
+        val ENDPOINT_PROFILES = stringPreferencesKey("speech_endpoint_profiles")
         val LANGUAGE = stringPreferencesKey("language")
         val ACTIVE_LANGUAGE = stringPreferencesKey("active_language")
         val AUTO_RECORD = booleanPreferencesKey("auto_record")
@@ -92,18 +104,35 @@ class PreferenceStore(private val context: Context) {
     }
 
     suspend fun load(): UserPreferences {
-        val prefs = context.store.data.first()
+        val prefs = readEndpointSettings()
+        return userPreferences(prefs, endpointProfiles(prefs).active)
+    }
 
+    suspend fun loadForSetup(): Pair<UserPreferences, EndpointProfiles> {
+        val prefs = readEndpointSettings()
+        val profiles = endpointProfiles(prefs)
+        return userPreferences(prefs, profiles.active) to profiles
+    }
+
+    suspend fun loadEndpointProfiles(): EndpointProfiles = endpointProfiles(readEndpointSettings())
+
+    private suspend fun readEndpointSettings(): Preferences {
+        pendingEndpointWrite?.join()
+        return context.store.data.first()
+    }
+
+    private fun userPreferences(prefs: Preferences, profile: EndpointProfile): UserPreferences {
         val systemLang = Locale.getDefault().language
         val systemEntry = TranscriptionLocale.resolve(systemLang)
         val defaultLang = systemEntry?.code ?: context.getString(R.string.default_language)
         val defaultPrompt = systemEntry?.defaultPrompt ?: context.getString(R.string.default_prompt)
 
         return UserPreferences(
-            apiKey = prefs[Keys.API_KEY] ?: "",
-            endpoint = prefs[Keys.ENDPOINT] ?: context.getString(R.string.default_endpoint),
-            model = prefs[Keys.MODEL] ?: context.getString(R.string.default_model),
-            audioUploadFormat = AudioUploadFormat.fromStorage(prefs[Keys.AUDIO_UPLOAD_FORMAT]),
+            apiKey = profile.apiKey,
+            endpoint = profile.endpoint,
+            model = profile.model,
+            audioUploadFormat = profile.audioUploadFormat,
+            endpointProfileId = profile.id,
             languages = prefs[Keys.LANGUAGE] ?: defaultLang,
             activeLanguage = prefs[Keys.ACTIVE_LANGUAGE] ?: "",
             autoRecord = prefs[Keys.AUTO_RECORD] ?: false,
@@ -124,10 +153,16 @@ class PreferenceStore(private val context: Context) {
 
     suspend fun save(prefs: UserPreferences) {
         context.store.edit { data ->
-            data[Keys.API_KEY] = prefs.apiKey
-            data[Keys.ENDPOINT] = prefs.endpoint
-            data[Keys.MODEL] = prefs.model
-            data[Keys.AUDIO_UPLOAD_FORMAT] = prefs.audioUploadFormat.storageValue
+            val profiles = endpointProfiles(data)
+            val profile = profiles.active
+            check(profile.id == prefs.endpointProfileId) { "The active endpoint profile changed" }
+            val editedProfile = profile.copy(
+                apiKey = prefs.apiKey,
+                endpoint = prefs.endpoint,
+                model = prefs.model,
+                audioUploadFormat = prefs.audioUploadFormat
+            )
+            writeEndpointProfiles(data, profiles.withProfile(editedProfile))
             data[Keys.LANGUAGE] = prefs.languages
             data[Keys.ACTIVE_LANGUAGE] = prefs.effectiveLanguage
             data[Keys.AUTO_RECORD] = prefs.autoRecord
@@ -144,6 +179,72 @@ class PreferenceStore(private val context: Context) {
             data[Keys.AUTO_SEND_AFTER_SILENCE_ENABLED] = prefs.autoSendAfterSilenceEnabled
         }
     }
+
+    suspend fun selectEndpointProfile(id: String): EndpointProfiles = editEndpointProfiles { current ->
+        require(current.profiles.any { it.id == id })
+        current.copy(activeId = id)
+    }
+
+    suspend fun createEndpointProfile(name: String): EndpointProfiles {
+        val profile = newEndpointProfile(UUID.randomUUID().toString(), profileName(name))
+        return editEndpointProfiles { current ->
+            EndpointProfiles(current.profiles + profile, profile.id)
+        }
+    }
+
+    suspend fun renameEndpointProfile(id: String, name: String): EndpointProfiles =
+        editEndpointProfiles { current ->
+            val profile = current.profiles.first { it.id == id }
+            current.withProfile(profile.copy(name = profileName(name)))
+        }
+
+    suspend fun deleteEndpointProfile(id: String): EndpointProfiles = editEndpointProfiles { current ->
+        val remaining = current.profiles.filterNot { it.id == id }
+        require(remaining.isNotEmpty())
+        val activeId = if (current.activeId == id) remaining.first().id else current.activeId
+        EndpointProfiles(remaining, activeId)
+    }
+
+    private fun profileName(name: String): String = name.trim().also {
+        require(it.isNotBlank() && it.length <= EndpointProfile.MAX_NAME_LENGTH)
+    }
+
+    private fun newEndpointProfile(id: String, name: String) = EndpointProfile(
+        id = id,
+        name = name,
+        apiKey = "",
+        endpoint = context.getString(R.string.default_endpoint),
+        model = context.getString(R.string.default_model),
+        audioUploadFormat = AudioUploadFormat.AUTO
+    )
+
+    private fun endpointProfiles(data: Preferences): EndpointProfiles {
+        data[Keys.ENDPOINT_PROFILES]?.let { return EndpointProfiles.decode(it) }
+        // Existing settings become the first profile after the normal DataStore migrations.
+        val default = newEndpointProfile(EndpointProfile.DEFAULT_ID, "")
+        val original = default.copy(
+            apiKey = data[Keys.API_KEY] ?: default.apiKey,
+            endpoint = data[Keys.ENDPOINT] ?: default.endpoint,
+            model = data[Keys.MODEL] ?: default.model,
+            audioUploadFormat = AudioUploadFormat.fromStorage(data[Keys.AUDIO_UPLOAD_FORMAT])
+        )
+        return EndpointProfiles(listOf(original), original.id)
+    }
+
+    private fun writeEndpointProfiles(data: MutablePreferences, profiles: EndpointProfiles) {
+        data[Keys.ENDPOINT_PROFILES] = profiles.encode()
+        // Save the registry and retire the old keys in the same transaction.
+        data.remove(Keys.API_KEY)
+        data.remove(Keys.ENDPOINT)
+        data.remove(Keys.MODEL)
+        data.remove(Keys.AUDIO_UPLOAD_FORMAT)
+    }
+
+    private suspend fun editEndpointProfiles(
+        transform: (EndpointProfiles) -> EndpointProfiles
+    ): EndpointProfiles = endpointProfiles(context.store.edit { data ->
+        writeEndpointProfiles(data, transform(endpointProfiles(data)))
+    })
 
     /**
      * Persists only the language picked on the keyboard. Kept separate from [save] so the IME

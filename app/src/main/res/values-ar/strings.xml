@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">ملف تعريف التعرّف على الكلام</string>
+    <string name="endpoint_profile_default">الافتراضي</string>
+    <string name="endpoint_profile_manage">إدارة ملفات التعريف</string>
+    <string name="endpoint_profile_new">ملف تعريف جديد</string>
+    <string name="endpoint_profile_rename">إعادة تسمية ملف التعريف</string>
+    <string name="endpoint_profile_delete">حذف ملف التعريف</string>
+    <string name="endpoint_profile_name">اسم ملف التعريف</string>
+    <string name="endpoint_profile_discard">تجاهل التغييرات</string>
+    <string name="endpoint_profile_discard_confirm">هل تريد تجاهل تغييرات الاتصال غير المحفوظة في ملف التعريف هذا؟</string>
+    <string name="endpoint_profile_delete_confirm">هل تريد حذف «%1$s» وتغييراته غير المحفوظة؟ سيتعذّر إرسال التسجيلات المعلّقة المرتبطة به. يمكنك حذفها من لوحة المفاتيح.</string>
     <string name="status_idle">اضغط على الميكروفون</string>
     <string name="status_recording">جارٍ التسجيل\u2026</string>
     <string name="status_transcribing">جارٍ التحويل\u2026</string>

@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">वाक् पहचान प्रोफ़ाइल</string>
+    <string name="endpoint_profile_default">डिफ़ॉल्ट</string>
+    <string name="endpoint_profile_manage">प्रोफ़ाइल प्रबंधित करें</string>
+    <string name="endpoint_profile_new">नई प्रोफ़ाइल</string>
+    <string name="endpoint_profile_rename">प्रोफ़ाइल का नाम बदलें</string>
+    <string name="endpoint_profile_delete">प्रोफ़ाइल हटाएँ</string>
+    <string name="endpoint_profile_name">प्रोफ़ाइल का नाम</string>
+    <string name="endpoint_profile_discard">बदलाव छोड़ें</string>
+    <string name="endpoint_profile_discard_confirm">इस प्रोफ़ाइल की कनेक्शन सेटिंग में बिना सहेजे गए बदलाव छोड़ें?</string>
+    <string name="endpoint_profile_delete_confirm">“%1$s” और उसके बिना सहेजे गए बदलाव हटाएँ? इस प्रोफ़ाइल की कतार में मौजूद रिकॉर्डिंग फिर नहीं भेजी जा सकेंगी। आप उन्हें कीबोर्ड से हटा सकते हैं।</string>
     <string name="status_idle">माइक्रोफ़ोन दबाएँ</string>
     <string name="status_recording">रिकॉर्डिंग\u2026</string>
     <string name="status_transcribing">ट्रांसक्रिप्शन\u2026</string>

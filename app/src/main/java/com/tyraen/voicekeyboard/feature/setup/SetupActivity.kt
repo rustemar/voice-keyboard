@@ -23,6 +23,7 @@ import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.PreferenceStore
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
 import com.tyraen.voicekeyboard.core.config.AudioUploadFormat
+import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
 import com.tyraen.voicekeyboard.core.config.SilenceAutoStopSettings
 import com.tyraen.voicekeyboard.core.config.ThemeManager
@@ -47,6 +48,7 @@ class SetupActivity : AppCompatActivity() {
 
     companion object {
         private const val RECOGNITION_FORM_STATE = "recognition_form"
+        private const val PROFILE_DIALOG_STATE = "profile_dialog"
         private const val AUDIO_UPLOAD_FORMAT_STATE = "audioUploadFormat"
         private const val COLOR_OK = "#4CAF50"
         private const val COLOR_ERROR = "#EF4444"
@@ -141,6 +143,13 @@ class SetupActivity : AppCompatActivity() {
     private var preferencesLoaded = false
     private var preferencesLoad: Job? = null
     private var restoredRecognitionForm: Bundle? = null
+    private var restoredProfileDialog: Bundle? = null
+    private lateinit var profiles: EndpointProfileControls
+    private var lastLoadedPreferences: UserPreferences? = null
+    private var updatingProfile = false
+    private var validationJob: Job? = null
+    private var testPreferences: UserPreferences? = null
+    private var reloadAfterTest = false
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(InterfaceLanguageManager.applyTo(newBase))
@@ -149,10 +158,12 @@ class SetupActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         restoredRecognitionForm = savedInstanceState?.getBundle(RECOGNITION_FORM_STATE)
+        restoredProfileDialog = savedInstanceState?.getBundle(PROFILE_DIALOG_STATE)
         setContentView(R.layout.activity_setup)
         sections = SettingsSections(this, savedInstanceState)
 
         bindViews()
+        profiles = EndpointProfileControls(this, ::hasConnectionDraft, ::changeProfile)
         setupThemeSpinner()
         setupLanguageSpinner()
         setupPresetSpinner()
@@ -172,14 +183,15 @@ class SetupActivity : AppCompatActivity() {
         sections.saveState(outState)
         val form = if (preferencesLoaded) captureRecognitionForm() else restoredRecognitionForm
         if (form != null) outState.putBundle(RECOGNITION_FORM_STATE, form)
+        (profiles.saveDialogState() ?: restoredProfileDialog)?.let { outState.putBundle(PROFILE_DIALOG_STATE, it) }
         super.onSaveInstanceState(outState)
     }
 
     /** singleTop: the cog re-enters this instance, so pick up what the keyboard changed meanwhile. */
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        restoredRecognitionForm = null
-        loadCurrentPreferences()
+        if (preferencesLoaded) restoredRecognitionForm = captureRecognitionForm(onlyEdits = true)
+        if (testPreferences != null) reloadAfterTest = true else loadCurrentPreferences()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -237,6 +249,7 @@ class SetupActivity : AppCompatActivity() {
             seekSilenceAutoStopPause,
             switchAddSpace, switchSingleWordStripPunct, switchUpdateCheck
         ).forEach { it.isSaveEnabled = false }
+        listOf(editApiKey, editEndpoint, editModel, editLanguage, editPrompt).forEach { it.isSaveEnabled = false }
         txtApiStatus = findViewById(R.id.txtApiStatus)
         txtTestResult = findViewById(R.id.txtTestResult)
         txtTestStatus = findViewById(R.id.txtTestStatus)
@@ -501,6 +514,7 @@ class SetupActivity : AppCompatActivity() {
 
         spinnerSttPreset.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (!preferencesLoaded || !spinnerSttPreset.isEnabled || position != spinnerSttPreset.selectedItemPosition) return
                 if (position == presetPosSetByCode) {
                     presetPosSetByCode = -1
                     return
@@ -575,22 +589,87 @@ class SetupActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun hasConnectionDraft(): Boolean {
+        val active = profiles.state?.active ?: return false
+        return editApiKey.text.toString() != active.apiKey || editEndpoint.text.toString() != active.endpoint ||
+            editModel.text.toString() != active.model || selectedAudioUploadFormat() != active.audioUploadFormat
+    }
+
+    private fun connectionEditable() = preferencesLoaded && !updatingProfile && testPreferences == null
+
+    private fun refreshConnectionControls() {
+        val editable = connectionEditable()
+        profiles.setEnabled(editable)
+        editApiKey.isEnabled = editable
+        editEndpoint.isEnabled = editable
+        editModel.isEnabled = editable
+        spinnerSttPreset.isEnabled = editable
+        spinnerAudioUploadFormat.isEnabled = editable
+        findViewById<View>(R.id.btnOpenRouterModel).isEnabled = editable
+        btnApply.isEnabled = editable && validationJob == null
+        btnTestRecord.isEnabled = editable || capture != null
+    }
+
+    private fun clearValidation() {
+        validationJob?.cancel()
+        validationJob = null
+        txtApiStatus.isVisible = false
+    }
+
+    private fun bindProfiles(saved: EndpointProfiles) {
+        val previousId = profiles.state?.activeId
+        profiles.bind(saved)
+        val active = saved.active
+        editApiKey.setText(active.apiKey)
+        editEndpoint.setText(active.endpoint)
+        editModel.setText(active.model)
+        spinnerAudioUploadFormat.setSelection(active.audioUploadFormat.ordinal)
+        if (previousId != active.id) {
+            clearValidation()
+            txtTestStatus.isVisible = false
+            txtTestResult.text = ""
+        }
+    }
+
+    private fun changeProfile(operation: suspend (PreferenceStore) -> EndpointProfiles) {
+        if (!connectionEditable()) return
+        val previous = checkNotNull(profiles.state)
+        val store = preferenceStore
+        updatingProfile = true
+        refreshConnectionControls()
+        var updated: EndpointProfiles? = null
+        val write = enqueueSettingsWrite { updated = operation(store) }.also(store::trackEndpointWrite)
+        scope.launch {
+            val result = write.await()
+            updatingProfile = false
+            if (preferencesLoaded && result.isSuccess) {
+                val saved = checkNotNull(updated)
+                if (previous.activeId == saved.activeId) profiles.bind(saved) else bindProfiles(saved)
+            } else if (result.isFailure) {
+                showApiStatus(getString(R.string.settings_save_failed), Color.parseColor(COLOR_ERROR))
+            }
+            refreshConnectionControls()
+        }
+    }
+
     private fun loadCurrentPreferences() {
         preferencesLoad?.cancel()
         preferencesLoaded = false
-        spinnerAudioUploadFormat.isEnabled = false
+        clearValidation()
+        refreshConnectionControls()
+        editLanguage.isEnabled = false
+        editPrompt.isEnabled = false
         setKeyboardOptionsEnabled(false)
         preferencesLoad = scope.launch {
             pendingSettingsWrite?.join()
-            val p = preferenceStore.load()
+            val (p, savedProfiles) = preferenceStore.loadForSetup()
             val savedActionsLeft = preferenceStore.savedActionsLeft.first()
-            editApiKey.setText(p.apiKey)
-            editEndpoint.setText(p.endpoint)
-            editModel.setText(p.model)
+            val updateCheckEnabled = preferenceStore.isUpdateCheckEnabled()
+            lastLoadedPreferences = p
+            bindProfiles(savedProfiles)
             editLanguage.setText(p.languages)
             activeLanguage = p.effectiveLanguage
             editPrompt.setText(p.prompt)
-            spinnerAudioUploadFormat.setSelection(p.audioUploadFormat.ordinal)
             restoreRecognitionForm()
             bindingKeyboardOptions = true
             switchSavedActionsLeft.isChecked = savedActionsLeft
@@ -606,57 +685,90 @@ class SetupActivity : AppCompatActivity() {
             switchAddSpace.isChecked = p.addTrailingSpace
             switchSingleWordStripPunct.isChecked = p.singleWordStripPunctuation
             bindingKeyboardOptions = false
-            setUpdateSwitch(preferenceStore.isUpdateCheckEnabled())
+            setUpdateSwitch(updateCheckEnabled)
             preferencesLoaded = true
-            spinnerAudioUploadFormat.isEnabled = true
+            refreshConnectionControls()
             setKeyboardOptionsEnabled(true)
+            editLanguage.isEnabled = true
+            editPrompt.isEnabled = true
+            profiles.restoreDialog(restoredProfileDialog)
+            restoredProfileDialog = null
             if (ProviderPresets.indexOf(ProviderPresets.speechToText, editEndpoint.text.toString()) < 0) {
                 sections.setExpanded(R.id.btnRecognitionDetails, true)
             }
         }
     }
 
-    private fun recognitionFormFields() = listOf(
-        "apiKey" to editApiKey, "endpoint" to editEndpoint, "model" to editModel,
-        "languages" to editLanguage, "prompt" to editPrompt
-    )
-
     /** Retain exactly what is being edited; normalization belongs to explicit Save. */
-    private fun captureRecognitionForm() = Bundle().apply {
-        recognitionFormFields().forEach { (key, field) -> putString(key, field.text.toString()) }
-        putString("activeLanguage", activeLanguage)
-        putString(AUDIO_UPLOAD_FORMAT_STATE, selectedAudioUploadFormat().storageValue)
+    private fun captureRecognitionForm(onlyEdits: Boolean = false) = Bundle().apply {
+        val active = profiles.state?.active ?: return@apply
+        putString("profileId", active.id)
+        if (!onlyEdits || hasConnectionDraft()) {
+            putString("apiKey", editApiKey.text.toString())
+            putString("endpoint", editEndpoint.text.toString())
+            putString("model", editModel.text.toString())
+            putString(AUDIO_UPLOAD_FORMAT_STATE, selectedAudioUploadFormat().storageValue)
+        }
+        if (!onlyEdits || editLanguage.text.toString() != lastLoadedPreferences?.languages) {
+            putString("languages", editLanguage.text.toString())
+            putString("activeLanguage", activeLanguage)
+        }
+        if (!onlyEdits || editPrompt.text.toString() != lastLoadedPreferences?.prompt) {
+            putString("prompt", editPrompt.text.toString())
+        }
     }
 
     private fun restoreRecognitionForm() {
         val form = restoredRecognitionForm ?: return
         restoredRecognitionForm = null
-        recognitionFormFields().forEach { (key, field) ->
-            form.getString(key)?.let { field.setText(it) }
-        }
+        form.getString("languages")?.let { editLanguage.setText(it) }
+        form.getString("prompt")?.let { editPrompt.setText(it) }
         activeLanguage = form.getString("activeLanguage", activeLanguage)
-        form.getString(AUDIO_UPLOAD_FORMAT_STATE)?.let {
-            spinnerAudioUploadFormat.setSelection(AudioUploadFormat.fromStorage(it).ordinal)
+        if (form.getString("profileId") == profiles.state?.activeId) {
+            form.getString("apiKey")?.let { editApiKey.setText(it) }
+            form.getString("endpoint")?.let { editEndpoint.setText(it) }
+            form.getString("model")?.let { editModel.setText(it) }
+            form.getString(AUDIO_UPLOAD_FORMAT_STATE)?.let {
+                spinnerAudioUploadFormat.setSelection(AudioUploadFormat.fromStorage(it).ordinal)
+            }
         }
     }
 
     private fun saveAndValidate() {
-        if (!preferencesLoaded) return
+        if (!connectionEditable() || validationJob != null) return
         val prefs = buildPreferences()
         if (prefs.endpoint != editEndpoint.text.toString().trim()) editEndpoint.setText(prefs.endpoint)
 
-        btnApply.isEnabled = false
+        updatingProfile = true
+        refreshConnectionControls()
         showApiStatus(getString(R.string.pp_validating), Color.GRAY)
 
         val store = preferenceStore
-        val save = enqueueSettingsWrite { store.save(prefs) }
+        val save = enqueueSettingsWrite { store.save(prefs) }.also(store::trackEndpointWrite)
         scope.launch {
-            if (save.await().isFailure) {
+            val savedSuccessfully = save.await().isSuccess
+            updatingProfile = false
+            if (!savedSuccessfully) {
                 showApiStatus(getString(R.string.settings_save_failed), Color.parseColor(COLOR_ERROR))
-                btnApply.isEnabled = true
+                refreshConnectionControls()
                 return@launch
             }
+            if (!preferencesLoaded || profiles.state?.activeId != prefs.endpointProfileId) {
+                refreshConnectionControls()
+                return@launch
+            }
+            val current = checkNotNull(profiles.state)
+            val savedProfile = current.active.copy(apiKey = prefs.apiKey, endpoint = prefs.endpoint,
+                model = prefs.model, audioUploadFormat = prefs.audioUploadFormat)
+            bindProfiles(current.withProfile(savedProfile))
+            lastLoadedPreferences = prefs
+            validationJob = scope.launch { validateSavedConnection(prefs) }
+            refreshConnectionControls()
+        }
+    }
 
+    private suspend fun validateSavedConnection(prefs: UserPreferences) {
+        try {
             val result = speechClient.validateCredentials(
                 apiKey = prefs.apiKey,
                 endpoint = prefs.endpoint,
@@ -664,19 +776,26 @@ class SetupActivity : AppCompatActivity() {
                 cacheDir = cacheDir
             )
 
+            if (profiles.state?.activeId != prefs.endpointProfileId || hasConnectionDraft()) {
+                txtApiStatus.isVisible = false
+                return
+            }
             val saved = getString(R.string.settings_saved)
             result.onSuccess { msg ->
                 showApiStatus("$saved $msg", Color.parseColor(COLOR_OK))
             }.onFailure { error ->
                 showApiStatus("$saved ${getString(R.string.status_error, error.message)}", Color.parseColor(COLOR_ERROR))
             }
-
-            btnApply.isEnabled = true
+        } finally {
+            if (validationJob === currentCoroutineContext()[Job]) {
+                validationJob = null
+                refreshConnectionControls()
+            }
         }
     }
 
     private fun startTestRecording() {
-        if (!preferencesLoaded) return
+        if (!connectionEditable()) return
         if (!MicPermission.isGranted(this)) {
             showTestStatus(getString(R.string.error_mic_permission), Color.parseColor(COLOR_ERROR))
             scope.launch { MicPermission.requestOrOpenSettings(this@SetupActivity, preferenceStore) }
@@ -691,9 +810,10 @@ class SetupActivity : AppCompatActivity() {
             return
         }
 
+        val prefs = buildPreferences()
         val session = MicrophoneCaptureSession(this)
         val started = session.beginForUpload(
-            format = selectedAudioUploadFormat(),
+            format = prefs.audioUploadFormat,
             onAmplitude = {},
             onUnexpectedStop = {
                 if (capture === session) stopTestAndTranscribe(session)
@@ -705,6 +825,8 @@ class SetupActivity : AppCompatActivity() {
             return
         }
         capture = session
+        testPreferences = prefs
+        refreshConnectionControls()
 
         btnTestRecord.text = getString(R.string.test_stop)
         btnTestRecord.backgroundTintList = ContextCompat.getColorStateList(this, R.color.mic_transcribing)
@@ -721,7 +843,7 @@ class SetupActivity : AppCompatActivity() {
         btnTestRecord.isEnabled = false
         showTestStatus(getString(R.string.status_transcribing), Color.GRAY)
 
-        val prefs = buildPreferences()
+        val prefs = checkNotNull(testPreferences)
 
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
@@ -758,7 +880,13 @@ class SetupActivity : AppCompatActivity() {
                 showTestStatus(getString(R.string.status_error, error.message), Color.parseColor(COLOR_ERROR))
             } finally {
                 finalization.cancel()
-                btnTestRecord.isEnabled = true
+                testPreferences = null
+                refreshConnectionControls()
+                if (reloadAfterTest && scope.isActive) {
+                    reloadAfterTest = false
+                    restoredRecognitionForm = captureRecognitionForm(onlyEdits = true)
+                    loadCurrentPreferences()
+                }
             }
         }
     }
@@ -768,6 +896,7 @@ class SetupActivity : AppCompatActivity() {
             ?: AudioUploadFormat.AUTO
 
     private fun buildPreferences() = UserPreferences(
+        endpointProfileId = checkNotNull(profiles.state).activeId,
         apiKey = editApiKey.text.toString().trim(),
         // A pasted base URL ("api.mistral.ai/v1") or a scheme-less one is completed here, and an
         // empty field falls back to the default instead of saving an address that cannot work.

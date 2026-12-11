@@ -44,7 +44,7 @@ class ProcessingQueueAutoSendTest {
                 ) = Result.success("OK")
             },
             { _, _, _ -> postProcess() },
-            store, { online }, { "speech-test" }, { pp },
+            store, { online }, { queueTestProfiles("speech-test") }, { pp },
             { _, text, _ -> saved += text }, test.backgroundScope, { 0L }
         )
         val listener = object : ProcessingQueue.Listener {

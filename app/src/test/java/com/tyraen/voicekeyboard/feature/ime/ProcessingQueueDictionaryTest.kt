@@ -60,7 +60,7 @@ class ProcessingQueueDictionaryTest {
                     Result.success("OK")
             },
             { prompt, _, _ -> ppRequests += prompt; postProcess(prompt) },
-            store, { online }, { "speech-test" }, { prefs },
+            store, { online }, { queueTestProfiles("speech-test") }, { prefs },
             { identity, text, trailing -> saved.save(identity.workId, text, trailing, identity.createdAt) },
             test.backgroundScope, { 0L }, { saved.isCompleted(it) }, { saved.acknowledgeAudioCleanup(it) }
         )

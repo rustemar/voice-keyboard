@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="endpoint_profile_label">Perfil de reconocimiento</string>
+    <string name="endpoint_profile_default">Predeterminado</string>
+    <string name="endpoint_profile_manage">Gestionar perfiles</string>
+    <string name="endpoint_profile_new">Nuevo perfil</string>
+    <string name="endpoint_profile_rename">Cambiar nombre del perfil</string>
+    <string name="endpoint_profile_delete">Eliminar perfil</string>
+    <string name="endpoint_profile_name">Nombre del perfil</string>
+    <string name="endpoint_profile_discard">Descartar cambios</string>
+    <string name="endpoint_profile_discard_confirm">¿Descartar los cambios de conexión sin guardar de este perfil?</string>
+    <string name="endpoint_profile_delete_confirm">¿Eliminar «%1$s» y sus cambios sin guardar? Las grabaciones pendientes de este perfil ya no se podrán enviar. Puedes eliminarlas desde el teclado.</string>
     <string name="status_idle">Toca el micrófono</string>
     <string name="status_recording">Grabando\u2026</string>
     <string name="status_transcribing">Transcribiendo\u2026</string>

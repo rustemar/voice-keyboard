@@ -1,7 +1,10 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+import com.tyraen.voicekeyboard.core.config.EndpointProfile
+import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONObject
 import java.io.File
 
@@ -35,7 +38,8 @@ data class ParkedRecording(
     val workId: String = id,
     val createdAt: Long = legacyCreatedAt(id),
     val postProcessingVocabulary: String = "",
-    val replacementRules: String = ""
+    val replacementRules: String = "",
+    val endpointProfileId: String = EndpointProfile.DEFAULT_ID
 ) {
     enum class State {
         /** The live queue owns the first attempt. On startup the previous owner is gone. */
@@ -90,6 +94,7 @@ data class ParkedRecording(
         o.put("vocabulary", vocabulary)
         o.put("postProcessingVocabulary", postProcessingVocabulary)
         o.put("replacementRules", replacementRules)
+        o.put("endpointProfileId", endpointProfileId)
         o.put("endpoint", endpoint)
         o.put("model", model)
         o.put("language", language)
@@ -119,6 +124,13 @@ data class ParkedRecording(
         f.put("terminal", flags.terminal)
         o.put("flags", f)
         return o.toString()
+    }
+
+    /** Key rotation is allowed within the original profile and full request URL. */
+    internal fun speechKeyFrom(profiles: EndpointProfiles): String? {
+        val profile = profiles.profiles.singleOrNull { it.id == endpointProfileId } ?: return null
+        val destination = endpoint.toHttpUrlOrNull() ?: return null
+        return profile.apiKey.takeIf { it.isNotBlank() && profile.endpoint.toHttpUrlOrNull() == destination }
     }
 
     /** Rebuild a processable [ProcessingQueue.QueueItem], re-injecting the keys read from prefs. */
@@ -152,6 +164,7 @@ data class ParkedRecording(
         return ProcessingQueue.QueueItem(
             audioFile = File(audioPath),
             transcriptionConfig = config,
+            endpointProfileId = endpointProfileId,
             addTrailingSpace = addTrailingSpace,
             singleWordStripPunctuation = singleWordStripPunctuation,
             vocabulary = vocabulary,
@@ -206,6 +219,8 @@ data class ParkedRecording(
                 vocabulary = o.optString("vocabulary"),
                 postProcessingVocabulary = o.optString("postProcessingVocabulary"),
                 replacementRules = o.optString("replacementRules"),
+                endpointProfileId = if (o.has("endpointProfileId")) o.optString("endpointProfileId", "")
+                    else EndpointProfile.DEFAULT_ID,
                 endpoint = o.optString("endpoint"),
                 model = o.optString("model"),
                 language = o.optString("language"),
@@ -261,6 +276,7 @@ data class ParkedRecording(
                 vocabulary = item.vocabulary,
                 postProcessingVocabulary = item.postProcessingVocabulary,
                 replacementRules = item.replacementRules,
+                endpointProfileId = item.endpointProfileId,
                 endpoint = c.endpoint,
                 model = c.model,
                 language = c.language,

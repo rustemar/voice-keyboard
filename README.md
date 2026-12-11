@@ -92,6 +92,12 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 
 If your model or server requires WAV, choose **WAV** under **Connection and recognition details → Audio upload format**, then tap **Save and check key**. **Automatic** is the default and normally sends OGG/Opus on Android 10+ or M4A/AAC on older versions. Use **Test Voice Recognition** to check that your server accepts the selected format. Resending a saved recording uses its original format.
 
+### Saved speech profiles
+
+Use the profile control at the top of settings to switch between saved connections, such as a local server and OpenRouter. Use its management menu to add a named profile, then configure the provider and tap **Save and check key**. Each profile saves its own API key, endpoint, model, and audio upload format. Your existing connection becomes the first profile after updating.
+
+Queued recordings stay with their original endpoint and model. The app can retry them with the current key from the original profile as long as that profile still points to the same endpoint.
+
 ### Optional text provider
 
 Open **Post-processing (optional)** in the app to enable text cleanup or translation and configure a separate provider. Choosing a preset also resets the translation/rhyme model to its default. The field's hint shows the effective default for the current endpoint and main model.
