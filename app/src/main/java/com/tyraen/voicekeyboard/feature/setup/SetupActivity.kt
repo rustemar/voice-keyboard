@@ -568,7 +568,6 @@ class SetupActivity : AppCompatActivity() {
         findViewById<View>(R.id.txtGetApiKeyOpenRouter).isVisible = openRouter
         findViewById<View>(R.id.txtGetApiKey).isVisible = host == "api.groq.com"
         findViewById<View>(R.id.txtGetApiKeyMistral).isVisible = host == "api.mistral.ai"
-        findViewById<View>(R.id.txtProviderHint).isVisible = true
     }
 
     private fun chooseOpenRouterModel() {
@@ -602,8 +601,12 @@ class SetupActivity : AppCompatActivity() {
         switchNoApiKey.isVisible = supported
         if (!supported) switchNoApiKey.isChecked = false
         switchNoApiKey.isEnabled = connectionEditable()
-        editApiKey.isEnabled = connectionEditable() && !switchNoApiKey.isChecked
-        btnApply.setText(if (switchNoApiKey.isChecked) R.string.stt_save_test_connection else R.string.settings_apply)
+        val usesKey = !switchNoApiKey.isChecked
+        editApiKey.isEnabled = connectionEditable() && usesKey
+        editApiKey.isVisible = usesKey
+        findViewById<View>(R.id.txtApiKeyLabel).isVisible = usesKey
+        findViewById<View>(R.id.txtProviderHint).isVisible = usesKey
+        btnApply.setText(if (usesKey) R.string.settings_apply else R.string.stt_save_test_connection)
     }
 
     private fun hasConnectionDraft(): Boolean {
