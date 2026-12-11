@@ -5,6 +5,16 @@ import org.junit.Test
 
 class EndpointProfilesTest {
     @Test
+    fun keylessRequiresAnExplicitSavedMode() {
+        val oldJson = """{"activeId":"a","profiles":[{"id":"a","name":"Server","apiKey":"","endpoint":"http://localhost:8000/v1","model":"test"}]}"""
+        val legacy = EndpointProfiles.decode(oldJson)
+        assertEquals(SpeechAuthMode.API_KEY, legacy.active.authMode)
+        val updated = legacy.withProfile(legacy.active.copy(authMode = SpeechAuthMode.NONE))
+        assertEquals(updated, EndpointProfiles.decode(updated.encode()))
+        assertEquals(SpeechAuthMode.API_KEY, SpeechAuthMode.fromStorage("unknown"))
+    }
+
+    @Test
     fun profileRegistryPreservesIndependentCredentialsForTheSameEndpoint() {
         val first = EndpointProfile(
             id = EndpointProfile.DEFAULT_ID,

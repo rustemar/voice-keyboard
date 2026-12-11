@@ -485,9 +485,8 @@ class ProcessingQueue internal constructor(
             return
         }
 
-        // No key means no request can succeed: park straight away as "needs attention" and let
-        // resend pick it up once a key has been entered.
-        if (item.transcriptionConfig.apiKey.isBlank()) {
+        // A bearer profile needs a key; an explicitly unauthenticated custom endpoint does not.
+        if (!item.transcriptionConfig.speechAuthConfigured) {
             DiagnosticLog.record(TAG, "No API key — parking ${item.audioFile.name} for attention")
             handleFailure(item, permanent = true)
             return

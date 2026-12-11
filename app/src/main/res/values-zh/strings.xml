@@ -10,7 +10,7 @@
     <string name="endpoint_profile_discard">放弃更改</string>
     <string name="endpoint_profile_discard_confirm">要放弃此配置中尚未保存的连接设置更改吗？</string>
     <string name="endpoint_profile_delete_confirm">要删除“%1$s”及其未保存的更改吗？使用此配置的待发送录音将无法再发送。你可以通过键盘删除这些录音。</string>
-    <string name="status_idle">点击麦克风开始录音</string>
+    <string name="status_idle">轻点或长按麦克风</string>
     <string name="status_recording">录音中\u2026</string>
     <string name="status_transcribing">识别中\u2026</string>
     <string name="status_error">错误：%s</string>
@@ -32,6 +32,10 @@
     <string name="settings_return_to_previous_keyboard_hint">如果你只是为了语音输入才打开 Voice Keyboard（通过其他键盘的麦克风键或键盘列表），请开启此项：文字输入后会自动切换回那个键盘。如果你要连续多次语音输入，或者 Voice Keyboard 是你的主键盘，请保持关闭。上角的按键随时可以带你回到上一个键盘。</string>
     <string name="cd_previous_keyboard">切换到上一个键盘</string>
     <string name="settings_add_space">末尾添加空格</string>
+    <string name="stt_use_without_key">不使用 API 密钥</string>
+    <string name="stt_save_test_connection">保存并测试连接</string>
+    <string name="stt_testing_connection">正在测试连接…</string>
+    <string name="stt_connection_verified">连接已验证。</string>
     <string name="settings_apply">保存并验证密钥</string>
     <string name="settings_enable_instructions">启用此键盘：\n\n1. 前往设置 → 系统 → 语言和输入法 → 屏幕键盘\n2. 启用 \"Voice Keyboard\"\n3. 在任意文本框中切换到该键盘</string>
     <string name="test_section_title">测试语音识别</string>
@@ -113,7 +117,7 @@
     <string name="settings_postprocessing_hint">文本优化的 API 密钥需单独设置。语音识别无需启用后处理。</string>
 
     <string name="mic_disclosure_title">Voice Keyboard 使用您的麦克风</string>
-    <string name="mic_disclosure_body">开始语音输入或测试录音时，Voice Keyboard 会录音。如果启用自动开始录音，打开键盘时就可能开始录音。如果为其他应用启用语音输入，这些应用也可以请求录音。\n\n录音结束后，音频只会通过您自己的 API 密钥发送给您选择的语音识别服务（默认为 Groq Whisper）。键盘也可能随音频发送识别提示。如果启用文本处理，转写文本会发送给您为此选择的服务。\n\n待发送的键盘录音保存在此设备上应用的私有存储空间中。关闭键盘后，录音仍可能在后台发送或重试发送。本应用没有广告，也不分析使用情况。</string>
+    <string name="mic_disclosure_body">开始语音输入或测试录音时，Voice Keyboard 会录音。如果启用自动开始录音，打开键盘时就可能开始录音。如果为其他应用启用语音输入，这些应用也可以请求录音。\n\n录音结束后，音频只会发送给您选择的语音识别服务（默认为 Groq Whisper）。键盘也可能随音频发送识别提示。如果启用文本处理，转写文本会发送给您为此选择的服务。\n\n待发送的键盘录音保存在此设备上应用的私有存储空间中。关闭键盘后，录音仍可能在后台发送或重试发送。本应用没有广告，也不分析使用情况。</string>
     <string name="mic_disclosure_privacy">打开隐私政策</string>
     <string name="mic_disclosure_continue">明白，继续</string>
     <string name="vocabulary_open_settings">自定义词汇</string>
@@ -187,7 +191,7 @@
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">高级设置</string>
     <string name="recognition_apps">为其他应用提供语音输入</string>
-    <string name="recognition_apps_hint">允许应用使用您保存的语音服务和 API 密钥。需要通过网络连接语音服务。不使用后处理或最近的上下文。</string>
+    <string name="recognition_apps_hint">允许应用使用您保存的语音服务。需要通过网络连接语音服务。不使用后处理或最近的上下文。</string>
     <string name="recognition_select">Android 语音输入设置</string>
     <string name="recognition_select_hint">如果 Android 提供语音识别服务选择，请选择 Voice Keyboard。兼容的应用也可以直接打开听写窗口，无需更改默认服务。使用自有语音识别的应用可能会忽略此选择。</string>
     <string name="recognition_disabled">其他应用的语音输入已关闭。请在高级设置中启用。</string>

@@ -1,4 +1,4 @@
-v1.19.0 — Speech recognition profiles
+v1.19.1 — Hold to dictate and servers without API keys
 
-- Save separate API keys, endpoints, models, and audio formats. Use Recognition profile at the top of settings to switch connections. Open the menu beside it to add a profile.
-- Your existing connection becomes the Default profile after updating. Pending recordings keep their original connection and audio format.
+- Hold the microphone while speaking, then release it to transcribe. A quick tap still starts or stops recording.
+- Turn on “Use without an API key” for a speech server you host that doesn't require one. The setting is saved in its recognition profile.

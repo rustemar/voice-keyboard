@@ -10,7 +10,7 @@
     <string name="endpoint_profile_discard">Änderungen verwerfen</string>
     <string name="endpoint_profile_discard_confirm">Ungespeicherte Änderungen an den Verbindungseinstellungen dieses Profils verwerfen?</string>
     <string name="endpoint_profile_delete_confirm">„%1$s“ und ungespeicherte Änderungen löschen? Ausstehende Aufnahmen dieses Profils können danach nicht mehr gesendet werden. Sie können sie über die Tastatur entfernen.</string>
-    <string name="status_idle">Tippen Sie auf das Mikrofon</string>
+    <string name="status_idle">Mikrofon antippen oder gedrückt halten</string>
     <string name="status_recording">Aufnahme\u2026</string>
     <string name="status_transcribing">Transkription\u2026</string>
     <string name="status_error">Fehler: %s</string>
@@ -32,6 +32,10 @@
     <string name="settings_return_to_previous_keyboard_hint">Aktivieren Sie das, wenn Sie Voice Keyboard nur zum Diktieren öffnen, über die Mikrofontaste einer anderen Tastatur oder die Tastaturliste: Sobald der Text eingefügt ist, kehrt diese Tastatur von selbst zurück. Lassen Sie es aus, wenn Sie mehrmals hintereinander diktieren oder Voice Keyboard Ihre Haupttastatur ist. Die Taste in der oberen Ecke bringt Sie immer zurück.</string>
     <string name="cd_previous_keyboard">Zur vorherigen Tastatur wechseln</string>
     <string name="settings_add_space">Leerzeichen am Ende hinzufügen</string>
+    <string name="stt_use_without_key">Ohne API-Schlüssel verwenden</string>
+    <string name="stt_save_test_connection">Speichern und Verbindung testen</string>
+    <string name="stt_testing_connection">Verbindung wird getestet…</string>
+    <string name="stt_connection_verified">Verbindung bestätigt.</string>
     <string name="settings_apply">Speichern und Schlüssel prüfen</string>
     <string name="settings_enable_instructions">Um diese Tastatur zu aktivieren:\n\n1. Gehen Sie zu Einstellungen → System → Sprachen und Eingabe → Bildschirmtastatur\n2. Aktivieren Sie \"Voice Keyboard\"\n3. Wählen Sie sie in einem beliebigen Textfeld aus</string>
     <string name="test_section_title">Spracherkennung testen</string>
@@ -113,7 +117,7 @@
     <string name="settings_postprocessing_hint">Für die Textüberarbeitung wird der API-Schlüssel separat eingerichtet. Spracherkennung funktioniert auch ohne Nachbearbeitung.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard verwendet das Mikrofon</string>
-    <string name="mic_disclosure_body">Voice Keyboard nimmt Ton auf, wenn Sie ein Diktat oder eine Testaufnahme starten. Bei aktiviertem Autostart kann die Aufnahme beim Öffnen der Tastatur beginnen. Wenn Sie die Spracheingabe für andere Apps aktivieren, können diese eine Aufnahme anfordern.\n\nNach der Aufnahme geht das Audio mit Ihrem API-Schlüssel ausschließlich an den gewählten Spracherkennungsdienst (standardmäßig Groq Whisper). Die Tastatur kann Hinweise zur Erkennung mitsenden. Bei aktivierter Textverarbeitung geht das Transkript an den dafür gewählten Dienst.\n\nDie Tastatur speichert Aufnahmen in der Warteschlange im privaten App-Speicher auf diesem Gerät. Sie kann sie nach dem Schließen der Tastatur im Hintergrund senden oder den Versand erneut versuchen. Keine Werbung oder Nutzungsanalyse.</string>
+    <string name="mic_disclosure_body">Voice Keyboard nimmt Ton auf, wenn Sie ein Diktat oder eine Testaufnahme starten. Bei aktiviertem Autostart kann die Aufnahme beim Öffnen der Tastatur beginnen. Wenn Sie die Spracheingabe für andere Apps aktivieren, können diese eine Aufnahme anfordern.\n\nNach der Aufnahme geht das Audio ausschließlich an den gewählten Spracherkennungsdienst (standardmäßig Groq Whisper). Die Tastatur kann Hinweise zur Erkennung mitsenden. Bei aktivierter Textverarbeitung geht das Transkript an den dafür gewählten Dienst.\n\nDie Tastatur speichert Aufnahmen in der Warteschlange im privaten App-Speicher auf diesem Gerät. Sie kann sie nach dem Schließen der Tastatur im Hintergrund senden oder den Versand erneut versuchen. Keine Werbung oder Nutzungsanalyse.</string>
     <string name="mic_disclosure_privacy">Datenschutzerklärung öffnen</string>
     <string name="mic_disclosure_continue">Verstanden, fortfahren</string>
     <string name="vocabulary_open_settings">Eigenes Wörterbuch</string>
@@ -187,7 +191,7 @@
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Erweiterte Einstellungen</string>
     <string name="recognition_apps">Spracheingabe für andere Apps</string>
-    <string name="recognition_apps_hint">Apps dürfen Ihren gespeicherten Sprachanbieter und API-Schlüssel verwenden. Eine Netzwerkverbindung zum Sprachanbieter ist erforderlich. Keine Nachbearbeitung und kein Verlaufskontext.</string>
+    <string name="recognition_apps_hint">Apps dürfen Ihren gespeicherten Sprachanbieter verwenden. Eine Netzwerkverbindung zum Sprachanbieter ist erforderlich. Keine Nachbearbeitung und kein Verlaufskontext.</string>
     <string name="recognition_select">Android-Einstellungen für die Spracheingabe</string>
     <string name="recognition_select_hint">Wähle Voice Keyboard, wenn Android eine Auswahl des Spracherkennungsdienstes anbietet. Kompatible Apps können auch das Diktierfenster öffnen, ohne den Standarddienst zu ändern. Apps mit eigener Spracherkennung können diese Auswahl ignorieren.</string>
     <string name="recognition_disabled">Spracheingabe für andere Apps ist aus. Aktivieren Sie sie in den erweiterten Einstellungen.</string>

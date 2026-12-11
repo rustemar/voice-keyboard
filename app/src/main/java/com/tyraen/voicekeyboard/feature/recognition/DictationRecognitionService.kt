@@ -110,7 +110,7 @@ class DictationRecognitionService : RecognitionService() {
                 val prefs = withTimeout(10_000) { ServiceLocator.preferenceStore.load() }
                 ensureActive()
                 if (active !== request) return@launch
-                if (!options.recognitionEnabled || prefs.apiKey.isBlank()) {
+                if (!options.recognitionEnabled || !prefs.speechAuthConfigured) {
                     fail(request, SpeechRecognizer.ERROR_CLIENT)
                     return@launch
                 }
@@ -161,7 +161,7 @@ class DictationRecognitionService : RecognitionService() {
                     }
                 )
                 request.session = session
-                session.start(TranscriptionConfig(prefs.apiKey, prefs.endpoint, prefs.model, language, ""))
+                session.start(TranscriptionConfig(prefs.apiKey, prefs.endpoint, prefs.model, language, "", authMode = prefs.authMode))
             } catch (_: TimeoutCancellationException) {
                 fail(request, SpeechRecognizer.ERROR_CLIENT)
             } catch (_: CancellationException) {

@@ -5,43 +5,61 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MicrophonePressGuardTest {
-    @Test fun `release after automatic stop does not start another recording`() {
-        val guard = MicrophonePressGuard()
-        guard.onTouchDown(InputPhase.Capturing(100))
+    private val guard = MicrophonePressGuard()
+    private val capture = InputPhase.Capturing(100)
 
-        assertFalse(guard.shouldHandleClick(InputPhase.Ready))
-        // The consumed touch must not suppress a later accessibility or hardware click.
-        assertTrue(guard.shouldHandleClick(InputPhase.Ready))
+    @Test fun `short tap from idle latches capture and re-enables silence detection`() {
+        guard.press(InputPhase.Ready, capture)
+
+        assertTrue(guard.holds(capture))
+        assertFalse(guard.shouldFinish(capture, longPress = false))
+        assertFalse(guard.holds(capture))
     }
 
-    @Test fun `a different recording with the same timestamp is not stopped`() {
-        val guard = MicrophonePressGuard()
-        guard.onTouchDown(InputPhase.Capturing(100))
+    @Test fun `held press from idle finishes once on release`() {
+        guard.press(InputPhase.Ready, capture)
 
-        assertFalse(guard.shouldHandleClick(InputPhase.Capturing(100)))
+        assertTrue(guard.holds(capture))
+        assertTrue(guard.shouldFinish(capture, longPress = true))
+        assertFalse(guard.holds(capture))
+        assertFalse(guard.shouldFinish(capture, longPress = true))
     }
 
-    @Test fun `stop click still handles the recording pressed initially`() {
-        val guard = MicrophonePressGuard()
-        val capture = InputPhase.Capturing(100)
-        guard.onTouchDown(capture)
-
-        assertTrue(guard.shouldHandleClick(capture))
+    @Test fun `tapping or holding a capture already running stops the same capture`() {
+        for (longPress in listOf(false, true)) {
+            guard.press(capture, capture)
+            assertTrue(guard.shouldFinish(capture, longPress))
+        }
     }
 
-    @Test fun `start clicks and clicks without touch keep their normal behavior`() {
-        val guard = MicrophonePressGuard()
-        assertTrue(guard.shouldHandleClick(InputPhase.Ready))
-        assertTrue(guard.shouldHandleClick(InputPhase.Capturing(100)))
-        guard.onTouchDown(InputPhase.Ready)
-        assertTrue(guard.shouldHandleClick(InputPhase.Ready))
+    @Test fun `cancelling a touch discards only a capture started on that touch`() {
+        guard.press(capture, capture)
+        assertFalse(guard.shouldDiscard(capture))
+        assertFalse(guard.holds(capture))
+
+        guard.press(InputPhase.Ready, capture)
+        assertTrue(guard.shouldDiscard(capture))
+        assertFalse(guard.shouldFinish(capture, longPress = true))
     }
 
-    @Test fun `cancelled touch cannot suppress a later click`() {
-        val guard = MicrophonePressGuard()
-        guard.onTouchDown(InputPhase.Capturing(100))
-        guard.cancelTouch()
+    @Test fun `release or cancel after another stop cannot affect the next recording`() {
+        val replacement = InputPhase.Capturing(capture.startTimeMs)
+        for (before in listOf(InputPhase.Ready, capture)) {
+            guard.press(before, capture)
+            assertFalse(guard.holds(replacement))
+            assertFalse(guard.shouldFinish(replacement, longPress = true))
+            guard.press(before, capture)
+            assertFalse(guard.shouldDiscard(replacement))
+            guard.press(before, capture)
+            assertFalse(guard.shouldFinish(InputPhase.Ready, longPress = false))
+        }
+    }
 
-        assertTrue(guard.shouldHandleClick(InputPhase.Ready))
+    @Test fun `a blocked or failed start cannot acquire a later capture`() {
+        for (after in listOf(InputPhase.Ready, InputPhase.Failed(1))) {
+            guard.press(InputPhase.Ready, after)
+            assertFalse(guard.holds(capture))
+            assertFalse(guard.shouldFinish(capture, longPress = true))
+        }
     }
 }

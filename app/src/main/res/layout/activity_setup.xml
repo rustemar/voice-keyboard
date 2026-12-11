@@ -238,6 +238,14 @@
             android:textColor="@color/status_text"
             android:textSize="11sp"
             android:layout_marginTop="4dp" />
+        <Switch
+            android:id="@+id/switchNoApiKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/stt_use_without_key"
+            android:textColor="@color/key_text"
+            android:visibility="gone" />
         <EditText
             android:id="@+id/editApiKey"
             android:layout_width="match_parent"

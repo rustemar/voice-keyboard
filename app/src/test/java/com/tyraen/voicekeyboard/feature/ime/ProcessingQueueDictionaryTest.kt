@@ -56,7 +56,7 @@ class ProcessingQueueDictionaryTest {
                     return transcribe(audioFile.readText())
                 }
 
-                override suspend fun validateCredentials(apiKey: String, endpoint: String, model: String, cacheDir: File) =
+                override suspend fun validateCredentials(config: TranscriptionConfig, cacheDir: File) =
                     Result.success("OK")
             },
             { prompt, _, _ -> ppRequests += prompt; postProcess(prompt) },

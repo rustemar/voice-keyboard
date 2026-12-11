@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.feature.transcription
 
+import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
 import com.tyraen.voicekeyboard.core.network.awaitResponse
 import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingResponseParser
@@ -16,13 +17,11 @@ import java.io.File
 class WhisperApiClient(private val http: OkHttpClient) : SpeechToTextClient {
 
     override suspend fun validateCredentials(
-        apiKey: String,
-        endpoint: String,
-        model: String,
+        config: TranscriptionConfig,
         cacheDir: File
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
-            if (apiKey.isBlank()) {
+            if (!config.speechAuthConfigured) {
                 return@withContext Result.failure(Exception("API key is empty"))
             }
 
@@ -31,7 +30,7 @@ class WhisperApiClient(private val http: OkHttpClient) : SpeechToTextClient {
             tempFile.writeBytes(silentWav)
 
             try {
-                val request = transcriptionRequest(tempFile, apiKey, endpoint, model, fileName = "test.wav")
+                val request = transcriptionRequest(tempFile, config, fileName = "test.wav")
 
                 http.newCall(request).awaitResponse { response ->
                     val responseBody = response.body?.string()?.trim() ?: ""
@@ -44,7 +43,10 @@ class WhisperApiClient(private val http: OkHttpClient) : SpeechToTextClient {
                         Result.failure<String>(Exception(if (detail.isNullOrBlank()) base else "$base ($detail)"))
                     when (response.code) {
                         200 -> Result.success("API key is valid")
-                        401 -> failure("Invalid API key. Check that the key is correct and active.")
+                        401 -> failure(
+                            if (config.authMode == SpeechAuthMode.NONE) "The server requires authentication."
+                            else "Invalid API key. Check that the key is correct and active."
+                        )
                         403 -> failure("Forbidden. The API may be unavailable in your region.")
                         404 -> failure("Not found: check the API URL and the model name.")
                         400, 422 -> failure("Request rejected: check the model name.")
@@ -72,10 +74,7 @@ class WhisperApiClient(private val http: OkHttpClient) : SpeechToTextClient {
         config: TranscriptionConfig
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
-            val request = transcriptionRequest(
-                audioFile, config.apiKey, config.endpoint, config.model,
-                language = config.language, prompt = config.prompt
-            )
+            val request = transcriptionRequest(audioFile, config)
 
             http.newCall(request).awaitResponse { response ->
                 val responseBody = response.body?.string()?.trim() ?: ""
@@ -102,12 +101,8 @@ class WhisperApiClient(private val http: OkHttpClient) : SpeechToTextClient {
 
     private fun transcriptionRequest(
         audioFile: File,
-        apiKey: String,
-        endpoint: String,
-        model: String,
-        fileName: String = audioFile.name,
-        language: String = "",
-        prompt: String = ""
+        config: TranscriptionConfig,
+        fileName: String = audioFile.name
     ): Request {
         val mimeType = when (audioFile.extension.lowercase()) {
             "ogg" -> "audio/ogg"
@@ -117,21 +112,19 @@ class WhisperApiClient(private val http: OkHttpClient) : SpeechToTextClient {
         }
         // OpenRouter rejects text responses; keep the existing format for custom servers.
         // Apply and dictation share this builder so their format negotiation stays identical.
-        val responseFormat = if (ApiEndpoint.isOpenRouter(endpoint)) "json" else "text"
+        val responseFormat = if (ApiEndpoint.isOpenRouter(config.endpoint)) "json" else "text"
         val body = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
             .addFormDataPart("file", fileName, audioFile.asRequestBody(mimeType.toMediaType()))
-            .addFormDataPart("model", model)
+            .addFormDataPart("model", config.model)
             .addFormDataPart("response_format", responseFormat)
             .apply {
-                if (language.isNotBlank()) addFormDataPart("language", language)
-                if (prompt.isNotBlank()) addFormDataPart("prompt", prompt)
+                if (config.language.isNotBlank()) addFormDataPart("language", config.language)
+                if (config.prompt.isNotBlank()) addFormDataPart("prompt", config.prompt)
             }
             .build()
 
-        return Request.Builder()
-            .url(endpoint)
-            .header("Authorization", "Bearer $apiKey")
+        return config.requestBuilder()
             .post(body)
             .build()
     }

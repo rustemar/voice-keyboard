@@ -10,7 +10,7 @@
     <string name="endpoint_profile_discard">Odrzuć zmiany</string>
     <string name="endpoint_profile_discard_confirm">Odrzucić niezapisane zmiany ustawień połączenia w tym profilu?</string>
     <string name="endpoint_profile_delete_confirm">Usunąć profil „%1$s” i jego niezapisane zmiany? Oczekujących nagrań z tego profilu nie będzie już można wysłać. Można je usunąć z poziomu klawiatury.</string>
-    <string name="status_idle">Dotknij mikrofonu</string>
+    <string name="status_idle">Dotknij lub przytrzymaj mikrofon</string>
     <string name="status_recording">Nagrywanie\u2026</string>
     <string name="status_transcribing">Transkrypcja\u2026</string>
     <string name="status_error">Błąd: %s</string>
@@ -32,6 +32,10 @@
     <string name="settings_return_to_previous_keyboard_hint">Włącz, jeśli otwierasz Voice Keyboard tylko po to, by dyktować — przyciskiem mikrofonu innej klawiatury lub z listy klawiatur: gdy tekst zostanie wpisany, tamta klawiatura wraca sama. Zostaw wyłączone, jeśli dyktujesz kilka razy z rzędu lub Voice Keyboard jest Twoją główną klawiaturą. Przycisk w górnym rogu zawsze przełącza z powrotem.</string>
     <string name="cd_previous_keyboard">Przełącz na poprzednią klawiaturę</string>
     <string name="settings_add_space">Dodaj spację na końcu</string>
+    <string name="stt_use_without_key">Używaj bez klucza API</string>
+    <string name="stt_save_test_connection">Zapisz i sprawdź połączenie</string>
+    <string name="stt_testing_connection">Sprawdzanie połączenia…</string>
+    <string name="stt_connection_verified">Połączenie potwierdzone.</string>
     <string name="settings_apply">Zapisz i sprawdź klucz</string>
     <string name="settings_enable_instructions">Aby aktywować tę klawiaturę:\n\n1. Przejdź do Ustawienia → System → Języki i wprowadzanie → Klawiatura ekranowa\n2. Włącz \"Voice Keyboard\"\n3. Wybierz ją w dowolnym polu tekstowym</string>
     <string name="test_section_title">Test rozpoznawania mowy</string>
@@ -113,7 +117,7 @@
     <string name="settings_postprocessing_hint">Klucz API do poprawiania tekstu ustawia się osobno. Rozpoznawanie mowy działa bez przetwarzania tekstu.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard używa mikrofonu</string>
-    <string name="mic_disclosure_body">Voice Keyboard nagrywa dźwięk po rozpoczęciu dyktowania lub nagrania testowego. Po włączeniu automatycznego startu nagrywanie może się rozpocząć po otwarciu klawiatury. Jeśli włączysz wprowadzanie głosowe dla innych aplikacji, będą one mogły poprosić o nagranie.\n\nPo zakończeniu nagrywania dźwięk jest wysyłany tylko do wybranej usługi rozpoznawania mowy (domyślnie Groq Whisper), przy użyciu Twojego klucza API. Klawiatura może dołączyć wskazówki ułatwiające rozpoznawanie słów. Jeśli włączysz przetwarzanie tekstu, treść dyktowania trafi do wybranej w tym celu usługi.\n\nNagrania oczekujące na wysłanie są przechowywane w prywatnej pamięci aplikacji na tym urządzeniu. Wysyłka i ponowne próby mogą odbywać się w tle nawet po zamknięciu klawiatury. Bez reklam i analizy użytkowania.</string>
+    <string name="mic_disclosure_body">Voice Keyboard nagrywa dźwięk po rozpoczęciu dyktowania lub nagrania testowego. Po włączeniu automatycznego startu nagrywanie może się rozpocząć po otwarciu klawiatury. Jeśli włączysz wprowadzanie głosowe dla innych aplikacji, będą one mogły poprosić o nagranie.\n\nPo zakończeniu nagrywania dźwięk jest wysyłany tylko do wybranej usługi rozpoznawania mowy (domyślnie Groq Whisper). Klawiatura może dołączyć wskazówki ułatwiające rozpoznawanie słów. Jeśli włączysz przetwarzanie tekstu, treść dyktowania trafi do wybranej w tym celu usługi.\n\nNagrania oczekujące na wysłanie są przechowywane w prywatnej pamięci aplikacji na tym urządzeniu. Wysyłka i ponowne próby mogą odbywać się w tle nawet po zamknięciu klawiatury. Bez reklam i analizy użytkowania.</string>
     <string name="mic_disclosure_privacy">Otwórz politykę prywatności</string>
     <string name="mic_disclosure_continue">Rozumiem, kontynuuj</string>
     <string name="vocabulary_open_settings">Własny słownik</string>
@@ -187,7 +191,7 @@
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Ustawienia zaawansowane</string>
     <string name="recognition_apps">Wprowadzanie głosowe w innych aplikacjach</string>
-    <string name="recognition_apps_hint">Zezwól aplikacjom używać zapisanego dostawcy mowy i klucza API. Wymaga połączenia sieciowego z dostawcą mowy. Bez przetwarzania tekstu i ostatniego kontekstu.</string>
+    <string name="recognition_apps_hint">Zezwól aplikacjom używać zapisanego dostawcy mowy. Wymaga połączenia sieciowego z dostawcą mowy. Bez przetwarzania tekstu i ostatniego kontekstu.</string>
     <string name="recognition_select">Ustawienia wprowadzania głosowego Androida</string>
     <string name="recognition_select_hint">Wybierz Voice Keyboard, jeśli Android pozwala wybrać usługę rozpoznawania mowy. Zgodne aplikacje mogą też otwierać okno dyktowania bez zmiany usługi domyślnej. Aplikacje z własnym rozpoznawaniem mogą ignorować ten wybór.</string>
     <string name="recognition_disabled">Wprowadzanie głosowe dla aplikacji jest wyłączone. Włącz je w ustawieniach zaawansowanych.</string>

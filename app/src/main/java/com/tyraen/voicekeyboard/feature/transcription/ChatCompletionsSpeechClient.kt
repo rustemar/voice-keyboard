@@ -6,7 +6,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okio.ByteString.Companion.toByteString
 import org.json.JSONArray
@@ -81,11 +80,10 @@ class ChatCompletionsSpeechClient(private val http: OkHttpClient) : SpeechToText
         }
     }
 
-    override suspend fun validateCredentials(apiKey: String, endpoint: String, model: String, cacheDir: File): Result<String> =
+    override suspend fun validateCredentials(config: TranscriptionConfig, cacheDir: File): Result<String> =
         withContext(Dispatchers.IO) {
             try {
-                require(apiKey.isNotBlank()) { "API key is empty" }
-                post(SilentWavGenerator.generate(), "wav", TranscriptionConfig(apiKey, endpoint, model, "", ""))
+                post(SilentWavGenerator.generate(), "wav", config)
                 Result.success("WAV probe passed. Use Test Voice Recognition to check the selected audio format.")
             } catch (e: CancellationException) {
                 throw e
@@ -109,9 +107,7 @@ class ChatCompletionsSpeechClient(private val http: OkHttpClient) : SpeechToText
 
     private suspend fun post(bytes: ByteArray, format: String, config: TranscriptionConfig): String {
         val body = requestBody(config.model, bytes.toByteString().base64(), format, config.language, config.prompt)
-        val request = Request.Builder()
-            .url(config.endpoint)
-            .header("Authorization", "Bearer ${config.apiKey}")
+        val request = config.requestBuilder()
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
 

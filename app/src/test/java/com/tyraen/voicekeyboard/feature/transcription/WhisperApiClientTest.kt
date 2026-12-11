@@ -23,7 +23,7 @@ class WhisperApiClientTest {
         for (host in listOf("openrouter.ai", "eu.openrouter.ai")) {
             withApi(host) { client, endpoint, server ->
                 val cache = files.newFolder()
-                assertTrue(client.validateCredentials("test-key", endpoint, "mistralai/voxtral-mini-transcribe", cache).isSuccess)
+                assertTrue(client.validateCredentials(TranscriptionConfig("test-key", endpoint, "mistralai/voxtral-mini-transcribe", "", ""), cache).isSuccess)
 
                 val request = server.takeRequest(5, TimeUnit.SECONDS)!!
                 assertEquals("/api/v1/audio/transcriptions", request.path)
@@ -68,7 +68,7 @@ class WhisperApiClientTest {
         val hosts = listOf("api.groq.com", "api.mistral.ai", "speech.example.org", "evil-openrouter.ai")
         for (host in hosts) {
             withApi(host) { client, endpoint, server ->
-                assertTrue(client.validateCredentials("test-key", endpoint, "speech-model", files.newFolder()).isSuccess)
+                assertTrue(client.validateCredentials(TranscriptionConfig("test-key", endpoint, "speech-model", "", ""), files.newFolder()).isSuccess)
                 assertPart(server.takeRequest(5, TimeUnit.SECONDS)!!.body.readUtf8(), "response_format", "text")
 
                 server.enqueue(MockResponse().setBody("Привет, мир!"))
@@ -87,7 +87,7 @@ class WhisperApiClientTest {
         withApi("openrouter.ai", MockResponse().setResponseCode(404)
             .setBody("""{"error":{"message":"Unknown model"}}""")) { client, endpoint, server ->
             val cache = files.newFolder()
-            val validation = client.validateCredentials("test-key", endpoint, "unknown", cache)
+            val validation = client.validateCredentials(TranscriptionConfig("test-key", endpoint, "unknown", "", ""), cache)
             assertTrue(validation.exceptionOrNull()!!.message!!.contains("Unknown model"))
             assertFalse(File(cache, "validate_test.wav").exists())
 

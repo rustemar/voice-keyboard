@@ -10,7 +10,7 @@
     <string name="endpoint_profile_discard">変更を破棄</string>
     <string name="endpoint_profile_discard_confirm">このプロファイルの接続設定に対する未保存の変更を破棄しますか？</string>
     <string name="endpoint_profile_delete_confirm">「%1$s」と未保存の変更を削除しますか？ このプロファイルの送信待ちの録音は送信できなくなります。録音はキーボードから削除できます。</string>
-    <string name="status_idle">マイクをタップ</string>
+    <string name="status_idle">マイクをタップまたは長押し</string>
     <string name="status_recording">録音中\u2026</string>
     <string name="status_transcribing">文字起こし中\u2026</string>
     <string name="status_error">エラー：%s</string>
@@ -32,6 +32,10 @@
     <string name="settings_return_to_previous_keyboard_hint">音声入力のためだけに Voice Keyboard を開く場合（他のキーボードのマイクキーやキーボードの一覧から）はオンにしてください。テキストが入力されると、そのキーボードに自動で戻ります。続けて何度も音声入力する場合や、Voice Keyboard をメインのキーボードとして使う場合はオフのままにしてください。上の隅のキーでいつでも前のキーボードに戻れます。</string>
     <string name="cd_previous_keyboard">前のキーボードに切り替える</string>
     <string name="settings_add_space">末尾にスペースを追加</string>
+    <string name="stt_use_without_key">API キーを使わない</string>
+    <string name="stt_save_test_connection">保存して接続をテスト</string>
+    <string name="stt_testing_connection">接続をテスト中…</string>
+    <string name="stt_connection_verified">接続を確認しました。</string>
     <string name="settings_apply">保存してキーを確認</string>
     <string name="settings_enable_instructions">このキーボードを有効にするには：\n\n1. 設定 → システム → 言語と入力 → 画面キーボードに移動\n2. \"Voice Keyboard\" を有効にする\n3. 任意のテキストフィールドで選択する</string>
     <string name="test_section_title">音声認識テスト</string>
@@ -113,7 +117,7 @@
     <string name="settings_postprocessing_hint">テキスト修正用の API キーは別途設定します。音声認識は後処理なしでも利用できます。</string>
 
     <string name="mic_disclosure_title">Voice Keyboard はマイクを使用します</string>
-    <string name="mic_disclosure_body">Voice Keyboard は、音声入力やテスト録音を始めると音声を録音します。自動開始を有効にすると、キーボードを開いたときに録音が始まることがあります。他のアプリでの音声入力を有効にすると、それらのアプリからも録音をリクエストできます。\n\n録音後、音声はご自身の API キーを使って、選択した音声認識サービス（初期設定は Groq Whisper）にのみ送信されます。キーボードは認識用のヒントも一緒に送信することがあります。テキスト処理を有効にすると、書き起こしたテキストはその処理用に選んだサービスに送信されます。\n\n送信待ちの録音は、この端末のアプリ専用領域に保存されます。キーボードを閉じた後も、バックグラウンドで送信や再試行が行われることがあります。広告や利用状況の分析はありません。</string>
+    <string name="mic_disclosure_body">Voice Keyboard は、音声入力やテスト録音を始めると音声を録音します。自動開始を有効にすると、キーボードを開いたときに録音が始まることがあります。他のアプリでの音声入力を有効にすると、それらのアプリからも録音をリクエストできます。\n\n録音後、音声は選択した音声認識サービス（初期設定は Groq Whisper）にのみ送信されます。キーボードは認識用のヒントも一緒に送信することがあります。テキスト処理を有効にすると、書き起こしたテキストはその処理用に選んだサービスに送信されます。\n\n送信待ちの録音は、この端末のアプリ専用領域に保存されます。キーボードを閉じた後も、バックグラウンドで送信や再試行が行われることがあります。広告や利用状況の分析はありません。</string>
     <string name="mic_disclosure_privacy">プライバシーポリシーを開く</string>
     <string name="mic_disclosure_continue">了解、続行</string>
     <string name="vocabulary_open_settings">カスタム辞書</string>
@@ -187,7 +191,7 @@
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">詳細設定</string>
     <string name="recognition_apps">他のアプリの音声入力</string>
-    <string name="recognition_apps_hint">保存した音声サービスと API キーを他のアプリで使用できます。音声サービスへのネットワーク接続が必要です。後処理や最近の文脈は使いません。</string>
+    <string name="recognition_apps_hint">保存した音声サービスを他のアプリで使用できます。音声サービスへのネットワーク接続が必要です。後処理や最近の文脈は使いません。</string>
     <string name="recognition_select">Android の音声入力設定</string>
     <string name="recognition_select_hint">Android で音声認識サービスを選択できる場合は、Voice Keyboard を選んでください。対応アプリは、既定のサービスを変更せずに音声入力ウィンドウを開くこともできます。独自の音声認識を使うアプリには、この選択が適用されない場合があります。</string>
     <string name="recognition_disabled">他のアプリの音声入力は無効です。詳細設定で有効にしてください。</string>

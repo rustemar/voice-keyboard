@@ -100,13 +100,13 @@ class ClientCancellationTest {
     @Test fun `cancel the Whisper validation probe and delete its temporary audio`() {
         val cache = files.newFolder()
         cancelRequest { http, endpoint, _ ->
-            WhisperApiClient(http).validateCredentials("test", endpoint, "test", cache)
+            WhisperApiClient(http).validateCredentials(TranscriptionConfig("test", endpoint, "test", "", ""), cache)
         }
         assertFalse(File(cache, "validate_test.wav").exists())
     }
 
     @Test fun `cancel the chat audio validation probe`() = cancelRequest { http, endpoint, _ ->
-        ChatCompletionsSpeechClient(http).validateCredentials("test", endpoint, "test", files.root)
+        ChatCompletionsSpeechClient(http).validateCredentials(TranscriptionConfig("test", endpoint, "test", "", ""), files.root)
     }
 
     @Test fun `cancel the post-processing validation probe`() = cancelRequest { http, endpoint, _ ->

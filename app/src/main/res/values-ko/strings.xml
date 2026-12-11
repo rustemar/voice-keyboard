@@ -10,7 +10,7 @@
     <string name="endpoint_profile_discard">변경사항 버리기</string>
     <string name="endpoint_profile_discard_confirm">이 프로필의 연결 설정에서 저장하지 않은 변경사항을 버릴까요?</string>
     <string name="endpoint_profile_delete_confirm">‘%1$s’ 프로필과 저장하지 않은 변경사항을 삭제할까요? 이 프로필에서 전송 대기 중인 녹음은 더 이상 보낼 수 없습니다. 키보드에서 삭제할 수 있습니다.</string>
-    <string name="status_idle">마이크를 탭하세요</string>
+    <string name="status_idle">마이크를 탭하거나 길게 누르세요</string>
     <string name="status_recording">녹음 중\u2026</string>
     <string name="status_transcribing">변환 중\u2026</string>
     <string name="status_error">오류: %s</string>
@@ -32,6 +32,10 @@
     <string name="settings_return_to_previous_keyboard_hint">받아쓰기만 하려고 Voice Keyboard를 여는 경우(다른 키보드의 마이크 키나 키보드 목록에서) 켜세요. 텍스트가 입력되면 그 키보드로 자동으로 돌아갑니다. 여러 번 연달아 받아쓰거나 Voice Keyboard가 주로 쓰는 키보드라면 꺼 두세요. 위쪽 모서리의 키로 언제든 이전 키보드로 돌아갈 수 있습니다.</string>
     <string name="cd_previous_keyboard">이전 키보드로 전환</string>
     <string name="settings_add_space">끝에 공백 추가</string>
+    <string name="stt_use_without_key">API 키 없이 사용</string>
+    <string name="stt_save_test_connection">저장하고 연결 테스트</string>
+    <string name="stt_testing_connection">연결 테스트 중…</string>
+    <string name="stt_connection_verified">연결을 확인했습니다.</string>
     <string name="settings_apply">저장하고 키 확인</string>
     <string name="settings_enable_instructions">이 키보드를 활성화하려면:\n\n1. 설정 → 시스템 → 언어 및 입력 → 화면 키보드로 이동\n2. \"Voice Keyboard\" 활성화\n3. 아무 텍스트 필드에서 선택</string>
     <string name="test_section_title">음성 인식 테스트</string>
@@ -113,7 +117,7 @@
     <string name="settings_postprocessing_hint">텍스트 수정을 위한 API 키는 별도로 설정합니다. 음성 인식은 후처리 없이도 작동합니다.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard에서 마이크를 사용합니다</string>
-    <string name="mic_disclosure_body">받아쓰기나 테스트 녹음을 시작하면 Voice Keyboard가 소리를 녹음합니다. 자동 시작을 켜면 키보드를 열 때 녹음이 시작될 수 있습니다. 다른 앱의 음성 입력을 허용하면 해당 앱에서도 녹음을 요청할 수 있습니다.\n\n녹음이 끝나면 사용자의 API 키를 사용해 선택한 음성 인식 서비스(기본값은 Groq Whisper)로만 오디오를 보냅니다. 키보드가 음성 인식에 도움이 되는 힌트도 함께 보낼 수 있습니다. 텍스트 처리를 켜면 받아쓴 텍스트를 해당 용도로 선택한 서비스에 보냅니다.\n\n전송 대기 중인 녹음은 이 기기의 앱 전용 저장공간에 보관됩니다. 키보드를 닫은 뒤에도 백그라운드에서 녹음을 전송하거나 전송을 다시 시도할 수 있습니다. 광고나 사용 분석 기능은 없습니다.</string>
+    <string name="mic_disclosure_body">받아쓰기나 테스트 녹음을 시작하면 Voice Keyboard가 소리를 녹음합니다. 자동 시작을 켜면 키보드를 열 때 녹음이 시작될 수 있습니다. 다른 앱의 음성 입력을 허용하면 해당 앱에서도 녹음을 요청할 수 있습니다.\n\n녹음이 끝나면 선택한 음성 인식 서비스(기본값은 Groq Whisper)로만 오디오를 보냅니다. 키보드가 음성 인식에 도움이 되는 힌트도 함께 보낼 수 있습니다. 텍스트 처리를 켜면 받아쓴 텍스트를 해당 용도로 선택한 서비스에 보냅니다.\n\n전송 대기 중인 녹음은 이 기기의 앱 전용 저장공간에 보관됩니다. 키보드를 닫은 뒤에도 백그라운드에서 녹음을 전송하거나 전송을 다시 시도할 수 있습니다. 광고나 사용 분석 기능은 없습니다.</string>
     <string name="mic_disclosure_privacy">개인정보 처리방침 열기</string>
     <string name="mic_disclosure_continue">이해했습니다, 계속</string>
     <string name="vocabulary_open_settings">사용자 사전</string>
@@ -187,7 +191,7 @@
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">고급 설정</string>
     <string name="recognition_apps">다른 앱의 음성 입력</string>
-    <string name="recognition_apps_hint">앱에서 저장된 음성 서비스와 API 키를 사용하도록 허용합니다. 음성 서비스에 연결할 네트워크가 필요하며 후처리와 최근 문맥은 사용하지 않습니다.</string>
+    <string name="recognition_apps_hint">앱에서 저장된 음성 서비스를 사용하도록 허용합니다. 음성 서비스에 연결할 네트워크가 필요하며 후처리와 최근 문맥은 사용하지 않습니다.</string>
     <string name="recognition_select">Android 음성 입력 설정</string>
     <string name="recognition_select_hint">Android에서 음성 인식 서비스를 선택할 수 있다면 Voice Keyboard를 선택하세요. 호환 앱은 기본 서비스를 바꾸지 않고도 받아쓰기 창을 열 수 있습니다. 자체 음성 인식을 사용하는 앱은 이 선택을 무시할 수 있습니다.</string>
     <string name="recognition_disabled">다른 앱의 음성 입력이 꺼져 있습니다. 고급 설정에서 켜세요.</string>

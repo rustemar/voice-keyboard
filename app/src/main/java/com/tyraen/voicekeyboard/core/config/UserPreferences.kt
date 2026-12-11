@@ -29,8 +29,10 @@ data class UserPreferences(
     val microphoneHapticsEnabled: Boolean = false,
     val keepScreenOnWhileRecording: Boolean = true,
     val audioUploadFormat: AudioUploadFormat = AudioUploadFormat.AUTO,
-    val endpointProfileId: String = EndpointProfile.DEFAULT_ID
+    val endpointProfileId: String = EndpointProfile.DEFAULT_ID,
+    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY
 ) {
+    val speechAuthConfigured: Boolean get() = authMode.isConfigured(endpoint, apiKey)
     val languageCodes: List<String> get() = TranscriptionLocale.parseCodes(languages)
 
     /**

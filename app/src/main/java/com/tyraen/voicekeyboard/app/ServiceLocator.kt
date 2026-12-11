@@ -42,8 +42,8 @@ object ServiceLocator {
             override suspend fun transcribe(audioFile: File, config: TranscriptionConfig) =
                 forEndpoint(config.endpoint).transcribe(audioFile, config)
 
-            override suspend fun validateCredentials(apiKey: String, endpoint: String, model: String, cacheDir: File) =
-                forEndpoint(endpoint).validateCredentials(apiKey, endpoint, model, cacheDir)
+            override suspend fun validateCredentials(config: TranscriptionConfig, cacheDir: File) =
+                forEndpoint(config.endpoint).validateCredentials(config, cacheDir)
         }
     }
 

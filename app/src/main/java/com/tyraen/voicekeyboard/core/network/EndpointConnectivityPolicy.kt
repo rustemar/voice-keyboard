@@ -18,7 +18,7 @@ internal class EndpointConnectivityPolicy(
         if (literal != null) return isLocalAddress(literal)
 
         // A dead upstream must still park common cloud providers immediately, without DNS waits.
-        if (host in PUBLIC_API_HOSTS) return false
+        if (ApiEndpoint.isKnownProviderHost(host)) return false
         // A NAS can use a single label, .local, or an ordinary split-DNS domain. Resolve it with
         // the same system resolver as HTTP rather than guessing from its suffix. Resolution is
         // bounded and off Main in ConnectivityMonitor; a public answer or failure stays parked.
@@ -26,11 +26,6 @@ internal class EndpointConnectivityPolicy(
     }
 
     companion object {
-        private val PUBLIC_API_HOSTS = setOf(
-            "api.openai.com", "api.groq.com", "api.anthropic.com", "api.mistral.ai",
-            "openrouter.ai", "eu.openrouter.ai", "api.deepseek.com", "api.together.xyz"
-        )
-
         private fun literalAddress(host: String): InetAddress? {
             // A colon in HttpUrl's canonical host denotes a numeric IPv6 address, not a DNS
             // name. Numeric parsing does not query DNS, including IPv4-mapped IPv6 literals.

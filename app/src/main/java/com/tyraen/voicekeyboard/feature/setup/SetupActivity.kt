@@ -25,6 +25,7 @@ import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
 import com.tyraen.voicekeyboard.core.config.AudioUploadFormat
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
+import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.config.SilenceAutoStopSettings
 import com.tyraen.voicekeyboard.core.config.ThemeManager
 import com.tyraen.voicekeyboard.core.config.UserPreferences
@@ -83,6 +84,7 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var spinnerAudioUploadFormat: Spinner
     private lateinit var openRouterSpeechOptions: View
     private lateinit var txtOpenRouterModel: TextView
+    private lateinit var switchNoApiKey: CompoundButton
     private lateinit var editApiKey: EditText
     private lateinit var editEndpoint: EditText
     private lateinit var txtEndpointWarning: TextView
@@ -216,6 +218,8 @@ class SetupActivity : AppCompatActivity() {
         spinnerAudioUploadFormat.isSaveEnabled = false
         openRouterSpeechOptions = findViewById(R.id.openRouterSpeechOptions)
         txtOpenRouterModel = findViewById(R.id.txtOpenRouterModel)
+        switchNoApiKey = findViewById(R.id.switchNoApiKey)
+        switchNoApiKey.isSaveEnabled = false
         editApiKey = findViewById(R.id.editApiKey)
         editEndpoint = findViewById(R.id.editEndpoint)
         txtEndpointWarning = findViewById(R.id.txtEndpointWarning)
@@ -285,6 +289,7 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun setupActions() {
+        switchNoApiKey.setOnCheckedChangeListener { _, _ -> refreshAuthControls() }
         btnApply.setOnClickListener { saveAndValidate() }
         findViewById<Button>(R.id.btnOpenRouterModel).setOnClickListener { chooseOpenRouterModel() }
 
@@ -537,6 +542,7 @@ class SetupActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {
                 txtEndpointWarning.isVisible = ApiEndpoint.isUnencrypted(s?.toString() ?: "")
                 if (txtEndpointWarning.isVisible) sections.setExpanded(R.id.btnRecognitionDetails, true)
+                refreshAuthControls()
                 updateOpenRouterHelp()
                 val pos = ProviderPresets.indexOf(ProviderPresets.speechToText, s?.toString() ?: "") + 1
                 if (spinnerSttPreset.selectedItemPosition != pos) {
@@ -589,10 +595,22 @@ class SetupActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun selectedAuthMode() = if (switchNoApiKey.isChecked) SpeechAuthMode.NONE else SpeechAuthMode.API_KEY
+
+    private fun refreshAuthControls() {
+        val supported = ApiEndpoint.supportsKeylessSpeech(editEndpoint.text.toString())
+        switchNoApiKey.isVisible = supported
+        if (!supported) switchNoApiKey.isChecked = false
+        switchNoApiKey.isEnabled = connectionEditable()
+        editApiKey.isEnabled = connectionEditable() && !switchNoApiKey.isChecked
+        btnApply.setText(if (switchNoApiKey.isChecked) R.string.stt_save_test_connection else R.string.settings_apply)
+    }
+
     private fun hasConnectionDraft(): Boolean {
         val active = profiles.state?.active ?: return false
         return editApiKey.text.toString() != active.apiKey || editEndpoint.text.toString() != active.endpoint ||
-            editModel.text.toString() != active.model || selectedAudioUploadFormat() != active.audioUploadFormat
+            editModel.text.toString() != active.model || selectedAudioUploadFormat() != active.audioUploadFormat ||
+            selectedAuthMode() != active.authMode
     }
 
     private fun connectionEditable() = preferencesLoaded && !updatingProfile && testPreferences == null
@@ -600,7 +618,7 @@ class SetupActivity : AppCompatActivity() {
     private fun refreshConnectionControls() {
         val editable = connectionEditable()
         profiles.setEnabled(editable)
-        editApiKey.isEnabled = editable
+        refreshAuthControls()
         editEndpoint.isEnabled = editable
         editModel.isEnabled = editable
         spinnerSttPreset.isEnabled = editable
@@ -622,6 +640,7 @@ class SetupActivity : AppCompatActivity() {
         val active = saved.active
         editApiKey.setText(active.apiKey)
         editEndpoint.setText(active.endpoint)
+        switchNoApiKey.isChecked = active.authMode == SpeechAuthMode.NONE && ApiEndpoint.supportsKeylessSpeech(active.endpoint)
         editModel.setText(active.model)
         spinnerAudioUploadFormat.setSelection(active.audioUploadFormat.ordinal)
         if (previousId != active.id) {
@@ -704,6 +723,7 @@ class SetupActivity : AppCompatActivity() {
         val active = profiles.state?.active ?: return@apply
         putString("profileId", active.id)
         if (!onlyEdits || hasConnectionDraft()) {
+            putString("authMode", selectedAuthMode().name)
             putString("apiKey", editApiKey.text.toString())
             putString("endpoint", editEndpoint.text.toString())
             putString("model", editModel.text.toString())
@@ -727,6 +747,9 @@ class SetupActivity : AppCompatActivity() {
         if (form.getString("profileId") == profiles.state?.activeId) {
             form.getString("apiKey")?.let { editApiKey.setText(it) }
             form.getString("endpoint")?.let { editEndpoint.setText(it) }
+            form.getString("authMode")?.let {
+                switchNoApiKey.isChecked = SpeechAuthMode.fromStorage(it) == SpeechAuthMode.NONE && switchNoApiKey.isVisible
+            }
             form.getString("model")?.let { editModel.setText(it) }
             form.getString(AUDIO_UPLOAD_FORMAT_STATE)?.let {
                 spinnerAudioUploadFormat.setSelection(AudioUploadFormat.fromStorage(it).ordinal)
@@ -741,7 +764,7 @@ class SetupActivity : AppCompatActivity() {
 
         updatingProfile = true
         refreshConnectionControls()
-        showApiStatus(getString(R.string.pp_validating), Color.GRAY)
+        showApiStatus(getString(if (prefs.authMode == SpeechAuthMode.NONE) R.string.stt_testing_connection else R.string.pp_validating), Color.GRAY)
 
         val store = preferenceStore
         val save = enqueueSettingsWrite { store.save(prefs) }.also(store::trackEndpointWrite)
@@ -759,7 +782,7 @@ class SetupActivity : AppCompatActivity() {
             }
             val current = checkNotNull(profiles.state)
             val savedProfile = current.active.copy(apiKey = prefs.apiKey, endpoint = prefs.endpoint,
-                model = prefs.model, audioUploadFormat = prefs.audioUploadFormat)
+                model = prefs.model, audioUploadFormat = prefs.audioUploadFormat, authMode = prefs.authMode)
             bindProfiles(current.withProfile(savedProfile))
             lastLoadedPreferences = prefs
             validationJob = scope.launch { validateSavedConnection(prefs) }
@@ -770,10 +793,8 @@ class SetupActivity : AppCompatActivity() {
     private suspend fun validateSavedConnection(prefs: UserPreferences) {
         try {
             val result = speechClient.validateCredentials(
-                apiKey = prefs.apiKey,
-                endpoint = prefs.endpoint,
-                model = prefs.model,
-                cacheDir = cacheDir
+                TranscriptionConfig(prefs.apiKey, prefs.endpoint, prefs.model, "", "", authMode = prefs.authMode),
+                cacheDir
             )
 
             if (profiles.state?.activeId != prefs.endpointProfileId || hasConnectionDraft()) {
@@ -782,7 +803,8 @@ class SetupActivity : AppCompatActivity() {
             }
             val saved = getString(R.string.settings_saved)
             result.onSuccess { msg ->
-                showApiStatus("$saved $msg", Color.parseColor(COLOR_OK))
+                val message = if (prefs.authMode == SpeechAuthMode.NONE) getString(R.string.stt_connection_verified) else msg
+                showApiStatus("$saved $message", Color.parseColor(COLOR_OK))
             }.onFailure { error ->
                 showApiStatus("$saved ${getString(R.string.status_error, error.message)}", Color.parseColor(COLOR_ERROR))
             }
@@ -802,7 +824,8 @@ class SetupActivity : AppCompatActivity() {
             return
         }
 
-        if (editApiKey.text.toString().trim().isBlank()) {
+        val prefs = buildPreferences()
+        if (!prefs.speechAuthConfigured) {
             showTestStatus(
                 getString(R.string.test_status_set_key, getString(R.string.settings_apply)),
                 Color.parseColor(COLOR_ERROR)
@@ -810,7 +833,6 @@ class SetupActivity : AppCompatActivity() {
             return
         }
 
-        val prefs = buildPreferences()
         val session = MicrophoneCaptureSession(this)
         val started = session.beginForUpload(
             format = prefs.audioUploadFormat,
@@ -856,6 +878,7 @@ class SetupActivity : AppCompatActivity() {
                 val vocabulary = preferenceStore.loadVocabulary()
                 val config = TranscriptionConfig(
                     apiKey = prefs.apiKey,
+                    authMode = prefs.authMode,
                     endpoint = prefs.endpoint,
                     model = prefs.model,
                     language = prefs.effectiveLanguage,
@@ -897,6 +920,7 @@ class SetupActivity : AppCompatActivity() {
 
     private fun buildPreferences() = UserPreferences(
         endpointProfileId = checkNotNull(profiles.state).activeId,
+        authMode = selectedAuthMode(),
         apiKey = editApiKey.text.toString().trim(),
         // A pasted base URL ("api.mistral.ai/v1") or a scheme-less one is completed here, and an
         // empty field falls back to the default instead of saving an address that cannot work.

@@ -133,6 +133,7 @@ class PreferenceStore(private val context: Context) {
             model = profile.model,
             audioUploadFormat = profile.audioUploadFormat,
             endpointProfileId = profile.id,
+            authMode = profile.authMode,
             languages = prefs[Keys.LANGUAGE] ?: defaultLang,
             activeLanguage = prefs[Keys.ACTIVE_LANGUAGE] ?: "",
             autoRecord = prefs[Keys.AUTO_RECORD] ?: false,
@@ -160,7 +161,8 @@ class PreferenceStore(private val context: Context) {
                 apiKey = prefs.apiKey,
                 endpoint = prefs.endpoint,
                 model = prefs.model,
-                audioUploadFormat = prefs.audioUploadFormat
+                audioUploadFormat = prefs.audioUploadFormat,
+                authMode = prefs.authMode
             )
             writeEndpointProfiles(data, profiles.withProfile(editedProfile))
             data[Keys.LANGUAGE] = prefs.languages

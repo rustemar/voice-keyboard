@@ -10,7 +10,7 @@
     <string name="endpoint_profile_discard">Descartar cambios</string>
     <string name="endpoint_profile_discard_confirm">¿Descartar los cambios de conexión sin guardar de este perfil?</string>
     <string name="endpoint_profile_delete_confirm">¿Eliminar «%1$s» y sus cambios sin guardar? Las grabaciones pendientes de este perfil ya no se podrán enviar. Puedes eliminarlas desde el teclado.</string>
-    <string name="status_idle">Toca el micrófono</string>
+    <string name="status_idle">Toca o mantén pulsado el micrófono</string>
     <string name="status_recording">Grabando\u2026</string>
     <string name="status_transcribing">Transcribiendo\u2026</string>
     <string name="status_error">Error: %s</string>
@@ -32,6 +32,10 @@
     <string name="settings_return_to_previous_keyboard_hint">Actívalo si abres Voice Keyboard solo para dictar, con la tecla de micrófono de otro teclado o desde la lista de teclados: en cuanto se escribe el texto, ese teclado vuelve solo. Déjalo desactivado si dictas varias veces seguidas o si Voice Keyboard es tu teclado principal. La tecla de la esquina superior siempre te lleva de vuelta.</string>
     <string name="cd_previous_keyboard">Cambiar al teclado anterior</string>
     <string name="settings_add_space">Añadir espacio al final</string>
+    <string name="stt_use_without_key">Usar sin clave de API</string>
+    <string name="stt_save_test_connection">Guardar y probar la conexión</string>
+    <string name="stt_testing_connection">Probando la conexión…</string>
+    <string name="stt_connection_verified">Conexión verificada.</string>
     <string name="settings_apply">Guardar y comprobar clave</string>
     <string name="settings_enable_instructions">Para activar este teclado:\n\n1. Ve a Ajustes → Sistema → Idiomas e introducción → Teclado en pantalla\n2. Activa \"Voice Keyboard\"\n3. Selecciónalo en cualquier campo de texto</string>
     <string name="test_section_title">Probar reconocimiento de voz</string>
@@ -113,7 +117,7 @@
     <string name="settings_postprocessing_hint">La clave API para mejorar el texto se configura por separado. El reconocimiento de voz funciona sin postprocesamiento.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard usa tu micrófono</string>
-    <string name="mic_disclosure_body">Voice Keyboard graba cuando inicias un dictado o una grabación de prueba. Si activas el inicio automático, la grabación puede empezar al abrir el teclado. Si habilitas la entrada de voz para otras aplicaciones, estas podrán solicitar una grabación.\n\nUna vez terminada la grabación, el audio se envía solo al servicio de reconocimiento de voz que elijas (Groq Whisper de forma predeterminada) con tu clave de API. El teclado puede enviar indicaciones para el reconocimiento junto con el audio. Si activas el procesamiento de texto, la transcripción se envía al servicio elegido para ello.\n\nLas grabaciones en cola se guardan en el almacenamiento privado de la aplicación en este dispositivo. El teclado puede enviarlas o reintentar el envío en segundo plano incluso después de que lo cierres. Sin anuncios ni análisis de uso.</string>
+    <string name="mic_disclosure_body">Voice Keyboard graba cuando inicias un dictado o una grabación de prueba. Si activas el inicio automático, la grabación puede empezar al abrir el teclado. Si habilitas la entrada de voz para otras aplicaciones, estas podrán solicitar una grabación.\n\nUna vez terminada la grabación, el audio se envía solo al servicio de reconocimiento de voz que elijas (Groq Whisper de forma predeterminada). El teclado puede enviar indicaciones para el reconocimiento junto con el audio. Si activas el procesamiento de texto, la transcripción se envía al servicio elegido para ello.\n\nLas grabaciones en cola se guardan en el almacenamiento privado de la aplicación en este dispositivo. El teclado puede enviarlas o reintentar el envío en segundo plano incluso después de que lo cierres. Sin anuncios ni análisis de uso.</string>
     <string name="mic_disclosure_privacy">Abrir política de privacidad</string>
     <string name="mic_disclosure_continue">Entendido, continuar</string>
     <string name="vocabulary_open_settings">Vocabulario personalizado</string>
@@ -187,7 +191,7 @@
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Ajustes avanzados</string>
     <string name="recognition_apps">Entrada de voz para otras aplicaciones</string>
-    <string name="recognition_apps_hint">Permitir que las aplicaciones usen su proveedor de voz y clave API guardados. Requiere conexión de red al proveedor de voz. Sin posprocesamiento ni contexto reciente.</string>
+    <string name="recognition_apps_hint">Permitir que las aplicaciones usen su proveedor de voz guardado. Requiere conexión de red al proveedor de voz. Sin posprocesamiento ni contexto reciente.</string>
     <string name="recognition_select">Ajustes de entrada de voz de Android</string>
     <string name="recognition_select_hint">Elige Voice Keyboard si Android permite seleccionar el servicio de reconocimiento de voz. Las aplicaciones compatibles también pueden abrir su ventana de dictado sin cambiar el servicio predeterminado. Las aplicaciones con reconocimiento propio pueden ignorar esta elección.</string>
     <string name="recognition_disabled">La entrada de voz para aplicaciones está desactivada. Actívela en los ajustes avanzados.</string>

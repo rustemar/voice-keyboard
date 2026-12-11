@@ -86,6 +86,8 @@ class InputOrchestrator(
     private var captureEditorSessionToken: Long? = null
     private var captureIdentity: ProcessingQueue.WorkIdentity? = null
     private var captureAutoSendRequest: AutoSendPolicy.Request? = null
+    private val microphonePress = MicrophonePressGuard()
+    private var microphoneRevision = 0L
     private var speechEndpointer: SpeechProbabilityEndpointer? = null
     private var silenceAutoStopEnabled = false
     private var silenceToggleRevision = 0L
@@ -171,6 +173,7 @@ class InputOrchestrator(
     }
 
     fun reloadAndAutoStart() {
+        val revision = microphoneRevision
         scope.launch {
             loadPreferencesInternal()
             onPreferencesLoaded()
@@ -180,13 +183,13 @@ class InputOrchestrator(
             if (failed?.reasonRes == R.string.error_mic_permission && hasMicPermission()) {
                 moveTo(InputPhase.Ready)
             }
-            if (failed?.reasonRes == R.string.error_api_key_missing && preferences?.apiKey?.isNotBlank() == true) {
+            if (failed?.reasonRes == R.string.error_api_key_missing && preferences?.speechAuthConfigured == true) {
                 moveTo(InputPhase.Ready)
             }
             // The load suspends. If the panel was hidden in the meantime, starting now would
             // record with no window on screen until the next show/hide. Without permission the
             // idle panel is also better than an error on every appearance; the mic tap asks.
-            if (preferences?.autoRecord == true && viewVisible &&
+            if (preferences?.autoRecord == true && viewVisible && revision == microphoneRevision &&
                 currentPhase is InputPhase.Ready && hasMicPermission() && voiceAllowed()
             ) {
                 beginCapture(userInitiated = false)
@@ -305,6 +308,7 @@ class InputOrchestrator(
             }
             return
         }
+        microphoneRevision++
         when (currentPhase) {
             is InputPhase.Ready -> when (action) {
                 InputAction.ToggleCapture -> beginCaptureIfAllowed()
@@ -318,6 +322,27 @@ class InputOrchestrator(
                 moveTo(InputPhase.Ready)
                 if (action is InputAction.ToggleCapture) beginCaptureIfAllowed()
             }
+        }
+    }
+
+    fun pressMicrophone() {
+        val before = currentPhase
+        if (before !is InputPhase.Capturing) handleAction(InputAction.ToggleCapture)
+        microphonePress.press(before, currentPhase)
+    }
+
+    fun releaseMicrophone(longPress: Boolean) {
+        if (microphonePress.shouldFinish(currentPhase, longPress)) {
+            microphoneRevision++
+            finishCaptureAndEnqueue()
+        }
+    }
+
+    fun cancelMicrophonePress() {
+        if (microphonePress.shouldDiscard(currentPhase)) {
+            microphoneRevision++
+            captureIdentity?.let { processingQueue.releaseReservation(it) }
+            cancelCapture()
         }
     }
 
@@ -344,7 +369,7 @@ class InputOrchestrator(
         // Known to have no key: say so before the user talks, not after the whole recording.
         // Before the preferences have loaded, or while they reload, the recording goes ahead,
         // and enqueue() parks it if the key really is missing.
-        if (reloadsInFlight == 0 && preferences?.apiKey?.isBlank() == true) {
+        if (reloadsInFlight == 0 && preferences?.speechAuthConfigured == false) {
             DiagnosticLog.record(TAG, "beginCapture: no API key")
             moveTo(InputPhase.Failed(R.string.error_api_key_missing))
             if (userInitiated) onApiKeyNeeded()
@@ -376,6 +401,7 @@ class InputOrchestrator(
                                     nextDiagnosticAt = frameAt + 1_000
                                 }
                                 if (captureIdentity != null && currentPhase is InputPhase.Capturing &&
+                                    !microphonePress.holds(currentPhase) &&
                                     endpointer.shouldStop(SystemClock.elapsedRealtime())
                                 ) {
                                     DiagnosticLog.record(TAG, "Auto-stop after speech detector pause")
@@ -527,7 +553,7 @@ class InputOrchestrator(
         identity: ProcessingQueue.WorkIdentity, autoSendRequest: AutoSendPolicy.Request?
     ) {
         val prefs = snapshot.prefs
-        if (prefs.apiKey.isBlank() && currentPhase !is InputPhase.Capturing) {
+        if (!prefs.speechAuthConfigured && currentPhase !is InputPhase.Capturing) {
             // Still queued: the queue parks it as "needs attention", so the recording survives
             // until a key is entered and resend is tapped.
             moveTo(InputPhase.Failed(R.string.error_api_key_missing))
@@ -536,6 +562,7 @@ class InputOrchestrator(
         val language = prefs.effectiveLanguage
         val config = TranscriptionConfig(
             apiKey = prefs.apiKey,
+            authMode = prefs.authMode,
             endpoint = prefs.endpoint,
             model = prefs.model,
             language = language,
@@ -611,6 +638,7 @@ class InputOrchestrator(
      * The queue keeps processing in background and saves results if the original editor is gone.
      */
     fun gracefulShutdown() {
+        microphoneRevision++
         if (currentPhase is InputPhase.Capturing) {
             finishCaptureAndEnqueue()
         }

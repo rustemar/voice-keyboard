@@ -15,6 +15,7 @@ import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.Window
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
@@ -273,6 +274,13 @@ class DictationInputMethod : InputMethodService() {
         if (::keystrokes.isInitialized) keystrokes.stopBackspaceRepeat()
         if (::orchestrator.isInitialized) orchestrator.gracefulShutdown()
         super.onFinishInput()
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        // Android finishes the input view before hiding it and cancelling its pointer stream.
+        // Hand off a held dictation now so the later touch cancellation cannot discard it.
+        if (::orchestrator.isInitialized) orchestrator.releaseMicrophone(longPress = true)
+        super.onFinishInputView(finishingInput)
     }
 
     override fun onUpdateSelection(
@@ -657,25 +665,7 @@ class DictationInputMethod : InputMethodService() {
             }
         }
 
-        val microphonePress = MicrophonePressGuard()
-        btnMic.setOnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    // A stop press can race the detector. Honour the user's manual intention
-                    // even when silence wins before the button's eventual click callback.
-                    invalidateAutoSend()
-                    microphonePress.onTouchDown(orchestrator.currentPhase)
-                }
-                MotionEvent.ACTION_CANCEL -> microphonePress.cancelTouch()
-            }
-            false // Preserve the platform button's pressed state, click and accessibility behavior.
-        }
-        btnMic.setOnClickListener {
-            invalidateAutoSend()
-            if (microphonePress.shouldHandleClick(orchestrator.currentPhase)) {
-                orchestrator.handleAction(InputAction.ToggleCapture)
-            }
-        }
+        bindMicrophone(btnMic)
         btnCancel.setOnClickListener { invalidateAutoSend(); orchestrator.handleAction(InputAction.CancelOperation) }
         btnRetryFailed.setOnClickListener { invalidateAutoSend(); orchestrator.retryFailed() }
         panel.btnSilenceAutoStop.setOnClickListener {
@@ -866,6 +856,73 @@ class DictationInputMethod : InputMethodService() {
         bindToggle(panel.btnPpRhyme, InputOrchestrator.PpMode.RHYME)
         bindToggle(panel.btnPpTerminal, InputOrchestrator.PpMode.TERMINAL)
         bindToggle(panel.btnPpTranslate, InputOrchestrator.PpMode.TRANSLATE)
+    }
+
+    private fun bindMicrophone(button: View) {
+        val owner = orchestrator
+        val slop = ViewConfiguration.get(button.context).scaledTouchSlop
+        var pointer = MotionEvent.INVALID_POINTER_ID
+        var pressedAt = 0L
+        var announcingTouch = false
+
+        fun clearPress() {
+            pointer = MotionEvent.INVALID_POINTER_ID
+            button.isPressed = false
+        }
+        fun cancelTouch() {
+            if (pointer == MotionEvent.INVALID_POINTER_ID) return
+            clearPress()
+            owner.cancelMicrophonePress()
+        }
+        fun inside(event: MotionEvent, index: Int): Boolean =
+            index >= 0 && event.getX(index) >= -slop && event.getX(index) < button.width + slop &&
+                event.getY(index) >= -slop && event.getY(index) < button.height + slop
+
+        button.setOnClickListener {
+            // TalkBack and hardware buttons click without a touch gesture.
+            if (!announcingTouch && keyboardVisible && owner === orchestrator) {
+                invalidateAutoSend()
+                owner.handleAction(InputAction.ToggleCapture)
+            }
+        }
+        button.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    if (!keyboardVisible || owner !== orchestrator) return@setOnTouchListener false
+                    pointer = event.getPointerId(0)
+                    pressedAt = event.eventTime
+                    button.isPressed = true
+                    invalidateAutoSend()
+                    owner.pressMicrophone()
+                }
+                MotionEvent.ACTION_MOVE -> if (!inside(event, event.findPointerIndex(pointer))) cancelTouch()
+                MotionEvent.ACTION_CANCEL -> cancelTouch()
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                    val index = event.actionIndex
+                    if (event.getPointerId(index) == pointer) {
+                        if (inside(event, index) && event.flags and MotionEvent.FLAG_CANCELED == 0) {
+                            clearPress()
+                            val held = event.eventTime - pressedAt >= ViewConfiguration.getLongPressTimeout()
+                            owner.releaseMicrophone(held)
+                            if (!held) {
+                                announcingTouch = true
+                                try { button.performClick() } finally { announcingTouch = false }
+                            }
+                        } else cancelTouch()
+                    }
+                }
+            }
+            true
+        }
+        button.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = Unit
+            override fun onViewDetachedFromWindow(v: View) {
+                if (pointer != MotionEvent.INVALID_POINTER_ID) {
+                    clearPress()
+                    owner.releaseMicrophone(longPress = true)
+                }
+            }
+        })
     }
 
     private fun bindToggle(button: View, mode: InputOrchestrator.PpMode) {

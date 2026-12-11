@@ -1,5 +1,7 @@
 package com.tyraen.voicekeyboard.feature.transcription
 
+import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
+import okhttp3.Request
 import java.io.File
 
 data class TranscriptionConfig(
@@ -9,8 +11,18 @@ data class TranscriptionConfig(
     val language: String,
     val prompt: String,
     val vocabulary: String = "",
-    val recordingDurationMs: Long = 0L
-)
+    val recordingDurationMs: Long = 0L,
+    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY
+) {
+    val speechAuthConfigured: Boolean get() = authMode.isConfigured(endpoint, apiKey)
+
+    internal fun requestBuilder(): Request.Builder {
+        require(speechAuthConfigured) { "Speech authentication is not configured" }
+        return Request.Builder().url(endpoint).apply {
+            if (authMode == SpeechAuthMode.API_KEY) header("Authorization", "Bearer $apiKey")
+        }
+    }
+}
 
 interface SpeechToTextClient {
     companion object {
@@ -19,7 +31,7 @@ interface SpeechToTextClient {
     }
 
     suspend fun transcribe(audioFile: File, config: TranscriptionConfig): Result<String>
-    suspend fun validateCredentials(apiKey: String, endpoint: String, model: String, cacheDir: File): Result<String>
+    suspend fun validateCredentials(config: TranscriptionConfig, cacheDir: File): Result<String>
 }
 
 object WhisperPromptBuilder {

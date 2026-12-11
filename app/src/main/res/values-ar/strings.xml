@@ -10,7 +10,7 @@
     <string name="endpoint_profile_discard">تجاهل التغييرات</string>
     <string name="endpoint_profile_discard_confirm">هل تريد تجاهل تغييرات الاتصال غير المحفوظة في ملف التعريف هذا؟</string>
     <string name="endpoint_profile_delete_confirm">هل تريد حذف «%1$s» وتغييراته غير المحفوظة؟ سيتعذّر إرسال التسجيلات المعلّقة المرتبطة به. يمكنك حذفها من لوحة المفاتيح.</string>
-    <string name="status_idle">اضغط على الميكروفون</string>
+    <string name="status_idle">اضغط على الميكروفون ضغطة قصيرة أو مطوّلة</string>
     <string name="status_recording">جارٍ التسجيل\u2026</string>
     <string name="status_transcribing">جارٍ التحويل\u2026</string>
     <string name="status_error">خطأ: %s</string>
@@ -32,6 +32,10 @@
     <string name="settings_return_to_previous_keyboard_hint">فعّله إذا كنت تفتح Voice Keyboard للإملاء فقط، بزر الميكروفون في لوحة مفاتيح أخرى أو من قائمة لوحات المفاتيح: بمجرد إدخال النص تعود تلك اللوحة تلقائيًا. اتركه معطّلًا إذا كنت تُملي عدة مرات متتالية أو إذا كانت Voice Keyboard لوحة مفاتيحك الرئيسية. الزر في الزاوية العلوية يعيدك دائمًا إلى لوحة المفاتيح السابقة.</string>
     <string name="cd_previous_keyboard">التبديل إلى لوحة المفاتيح السابقة</string>
     <string name="settings_add_space">إضافة مسافة في النهاية</string>
+    <string name="stt_use_without_key">الاستخدام بدون مفتاح API</string>
+    <string name="stt_save_test_connection">حفظ الاتصال واختباره</string>
+    <string name="stt_testing_connection">جارٍ اختبار الاتصال…</string>
+    <string name="stt_connection_verified">تم التحقق من الاتصال.</string>
     <string name="settings_apply">حفظ المفتاح والتحقق منه</string>
     <string name="settings_enable_instructions">لتفعيل لوحة المفاتيح:\n\n1. اذهب إلى الإعدادات → النظام → اللغات والإدخال → لوحة المفاتيح على الشاشة\n2. فعّل \"Voice Keyboard\"\n3. اختره في أي حقل نصي</string>
     <string name="test_section_title">اختبار التعرف على الصوت</string>
@@ -113,7 +117,7 @@
     <string name="settings_postprocessing_hint">يُضبط مفتاح API لتحسين النص بشكل منفصل. يعمل التعرف على الكلام دون المعالجة اللاحقة.</string>
 
     <string name="mic_disclosure_title">يستخدم Voice Keyboard الميكروفون</string>
-    <string name="mic_disclosure_body">يسجّل Voice Keyboard الصوت عند بدء الإملاء أو إجراء تسجيل تجريبي. إذا فعّلت البدء التلقائي، فقد يبدأ التسجيل عند فتح لوحة المفاتيح. وإذا فعّلت الإدخال الصوتي للتطبيقات الأخرى، فبإمكانها طلب تسجيل الصوت.\n\nبعد انتهاء التسجيل، يُرسل الصوت فقط إلى خدمة التعرّف على الكلام التي اخترتها (Groq Whisper افتراضيًا) باستخدام مفتاح API الخاص بك. قد ترسل لوحة المفاتيح مع الصوت تلميحات تساعد على التعرّف على الكلمات. وإذا فعّلت معالجة النص، يُرسل نص الإملاء إلى الخدمة التي اخترتها لهذا الغرض.\n\nتُحفظ التسجيلات التي تنتظر الإرسال في مساحة التخزين الخاصة بالتطبيق على هذا الجهاز. وقد تُرسل في الخلفية أو يُعاد إرسالها حتى بعد إغلاق لوحة المفاتيح. لا يتضمن التطبيق إعلانات أو تحليلات للاستخدام.</string>
+    <string name="mic_disclosure_body">يسجّل Voice Keyboard الصوت عند بدء الإملاء أو إجراء تسجيل تجريبي. إذا فعّلت البدء التلقائي، فقد يبدأ التسجيل عند فتح لوحة المفاتيح. وإذا فعّلت الإدخال الصوتي للتطبيقات الأخرى، فبإمكانها طلب تسجيل الصوت.\n\nبعد انتهاء التسجيل، يُرسل الصوت فقط إلى خدمة التعرّف على الكلام التي اخترتها (Groq Whisper افتراضيًا). قد ترسل لوحة المفاتيح مع الصوت تلميحات تساعد على التعرّف على الكلمات. وإذا فعّلت معالجة النص، يُرسل نص الإملاء إلى الخدمة التي اخترتها لهذا الغرض.\n\nتُحفظ التسجيلات التي تنتظر الإرسال في مساحة التخزين الخاصة بالتطبيق على هذا الجهاز. وقد تُرسل في الخلفية أو يُعاد إرسالها حتى بعد إغلاق لوحة المفاتيح. لا يتضمن التطبيق إعلانات أو تحليلات للاستخدام.</string>
     <string name="mic_disclosure_privacy">عرض سياسة الخصوصية</string>
     <string name="mic_disclosure_continue">فهمت، متابعة</string>
     <string name="vocabulary_open_settings">قاموس مخصص</string>
@@ -187,7 +191,7 @@
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">إعدادات متقدمة</string>
     <string name="recognition_apps">إدخال صوتي للتطبيقات الأخرى</string>
-    <string name="recognition_apps_hint">السماح للتطبيقات باستخدام خدمة الصوت ومفتاح API المحفوظين. يتطلب اتصال شبكة بخدمة الصوت. دون معالجة لاحقة أو سياق حديث.</string>
+    <string name="recognition_apps_hint">السماح للتطبيقات باستخدام خدمة الصوت المحفوظة. يتطلب اتصال شبكة بخدمة الصوت. دون معالجة لاحقة أو سياق حديث.</string>
     <string name="recognition_select">إعدادات الإدخال الصوتي في Android</string>
     <string name="recognition_select_hint">اختر Voice Keyboard إذا كان Android يتيح اختيار خدمة التعرف على الكلام. يمكن للتطبيقات المتوافقة أيضًا فتح نافذة الإملاء دون تغيير الخدمة الافتراضية. قد تتجاهل التطبيقات التي تستخدم نظام التعرف الخاص بها هذا الاختيار.</string>
     <string name="recognition_disabled">الإدخال الصوتي للتطبيقات مغلق. فعّله في الإعدادات المتقدمة.</string>

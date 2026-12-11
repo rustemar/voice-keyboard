@@ -12,7 +12,7 @@
     <string name="endpoint_profile_delete_confirm">Delete “%1$s” and its unsaved changes? Pending recordings from this profile can no longer be sent. You can remove them from the keyboard.</string>
     <item type="id" name="editEndpointProfileName" />
     <string name="app_name" translatable="false">Voice Keyboard</string>
-    <string name="status_idle">Tap mic to record</string>
+    <string name="status_idle">Tap or hold the mic</string>
     <string name="status_recording">Recording\u2026</string>
     <string name="status_transcribing">Transcribing\u2026</string>
     <string name="status_error">Error: %s</string>
@@ -38,6 +38,10 @@
     <string name="settings_return_to_previous_keyboard_hint">Turn on if you open Voice Keyboard only to dictate, from another keyboard\'s mic key or the keyboard list: once your text is typed, that keyboard comes back by itself. Leave off to dictate several times in a row, or if Voice Keyboard is your main keyboard. The key in the top corner always takes you back.</string>
     <string name="cd_previous_keyboard">Switch to previous keyboard</string>
     <string name="settings_add_space">Add trailing space</string>
+    <string name="stt_use_without_key">Use without an API key</string>
+    <string name="stt_save_test_connection">Save and test connection</string>
+    <string name="stt_testing_connection">Testing connection…</string>
+    <string name="stt_connection_verified">Connection verified.</string>
     <string name="settings_apply">Save and check key</string>
     <string name="settings_enable_instructions">To enable this keyboard:\n\n1. Go to Settings → System → Languages &amp; input → On-screen keyboard\n2. Enable \"Voice Keyboard\"\n3. Switch to it in any text field</string>
     <string name="test_section_title">Test Voice Recognition</string>
@@ -162,7 +166,7 @@
 
     <!-- Microphone prominent disclosure (shown once, before requesting mic permission) -->
     <string name="mic_disclosure_title">Voice Keyboard uses your microphone</string>
-    <string name="mic_disclosure_body">Voice Keyboard records when you start dictation or a recording test. If you enable auto-start, opening the keyboard can start recording. If you enable voice input for other apps, they can request a recording.\n\nAfter recording, audio goes only to your chosen speech provider (Groq Whisper by default), using your API key. Keyboard recordings can include recognition hints. Optional text processing sends the transcript to your chosen text provider.\n\nQueued keyboard recordings are saved privately on this device. They can be sent or retried in the background after you close the keyboard. No ads or analytics.</string>
+    <string name="mic_disclosure_body">Voice Keyboard records when you start dictation or a recording test. If you enable auto-start, opening the keyboard can start recording. If you enable voice input for other apps, they can request a recording.\n\nAfter recording, audio goes only to your chosen speech provider (Groq Whisper by default). Keyboard recordings can include recognition hints. Optional text processing sends the transcript to your chosen text provider.\n\nQueued keyboard recordings are saved privately on this device. They can be sent or retried in the background after you close the keyboard. No ads or analytics.</string>
     <string name="mic_disclosure_privacy">View privacy policy</string>
     <string name="mic_disclosure_continue">I understand, continue</string>
     <string name="mic_permission_open_settings">Microphone access was denied. Allow it in the app settings that just opened.</string>
@@ -202,7 +206,7 @@
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Advanced settings</string>
     <string name="recognition_apps">Voice input for other apps</string>
-    <string name="recognition_apps_hint">Allow apps to use your saved speech provider and API key. Needs a network connection to the speech provider. No post-processing or recent context.</string>
+    <string name="recognition_apps_hint">Allow apps to use your saved speech provider. Needs a network connection to the speech provider. No post-processing or recent context.</string>
     <string name="recognition_select">Android voice input settings</string>
     <string name="recognition_select_hint">Choose Voice Keyboard if Android offers a speech-service selector. Compatible apps can also open its dictation window without changing the default service. Apps with their own recognizer may ignore this choice.</string>
     <string name="recognition_disabled">Voice input for other apps is off. Enable it in Advanced settings.</string>

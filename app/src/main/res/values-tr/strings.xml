@@ -10,7 +10,7 @@
     <string name="endpoint_profile_discard">Değişiklikleri at</string>
     <string name="endpoint_profile_discard_confirm">Bu profilin bağlantı ayarlarındaki kaydedilmemiş değişiklikler atılsın mı?</string>
     <string name="endpoint_profile_delete_confirm">“%1$s” ve kaydedilmemiş değişiklikleri silinsin mi? Bu profille kaydedilen ve gönderilmeyi bekleyen kayıtlar artık gönderilemez. Bunları klavyeden silebilirsiniz.</string>
-    <string name="status_idle">Mikrofona dokunun</string>
+    <string name="status_idle">Mikrofona dokunun veya basılı tutun</string>
     <string name="status_recording">Kaydediliyor\u2026</string>
     <string name="status_transcribing">Dönüştürülüyor\u2026</string>
     <string name="status_error">Hata: %s</string>
@@ -32,6 +32,10 @@
     <string name="settings_return_to_previous_keyboard_hint">Voice Keyboard\'u yalnızca dikte etmek için, başka bir klavyenin mikrofon tuşuyla ya da klavye listesinden açıyorsanız etkinleştirin: metin yazılınca o klavye kendiliğinden geri gelir. Art arda birkaç kez dikte ediyorsanız veya Voice Keyboard ana klavyenizse kapalı bırakın. Üst köşedeki tuş sizi her zaman geri götürür.</string>
     <string name="cd_previous_keyboard">Önceki klavyeye geç</string>
     <string name="settings_add_space">Sona boşluk ekle</string>
+    <string name="stt_use_without_key">API anahtarı olmadan kullan</string>
+    <string name="stt_save_test_connection">Kaydet ve bağlantıyı test et</string>
+    <string name="stt_testing_connection">Bağlantı test ediliyor…</string>
+    <string name="stt_connection_verified">Bağlantı doğrulandı.</string>
     <string name="settings_apply">Kaydet ve anahtarı denetle</string>
     <string name="settings_enable_instructions">Bu klavyeyi etkinleştirmek için:\n\n1. Ayarlar → Sistem → Diller ve giriş → Ekran klavyesine gidin\n2. \"Voice Keyboard\" etkinleştirin\n3. Herhangi bir metin alanında seçin</string>
     <string name="test_section_title">Ses tanıma testi</string>
@@ -113,7 +117,7 @@
     <string name="settings_postprocessing_hint">Metin düzenleme için API anahtarı ayrıca yapılandırılır. Konuşma tanıma, son işleme olmadan çalışır.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard mikrofonunuzu kullanır</string>
-    <string name="mic_disclosure_body">Voice Keyboard, dikteyi veya deneme kaydını başlattığınızda ses kaydeder. Otomatik başlatmayı açarsanız klavye açıldığında kayıt başlayabilir. Diğer uygulamalar için sesle girişi etkinleştirirseniz bu uygulamalar ses kaydı isteyebilir.\n\nKayıt bittiğinde ses, API anahtarınız kullanılarak yalnızca seçtiğiniz konuşma tanıma hizmetine (varsayılan olarak Groq Whisper) gönderilir. Klavye, sesi tanımayı kolaylaştıran ipuçlarını da gönderebilir. Metin işlemeyi açarsanız yazıya dökülen metin bu amaçla seçtiğiniz hizmete gönderilir.\n\nGönderilmeyi bekleyen kayıtlar bu cihazda uygulamanın özel depolama alanında saklanır. Klavyeyi kapattıktan sonra bile kayıtlar arka planda gönderilebilir veya gönderim yeniden denenebilir. Uygulamada reklam veya kullanım analizi yoktur.</string>
+    <string name="mic_disclosure_body">Voice Keyboard, dikteyi veya deneme kaydını başlattığınızda ses kaydeder. Otomatik başlatmayı açarsanız klavye açıldığında kayıt başlayabilir. Diğer uygulamalar için sesle girişi etkinleştirirseniz bu uygulamalar ses kaydı isteyebilir.\n\nKayıt bittiğinde ses, yalnızca seçtiğiniz konuşma tanıma hizmetine (varsayılan olarak Groq Whisper) gönderilir. Klavye, sesi tanımayı kolaylaştıran ipuçlarını da gönderebilir. Metin işlemeyi açarsanız yazıya dökülen metin bu amaçla seçtiğiniz hizmete gönderilir.\n\nGönderilmeyi bekleyen kayıtlar bu cihazda uygulamanın özel depolama alanında saklanır. Klavyeyi kapattıktan sonra bile kayıtlar arka planda gönderilebilir veya gönderim yeniden denenebilir. Uygulamada reklam veya kullanım analizi yoktur.</string>
     <string name="mic_disclosure_privacy">Gizlilik politikasını aç</string>
     <string name="mic_disclosure_continue">Anladım, devam et</string>
     <string name="vocabulary_open_settings">Özel sözlük</string>
@@ -187,7 +191,7 @@
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Gelişmiş ayarlar</string>
     <string name="recognition_apps">Diğer uygulamalar için sesli giriş</string>
-    <string name="recognition_apps_hint">Uygulamaların kayıtlı konuşma sağlayıcınızı ve API anahtarınızı kullanmasına izin verin. Konuşma sağlayıcısına ağ bağlantısı gerekir. Son işleme ve son bağlam kullanılmaz.</string>
+    <string name="recognition_apps_hint">Uygulamaların kayıtlı konuşma sağlayıcınızı kullanmasına izin verin. Konuşma sağlayıcısına ağ bağlantısı gerekir. Son işleme ve son bağlam kullanılmaz.</string>
     <string name="recognition_select">Android sesli giriş ayarları</string>
     <string name="recognition_select_hint">Android konuşma tanıma hizmeti seçmeye izin veriyorsa Voice Keyboard seçin. Uyumlu uygulamalar varsayılan hizmeti değiştirmeden dikte penceresini de açabilir. Kendi tanıma sistemini kullanan uygulamalar bu seçimi yok sayabilir.</string>
     <string name="recognition_disabled">Uygulamalar için sesli giriş kapalı. Gelişmiş ayarlardan açın.</string>

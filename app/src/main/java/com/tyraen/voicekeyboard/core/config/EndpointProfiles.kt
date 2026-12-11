@@ -9,7 +9,8 @@ data class EndpointProfile(
     val apiKey: String,
     val endpoint: String,
     val model: String,
-    val audioUploadFormat: AudioUploadFormat
+    val audioUploadFormat: AudioUploadFormat,
+    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY
 ) {
     companion object {
         const val DEFAULT_ID = "default"
@@ -34,6 +35,7 @@ data class EndpointProfiles(val profiles: List<EndpointProfile>, val activeId: S
                     .put("endpoint", profile.endpoint)
                     .put("model", profile.model)
                     .put("audioUploadFormat", profile.audioUploadFormat.storageValue)
+                    .put("authMode", profile.authMode.name)
             )
         }
         return JSONObject().put("activeId", activeId).put("profiles", entries).toString()
@@ -51,7 +53,8 @@ data class EndpointProfiles(val profiles: List<EndpointProfile>, val activeId: S
                     apiKey = profile.getString("apiKey"),
                     endpoint = profile.getString("endpoint"),
                     model = profile.getString("model"),
-                    audioUploadFormat = AudioUploadFormat.fromStorage(profile.optString("audioUploadFormat"))
+                    audioUploadFormat = AudioUploadFormat.fromStorage(profile.optString("audioUploadFormat")),
+                    authMode = SpeechAuthMode.fromStorage(profile.optString("authMode"))
                 )
             }
             return EndpointProfiles(profiles, root.getString("activeId"))

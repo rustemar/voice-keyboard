@@ -40,7 +40,7 @@ class ProcessingQueueAutoSendTest {
                 override suspend fun transcribe(audioFile: File, config: TranscriptionConfig) =
                     transcribe(audioFile.readText())
                 override suspend fun validateCredentials(
-                    apiKey: String, endpoint: String, model: String, cacheDir: File
+                    config: TranscriptionConfig, cacheDir: File
                 ) = Result.success("OK")
             },
             { _, _, _ -> postProcess() },

@@ -1,20 +1,28 @@
 package com.tyraen.voicekeyboard.feature.ime
 
-/** A stop press must not start another recording if automatic endpointing wins the race. */
+/** A physical mic press controls only the capture it touched or started. */
 internal class MicrophonePressGuard {
-    private var captureAtTouchDown: InputPhase.Capturing? = null
+    private var capture: InputPhase.Capturing? = null
+    private var startedByTouch = false
 
-    fun onTouchDown(phase: InputPhase) {
-        captureAtTouchDown = phase as? InputPhase.Capturing
+    fun press(before: InputPhase, after: InputPhase) {
+        startedByTouch = before !is InputPhase.Capturing
+        capture = if (before is InputPhase.Capturing) before else after as? InputPhase.Capturing
     }
 
-    fun cancelTouch() {
-        captureAtTouchDown = null
+    fun holds(phase: InputPhase): Boolean = capture === phase
+
+    /** A short start tap latches recording. Any release on a pre-existing capture stops it. */
+    fun shouldFinish(phase: InputPhase, longPress: Boolean): Boolean {
+        val finish = holds(phase) && (longPress || !startedByTouch)
+        capture = null
+        return finish
     }
 
-    fun shouldHandleClick(phase: InputPhase): Boolean {
-        val capture = captureAtTouchDown
-        cancelTouch()
-        return capture == null || capture === phase
+    /** Cancelling a touch discards only a recording started by that touch. */
+    fun shouldDiscard(phase: InputPhase): Boolean {
+        val discard = holds(phase) && startedByTouch
+        capture = null
+        return discard
     }
 }

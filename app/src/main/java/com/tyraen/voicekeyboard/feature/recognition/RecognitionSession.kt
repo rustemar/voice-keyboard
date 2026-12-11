@@ -82,7 +82,7 @@ internal class RecognitionSession(
     fun start(config: TranscriptionConfig): Boolean {
         if (state != State.IDLE) return false
         this.config = config
-        if (config.apiKey.isBlank()) {
+        if (!config.speechAuthConfigured) {
             fail(Error.CLIENT)
             return false
         }

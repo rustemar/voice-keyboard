@@ -2,6 +2,7 @@ package com.tyraen.voicekeyboard.feature.ime
 
 import com.tyraen.voicekeyboard.core.config.EndpointProfile
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
+import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -39,7 +40,8 @@ data class ParkedRecording(
     val createdAt: Long = legacyCreatedAt(id),
     val postProcessingVocabulary: String = "",
     val replacementRules: String = "",
-    val endpointProfileId: String = EndpointProfile.DEFAULT_ID
+    val endpointProfileId: String = EndpointProfile.DEFAULT_ID,
+    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY
 ) {
     enum class State {
         /** The live queue owns the first attempt. On startup the previous owner is gone. */
@@ -95,6 +97,7 @@ data class ParkedRecording(
         o.put("postProcessingVocabulary", postProcessingVocabulary)
         o.put("replacementRules", replacementRules)
         o.put("endpointProfileId", endpointProfileId)
+        o.put("authMode", authMode.name)
         o.put("endpoint", endpoint)
         o.put("model", model)
         o.put("language", language)
@@ -126,17 +129,20 @@ data class ParkedRecording(
         return o.toString()
     }
 
-    /** Key rotation is allowed within the original profile and full request URL. */
+    /** Null parks a mismatched route; the empty string is an explicitly keyless credential. */
     internal fun speechKeyFrom(profiles: EndpointProfiles): String? {
         val profile = profiles.profiles.singleOrNull { it.id == endpointProfileId } ?: return null
         val destination = endpoint.toHttpUrlOrNull() ?: return null
-        return profile.apiKey.takeIf { it.isNotBlank() && profile.endpoint.toHttpUrlOrNull() == destination }
+        if (profile.endpoint.toHttpUrlOrNull() != destination || profile.authMode != authMode) return null
+        if (!authMode.isConfigured(endpoint, profile.apiKey)) return null
+        return if (authMode == SpeechAuthMode.NONE) "" else profile.apiKey
     }
 
     /** Rebuild a processable [ProcessingQueue.QueueItem], re-injecting the keys read from prefs. */
     fun toQueueItem(apiKey: String, ppApiKey: String): ProcessingQueue.QueueItem {
         val config = TranscriptionConfig(
             apiKey = apiKey,
+            authMode = authMode,
             endpoint = endpoint,
             model = model,
             language = language,
@@ -219,6 +225,7 @@ data class ParkedRecording(
                 vocabulary = o.optString("vocabulary"),
                 postProcessingVocabulary = o.optString("postProcessingVocabulary"),
                 replacementRules = o.optString("replacementRules"),
+                authMode = SpeechAuthMode.fromStorage(o.optString("authMode")),
                 endpointProfileId = if (o.has("endpointProfileId")) o.optString("endpointProfileId", "")
                     else EndpointProfile.DEFAULT_ID,
                 endpoint = o.optString("endpoint"),
@@ -277,6 +284,7 @@ data class ParkedRecording(
                 postProcessingVocabulary = item.postProcessingVocabulary,
                 replacementRules = item.replacementRules,
                 endpointProfileId = item.endpointProfileId,
+                authMode = c.authMode,
                 endpoint = c.endpoint,
                 model = c.model,
                 language = c.language,

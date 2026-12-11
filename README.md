@@ -15,7 +15,7 @@ Voice Keyboard is an open-source keyboard for Android 7.0 or later. Dictate mess
 ## Setup
 
 1. Install Voice Keyboard from F-Droid or download `VoiceKeyboard.apk` from the stable GitHub release above. Open the app, tap **Enable keyboard** and turn on **Voice Keyboard** in Android's keyboard list.
-2. Return to the app with your usual keyboard still selected. Under **Speech recognition**, enter your [Groq API key](https://console.groq.com/keys) or choose [another speech provider or your own server](#speech-providers). Tap **Save and check key**. The app saves the settings and sends a short, silent WAV file to check the connection.
+2. Return to the app with your usual keyboard still selected. Under **Speech recognition**, enter your [Groq API key](https://console.groq.com/keys) or choose [another speech provider or your own server](#speech-providers). Tap **Save and check key**, or **Save and test connection** for a server without a key. The app saves the settings and sends a short, silent WAV file to check the connection.
 3. To try it in settings, expand **Tests and diagnostics**. Under **Test Voice Recognition**, tap **Record**. If Android asks for microphone access, grant it and tap **Record** again. Speak a short phrase and tap **Stop & Transcribe** to see your transcript.
 4. Tap the **Switch keyboard** icon at the top of settings and choose **Voice Keyboard**. Open a text field in another app, tap the microphone, speak and tap it again to finish. If you prefer to dictate from your usual keyboard, see [Using it with another keyboard](#using-it-with-another-keyboard).
 
@@ -25,6 +25,7 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 
 ### Voice Input
 - Real-time voice recording with amplitude visualization
+- **Hold to dictate** — press and hold the microphone while speaking, then release to transcribe. The keyboard leaves the result in the text field for review. A quick tap still starts or stops recording.
 - **Processing queue** — start a new recording immediately, previous ones transcribe in the background
 - **Cancel the latest dictation** — the × button stays available during recognition and post-processing. It cancels only the newest unfinished recording, including one waiting to be resent; earlier recordings continue.
 - **Record now, transcribe later** — queued keyboard recordings are saved privately on the device. If the provider is unreachable, the keyboard retries automatically and can resume after an app restart. For a rejected API key, correct the key and tap Resend. When more than 50 recordings have been set aside after a failure, the app may discard the oldest ones waiting for retry. An unavailable connection counts as a failure even before the first upload.
@@ -87,16 +88,16 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 - **Mistral** — select the Mistral preset and enter your [API key](https://console.mistral.ai/api-keys). It uses Voxtral Mini Transcribe 3 (`voxtral-mini-transcribe-3-0`) at `https://api.mistral.ai/v1/audio/transcriptions`. To use Voxtral Small Transcribe 3, enter `voxtral-small-transcribe-3-0` under **Connection and recognition details**. On upgrade, the previous `voxtral-mini-latest` setting at the direct Mistral endpoint switches to Mini 3. Other saved model choices are preserved. Mistral API calls require a plan with API usage or prepaid pay-as-you-go credits. [Mistral billing and usage](https://docs.mistral.ai/admin/billing-usage/usage-limits/)
 - **OpenRouter** — select the preset and enter your [OpenRouter API key](https://openrouter.ai/settings/keys). The preset uses `openai/whisper-large-v3-turbo`. **Choose model** offers Whisper and Mistral alternatives. With **Other model**, enter the full ID from the [speech-to-text catalog](https://openrouter.ai/collections/speech-to-text-models), including its provider prefix. OpenRouter ignores formatting hints and custom vocabulary on this transcription endpoint.
 - **OpenAI** — select the OpenAI preset. For another compatible provider, set the endpoint and model under **Connection and recognition details**.
-- **Your own server** — use an OpenAI-compatible `/v1/audio/transcriptions` endpoint, such as Speaches, LocalAI or whisper.cpp's server (started with `--inference-path /v1/audio/transcriptions`). Enter its address (for example, `http://192.168.1.50:8000/v1`) and a model it serves. If it needs no key, enter any placeholder in the key field. Keyboard dictation can reach a server on the phone without a network connection, or a private LAN/VPN server over a working local connection. A local hostname must resolve to a local address. Public endpoints require an internet connection validated by Android. Plain `http://` sends audio unencrypted, and the app shows a warning.
+- **Your own server** — use an OpenAI-compatible `/v1/audio/transcriptions` endpoint, such as Speaches, LocalAI or whisper.cpp's server (started with `--inference-path /v1/audio/transcriptions`). Enter its address (for example, `http://192.168.1.50:8000/v1`) and a model it serves. Turn on **Use without an API key** if the server doesn't require one. Keyboard dictation can reach a server on the phone without a network connection, or a private LAN/VPN server over a working local connection. A local hostname must resolve to a local address. Public endpoints require an internet connection validated by Android. Plain `http://` sends audio unencrypted, and the app shows a warning.
 - **Chat Completions audio** — for a server that accepts OpenAI-style `input_audio`, enter its full `/v1/chat/completions` URL and model. A base URL ending in `/v1` uses `/audio/transcriptions` by default.
 
 If your model or server requires WAV, choose **WAV** under **Connection and recognition details → Audio upload format**, then tap **Save and check key**. **Automatic** is the default and normally sends OGG/Opus on Android 10+ or M4A/AAC on older versions. Use **Test Voice Recognition** to check that your server accepts the selected format. Resending a saved recording uses its original format.
 
 ### Saved speech profiles
 
-Use the profile control at the top of settings to switch between saved connections, such as a local server and OpenRouter. Use its management menu to add a named profile, then configure the provider and tap **Save and check key**. Each profile saves its own API key, endpoint, model, and audio upload format. Your existing connection becomes the first profile after updating.
+Use the profile control at the top of settings to switch between saved connections, such as a local server and OpenRouter. Use its management menu to add a named profile, then configure and save the connection. Each profile saves its own authentication settings, endpoint, model, and audio upload format. Your connection from before 1.19.0 becomes the first profile after updating.
 
-Queued recordings stay with their original endpoint and model. The app can retry them with the current key from the original profile as long as that profile still points to the same endpoint.
+Queued recordings stay with their original endpoint and model. The app retries through the original profile when its endpoint and authentication mode still match the recording. Profiles that use a key use the current key for that profile.
 
 ### Optional text provider
 
@@ -130,7 +131,7 @@ The mic key now opens Voice Keyboard, and the key in the top corner of the panel
 
 This optional integration supports two standard Android interfaces:
 
-1. Save your speech provider, model and API key in the main settings.
+1. Save your speech provider, model and authentication settings in the main settings.
 2. Open **Advanced settings** and enable **Voice input for other apps**. Allow microphone access if requested.
 3. For apps using the default speech-recognition service, tap **Android voice input settings**, open **Voice input** under **Speech**, and select **Voice Keyboard**. The exact screen depends on your Android version and device; some manufacturers hide this selector.
 4. For apps that open a dictation window, choose **Voice Keyboard** in Android’s app chooser. This route works without changing the default recognition service or enabling the keyboard itself.

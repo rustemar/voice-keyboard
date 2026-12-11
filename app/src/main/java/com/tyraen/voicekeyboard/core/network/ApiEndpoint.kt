@@ -19,6 +19,18 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * both when saving and when resolving.
  */
 object ApiEndpoint {
+    private val PUBLIC_API_HOSTS = setOf(
+        "api.openai.com", "api.groq.com", "api.anthropic.com", "api.mistral.ai",
+        "openrouter.ai", "eu.openrouter.ai", "api.deepseek.com", "api.together.xyz"
+    )
+
+    internal fun isKnownProviderHost(host: String) = host.trimEnd('.') in PUBLIC_API_HOSTS
+
+    /** Custom HTTP(S) servers can explicitly opt out of bearer authentication. */
+    fun supportsKeylessSpeech(endpoint: String): Boolean {
+        val url = complete(endpoint, "").toHttpUrlOrNull() ?: return false
+        return !isKnownProviderHost(url.host) && url.username.isEmpty() && url.password.isEmpty()
+    }
 
     /** A complete chat URL opts into audio-in-chat; base URLs still use Whisper by default. */
     fun usesChatCompletions(url: String): Boolean =

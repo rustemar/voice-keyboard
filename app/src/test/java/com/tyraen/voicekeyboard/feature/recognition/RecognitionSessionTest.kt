@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.feature.recognition
 
+import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.feature.audio.CaptureFinalization
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
@@ -74,7 +75,7 @@ class RecognitionSessionTest {
                     requests += config
                     return transcribe()
                 }
-                override suspend fun validateCredentials(apiKey: String, endpoint: String, model: String, cacheDir: File) = Result.success("OK")
+                override suspend fun validateCredentials(config: TranscriptionConfig, cacheDir: File) = Result.success("OK")
             },
             test.backgroundScope,
             object : RecognitionSession.Callbacks {
@@ -89,6 +90,21 @@ class RecognitionSessionTest {
         )
         val config = TranscriptionConfig("test-key", "https://test.invalid/audio/transcriptions", "test-model", "ru", "")
         fun start() = session.start(config)
+    }
+
+    @Test fun `explicit keyless own server accepts system recognition and a public API refuses it`() = runTest {
+        val local = Fixture(this)
+        val config = local.config.copy(apiKey = "", endpoint = "http://localhost:9000/v1/audio/transcriptions",
+            authMode = SpeechAuthMode.NONE)
+        assertTrue(local.session.start(config))
+        local.session.stop()
+        runCurrent()
+        assertEquals(SpeechAuthMode.NONE, local.requests.single().authMode)
+        assertEquals("", local.requests.single().apiKey)
+        val cloud = Fixture(this)
+        assertFalse(cloud.session.start(config.copy(endpoint = "https://eu.openrouter.ai/api/v1/audio/transcriptions")))
+        assertFalse(cloud.microphoneHeld)
+        assertTrue(cloud.requests.isEmpty())
     }
 
     @Test fun `explicit stop uploads quiet speech once with request language and duration`() = runTest {

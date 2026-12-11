@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.network.EndpointConnectivityPolicy
@@ -46,7 +47,7 @@ class ProcessingQueueConnectivityTest {
                     configs += config
                     return Result.success(text)
                 }
-                override suspend fun validateCredentials(apiKey: String, endpoint: String, model: String, cacheDir: File) = Result.success("OK")
+                override suspend fun validateCredentials(config: TranscriptionConfig, cacheDir: File) = Result.success("OK")
             },
             { _, _, _ -> error("Post-processing not enabled") },
             store, { internet }, { profiles }, { PostProcessingPreferences() },
@@ -63,6 +64,35 @@ class ProcessingQueueConnectivityTest {
             workId = name,
             endpointProfileId = profiles.profiles.firstOrNull { it.endpoint == endpoint }?.id ?: "missing"
         )
+    }
+
+    @Test fun `keyless recordings recover with the original profile while auth changes park`() = runTest {
+        val original = Fixture(this)
+        val route = "http://127.0.0.1:8000/v1"
+        val none = queueTestProfile("", "none", route).copy(authMode = SpeechAuthMode.NONE)
+        val bearer = queueTestProfile("bearer-key", "bearer", route)
+        val changed = none.copy(id = "changed")
+        original.profiles = EndpointProfiles(listOf(none, bearer, changed), none.id)
+        for (profile in original.profiles.profiles) {
+            val item = original.item(profile.id, route)
+            val snapshot = item.copy(endpointProfileId = profile.id, transcriptionConfig =
+                item.transcriptionConfig.copy(apiKey = profile.apiKey, authMode = profile.authMode))
+            original.store.park(snapshot, snapshot.audioFile, ParkedRecording.State.WAITING_NETWORK, 1)
+        }
+
+        val restarted = Fixture(this, original.dir)
+        restarted.profiles = EndpointProfiles(listOf(none, bearer,
+            changed.copy(authMode = SpeechAuthMode.API_KEY, apiKey = "new-key")), bearer.id)
+        restarted.queue.bootstrap()
+        runCurrent()
+
+        assertEquals(setOf("none", "bearer"), restarted.saved.toSet())
+        assertEquals(setOf(SpeechAuthMode.NONE to "", SpeechAuthMode.API_KEY to "bearer-key"),
+            restarted.configs.map { it.authMode to it.apiKey }.toSet())
+        val pending = restarted.store.recordings.value.single()
+        assertEquals("changed", pending.endpointProfileId)
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, pending.state)
+        assertTrue(File(pending.audioPath).isFile)
     }
 
     @Test fun `fresh LAN dictation transcribes without validated internet`() = runTest {

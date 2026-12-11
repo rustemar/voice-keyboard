@@ -10,7 +10,7 @@
     <string name="endpoint_profile_discard">Hylkää muutokset</string>
     <string name="endpoint_profile_discard_confirm">Hylätäänkö tämän profiilin yhteysasetusten tallentamattomat muutokset?</string>
     <string name="endpoint_profile_delete_confirm">Poistetaanko ”%1$s” ja sen tallentamattomat muutokset? Profiilin jonossa olevia tallenteita ei voi enää lähettää. Voit poistaa ne näppäimistöltä.</string>
-    <string name="status_idle">Napauta mikrofonia</string>
+    <string name="status_idle">Napauta mikrofonia tai pidä sitä painettuna</string>
     <string name="status_recording">Nauhoitetaan\u2026</string>
     <string name="status_transcribing">Litteroidaan\u2026</string>
     <string name="status_error">Virhe: %s</string>
@@ -32,6 +32,10 @@
     <string name="settings_return_to_previous_keyboard_hint">Ota käyttöön, jos avaat Voice Keyboardin vain sanellaksesi, toisen näppäimistön mikrofoninäppäimellä tai näppäimistöluettelosta: kun teksti on kirjoitettu, se näppäimistö palaa itsestään. Jätä pois päältä, jos sanelet useita kertoja peräkkäin tai Voice Keyboard on pääasiallinen näppäimistösi. Yläkulman näppäin vie sinut aina takaisin.</string>
     <string name="cd_previous_keyboard">Vaihda edelliseen näppäimistöön</string>
     <string name="settings_add_space">Lisää välilyönti loppuun</string>
+    <string name="stt_use_without_key">Käytä ilman API-avainta</string>
+    <string name="stt_save_test_connection">Tallenna ja testaa yhteys</string>
+    <string name="stt_testing_connection">Testataan yhteyttä…</string>
+    <string name="stt_connection_verified">Yhteys vahvistettu.</string>
     <string name="settings_apply">Tallenna ja tarkista avain</string>
     <string name="settings_enable_instructions">Ota tämä näppäimistö käyttöön:\n\n1. Siirry kohtaan Asetukset → Järjestelmä → Kielet ja syöttö → Näyttönäppäimistö\n2. Ota käyttöön \"Voice Keyboard\"\n3. Valitse se missä tahansa tekstikentässä</string>
     <string name="test_section_title">Testaa puheentunnistus</string>
@@ -113,7 +117,7 @@
     <string name="settings_postprocessing_hint">Tekstin muokkauksen API-avain määritetään erikseen. Puheentunnistus toimii ilman jälkikäsittelyä.</string>
 
     <string name="mic_disclosure_title">Voice Keyboard käyttää mikrofonia</string>
-    <string name="mic_disclosure_body">Voice Keyboard tallentaa ääntä, kun aloitat sanelun tai testitallennuksen. Jos otat automaattisen käynnistyksen käyttöön, tallennus voi alkaa näppäimistön avautuessa. Jos sallit puhesyötön muille sovelluksille, ne voivat pyytää tallennusta.\n\nTallennuksen jälkeen ääni lähetetään omalla API-avaimellasi vain valitsemaasi puheentunnistuspalveluun (oletuksena Groq Whisper). Näppäimistö voi lähettää mukana tunnistusta helpottavia vihjeitä. Jos otat tekstinkäsittelyn käyttöön, sanelun teksti lähetetään siihen valitsemaasi palveluun.\n\nJonossa olevat tallenteet säilytetään tällä laitteella sovelluksen yksityisessä tallennustilassa. Näppäimistö voi lähettää ne tai yrittää lähetystä uudelleen taustalla myös sulkemisen jälkeen. Ei mainoksia eikä käyttöanalytiikkaa.</string>
+    <string name="mic_disclosure_body">Voice Keyboard tallentaa ääntä, kun aloitat sanelun tai testitallennuksen. Jos otat automaattisen käynnistyksen käyttöön, tallennus voi alkaa näppäimistön avautuessa. Jos sallit puhesyötön muille sovelluksille, ne voivat pyytää tallennusta.\n\nTallennuksen jälkeen ääni lähetetään vain valitsemaasi puheentunnistuspalveluun (oletuksena Groq Whisper). Näppäimistö voi lähettää mukana tunnistusta helpottavia vihjeitä. Jos otat tekstinkäsittelyn käyttöön, sanelun teksti lähetetään siihen valitsemaasi palveluun.\n\nJonossa olevat tallenteet säilytetään tällä laitteella sovelluksen yksityisessä tallennustilassa. Näppäimistö voi lähettää ne tai yrittää lähetystä uudelleen taustalla myös sulkemisen jälkeen. Ei mainoksia eikä käyttöanalytiikkaa.</string>
     <string name="mic_disclosure_privacy">Avaa tietosuojakäytäntö</string>
     <string name="mic_disclosure_continue">Selvä, jatka</string>
     <string name="vocabulary_open_settings">Oma sanasto</string>
@@ -187,7 +191,7 @@
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Lisäasetukset</string>
     <string name="recognition_apps">Puheensyöttö muille sovelluksille</string>
-    <string name="recognition_apps_hint">Salli sovellusten käyttää tallennettua puhepalvelua ja API-avainta. Vaatii verkkoyhteyden puhepalveluun. Ei jälkikäsittelyä tai viimeaikaista kontekstia.</string>
+    <string name="recognition_apps_hint">Salli sovellusten käyttää tallennettua puhepalvelua. Vaatii verkkoyhteyden puhepalveluun. Ei jälkikäsittelyä tai viimeaikaista kontekstia.</string>
     <string name="recognition_select">Androidin puhesyötön asetukset</string>
     <string name="recognition_select_hint">Valitse Voice Keyboard, jos Android tarjoaa puheentunnistuspalvelun valinnan. Yhteensopivat sovellukset voivat myös avata saneluikkunan vaihtamatta oletuspalvelua. Omaa puheentunnistusta käyttävät sovellukset voivat ohittaa tämän valinnan.</string>
     <string name="recognition_disabled">Sovellusten puheensyöttö on pois käytöstä. Ota se käyttöön lisäasetuksissa.</string>

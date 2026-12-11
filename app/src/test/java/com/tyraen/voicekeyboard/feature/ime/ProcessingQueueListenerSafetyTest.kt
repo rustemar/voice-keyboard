@@ -42,7 +42,7 @@ class ProcessingQueueListenerSafetyTest {
                     return transcribe(text)
                 }
                 override suspend fun validateCredentials(
-                    apiKey: String, endpoint: String, model: String, cacheDir: File
+                    config: TranscriptionConfig, cacheDir: File
                 ) = Result.success("OK")
             },
             { _, _, _ -> error("Post-processing is disabled") },
