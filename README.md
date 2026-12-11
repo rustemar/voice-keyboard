@@ -15,9 +15,9 @@ Voice Keyboard is an open-source keyboard for Android 7.0 or later. Dictate mess
 ## Setup
 
 1. Install Voice Keyboard from F-Droid or download `VoiceKeyboard.apk` from the stable GitHub release above. Open the app, tap **Enable keyboard** and turn on **Voice Keyboard** in Android's keyboard list.
-2. Return to the app with your usual keyboard still selected. Under **Speech recognition**, enter your [Groq API key](https://console.groq.com/keys) or choose [another speech provider or your own server](#speech-providers). Tap **Save and check key**, or **Save and test connection** for a server without a key. The app saves the settings and sends a short, silent WAV file to check the connection.
+2. Return to the app with your usual keyboard still selected. Under **Speech recognition**, enter your [Groq API key](https://console.groq.com/keys) or choose [another speech provider](#speech-providers). Tap **Save and check key**. If you host your own server, follow the [server setup steps](#your-own-server). Saving sends a short, silent WAV file to check the connection.
 3. To try it in settings, expand **Tests and diagnostics**. Under **Test Voice Recognition**, tap **Record**. If Android asks for microphone access, grant it and tap **Record** again. Speak a short phrase and tap **Stop & Transcribe** to see your transcript.
-4. Tap the **Switch keyboard** icon at the top of settings and choose **Voice Keyboard**. Open a text field in another app, tap the microphone, speak and tap it again to finish. If you prefer to dictate from your usual keyboard, see [Using it with another keyboard](#using-it-with-another-keyboard).
+4. Tap the **Switch keyboard** icon at the top of settings and choose **Voice Keyboard**. Open a text field in another app. Tap the microphone to start and tap it again to finish, or hold it while speaking and release to transcribe. If you prefer to dictate from your usual keyboard, see [Using it with another keyboard](#using-it-with-another-keyboard).
 
 For ongoing updates, see [Installation and updates](#installation-and-updates).
 
@@ -25,7 +25,7 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 
 ### Voice Input
 - Real-time voice recording with amplitude visualization
-- **Hold to dictate** — press and hold the microphone while speaking, then release to transcribe. The keyboard leaves the result in the text field for review. A quick tap still starts or stops recording.
+- **Hold to dictate** (1.19.1+) — pauses won't stop a held recording, even with silence auto-stop enabled. Releasing the microphone counts as a manual stop and leaves the draft for review.
 - **Processing queue** — start a new recording immediately, previous ones transcribe in the background
 - **Cancel the latest dictation** — the × button stays available during recognition and post-processing. It cancels only the newest unfinished recording, including one waiting to be resent; earlier recordings continue.
 - **Record now, transcribe later** — queued keyboard recordings are saved privately on the device. If the provider is unreachable, the keyboard retries automatically and can resume after an app restart. For a rejected API key, correct the key and tap Resend. When more than 50 recordings have been set aside after a failure, the app may discard the oldest ones waiting for retry. An unavailable connection counts as a failure even before the first upload.
@@ -34,7 +34,7 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 - **Your own server** — a speech server on your home network works too, over plain `http://` if need be; the settings warn that such an address is not encrypted
 - Configurable API endpoint, model, and language
 - **Multiple dictation languages** — list several language codes in settings and a language key appears on the keyboard: tap to cycle, long-press to pick one. The formatting prompt follows the language you switch to
-- **Auto-start recording** (off by default) — start the microphone when Voice Keyboard opens. This is separate from automatic stopping. Keyboard switches save immediately; the speech-provider form uses **Save and check key**.
+- **Auto-start recording** (off by default) — start the microphone when Voice Keyboard opens. This is separate from automatic stopping. Keyboard switches save immediately.
 - **Keep screen on while recording** (on by default) — the screen stays on during keyboard dictation. The usual screen timeout resumes when recording stops. You can still lock the screen with the power button.
 - **Recording feedback** — short sounds and keyboard vibration mark the start and end of dictation. You can adjust them independently under **Keyboard and appearance**.
 - **Auto-stop on silence** (off by default) — the timer below Backspace turns automatic stopping on or off, including during a recording. Set the pause in Settings → Keyboard and appearance: 0.3–3 seconds in 0.1-second steps, initially 1.2 seconds. Speech detection runs on your device to distinguish pauses from background noise. Other voices, singing or difficult noise can still affect stopping; this does not identify individual speakers. Manual stop remains available.
@@ -69,12 +69,12 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 - **Punctuation keys** — `.`, `?` and `!` next to the space bar for when dictation gets the punctuation wrong; they swallow the space left by dictation, so "hello " + `.` reads "hello."
 - **Smart spacing** — dictated text gets a space in front when the cursor sits after a word, and never a doubled one before an existing space or full stop
 - **Clipboard bar** stays visible after paste for repeated pasting
-- **Compact terminal panel** (off by default) — enable it in Advanced settings to use a smaller panel while Terminal mode is active. Keeps microphone, cancel, backspace, Enter and keyboard switching accessible; expand it during recording without interrupting the dictation. Narrow windows keep the full panel.
+- **Compact terminal panel** (off by default) — enable it in Advanced settings to use a smaller panel while Terminal mode is active. It keeps microphone, cancel, backspace, Enter and keyboard switching accessible. You can expand it during a tap-started recording and keep dictating. Narrow windows keep the full panel.
 - **Graceful shutdown** — if the keyboard hides during recording, audio is finalized; results that cannot be inserted into the original editor are kept in Saved texts
 
 ### General
 - 17 interface languages; dictation-language support depends on the selected speech provider and model
-- Main settings keep provider, API key and dictation languages visible; connection details, keyboard preferences, diagnostics and updates expand when needed. Changing the interface language preserves dictation languages and custom prompts.
+- Main settings show the speech profile, provider, authentication and dictation languages. Connection details, keyboard preferences, diagnostics and updates expand when needed. Changing the interface language preserves dictation languages and custom prompts.
 - Light, Dark, and Auto themes
 - Long-press spacebar to switch keyboard
 - Built-in test recording in settings
@@ -88,10 +88,18 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 - **Mistral** — select the Mistral preset and enter your [API key](https://console.mistral.ai/api-keys). It uses Voxtral Mini Transcribe 3 (`voxtral-mini-transcribe-3-0`) at `https://api.mistral.ai/v1/audio/transcriptions`. To use Voxtral Small Transcribe 3, enter `voxtral-small-transcribe-3-0` under **Connection and recognition details**. On upgrade, the previous `voxtral-mini-latest` setting at the direct Mistral endpoint switches to Mini 3. Other saved model choices are preserved. Mistral API calls require a plan with API usage or prepaid pay-as-you-go credits. [Mistral billing and usage](https://docs.mistral.ai/admin/billing-usage/usage-limits/)
 - **OpenRouter** — select the preset and enter your [OpenRouter API key](https://openrouter.ai/settings/keys). The preset uses `openai/whisper-large-v3-turbo`. **Choose model** offers Whisper and Mistral alternatives. With **Other model**, enter the full ID from the [speech-to-text catalog](https://openrouter.ai/collections/speech-to-text-models), including its provider prefix. OpenRouter ignores formatting hints and custom vocabulary on this transcription endpoint.
 - **OpenAI** — select the OpenAI preset. For another compatible provider, set the endpoint and model under **Connection and recognition details**.
-- **Your own server** — use an OpenAI-compatible `/v1/audio/transcriptions` endpoint, such as Speaches, LocalAI or whisper.cpp's server (started with `--inference-path /v1/audio/transcriptions`). Enter its address (for example, `http://192.168.1.50:8000/v1`) and a model it serves. Turn on **Use without an API key** if the server doesn't require one. Keyboard dictation can reach a server on the phone without a network connection, or a private LAN/VPN server over a working local connection. A local hostname must resolve to a local address. Public endpoints require an internet connection validated by Android. Plain `http://` sends audio unencrypted, and the app shows a warning.
 - **Chat Completions audio** — for a server that accepts OpenAI-style `input_audio`, enter its full `/v1/chat/completions` URL and model. A base URL ending in `/v1` uses `/audio/transcriptions` by default.
 
-If your model or server requires WAV, choose **WAV** under **Connection and recognition details → Audio upload format**, then tap **Save and check key**. **Automatic** is the default and normally sends OGG/Opus on Android 10+ or M4A/AAC on older versions. Use **Test Voice Recognition** to check that your server accepts the selected format. Resending a saved recording uses its original format.
+If your model or server requires WAV, choose **WAV** under **Connection and recognition details → Audio upload format**, then save the profile. **Automatic** is the default and normally sends OGG/Opus on Android 10+ or M4A/AAC on older versions. Use **Test Voice Recognition** to check that your server accepts the selected format. Resending a saved recording uses its original format.
+
+### Your own server
+
+Use an OpenAI-compatible `/v1/audio/transcriptions` server such as Speaches, LocalAI or whisper.cpp's server started with `--inference-path /v1/audio/transcriptions`.
+
+1. Under **Recognition profile**, select the [profile](#saved-speech-profiles) you want to configure. Open **Connection and recognition details**, then enter the **API Endpoint** (for example, `http://192.168.1.50:8000/v1`) and a **Model** the server supports.
+2. If the server requires a key, enter it and tap **Save and check key**. In 1.19.1 or later, for a server that doesn't require a key, turn on **Use without an API key** and tap **Save and test connection**. This mode hides the key field and omits the authorization header. Turning it off restores any key saved in the profile.
+
+Keyboard dictation can reach a server on the phone without a network connection, or a private LAN/VPN server over a working local connection. A local hostname must resolve to a local address. Public endpoints require an internet connection validated by Android. Plain `http://` sends audio unencrypted, and the app shows a warning.
 
 ### Saved speech profiles
 
