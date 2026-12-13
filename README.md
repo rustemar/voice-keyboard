@@ -128,6 +128,8 @@ The keyboard applies the rule list locally. Your resulting corrected transcript 
 
 ### Transfer your dictionary or settings
 
+Available from 1.20.0. All recognition profiles in the same installation share one dictionary. Separate Android users have their own app data.
+
 1. Open **Export and import** in settings. All three sections are selected by default. To copy just the dictionary between Android profiles, leave only **Dictionary** checked.
 2. Tap **Export selected** and choose a private location. The file is readable UTF-8 JSON. It can contain names, custom prompts and server addresses. Anyone with access to the file can read it.
 3. On the other device or profile, open **Export and import → Choose file to import**. Review the sections, uncheck any you want to keep unchanged and confirm. Each selected section replaces its current contents, including empty lists.

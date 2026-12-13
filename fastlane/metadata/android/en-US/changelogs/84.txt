@@ -1,0 +1,1 @@
+Open Export and import to move your dictionary, keyboard preferences and provider settings between Android profiles or devices. Choose only Dictionary to keep existing connections and keys. Review each section before replacing it. The readable JSON file excludes API keys. If you import connections, finish pending recordings first and enter your keys again afterwards.
