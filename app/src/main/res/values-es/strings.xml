@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Ajustes avanzados</string>
+    <string name="transfer_title">Exportar e importar</string>
+    <string name="transfer_intro">Elige qué ajustes guardados quieres exportar. También puedes importar un archivo de otro dispositivo.</string>
+    <string name="transfer_dictionary">Diccionario</string>
+    <string name="transfer_dictionary_hint">Pistas de reconocimiento, sustituciones locales y vocabulario de posprocesamiento</string>
+    <string name="transfer_dictionary_counts">Pistas: %1$d · Sustituciones: %2$d · Términos de posprocesamiento: %3$d</string>
+    <string name="transfer_keyboard">Teclado e interfaz</string>
+    <string name="transfer_keyboard_hint">Apariencia, idioma de la interfaz, opciones de grabación y escritura</string>
+    <string name="transfer_connections">Reconocimiento y postprocesamiento</string>
+    <string name="transfer_connections_hint">Perfiles, direcciones de servidores, modelos, idiomas de dictado y prompts</string>
+    <string name="transfer_privacy">Las claves de API quedan excluidas. Cualquiera que tenga el archivo JSON puede leerlo. Guárdalo en un lugar privado.</string>
+    <string name="transfer_export">Exportar selección</string>
+    <string name="transfer_open">Elegir archivo para importar</string>
+    <string name="transfer_preview">Elige qué importar</string>
+    <string name="transfer_preview_hint">Solo se muestran las secciones incluidas en el archivo. En las que elijas, los ajustes del archivo sustituirán a los actuales.</string>
+    <string name="transfer_enabled">Opciones activadas en el archivo</string>
+    <string name="transfer_servers">Revisa qué servidores pueden recibir audio o texto. Importa solo archivos de confianza.</string>
+    <string name="transfer_replace_keys">Se sustituirán todos los perfiles y se eliminarán tus claves de API actuales. Vuelve a introducirlas tras la importación. Las grabaciones pendientes de los perfiles anteriores ya no se podrán enviar.</string>
+    <string name="transfer_confirm">¿Sustituir las secciones seleccionadas?</string>
+    <string name="transfer_import">Importar selección</string>
+    <string name="transfer_exported">Archivo guardado</string>
+    <string name="transfer_imported">Ajustes importados</string>
+    <string name="transfer_invalid">El archivo de ajustes no es válido o su formato no es compatible. No se ha importado nada.</string>
+    <string name="transfer_unsafe">Comprueba si el texto guardado y las direcciones de los servidores contienen claves de API o credenciales, o desmarca esas secciones.</string>
+    <string name="transfer_export_error">No se han podido exportar los ajustes seleccionados. Revisa los ajustes y dónde guardas el archivo.</string>
+    <string name="transfer_import_error">No se ha podido leer el archivo. Intenta seleccionarlo de nuevo.</string>
+    <string name="transfer_save_error">No se han podido guardar los ajustes importados.</string>
     <string name="recognition_apps">Entrada de voz para otras aplicaciones</string>
     <string name="recognition_apps_hint">Permitir que las aplicaciones usen su proveedor de voz guardado. Requiere conexión de red al proveedor de voz. Sin posprocesamiento ni contexto reciente.</string>
     <string name="recognition_select">Ajustes de entrada de voz de Android</string>

@@ -1,0 +1,122 @@
+package com.tyraen.voicekeyboard.core.config
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.tyraen.voicekeyboard.feature.vocabulary.TextDictionary
+import com.tyraen.voicekeyboard.feature.vocabulary.TextReplacementRules
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class SettingsTransferStoreTest {
+    @get:Rule val temporary = TemporaryFolder()
+    private val speechKey = stringPreferencesKey("api_key")
+    private val registry = stringPreferencesKey("speech_endpoint_profiles")
+    private val ppKey = stringPreferencesKey("pp_api_key")
+    private val hints = stringPreferencesKey("vocabulary")
+    private val update = booleanPreferencesKey("update_check_enabled")
+    private val dictionary = TransferDictionary(
+        "Лея", "OpenStreetMap", listOf(TextReplacementRules.Rule("лес", "Лес"))
+    )
+
+    private fun connections(): TransferConnections {
+        val first = TransferProfile("", "http://192.168.0.2:8000/v1/audio/transcriptions",
+            "small", AudioUploadFormat.AUTO, SpeechAuthMode.API_KEY)
+        val second = first.copy(name = "Local", model = "large", audioUploadFormat = AudioUploadFormat.WAV,
+            authMode = SpeechAuthMode.NONE)
+        val pp = PostProcessingPreferences(enabled = true, apiKey = "old-pp", promptFix = "Original prompt",
+            translateLang = "de", contextEnabled = true)
+        return TransferConnections(
+            profiles = listOf(first, second),
+            activeIndex = 1,
+            languages = "en, ru",
+            activeLanguage = "ru",
+            prompt = "Style",
+            postProcessing = TransferPostProcessing.from(pp),
+            toggles = PreferenceStore.ToggleStates(fixActive = true, translateActive = true)
+        )
+    }
+
+    @Test fun `dictionary and keyboard imports preserve unselected values and local consent`() {
+        val data = mutablePreferencesOf(speechKey to "legacy", registry to "untouched", ppKey to "pp",
+            update to false, booleanPreferencesKey("mic_disclosure_accepted") to true)
+        val initial = data.asMap().toMap()
+        PreferenceStore.writeTransfer(data, SettingsTransfer(dictionary = dictionary))
+        assertEquals(dictionary.recognitionHints, data[hints])
+        assertEquals(dictionary.postProcessingVocabulary, data[stringPreferencesKey("postprocessing_vocabulary")])
+        val encodedRules = data[stringPreferencesKey("text_replacements")]!!
+        assertEquals(dictionary.replacements, TextDictionary.decodeRules(encodedRules))
+        assertEquals(initial, data.asMap().filterKeys { it in initial })
+        assertNull(data[booleanPreferencesKey("auto_record")])
+
+        val keyboard = TransferKeyboard(
+            theme = "dark", interfaceLanguage = "ru", autoRecord = true, keepScreenOnWhileRecording = false,
+            recordingSoundsEnabled = false, microphoneHapticsEnabled = true, addTrailingSpace = false,
+            singleWordStripPunctuation = true, returnToPreviousKeyboard = true, silenceAutoStopEnabled = true,
+            silenceAutoStopPauseMs = 900, autoSendAfterSilenceEnabled = false, savedActionsLeft = true,
+            compactTerminal = false, quickCorrectionEnabled = true, textActionsEnabled = true, quickCorrectionLayout = "de"
+        )
+        val afterDictionary = data.asMap().toMap()
+        PreferenceStore.writeTransfer(data, SettingsTransfer(keyboard = keyboard))
+        assertEquals(afterDictionary, data.asMap().filterKeys { it in afterDictionary })
+        assertEquals(900, data[intPreferencesKey("silence_auto_stop_pause_ms")])
+        assertEquals(true, data[booleanPreferencesKey("saved_actions_left")])
+        assertEquals(false, data[RecordingFeedbackMigration.SOUNDS_ENABLED])
+        assertEquals(true, data[RecordingFeedbackMigration.HAPTICS_ENABLED])
+    }
+
+    @Test fun `connection import clears every credential and old queue identity even on repeat`() {
+        val transfer = SettingsTransfer(connections = connections())
+        val original = transfer.connections!!.profiles.first().newProfile()
+            .copy(id = EndpointProfile.DEFAULT_ID, apiKey = "old-active")
+        val inactive = original.copy(id = "inactive", apiKey = "old-inactive")
+        val profiles = EndpointProfiles(listOf(original, inactive), original.id)
+        val data = mutablePreferencesOf(registry to profiles.encode(), speechKey to "old-legacy",
+            ppKey to "old-pp", hints to "keep", update to true)
+        val oldIds = profiles.profiles.map { it.id }.toMutableSet()
+        repeat(2) {
+            PreferenceStore.writeTransfer(data, transfer)
+            val imported = EndpointProfiles.decode(data[registry]!!)
+            assertEquals(2, imported.profiles.size)
+            for (profile in imported.profiles) {
+                assertTrue(oldIds.add(profile.id))
+                assertEquals("", profile.apiKey)
+            }
+            assertEquals("Local", imported.active.name)
+            assertEquals(SpeechAuthMode.NONE, imported.active.authMode)
+            assertEquals(AudioUploadFormat.WAV, imported.active.audioUploadFormat)
+            assertEquals(SpeechAuthMode.API_KEY, imported.profiles.first().authMode)
+            assertFalse(data[registry]!!.contains("old-"))
+            assertNull(data[speechKey])
+            assertEquals("", data[ppKey])
+            assertEquals("ru", data[stringPreferencesKey("active_language")])
+            assertEquals("Original prompt", data[stringPreferencesKey("pp_prompt_fix")])
+            assertEquals(true, data[booleanPreferencesKey("pp_translate_active")])
+            assertEquals("keep", data[hints])
+            assertEquals(true, data[update])
+        }
+    }
+
+    @Test fun `a bad connection section cannot overwrite the dictionary in the same import`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope,
+            produceFile = { temporary.root.resolve("settings.preferences_pb") })
+        val before = store.edit {
+            it[hints] = "original"
+            it[speechKey] = "original-key"
+        }
+        val transfer = SettingsTransfer(dictionary = dictionary, connections = connections().copy(activeIndex = 2))
+        val error = runCatching { store.edit { PreferenceStore.writeTransfer(it, transfer) } }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException)
+        assertEquals(before, store.data.first())
+    }
+}

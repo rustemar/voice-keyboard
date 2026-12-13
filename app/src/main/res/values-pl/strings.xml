@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Ustawienia zaawansowane</string>
+    <string name="transfer_title">Eksport i import</string>
+    <string name="transfer_intro">Wybierz, które z zapisanych ustawień wyeksportować. Możesz też zaimportować plik z innego urządzenia.</string>
+    <string name="transfer_dictionary">Słownik</string>
+    <string name="transfer_dictionary_hint">Podpowiedzi rozpoznawania, lokalne zamiany i słownik przetwarzania tekstu</string>
+    <string name="transfer_dictionary_counts">Podpowiedzi: %1$d · Zamiany: %2$d · Terminy do przetwarzania końcowego: %3$d</string>
+    <string name="transfer_keyboard">Klawiatura i interfejs</string>
+    <string name="transfer_keyboard_hint">Wygląd, język interfejsu oraz opcje nagrywania i pisania</string>
+    <string name="transfer_connections">Rozpoznawanie mowy i przetwarzanie końcowe</string>
+    <string name="transfer_connections_hint">Profile, adresy serwerów, modele, języki dyktowania i prompty</string>
+    <string name="transfer_privacy">Klucze API są pomijane. Każdy, kto ma ten plik JSON, może go odczytać. Przechowuj go w bezpiecznym miejscu.</string>
+    <string name="transfer_export">Eksportuj wybrane</string>
+    <string name="transfer_open">Wybierz plik do importu</string>
+    <string name="transfer_preview">Wybierz, co zaimportować</string>
+    <string name="transfer_preview_hint">Widać tylko sekcje zawarte w pliku. W wybranych sekcjach ustawienia z pliku zastąpią obecne.</string>
+    <string name="transfer_enabled">Włączone w tym pliku</string>
+    <string name="transfer_servers">Sprawdź, do których serwerów mogą trafiać nagrania lub tekst. Importuj pliki tylko z zaufanych źródeł.</string>
+    <string name="transfer_replace_keys">Wszystkie profile zostaną zastąpione, a obecne klucze API usunięte. Po imporcie wpisz klucze ponownie. Oczekujących nagrań z poprzednich profili nie będzie już można wysłać.</string>
+    <string name="transfer_confirm">Zastąpić wybrane sekcje?</string>
+    <string name="transfer_import">Importuj wybrane</string>
+    <string name="transfer_exported">Zapisano plik</string>
+    <string name="transfer_imported">Zaimportowano ustawienia</string>
+    <string name="transfer_invalid">Plik ustawień jest nieprawidłowy lub jego format nie jest obsługiwany. Niczego nie zaimportowano.</string>
+    <string name="transfer_unsafe">Sprawdź, czy zapisany tekst i adresy serwerów zawierają klucze API lub dane logowania, albo odznacz te sekcje.</string>
+    <string name="transfer_export_error">Nie udało się wyeksportować wybranych ustawień. Sprawdź ustawienia i miejsce zapisu pliku.</string>
+    <string name="transfer_import_error">Nie udało się odczytać pliku. Spróbuj wybrać go ponownie.</string>
+    <string name="transfer_save_error">Nie udało się zapisać zaimportowanych ustawień.</string>
     <string name="recognition_apps">Wprowadzanie głosowe w innych aplikacjach</string>
     <string name="recognition_apps_hint">Zezwól aplikacjom używać zapisanego dostawcy mowy. Wymaga połączenia sieciowego z dostawcą mowy. Bez przetwarzania tekstu i ostatniego kontekstu.</string>
     <string name="recognition_select">Ustawienia wprowadzania głosowego Androida</string>

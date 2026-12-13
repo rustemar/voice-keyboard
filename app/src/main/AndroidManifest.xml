@@ -47,6 +47,11 @@
             android:label="@string/settings_advanced" />
 
         <activity
+            android:name=".feature.setup.SettingsTransferActivity"
+            android:exported="false"
+            android:label="@string/transfer_title" />
+
+        <activity
             android:name=".feature.recognition.RecognitionActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"

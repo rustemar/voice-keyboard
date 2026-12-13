@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">詳細設定</string>
+    <string name="transfer_title">エクスポートとインポート</string>
+    <string name="transfer_intro">保存済みの設定からエクスポートする項目を選んでください。別の端末からファイルをインポートすることもできます。</string>
+    <string name="transfer_dictionary">辞書</string>
+    <string name="transfer_dictionary_hint">音声認識のヒント、端末内での置換、後処理用の語彙</string>
+    <string name="transfer_dictionary_counts">ヒント：%1$d件 · 置換：%2$d件 · 後処理用の語句：%3$d件</string>
+    <string name="transfer_keyboard">キーボードとインターフェース</string>
+    <string name="transfer_keyboard_hint">外観、表示言語、録音と文字入力の設定</string>
+    <string name="transfer_connections">音声認識と後処理</string>
+    <string name="transfer_connections_hint">プロファイル、サーバーアドレス、モデル、音声入力の言語、プロンプト</string>
+    <string name="transfer_privacy">API キーは含まれません。JSON ファイルを入手した人は誰でも内容を読めます。他人に見られない場所に保管してください。</string>
+    <string name="transfer_export">選択した項目をエクスポート</string>
+    <string name="transfer_open">インポートするファイルを選択</string>
+    <string name="transfer_preview">インポートする項目を選択</string>
+    <string name="transfer_preview_hint">ファイルに含まれる項目だけが表示されます。選択した項目の現在の設定は、ファイル内の設定に置き換わります。</string>
+    <string name="transfer_enabled">このファイルで有効な設定</string>
+    <string name="transfer_servers">音声やテキストの送信先になるサーバーを確認してください。信頼できるファイルだけをインポートしてください。</string>
+    <string name="transfer_replace_keys">すべてのプロファイルが置き換わり、現在の API キーが削除されます。インポート後にキーを再入力してください。以前のプロファイルで送信待ちの録音は送信できなくなります。</string>
+    <string name="transfer_confirm">選択した項目を置き換えますか？</string>
+    <string name="transfer_import">選択した項目をインポート</string>
+    <string name="transfer_exported">ファイルを保存しました</string>
+    <string name="transfer_imported">設定をインポートしました</string>
+    <string name="transfer_invalid">設定ファイルが無効か、形式がサポートされていません。何もインポートされませんでした。</string>
+    <string name="transfer_unsafe">保存済みのテキストやサーバーアドレスに API キーや認証情報が含まれていないか確認するか、該当する項目の選択を解除してください。</string>
+    <string name="transfer_export_error">選択した設定をエクスポートできませんでした。設定とファイルの保存先を確認してください。</string>
+    <string name="transfer_import_error">ファイルを読み込めませんでした。もう一度ファイルを選んでください。</string>
+    <string name="transfer_save_error">インポートした設定を保存できませんでした。</string>
     <string name="recognition_apps">他のアプリの音声入力</string>
     <string name="recognition_apps_hint">保存した音声サービスを他のアプリで使用できます。音声サービスへのネットワーク接続が必要です。後処理や最近の文脈は使いません。</string>
     <string name="recognition_select">Android の音声入力設定</string>

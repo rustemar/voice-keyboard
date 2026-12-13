@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Paramètres avancés</string>
+    <string name="transfer_title">Export et import</string>
+    <string name="transfer_intro">Choisissez les paramètres enregistrés à exporter. Vous pouvez aussi importer un fichier provenant d’un autre appareil.</string>
+    <string name="transfer_dictionary">Dictionnaire</string>
+    <string name="transfer_dictionary_hint">Indications de reconnaissance, remplacements locaux et vocabulaire de post-traitement</string>
+    <string name="transfer_dictionary_counts">Indications : %1$d · Remplacements : %2$d · Termes de post-traitement : %3$d</string>
+    <string name="transfer_keyboard">Clavier et interface</string>
+    <string name="transfer_keyboard_hint">Apparence, langue de l’interface, options d’enregistrement et de saisie</string>
+    <string name="transfer_connections">Reconnaissance et post-traitement</string>
+    <string name="transfer_connections_hint">Profils, adresses des serveurs, modèles, langues de dictée et prompts</string>
+    <string name="transfer_privacy">Les clés API sont exclues. Toute personne disposant du fichier JSON peut le lire. Gardez-le confidentiel.</string>
+    <string name="transfer_export">Exporter la sélection</string>
+    <string name="transfer_open">Choisir un fichier à importer</string>
+    <string name="transfer_preview">Choisissez les éléments à importer</string>
+    <string name="transfer_preview_hint">Seules les sections présentes dans le fichier sont affichées. Dans les sections choisies, les paramètres du fichier remplaceront vos paramètres actuels.</string>
+    <string name="transfer_enabled">Options activées dans ce fichier</string>
+    <string name="transfer_servers">Vérifiez quels serveurs peuvent recevoir vos enregistrements ou votre texte. Importez uniquement des fichiers de confiance.</string>
+    <string name="transfer_replace_keys">Tous les profils seront remplacés et vos clés API actuelles seront supprimées. Saisissez-les à nouveau après l’importation. Les enregistrements en attente des anciens profils ne pourront plus être envoyés.</string>
+    <string name="transfer_confirm">Remplacer les sections sélectionnées ?</string>
+    <string name="transfer_import">Importer la sélection</string>
+    <string name="transfer_exported">Fichier enregistré</string>
+    <string name="transfer_imported">Paramètres importés</string>
+    <string name="transfer_invalid">Le fichier de paramètres est invalide ou son format n’est pas pris en charge. Rien n’a été importé.</string>
+    <string name="transfer_unsafe">Vérifiez si le texte enregistré et les adresses des serveurs contiennent des clés API ou des identifiants, ou décochez les sections concernées.</string>
+    <string name="transfer_export_error">Impossible d’exporter les paramètres sélectionnés. Vérifiez vos paramètres et l’emplacement choisi pour enregistrer le fichier.</string>
+    <string name="transfer_import_error">Impossible de lire le fichier. Essayez de le sélectionner à nouveau.</string>
+    <string name="transfer_save_error">Impossible d’enregistrer les paramètres importés.</string>
     <string name="recognition_apps">Saisie vocale pour les autres applications</string>
     <string name="recognition_apps_hint">Autoriser les applications à utiliser votre service vocal enregistré. Une connexion réseau au service vocal est requise. Sans post-traitement ni contexte récent.</string>
     <string name="recognition_select">Paramètres de saisie vocale Android</string>

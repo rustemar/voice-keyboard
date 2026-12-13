@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">إعدادات متقدمة</string>
+    <string name="transfer_title">التصدير والاستيراد</string>
+    <string name="transfer_intro">اختر ما تريد تصديره من إعداداتك المحفوظة. يمكنك أيضًا استيراد ملف من جهاز آخر.</string>
+    <string name="transfer_dictionary">القاموس</string>
+    <string name="transfer_dictionary_hint">تلميحات التعرّف على الكلام والاستبدالات المحلية ومفردات المعالجة اللاحقة</string>
+    <string name="transfer_dictionary_counts">التلميحات: %1$d · الاستبدالات: %2$d · مصطلحات المعالجة اللاحقة: %3$d</string>
+    <string name="transfer_keyboard">لوحة المفاتيح والواجهة</string>
+    <string name="transfer_keyboard_hint">المظهر ولغة الواجهة وخيارات التسجيل والكتابة</string>
+    <string name="transfer_connections">التعرّف على الكلام والمعالجة اللاحقة</string>
+    <string name="transfer_connections_hint">ملفات التعريف وعناوين الخوادم والنماذج ولغات الإملاء والنصوص التوجيهية</string>
+    <string name="transfer_privacy">تُستثنى مفاتيح API. يمكن لأي شخص لديه ملف JSON قراءة محتوياته. احتفظ به في مكان خاص.</string>
+    <string name="transfer_export">تصدير الأقسام المحددة</string>
+    <string name="transfer_open">اختيار ملف للاستيراد</string>
+    <string name="transfer_preview">اختر ما تريد استيراده</string>
+    <string name="transfer_preview_hint">تظهر فقط الأقسام الموجودة في الملف. في الأقسام التي تختارها، ستحلّ إعدادات الملف محلّ إعداداتك الحالية.</string>
+    <string name="transfer_enabled">الخيارات المفعّلة في هذا الملف</string>
+    <string name="transfer_servers">تحقّق من الخوادم التي قد تتلقى الصوت أو النص. لا تستورد إلا الملفات التي تثق بها.</string>
+    <string name="transfer_replace_keys">ستُستبدل جميع ملفات التعريف وستُحذف مفاتيح API الحالية. أدخل المفاتيح مجددًا بعد الاستيراد. سيتعذّر إرسال التسجيلات المعلّقة المرتبطة بملفات التعريف السابقة.</string>
+    <string name="transfer_confirm">هل تريد استبدال الأقسام المحددة؟</string>
+    <string name="transfer_import">استيراد الأقسام المحددة</string>
+    <string name="transfer_exported">تم حفظ الملف</string>
+    <string name="transfer_imported">تم استيراد الإعدادات</string>
+    <string name="transfer_invalid">ملف الإعدادات غير صالح أو غير مدعوم. لم يُستورد أي شيء.</string>
+    <string name="transfer_unsafe">تحقّق مما إذا كان النص المحفوظ أو عناوين الخوادم تتضمن مفاتيح API أو بيانات اعتماد، أو ألغِ تحديد الأقسام المعنية.</string>
+    <string name="transfer_export_error">تعذّر تصدير الإعدادات المحددة. تحقّق من إعداداتك ومكان حفظ الملف.</string>
+    <string name="transfer_import_error">تعذّرت قراءة الملف. حاول اختياره مجددًا.</string>
+    <string name="transfer_save_error">تعذّر حفظ الإعدادات المستوردة.</string>
     <string name="recognition_apps">إدخال صوتي للتطبيقات الأخرى</string>
     <string name="recognition_apps_hint">السماح للتطبيقات باستخدام خدمة الصوت المحفوظة. يتطلب اتصال شبكة بخدمة الصوت. دون معالجة لاحقة أو سياق حديث.</string>
     <string name="recognition_select">إعدادات الإدخال الصوتي في Android</string>

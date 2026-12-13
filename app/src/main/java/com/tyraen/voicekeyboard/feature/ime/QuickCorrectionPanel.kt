@@ -1,7 +1,6 @@
 package com.tyraen.voicekeyboard.feature.ime
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -27,6 +26,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import kotlin.math.abs
 import kotlin.math.min
@@ -44,10 +44,11 @@ class QuickCorrectionPanel(
 
     private val context = root.context
     private val keystrokes = KeystrokeDispatcher { connection() }
-    private val preferences = context.getSharedPreferences("quick_correction", Context.MODE_PRIVATE)
-    private var layout = QuickCorrectionLayouts.initial(
-        preferences.getString("layout", null), InterfaceLanguageManager.resolveActive(context)
+    private val preferences = AdvancedPreferences(context)
+    private fun savedLayout() = QuickCorrectionLayouts.initial(
+        preferences.quickCorrectionLayout, InterfaceLanguageManager.resolveActive(context)
     )
+    private var layout = savedLayout()
     private var uppercase = false
     private var capsLock = false
     private var symbols = false
@@ -155,6 +156,8 @@ class QuickCorrectionPanel(
 
     private fun show() {
         if (destroyed || visible) return
+        // The panel can outlive a settings import.
+        layout = savedLayout()
         ownAccessibilityState = overlay.importantForAccessibility
         overlay.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         for (index in 0 until root.childCount) {
@@ -347,7 +350,7 @@ class QuickCorrectionPanel(
                 setOnLongClickListener {
                     QuickCorrectionLayouts.nextForDictation(this@QuickCorrectionPanel.layout.code, getDictationLanguages())?.let { next ->
                         this@QuickCorrectionPanel.layout = next
-                        preferences.edit().putString("layout", next.code).apply()
+                        preferences.quickCorrectionLayout = next.code
                         uppercase = false
                         capsLock = false
                         render()
@@ -524,7 +527,7 @@ class QuickCorrectionPanel(
         QuickCorrectionLayouts.orderedForDictation(getDictationLanguages()).forEach { candidate ->
             val button = keyButton(candidate.nativeName, size = 16f) {
                 layout = candidate
-                preferences.edit().putString("layout", candidate.code).apply()
+                preferences.quickCorrectionLayout = candidate.code
                 uppercase = false
                 capsLock = false
                 symbols = false

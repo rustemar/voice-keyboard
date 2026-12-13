@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Lisäasetukset</string>
+    <string name="transfer_title">Vienti ja tuonti</string>
+    <string name="transfer_intro">Valitse vietävät asetukset tallennetuista asetuksista. Voit myös tuoda tiedoston toisesta laitteesta.</string>
+    <string name="transfer_dictionary">Sanasto</string>
+    <string name="transfer_dictionary_hint">Puheentunnistuksen vihjeet, paikalliset korvaukset ja jälkikäsittelyn sanasto</string>
+    <string name="transfer_dictionary_counts">Vihjeitä: %1$d · Korvauksia: %2$d · Jälkikäsittelyn termejä: %3$d</string>
+    <string name="transfer_keyboard">Näppäimistö ja käyttöliittymä</string>
+    <string name="transfer_keyboard_hint">Ulkoasu, käyttöliittymän kieli sekä äänitys- ja kirjoitusasetukset</string>
+    <string name="transfer_connections">Puheentunnistus ja jälkikäsittely</string>
+    <string name="transfer_connections_hint">Profiilit, palvelinosoitteet, mallit, sanelukielet ja kehotteet</string>
+    <string name="transfer_privacy">API-avaimet jätetään pois. Kuka tahansa, jolla on JSON-tiedosto, voi lukea sen. Pidä tiedosto yksityisenä.</string>
+    <string name="transfer_export">Vie valitut</string>
+    <string name="transfer_open">Valitse tuotava tiedosto</string>
+    <string name="transfer_preview">Valitse tuotavat asetukset</string>
+    <string name="transfer_preview_hint">Näet vain tiedoston sisältämät osiot. Valituissa osioissa tiedoston asetukset korvaavat nykyiset asetuksesi.</string>
+    <string name="transfer_enabled">Käytössä tässä tiedostossa</string>
+    <string name="transfer_servers">Tarkista, mille palvelimille ääntä tai tekstiä voidaan lähettää. Tuo tiedostoja vain luotettavista lähteistä.</string>
+    <string name="transfer_replace_keys">Kaikki profiilit korvataan ja nykyiset API-avaimesi poistetaan. Syötä avaimet uudelleen tuonnin jälkeen. Vanhojen profiilien jonossa olevia tallenteita ei voi enää lähettää.</string>
+    <string name="transfer_confirm">Korvataanko valitut osiot?</string>
+    <string name="transfer_import">Tuo valitut</string>
+    <string name="transfer_exported">Tiedosto tallennettu</string>
+    <string name="transfer_imported">Asetukset tuotu</string>
+    <string name="transfer_invalid">Asetustiedosto on virheellinen tai sen muotoa ei tueta. Mitään ei tuotu.</string>
+    <string name="transfer_unsafe">Tarkista, sisältävätkö tallennettu teksti ja palvelinosoitteet API-avaimia tai kirjautumistietoja, tai poista valinta kyseisistä osioista.</string>
+    <string name="transfer_export_error">Valittujen asetusten vienti epäonnistui. Tarkista asetukset ja tiedoston tallennuspaikka.</string>
+    <string name="transfer_import_error">Tiedostoa ei voitu lukea. Yritä valita se uudelleen.</string>
+    <string name="transfer_save_error">Tuotuja asetuksia ei voitu tallentaa.</string>
     <string name="recognition_apps">Puheensyöttö muille sovelluksille</string>
     <string name="recognition_apps_hint">Salli sovellusten käyttää tallennettua puhepalvelua. Vaatii verkkoyhteyden puhepalveluun. Ei jälkikäsittelyä tai viimeaikaista kontekstia.</string>
     <string name="recognition_select">Androidin puhesyötön asetukset</string>

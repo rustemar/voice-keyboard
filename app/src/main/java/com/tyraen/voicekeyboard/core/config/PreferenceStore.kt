@@ -11,12 +11,18 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 import com.tyraen.voicekeyboard.feature.vocabulary.TextDictionary
 import com.tyraen.voicekeyboard.feature.vocabulary.TextReplacementRules
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.UUID
 
@@ -34,6 +40,8 @@ private val Context.store: DataStore<Preferences> by preferencesDataStore(
 )
 
 class PreferenceStore(private val context: Context) {
+
+    private val transferLock = Mutex()
 
     @Volatile
     private var pendingEndpointWrite: Job? = null
@@ -115,6 +123,76 @@ class PreferenceStore(private val context: Context) {
     }
 
     suspend fun loadEndpointProfiles(): EndpointProfiles = endpointProfiles(readEndpointSettings())
+
+    /** Take one DataStore snapshot, including the credentials of inactive profiles. */
+    internal suspend fun snapshotForTransfer(): ExportSource = withContext(Dispatchers.IO) {
+        pendingEndpointWrite?.join()
+        transferLock.withLock {
+            val prefs = context.store.data.first()
+            val profiles = endpointProfiles(prefs)
+            val user = userPreferences(prefs, profiles.active)
+            val advanced = AdvancedPreferences(context)
+            val keyboard = TransferKeyboard(
+                theme = ThemeManager.current(context),
+                interfaceLanguage = InterfaceLanguageManager.resolveActive(context),
+                autoRecord = user.autoRecord,
+                keepScreenOnWhileRecording = user.keepScreenOnWhileRecording,
+                recordingSoundsEnabled = user.recordingSoundsEnabled,
+                microphoneHapticsEnabled = user.microphoneHapticsEnabled,
+                addTrailingSpace = user.addTrailingSpace,
+                singleWordStripPunctuation = user.singleWordStripPunctuation,
+                returnToPreviousKeyboard = user.returnToPreviousKeyboard,
+                silenceAutoStopEnabled = user.silenceAutoStopEnabled,
+                silenceAutoStopPauseMs = user.silenceAutoStopPauseMs,
+                autoSendAfterSilenceEnabled = user.autoSendAfterSilenceEnabled,
+                savedActionsLeft = prefs[Keys.SAVED_ACTIONS_LEFT] ?: false,
+                compactTerminal = advanced.compactTerminal,
+                quickCorrectionEnabled = advanced.quickCorrectionEnabled,
+                textActionsEnabled = advanced.textActionsEnabled,
+                quickCorrectionLayout = advanced.quickCorrectionLayout
+            )
+            val encodedRules = prefs[Keys.TEXT_REPLACEMENTS].orEmpty()
+            val rules = TextDictionary.decodeRules(encodedRules)
+            // The live matcher tolerates damaged storage by returning no rules. Such an
+            // export could erase a valid dictionary on the destination device.
+            check(encodedRules.isBlank() || encodedRules.trim() == "[]" || rules.isNotEmpty())
+            val dictionary = TransferDictionary(
+                recognitionHints = prefs[Keys.VOCABULARY].orEmpty(),
+                postProcessingVocabulary = prefs[Keys.POSTPROCESSING_VOCABULARY].orEmpty(),
+                replacements = rules
+            )
+            val pp = postProcessing(prefs)
+            val connections = TransferConnections(
+                profiles = profiles.profiles.map {
+                    TransferProfile(it.name, it.endpoint, it.model, it.audioUploadFormat, it.authMode)
+                },
+                activeIndex = profiles.profiles.indexOfFirst { it.id == profiles.activeId },
+                languages = user.languages,
+                activeLanguage = user.effectiveLanguage,
+                prompt = user.prompt,
+                postProcessing = TransferPostProcessing.from(pp),
+                toggles = toggleStates(prefs)
+            )
+            val secrets = profiles.profiles.map { it.apiKey } + prefs[Keys.API_KEY].orEmpty() + pp.apiKey
+            ExportSource(SettingsTransfer(dictionary, keyboard, connections), secrets.filter(String::isNotBlank).distinct())
+        }
+    }
+
+    internal suspend fun importSettings(transfer: SettingsTransfer) {
+        pendingEndpointWrite?.join()
+        transferLock.withLock {
+            // Complete the associated appearance writes once DataStore commits, even if the
+            // importing activity is destroyed. Its replacement can then apply the new theme.
+            withContext(Dispatchers.IO + NonCancellable) {
+                context.store.edit { writeTransfer(it, transfer) }
+                transfer.keyboard?.let { keyboard ->
+                    ThemeManager.store(context, keyboard.theme)
+                    InterfaceLanguageManager.persist(context, keyboard.interfaceLanguage)
+                    AdvancedPreferences(context).importKeyboard(keyboard)
+                }
+            }
+        }
+    }
 
     private suspend fun readEndpointSettings(): Preferences {
         pendingEndpointWrite?.join()
@@ -233,15 +311,6 @@ class PreferenceStore(private val context: Context) {
         return EndpointProfiles(listOf(original), original.id)
     }
 
-    private fun writeEndpointProfiles(data: MutablePreferences, profiles: EndpointProfiles) {
-        data[Keys.ENDPOINT_PROFILES] = profiles.encode()
-        // Save the registry and retire the old keys in the same transaction.
-        data.remove(Keys.API_KEY)
-        data.remove(Keys.ENDPOINT)
-        data.remove(Keys.MODEL)
-        data.remove(Keys.AUDIO_UPLOAD_FORMAT)
-    }
-
     private suspend fun editEndpointProfiles(
         transform: (EndpointProfiles) -> EndpointProfiles
     ): EndpointProfiles = endpointProfiles(context.store.edit { data ->
@@ -292,8 +361,9 @@ class PreferenceStore(private val context: Context) {
         context.store.edit { it[Keys.TEXT_REPLACEMENTS] = encoded }
     }
 
-    suspend fun loadPostProcessing(): PostProcessingPreferences {
-        val prefs = context.store.data.first()
+    suspend fun loadPostProcessing(): PostProcessingPreferences = postProcessing(context.store.data.first())
+
+    private fun postProcessing(prefs: Preferences): PostProcessingPreferences {
         return PostProcessingPreferences(
             enabled = prefs[Keys.PP_ENABLED] ?: false,
             provider = prefs[Keys.PP_PROVIDER] ?: PostProcessingPreferences.PROVIDER_CLAUDE,
@@ -313,22 +383,7 @@ class PreferenceStore(private val context: Context) {
     }
 
     suspend fun savePostProcessing(prefs: PostProcessingPreferences) {
-        context.store.edit { data ->
-            data[Keys.PP_ENABLED] = prefs.enabled
-            data[Keys.PP_PROVIDER] = prefs.provider
-            data[Keys.PP_API_KEY] = prefs.apiKey
-            data[Keys.PP_ENDPOINT] = prefs.endpoint
-            data[Keys.PP_MODEL] = prefs.model
-            data[Keys.PP_TEMPERATURE] = prefs.temperature
-            data[Keys.PP_PROMPT_FIX] = prefs.promptFix
-            data[Keys.PP_PROMPT_SHORTEN] = prefs.promptShorten
-            data[Keys.PP_PROMPT_EMOJI] = prefs.promptEmoji
-            data[Keys.PP_PROMPT_SUFFIX] = prefs.promptSuffix
-            data[Keys.PP_TRANSLATE_LANG] = prefs.translateLang
-            data[Keys.PP_TRANSLATE_MODEL] = prefs.translateModel
-            data[Keys.PP_TERMINAL_VISIBLE] = prefs.terminalVisible
-            data[Keys.PP_CONTEXT_ENABLED] = prefs.contextEnabled
-        }
+        context.store.edit { writePostProcessing(it, prefs) }
     }
 
     suspend fun setPostProcessingEnabled(value: Boolean) {
@@ -354,9 +409,11 @@ class PreferenceStore(private val context: Context) {
      * shipped default of some version; blanking them lets default improvements reach those users.
      */
     suspend fun normalizeStoredPrompts() {
-        val current = loadPostProcessing()
-        val normalized = current.withNormalizedPrompts()
-        if (normalized != current) savePostProcessing(normalized)
+        context.store.edit { data ->
+            val current = postProcessing(data)
+            val normalized = current.withNormalizedPrompts()
+            if (normalized != current) writePostProcessing(data, normalized)
+        }
     }
 
     suspend fun isMicDisclosureAccepted(): Boolean {
@@ -462,8 +519,9 @@ class PreferenceStore(private val context: Context) {
         }
     }
 
-    suspend fun loadToggleStates(): ToggleStates {
-        val prefs = context.store.data.first()
+    suspend fun loadToggleStates(): ToggleStates = toggleStates(context.store.data.first())
+
+    private fun toggleStates(prefs: Preferences): ToggleStates {
         return ToggleStates(
             fixActive = prefs[Keys.PP_FIX_ACTIVE] ?: false,
             shortenActive = prefs[Keys.PP_SHORTEN_ACTIVE] ?: false,
@@ -475,7 +533,69 @@ class PreferenceStore(private val context: Context) {
     }
 
     suspend fun saveToggleStates(states: ToggleStates) {
-        context.store.edit { data ->
+        context.store.edit { writeToggleStates(it, states) }
+    }
+
+    internal companion object {
+        /** All selected DataStore fields change in one edit, after the complete input passes validation. */
+        fun writeTransfer(data: MutablePreferences, transfer: SettingsTransfer) {
+            SettingsTransferCodec.validate(transfer)
+            transfer.dictionary?.let {
+                data[Keys.VOCABULARY] = it.recognitionHints
+                data[Keys.POSTPROCESSING_VOCABULARY] = it.postProcessingVocabulary
+                data[Keys.TEXT_REPLACEMENTS] = TextDictionary.encodeRules(it.replacements)
+            }
+            transfer.keyboard?.let {
+                data[Keys.AUTO_RECORD] = it.autoRecord
+                data[Keys.KEEP_SCREEN_ON_WHILE_RECORDING] = it.keepScreenOnWhileRecording
+                data[Keys.RECORDING_SOUNDS_ENABLED] = it.recordingSoundsEnabled
+                data[Keys.MICROPHONE_HAPTICS_ENABLED] = it.microphoneHapticsEnabled
+                data[Keys.ADD_TRAILING_SPACE] = it.addTrailingSpace
+                data[Keys.SINGLE_WORD_STRIP_PUNCT] = it.singleWordStripPunctuation
+                data[Keys.RETURN_TO_PREVIOUS_KEYBOARD] = it.returnToPreviousKeyboard
+                data[Keys.SILENCE_AUTO_STOP_ENABLED] = it.silenceAutoStopEnabled
+                data[Keys.SILENCE_AUTO_STOP_PAUSE_MS] = it.silenceAutoStopPauseMs
+                data[Keys.AUTO_SEND_AFTER_SILENCE_ENABLED] = it.autoSendAfterSilenceEnabled
+                data[Keys.SAVED_ACTIONS_LEFT] = it.savedActionsLeft
+            }
+            transfer.connections?.let { connections ->
+                val profiles = connections.profiles.map { it.newProfile() }
+                writeEndpointProfiles(data, EndpointProfiles(profiles, profiles[connections.activeIndex].id))
+                data[Keys.LANGUAGE] = connections.languages
+                data[Keys.ACTIVE_LANGUAGE] = connections.activeLanguage
+                data[Keys.PROMPT] = connections.prompt
+                writePostProcessing(data, connections.postProcessing.toPreferences())
+                writeToggleStates(data, connections.toggles)
+            }
+        }
+
+        private fun writeEndpointProfiles(data: MutablePreferences, profiles: EndpointProfiles) {
+            data[Keys.ENDPOINT_PROFILES] = profiles.encode()
+            // Save the registry and retire the old keys in the same transaction.
+            data.remove(Keys.API_KEY)
+            data.remove(Keys.ENDPOINT)
+            data.remove(Keys.MODEL)
+            data.remove(Keys.AUDIO_UPLOAD_FORMAT)
+        }
+
+        private fun writePostProcessing(data: MutablePreferences, prefs: PostProcessingPreferences) {
+            data[Keys.PP_ENABLED] = prefs.enabled
+            data[Keys.PP_PROVIDER] = prefs.provider
+            data[Keys.PP_API_KEY] = prefs.apiKey
+            data[Keys.PP_ENDPOINT] = prefs.endpoint
+            data[Keys.PP_MODEL] = prefs.model
+            data[Keys.PP_TEMPERATURE] = prefs.temperature
+            data[Keys.PP_PROMPT_FIX] = prefs.promptFix
+            data[Keys.PP_PROMPT_SHORTEN] = prefs.promptShorten
+            data[Keys.PP_PROMPT_EMOJI] = prefs.promptEmoji
+            data[Keys.PP_PROMPT_SUFFIX] = prefs.promptSuffix
+            data[Keys.PP_TRANSLATE_LANG] = prefs.translateLang
+            data[Keys.PP_TRANSLATE_MODEL] = prefs.translateModel
+            data[Keys.PP_TERMINAL_VISIBLE] = prefs.terminalVisible
+            data[Keys.PP_CONTEXT_ENABLED] = prefs.contextEnabled
+        }
+
+        private fun writeToggleStates(data: MutablePreferences, states: ToggleStates) {
             data[Keys.PP_FIX_ACTIVE] = states.fixActive
             data[Keys.PP_SHORTEN_ACTIVE] = states.shortenActive
             data[Keys.PP_EMOJI_ACTIVE] = states.emojiActive

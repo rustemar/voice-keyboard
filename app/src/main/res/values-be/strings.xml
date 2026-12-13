@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Пашыраныя налады</string>
+    <string name="transfer_title">Экспарт і імпарт</string>
+    <string name="transfer_intro">Выберыце, якія з захаваных налад экспартаваць. Можна таксама імпартаваць файл з іншай прылады.</string>
+    <string name="transfer_dictionary">Слоўнік</string>
+    <string name="transfer_dictionary_hint">Падказкі распазнаванню, лакальныя замены і слоўнік апрацоўкі тэксту</string>
+    <string name="transfer_dictionary_counts">Падказкі: %1$d · Замены: %2$d · Тэрміны для постапрацоўкі: %3$d</string>
+    <string name="transfer_keyboard">Клавіятура і інтэрфейс</string>
+    <string name="transfer_keyboard_hint">Выгляд, мова інтэрфейсу, параметры запісу і ўводу тэксту</string>
+    <string name="transfer_connections">Распазнаванне і постапрацоўка</string>
+    <string name="transfer_connections_hint">Профілі, адрасы сервераў, мадэлі, мовы дыктоўкі і промпты</string>
+    <string name="transfer_privacy">Ключы API ў файл не ўваходзяць. Кожны, у каго ёсць гэты файл JSON, можа яго прачытаць. Захоўвайце яго ў бяспечным месцы.</string>
+    <string name="transfer_export">Экспартаваць выбранае</string>
+    <string name="transfer_open">Выбраць файл для імпарту</string>
+    <string name="transfer_preview">Выберыце, што імпартаваць</string>
+    <string name="transfer_preview_hint">Паказаны толькі раздзелы з файла. У выбраных раздзелах налады з файла заменяць бягучыя.</string>
+    <string name="transfer_enabled">Уключана ў файле</string>
+    <string name="transfer_servers">Праверце, на якія серверы могуць адпраўляцца аўдыя і тэкст. Імпартуйце файлы толькі з надзейных крыніц.</string>
+    <string name="transfer_replace_keys">Усе профілі будуць заменены, а бягучыя ключы API выдалены. Пасля імпарту ўвядзіце ключы зноў. Запісы ў чарзе для ранейшых профіляў больш нельга будзе адправіць.</string>
+    <string name="transfer_confirm">Замяніць выбраныя раздзелы?</string>
+    <string name="transfer_import">Імпартаваць выбранае</string>
+    <string name="transfer_exported">Файл захаваны</string>
+    <string name="transfer_imported">Налады імпартаваны</string>
+    <string name="transfer_invalid">Файл налад пашкоджаны або яго фармат не падтрымліваецца. Нічога не імпартавана.</string>
+    <string name="transfer_unsafe">Праверце, ці няма ў захаваным тэксце і адрасах сервераў ключоў API або іншых уліковых даных, ці зніміце адзнакі з гэтых раздзелаў.</string>
+    <string name="transfer_export_error">Не ўдалося экспартаваць выбраныя налады. Праверце налады і месца захавання файла.</string>
+    <string name="transfer_import_error">Не ўдалося прачытаць файл. Паспрабуйце выбраць яго яшчэ раз.</string>
+    <string name="transfer_save_error">Не ўдалося захаваць імпартаваныя налады.</string>
     <string name="recognition_apps">Галасавы ўвод для іншых праграм</string>
     <string name="recognition_apps_hint">Дазволіць праграмам выкарыстоўваць захаваны сэрвіс распазнавання. Патрэбны сеткавы доступ да сэрвісу распазнавання. Без апрацоўкі тэксту і нядаўняга кантэксту.</string>
     <string name="recognition_select">Налады галасавога ўводу Android</string>

@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Gelişmiş ayarlar</string>
+    <string name="transfer_title">Dışa ve içe aktarma</string>
+    <string name="transfer_intro">Kayıtlı ayarlarınızdan hangilerini dışa aktaracağınızı seçin. Başka bir cihazdan dosya da alabilirsiniz.</string>
+    <string name="transfer_dictionary">Sözlük</string>
+    <string name="transfer_dictionary_hint">Tanıma ipuçları, yerel değiştirmeler ve son işleme sözlüğü</string>
+    <string name="transfer_dictionary_counts">İpuçları: %1$d · Değiştirmeler: %2$d · Son işleme terimleri: %3$d</string>
+    <string name="transfer_keyboard">Klavye ve arayüz</string>
+    <string name="transfer_keyboard_hint">Görünüm, arayüz dili, kayıt ve yazma seçenekleri</string>
+    <string name="transfer_connections">Konuşma tanıma ve son işleme</string>
+    <string name="transfer_connections_hint">Profiller, sunucu adresleri, modeller, dikte dilleri ve istemler</string>
+    <string name="transfer_privacy">API anahtarları dosyaya eklenmez. JSON dosyasına erişen herkes içeriğini okuyabilir. Dosyayı gizli tutun.</string>
+    <string name="transfer_export">Seçilenleri dışa aktar</string>
+    <string name="transfer_open">İçe aktarılacak dosyayı seç</string>
+    <string name="transfer_preview">İçe aktarılacakları seçin</string>
+    <string name="transfer_preview_hint">Yalnızca dosyada bulunan bölümler gösterilir. Seçtiğiniz bölümlerdeki mevcut ayarların yerini dosyadaki ayarlar alır.</string>
+    <string name="transfer_enabled">Bu dosyada etkin olan seçenekler</string>
+    <string name="transfer_servers">Ses veya metin alabilecek sunucuları kontrol edin. Yalnızca güvendiğiniz dosyaları içe aktarın.</string>
+    <string name="transfer_replace_keys">Tüm profiller değiştirilecek ve mevcut API anahtarlarınız silinecek. İçe aktardıktan sonra anahtarları yeniden girin. Eski profillerde gönderilmeyi bekleyen kayıtlar artık gönderilemez.</string>
+    <string name="transfer_confirm">Seçili bölümler değiştirilsin mi?</string>
+    <string name="transfer_import">Seçilenleri içe aktar</string>
+    <string name="transfer_exported">Dosya kaydedildi</string>
+    <string name="transfer_imported">Ayarlar içe aktarıldı</string>
+    <string name="transfer_invalid">Ayar dosyası geçersiz veya desteklenmiyor. Hiçbir ayar içe aktarılmadı.</string>
+    <string name="transfer_unsafe">Kayıtlı metinde ve sunucu adreslerinde API anahtarı veya kimlik bilgileri olup olmadığını kontrol edin ya da bu bölümlerin seçimini kaldırın.</string>
+    <string name="transfer_export_error">Seçilen ayarlar dışa aktarılamadı. Ayarlarınızı ve dosyayı kaydettiğiniz konumu kontrol edin.</string>
+    <string name="transfer_import_error">Dosya okunamadı. Dosyayı yeniden seçmeyi deneyin.</string>
+    <string name="transfer_save_error">İçe aktarılan ayarlar kaydedilemedi.</string>
     <string name="recognition_apps">Diğer uygulamalar için sesli giriş</string>
     <string name="recognition_apps_hint">Uygulamaların kayıtlı konuşma sağlayıcınızı kullanmasına izin verin. Konuşma sağlayıcısına ağ bağlantısı gerekir. Son işleme ve son bağlam kullanılmaz.</string>
     <string name="recognition_select">Android sesli giriş ayarları</string>

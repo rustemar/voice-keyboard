@@ -13,6 +13,7 @@ import android.text.TextWatcher
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -288,6 +289,25 @@ class SetupActivity : AppCompatActivity() {
         setupLink(txtGithub, "https://github.com/rustemar/voice-keyboard")
     }
 
+    private val transferSettings = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode != RESULT_OK) return@registerForActivityResult
+        val replacedConnections = result.data?.getBooleanExtra(SettingsTransferActivity.CONNECTIONS, false) == true
+        if (replacedConnections) {
+            // Never restore a draft (especially a key) onto a newly imported connection.
+            preferencesLoaded = false
+            restoredRecognitionForm = null
+            restoredProfileDialog = null
+            clearValidation()
+        }
+        if (result.data?.getBooleanExtra(SettingsTransferActivity.KEYBOARD, false) == true) {
+            // The new base context picks up the interface language as well as the theme.
+            ThemeManager.apply(this)
+            recreate()
+        } else if (replacedConnections) {
+            loadCurrentPreferences()
+        }
+    }
+
     private fun setupActions() {
         switchNoApiKey.setOnCheckedChangeListener { _, _ -> refreshAuthControls() }
         btnApply.setOnClickListener { saveAndValidate() }
@@ -420,6 +440,12 @@ class SetupActivity : AppCompatActivity() {
 
         btnVocabulary.setOnClickListener {
             startActivity(Intent(this, VocabularyActivity::class.java))
+        }
+        findViewById<Button>(R.id.btnTransferSettings).setOnClickListener {
+            scope.launch {
+                pendingSettingsWrite?.join()
+                transferSettings.launch(Intent(this@SetupActivity, SettingsTransferActivity::class.java))
+            }
         }
         findViewById<Button>(R.id.btnAdvancedSettings).setOnClickListener {
             startActivity(Intent(this, AdvancedSettingsActivity::class.java))
@@ -629,6 +655,7 @@ class SetupActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnOpenRouterModel).isEnabled = editable
         btnApply.isEnabled = editable && validationJob == null
         btnTestRecord.isEnabled = editable || capture != null
+        findViewById<Button>(R.id.btnTransferSettings).isEnabled = editable
     }
 
     private fun clearValidation() {

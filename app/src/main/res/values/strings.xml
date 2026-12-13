@@ -205,6 +205,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Advanced settings</string>
+    <string name="transfer_title">Export and import</string>
+    <string name="transfer_intro">Choose what to export from your saved settings. You can also import a file from another device.</string>
+    <string name="transfer_dictionary">Dictionary</string>
+    <string name="transfer_dictionary_hint">Recognition hints, replacements and post-processing vocabulary</string>
+    <string name="transfer_dictionary_counts">Hints: %1$d · Replacements: %2$d · Post-processing terms: %3$d</string>
+    <string name="transfer_keyboard">Keyboard and interface</string>
+    <string name="transfer_keyboard_hint">Appearance, interface language, recording and typing options</string>
+    <string name="transfer_connections">Recognition and post-processing</string>
+    <string name="transfer_connections_hint">Profiles, server addresses, models, dictation languages and prompts</string>
+    <string name="transfer_privacy">API keys are excluded. The JSON file is readable by anyone who has it. Keep it private.</string>
+    <string name="transfer_export">Export selected</string>
+    <string name="transfer_open">Choose file to import</string>
+    <string name="transfer_preview">Choose what to import</string>
+    <string name="transfer_preview_hint">Only sections in this file are shown. Selected sections will replace your current settings.</string>
+    <string name="transfer_enabled">Enabled in this file</string>
+    <string name="transfer_servers">Check the servers that may receive audio or text. Only import files you trust.</string>
+    <string name="transfer_replace_keys">This will replace all profiles and remove your current API keys. Enter them again after import. Pending recordings from old profiles can no longer be sent.</string>
+    <string name="transfer_confirm">Replace the selected sections?</string>
+    <string name="transfer_import">Import selected</string>
+    <string name="transfer_exported">File saved</string>
+    <string name="transfer_imported">Settings imported</string>
+    <string name="transfer_invalid">Invalid or unsupported settings file. Nothing was imported.</string>
+    <string name="transfer_unsafe">Check your saved text and server addresses for API keys or credentials, or deselect those sections.</string>
+    <string name="transfer_export_error">Could not export the selected settings. Check your settings and where you are saving the file.</string>
+    <string name="transfer_import_error">Could not read the file. Try choosing it again.</string>
+    <string name="transfer_save_error">Could not save the imported settings.</string>
     <string name="recognition_apps">Voice input for other apps</string>
     <string name="recognition_apps_hint">Allow apps to use your saved speech provider. Needs a network connection to the speech provider. No post-processing or recent context.</string>
     <string name="recognition_select">Android voice input settings</string>

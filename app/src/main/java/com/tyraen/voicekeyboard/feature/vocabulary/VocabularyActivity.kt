@@ -31,6 +31,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.TextDictionaryPreferences
+import com.tyraen.voicekeyboard.core.config.TextDictionaryPreferences.Companion.MAX_RECOGNITION_CHARS
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import kotlinx.coroutines.CancellationException
@@ -45,7 +46,6 @@ import kotlinx.coroutines.sync.withLock
 
 class VocabularyActivity : AppCompatActivity() {
     private companion object {
-        const val MAX_RECOGNITION_CHARS = 600
         const val SECTION = "dictionary.section"
         const val WORD_DRAFT = "dictionary.word"
         const val POST_DRAFT = "dictionary.post"

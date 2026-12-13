@@ -23,11 +23,16 @@ object ThemeManager {
     }
 
     fun persist(context: Context, theme: String) {
+        store(context, theme)
+        AppCompatDelegate.setDefaultNightMode(toNightMode(theme))
+    }
+
+    /** Settings import applies the new mode on Main after all groups have been written. */
+    internal fun store(context: Context, theme: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_THEME, theme)
             .apply()
-        AppCompatDelegate.setDefaultNightMode(toNightMode(theme))
     }
 
     /**

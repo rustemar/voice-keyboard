@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Erweiterte Einstellungen</string>
+    <string name="transfer_title">Export und Import</string>
+    <string name="transfer_intro">Wählen Sie, welche gespeicherten Einstellungen Sie exportieren möchten. Sie können auch eine Datei von einem anderen Gerät importieren.</string>
+    <string name="transfer_dictionary">Wörterbuch</string>
+    <string name="transfer_dictionary_hint">Erkennungshinweise, lokale Ersetzungen und Vokabular für die Nachbearbeitung</string>
+    <string name="transfer_dictionary_counts">Hinweise: %1$d · Ersetzungen: %2$d · Begriffe für die Nachbearbeitung: %3$d</string>
+    <string name="transfer_keyboard">Tastatur und Oberfläche</string>
+    <string name="transfer_keyboard_hint">Darstellung, Sprache der Oberfläche sowie Aufnahme- und Eingabeoptionen</string>
+    <string name="transfer_connections">Spracherkennung und Nachbearbeitung</string>
+    <string name="transfer_connections_hint">Profile, Serveradressen, Modelle, Diktiersprachen und Prompts</string>
+    <string name="transfer_privacy">API-Schlüssel werden nicht exportiert. Jeder, der die JSON-Datei hat, kann sie lesen. Bewahren Sie sie vertraulich auf.</string>
+    <string name="transfer_export">Auswahl exportieren</string>
+    <string name="transfer_open">Datei zum Importieren wählen</string>
+    <string name="transfer_preview">Auswahl für den Import</string>
+    <string name="transfer_preview_hint">Sie sehen nur Abschnitte, die in der Datei enthalten sind. In den ausgewählten Abschnitten ersetzen die Einstellungen aus der Datei Ihre bisherigen Einstellungen.</string>
+    <string name="transfer_enabled">In dieser Datei aktiviert</string>
+    <string name="transfer_servers">Prüfen Sie, welche Server Audio oder Text empfangen können. Importieren Sie nur Dateien aus vertrauenswürdigen Quellen.</string>
+    <string name="transfer_replace_keys">Alle Profile werden ersetzt und Ihre bisherigen API-Schlüssel gelöscht. Geben Sie die Schlüssel nach dem Import erneut ein. Ausstehende Aufnahmen der bisherigen Profile können danach nicht mehr gesendet werden.</string>
+    <string name="transfer_confirm">Ausgewählte Abschnitte ersetzen?</string>
+    <string name="transfer_import">Auswahl importieren</string>
+    <string name="transfer_exported">Datei gespeichert</string>
+    <string name="transfer_imported">Einstellungen importiert</string>
+    <string name="transfer_invalid">Die Einstellungsdatei ist ungültig oder wird nicht unterstützt. Es wurde nichts importiert.</string>
+    <string name="transfer_unsafe">Prüfen Sie die gespeicherten Texte und Serveradressen auf API-Schlüssel oder Zugangsdaten, oder wählen Sie die betroffenen Abschnitte ab.</string>
+    <string name="transfer_export_error">Die ausgewählten Einstellungen konnten nicht exportiert werden. Prüfen Sie die Einstellungen und den Speicherort der Datei.</string>
+    <string name="transfer_import_error">Die Datei konnte nicht gelesen werden. Wählen Sie sie erneut aus.</string>
+    <string name="transfer_save_error">Die importierten Einstellungen konnten nicht gespeichert werden.</string>
     <string name="recognition_apps">Spracheingabe für andere Apps</string>
     <string name="recognition_apps_hint">Apps dürfen Ihren gespeicherten Sprachanbieter verwenden. Eine Netzwerkverbindung zum Sprachanbieter ist erforderlich. Keine Nachbearbeitung und kein Verlaufskontext.</string>
     <string name="recognition_select">Android-Einstellungen für die Spracheingabe</string>

@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">고급 설정</string>
+    <string name="transfer_title">내보내기 및 가져오기</string>
+    <string name="transfer_intro">저장된 설정 중 내보낼 항목을 선택하세요. 다른 기기에서 파일을 가져올 수도 있습니다.</string>
+    <string name="transfer_dictionary">사전</string>
+    <string name="transfer_dictionary_hint">음성 인식 힌트, 기기 내 텍스트 치환 및 후처리 어휘</string>
+    <string name="transfer_dictionary_counts">힌트: %1$d개 · 치환: %2$d개 · 후처리 용어: %3$d개</string>
+    <string name="transfer_keyboard">키보드 및 인터페이스</string>
+    <string name="transfer_keyboard_hint">모양, 인터페이스 언어, 녹음 및 입력 옵션</string>
+    <string name="transfer_connections">음성 인식 및 후처리</string>
+    <string name="transfer_connections_hint">프로필, 서버 주소, 모델, 받아쓰기 언어 및 프롬프트</string>
+    <string name="transfer_privacy">API 키는 제외됩니다. JSON 파일을 가진 사람은 누구나 내용을 읽을 수 있습니다. 다른 사람이 볼 수 없는 곳에 보관하세요.</string>
+    <string name="transfer_export">선택한 항목 내보내기</string>
+    <string name="transfer_open">가져올 파일 선택</string>
+    <string name="transfer_preview">가져올 항목 선택</string>
+    <string name="transfer_preview_hint">파일에 포함된 항목만 표시됩니다. 선택한 항목의 현재 설정은 파일의 설정으로 바뀝니다.</string>
+    <string name="transfer_enabled">이 파일에서 켜진 옵션</string>
+    <string name="transfer_servers">음성이나 텍스트를 받을 수 있는 서버를 확인하세요. 신뢰할 수 있는 파일만 가져오세요.</string>
+    <string name="transfer_replace_keys">모든 프로필이 교체되고 현재 API 키가 삭제됩니다. 가져온 후 키를 다시 입력하세요. 이전 프로필에서 전송 대기 중인 녹음은 더 이상 보낼 수 없습니다.</string>
+    <string name="transfer_confirm">선택한 항목을 교체할까요?</string>
+    <string name="transfer_import">선택한 항목 가져오기</string>
+    <string name="transfer_exported">파일을 저장했습니다</string>
+    <string name="transfer_imported">설정을 가져왔습니다</string>
+    <string name="transfer_invalid">설정 파일이 올바르지 않거나 지원되지 않습니다. 가져온 항목이 없습니다.</string>
+    <string name="transfer_unsafe">저장한 텍스트와 서버 주소에 API 키나 인증 정보가 포함되어 있는지 확인하거나 해당 항목의 선택을 해제하세요.</string>
+    <string name="transfer_export_error">선택한 설정을 내보낼 수 없습니다. 설정과 파일을 저장할 위치를 확인하세요.</string>
+    <string name="transfer_import_error">파일을 읽지 못했습니다. 다시 선택해 보세요.</string>
+    <string name="transfer_save_error">가져온 설정을 저장하지 못했습니다.</string>
     <string name="recognition_apps">다른 앱의 음성 입력</string>
     <string name="recognition_apps_hint">앱에서 저장된 음성 서비스를 사용하도록 허용합니다. 음성 서비스에 연결할 네트워크가 필요하며 후처리와 최근 문맥은 사용하지 않습니다.</string>
     <string name="recognition_select">Android 음성 입력 설정</string>

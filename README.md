@@ -124,7 +124,19 @@ Open **Custom vocabulary** in settings and choose a section:
 - **Post-processing vocabulary**: a separate list of names and terms, up to 20,000 characters, sent only to your text provider when you use a supported processing mode or selected-text action. It does not consume the speech prompt budget. Larger lists increase request size and must fit your text model's context. References guide spelling; they are not instructions to insert those terms. Terminal mode omits spelling references.
 - **Local replacements**: enter the recognized wording and the desired replacement separately. Up to 5,000 rules / 100,000 characters are supported. Rules match complete words or phrases without case sensitivity and preserve the replacement's spelling. They run once on keyboard recognition before optional post-processing, including when post-processing is off. Replacements do not cascade into each other or run again on translated text or generated commands. This is literal matching, not fuzzy recognition or language-specific word segmentation; for Chinese/Japanese, use complete phrases with clear boundaries. Selected-text actions and Android's separate speech-recognition service do not apply these rules.
 
-The rule list stays on your device. Your resulting corrected transcript is sent to the text provider when you use a post-processing mode; replacement terms actually used in that transcript also serve as spelling references, except in Terminal mode. Failed keyboard recordings retain a private snapshot of their dictionary settings, so retries use the original rules. Recordings queued before these dictionary features were added keep their original recognition hints and do not acquire the new vocabulary or replacement rules on retry.
+The keyboard applies the rule list locally. Your resulting corrected transcript is sent to the text provider when you use a post-processing mode; replacement terms actually used in that transcript also serve as spelling references, except in Terminal mode. Failed keyboard recordings retain a private snapshot of their dictionary settings, so retries use the original rules. Recordings queued before these dictionary features were added keep their original recognition hints and do not acquire the new vocabulary or replacement rules on retry.
+
+### Transfer your dictionary or settings
+
+1. Open **Export and import** in settings. All three sections are selected by default. To copy just the dictionary between Android profiles, leave only **Dictionary** checked.
+2. Tap **Export selected** and choose a private location. The file is readable UTF-8 JSON. It can contain names, custom prompts and server addresses. Anyone with access to the file can read it.
+3. On the other device or profile, open **Export and import → Choose file to import**. Review the sections, uncheck any you want to keep unchanged and confirm. Each selected section replaces its current contents, including empty lists.
+
+**API keys are excluded.** Importing only the dictionary keeps your existing profiles and keys. Importing **Recognition and post-processing** replaces all speech profiles and text provider settings. Check the listed servers before confirming, then re-enter your keys. Finish any pending recordings first, since they cannot be retried with the new profiles.
+
+The app blocks export if it detects saved credentials in the selected text. Server addresses with embedded logins, fragments or query parameters other than `api-version` are also excluded from transfer. If needed, deselect **Recognition and post-processing** and set up those connections manually.
+
+**Keyboard and interface** includes the theme, interface language, recording preferences and typing options. Microphone permission, voice input for other apps and update consent stay on each device. Recordings, saved texts and logs are never included in the settings file.
 
 ### Using it with another keyboard
 

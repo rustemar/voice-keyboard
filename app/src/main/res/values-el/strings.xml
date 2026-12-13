@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">Σύνθετες ρυθμίσεις</string>
+    <string name="transfer_title">Εξαγωγή και εισαγωγή</string>
+    <string name="transfer_intro">Επιλέξτε ποιες αποθηκευμένες ρυθμίσεις θέλετε να εξαγάγετε. Μπορείτε επίσης να εισαγάγετε ένα αρχείο από άλλη συσκευή.</string>
+    <string name="transfer_dictionary">Λεξικό</string>
+    <string name="transfer_dictionary_hint">Υποδείξεις αναγνώρισης, τοπικές αντικαταστάσεις και λεξιλόγιο μετεπεξεργασίας</string>
+    <string name="transfer_dictionary_counts">Υποδείξεις: %1$d · Αντικαταστάσεις: %2$d · Όροι μετεπεξεργασίας: %3$d</string>
+    <string name="transfer_keyboard">Πληκτρολόγιο και περιβάλλον χρήσης</string>
+    <string name="transfer_keyboard_hint">Εμφάνιση, γλώσσα περιβάλλοντος, επιλογές ηχογράφησης και πληκτρολόγησης</string>
+    <string name="transfer_connections">Αναγνώριση και μετεπεξεργασία</string>
+    <string name="transfer_connections_hint">Προφίλ, διευθύνσεις διακομιστών, μοντέλα, γλώσσες υπαγόρευσης και οδηγίες προς τα μοντέλα</string>
+    <string name="transfer_privacy">Τα κλειδιά API εξαιρούνται. Όποιος έχει το αρχείο JSON μπορεί να το διαβάσει. Κρατήστε το ιδιωτικό.</string>
+    <string name="transfer_export">Εξαγωγή επιλεγμένων</string>
+    <string name="transfer_open">Επιλογή αρχείου για εισαγωγή</string>
+    <string name="transfer_preview">Επιλέξτε τι θα εισαγάγετε</string>
+    <string name="transfer_preview_hint">Εμφανίζονται μόνο οι ενότητες του αρχείου. Στις ενότητες που θα επιλέξετε, οι ρυθμίσεις του αρχείου θα αντικαταστήσουν τις τρέχουσες.</string>
+    <string name="transfer_enabled">Ενεργές επιλογές στο αρχείο</string>
+    <string name="transfer_servers">Ελέγξτε ποιοι διακομιστές ενδέχεται να λαμβάνουν ήχο ή κείμενο. Εισαγάγετε μόνο αρχεία που εμπιστεύεστε.</string>
+    <string name="transfer_replace_keys">Όλα τα προφίλ θα αντικατασταθούν και τα τρέχοντα κλειδιά API θα διαγραφούν. Καταχωρίστε ξανά τα κλειδιά μετά την εισαγωγή. Οι εκκρεμείς ηχογραφήσεις των παλιών προφίλ δεν θα μπορούν πλέον να σταλούν.</string>
+    <string name="transfer_confirm">Να αντικατασταθούν οι επιλεγμένες ενότητες;</string>
+    <string name="transfer_import">Εισαγωγή επιλεγμένων</string>
+    <string name="transfer_exported">Το αρχείο αποθηκεύτηκε</string>
+    <string name="transfer_imported">Οι ρυθμίσεις εισήχθησαν</string>
+    <string name="transfer_invalid">Το αρχείο ρυθμίσεων δεν είναι έγκυρο ή δεν υποστηρίζεται. Δεν εισήχθη τίποτα.</string>
+    <string name="transfer_unsafe">Ελέγξτε αν το αποθηκευμένο κείμενο και οι διευθύνσεις διακομιστών περιέχουν κλειδιά API ή στοιχεία σύνδεσης, ή αποεπιλέξτε αυτές τις ενότητες.</string>
+    <string name="transfer_export_error">Αποτυχία εξαγωγής των επιλεγμένων ρυθμίσεων. Ελέγξτε τις ρυθμίσεις και τη θέση αποθήκευσης του αρχείου.</string>
+    <string name="transfer_import_error">Δεν ήταν δυνατή η ανάγνωση του αρχείου. Δοκιμάστε να το επιλέξετε ξανά.</string>
+    <string name="transfer_save_error">Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων που εισαγάγατε.</string>
     <string name="recognition_apps">Φωνητική εισαγωγή για άλλες εφαρμογές</string>
     <string name="recognition_apps_hint">Επιτρέψτε στις εφαρμογές να χρησιμοποιούν τον αποθηκευμένο πάροχο ομιλίας. Απαιτείται σύνδεση δικτύου με τον πάροχο ομιλίας. Χωρίς επεξεργασία κειμένου ή πρόσφατα συμφραζόμενα.</string>
     <string name="recognition_select">Ρυθμίσεις φωνητικής εισαγωγής Android</string>

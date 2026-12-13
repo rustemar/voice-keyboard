@@ -190,6 +190,32 @@
 
     <!-- Optional Android speech integration -->
     <string name="settings_advanced">高级设置</string>
+    <string name="transfer_title">导出与导入</string>
+    <string name="transfer_intro">从已保存的设置中选择要导出的内容。你也可以从其他设备导入文件。</string>
+    <string name="transfer_dictionary">词典</string>
+    <string name="transfer_dictionary_hint">识别提示、本地替换和后处理词汇</string>
+    <string name="transfer_dictionary_counts">提示：%1$d 条 · 替换：%2$d 条 · 后处理词汇：%3$d 条</string>
+    <string name="transfer_keyboard">键盘与界面</string>
+    <string name="transfer_keyboard_hint">外观、界面语言、录音和输入选项</string>
+    <string name="transfer_connections">语音识别与后处理</string>
+    <string name="transfer_connections_hint">识别配置、服务器地址、模型、听写语言和提示词</string>
+    <string name="transfer_privacy">导出的文件不含 API 密钥。任何拿到此 JSON 文件的人都能阅读其内容。请妥善保管，避免泄露。</string>
+    <string name="transfer_export">导出所选内容</string>
+    <string name="transfer_open">选择要导入的文件</string>
+    <string name="transfer_preview">选择要导入的内容</string>
+    <string name="transfer_preview_hint">这里只显示文件中包含的部分。所选部分的当前设置将被文件中的设置替换。</string>
+    <string name="transfer_enabled">文件中已启用的选项</string>
+    <string name="transfer_servers">请核对哪些服务器可能会收到音频或文字。请只导入可信的文件。</string>
+    <string name="transfer_replace_keys">所有识别配置将被替换，当前的 API 密钥将被删除。请在导入后重新输入密钥。使用旧配置的待发送录音将无法再发送。</string>
+    <string name="transfer_confirm">要替换所选部分吗？</string>
+    <string name="transfer_import">导入所选内容</string>
+    <string name="transfer_exported">文件已保存</string>
+    <string name="transfer_imported">设置已导入</string>
+    <string name="transfer_invalid">设置文件无效或格式不受支持。未导入任何内容。</string>
+    <string name="transfer_unsafe">请检查已保存的文本和服务器地址中是否含有 API 密钥或登录凭据，或取消勾选相关部分。</string>
+    <string name="transfer_export_error">无法导出所选设置。请检查设置和文件的保存位置。</string>
+    <string name="transfer_import_error">无法读取文件。请尝试重新选择文件。</string>
+    <string name="transfer_save_error">无法保存导入的设置。</string>
     <string name="recognition_apps">为其他应用提供语音输入</string>
     <string name="recognition_apps_hint">允许应用使用您保存的语音服务。需要通过网络连接语音服务。不使用后处理或最近的上下文。</string>
     <string name="recognition_select">Android 语音输入设置</string>
