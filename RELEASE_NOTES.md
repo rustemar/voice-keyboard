@@ -1,3 +1,4 @@
-v1.19.2 — Newest dictation first in Saved texts
+v1.19.3 — Fewer unwanted phrases in dictation
 
-Saved texts now opens with your newest dictation first, even if you previously scrolled down. If an app can’t accept a dictation, tap the count on the keyboard to find it. (#21)
+- Voice Keyboard filters more phrases that speech models can invent during silence, even with post-processing off. The filter covers all 17 app languages. (#21)
+- The keyboard now checks for speech on your device before dropping common phrases like “Thank you”. It also keeps ordinary sentences about subtitles and preserves paragraph breaks when removing stray credits.

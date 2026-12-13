@@ -26,65 +26,114 @@ class HallucinationFilterTest {
         assertEquals("", HallucinationFilter.clean("—"))
     }
 
-    @Test fun `always-filter phrases are dropped regardless of duration`() {
-        // Real log evidence: "Продолжение следует..." came in at 1719 ms
-        // and used to leak through the duration gate. These phrases nobody
-        // dictates — drop them unconditionally.
-        assertEquals("", HallucinationFilter.clean("Продолжение следует...", recordingDurationMs = 500))
-        assertEquals("", HallucinationFilter.clean("Продолжение следует...", recordingDurationMs = 1719))
-        assertEquals("", HallucinationFilter.clean("thanks for watching", recordingDurationMs = 500))
-        assertEquals("", HallucinationFilter.clean("Subscribe!", recordingDurationMs = 500))
-        assertEquals("", HallucinationFilter.clean("Спасибо за просмотр", recordingDurationMs = 500))
-        assertEquals("", HallucinationFilter.clean("Спасибо за внимание.", recordingDurationMs = 500))
-    }
+    private fun quiet(text: String, duration: Long = 5_000) = HallucinationFilter.clean(
+        text, quietRecording = true, recordingDurationMs = duration
+    )
 
-    @Test fun `duration-gated phrases drop only on long recordings`() {
-        val long = 5_000L
-        assertEquals("", HallucinationFilter.clean("Thank you", recordingDurationMs = long))
-        assertEquals("", HallucinationFilter.clean("Спасибо.", recordingDurationMs = long))
-        assertEquals("", HallucinationFilter.clean("Vielen Dank.", recordingDurationMs = long))
-        assertEquals("", HallucinationFilter.clean("Merci.", recordingDurationMs = long))
-    }
-
-    @Test fun `duration-gated phrases survive on short recordings`() {
-        val short = 800L
-        assertEquals("Спасибо.", HallucinationFilter.clean("Спасибо.", recordingDurationMs = short))
-        assertEquals("Thank you", HallucinationFilter.clean("Thank you", recordingDurationMs = short))
-        assertEquals("Vielen Dank.", HallucinationFilter.clean("Vielen Dank.", recordingDurationMs = short))
-    }
-
-    @Test fun `unknown duration treats as long for duration-gated phrases`() {
-        // Legacy callers without a measured duration — preserve safe
-        // filtering so we don't ship leaks on any path that doesn't yet
-        // thread duration through.
-        assertEquals("", HallucinationFilter.clean("Thank you"))
-        assertEquals("", HallucinationFilter.clean("Спасибо."))
-    }
-
-    @Test fun `phantom phrase detection is case-insensitive and tolerant of trailing punctuation`() {
-        val long = 5_000L
-        assertEquals("", HallucinationFilter.clean("THANK YOU", recordingDurationMs = long))
-        assertEquals("", HallucinationFilter.clean("Thank you!", recordingDurationMs = long))
-        assertEquals("", HallucinationFilter.clean("СПАСИБО!", recordingDurationMs = long))
-    }
-
-    @Test fun `phrases containing phantom words but longer survive`() {
-        val long = 5_000L
-        assertEquals(
-            "Thank you for the gift",
-            HallucinationFilter.clean("Thank you for the gift", recordingDurationMs = long)
+    @Test fun `localized sign-offs require evidence of a quiet recording in every app locale`() {
+        val phrases = listOf(
+            "شكراً للمشاهدة!", "Дзякуй за прагляд!", "Danke fürs Zuschauen.",
+            "Ευχαριστώ που παρακολουθήσατε!", "Thanks for watching!", "Gracias por ver el vídeo.",
+            "Kiitos kun katsoit videon.", "Merci d’avoir regardé cette vidéo.",
+            "वीडियो देखने के लिए धन्यवाद।", "Grazie per la visione!", "ご視聴ありがとうございました。",
+            "시청해 주셔서 감사합니다.", "Dziękuję za oglądanie!", "Obrigado por assistir.",
+            "Спасибо за внимание.", "İzlediğiniz için teşekkürler.", "谢谢观看！", "謝謝觀看。",
+            "Продолжение следует...", "Спасибо за просмотр", "Subscribe!", "Please subscribe.",
+            "¡Gracias por ver el video!", "¡Suscríbete al canal!"
         )
-        assertEquals(
-            "Спасибо большое за помощь",
-            HallucinationFilter.clean("Спасибо большое за помощь", recordingDurationMs = long)
-        )
+        for (text in phrases) {
+            assertEquals(text, "", quiet(text, 1_719))
+            assertEquals(text, text, HallucinationFilter.clean(text))
+            assertEquals(text, text, HallucinationFilter.clean(text, recordingDurationMs = 60_000))
+        }
+    }
+
+    @Test fun `short replies require both silence and a long recording`() {
+        for (text in listOf("THANK YOU!", "Спасибо.", "Vielen Dank.", "Merci.", "You")) {
+            assertEquals("", quiet(text))
+            assertEquals(text, quiet(text, 1_500))
+            assertEquals(text, quiet(text, 0))
+            assertEquals(text, HallucinationFilter.clean(text))
+            assertEquals(text, HallucinationFilter.clean(text, recordingDurationMs = 5_000))
+        }
+    }
+
+    @Test fun `FEMA sign-off reported in issue 21 only matches complete quiet results`() {
+        val fema = "For more information, visit www.fema.org."
+        for (text in listOf(fema, "FOR MORE INFORMATION   VISIT www.fema.org!",
+            "For more information, visit www.fema.gov.", "$fema $fema")) {
+            assertEquals(text, "", quiet(text))
+            assertEquals(text, HallucinationFilter.clean(text, recordingDurationMs = 60_000))
+        }
+        for (text in listOf("www.fema.org", "I used www.fema.org.", "For more information, visit www.fema.org/help.",
+            "For more information, visit www.fema.org?", "For more information, visit www.fema.org.uk.",
+            "He said: \"$fema\"", "Go to the shelter. $fema", "$fema Is that the right site?")) {
+            assertEquals(text, quiet(text))
+        }
+    }
+
+    @Test fun `possible speech about subtitles and longer requests never match a prefix`() {
+        for (text in listOf(
+            "Subtitles are out of sync.", "Subtitles by default are off.", "Closed captions are missing.",
+            "Okay. Thanks for watching the baby.", "Ready. Subscribe to the security mailing list.",
+            "Sous-titres en français, s’il vous plaît.", "Ja. Untertitel helfen mir beim Lernen.",
+            "Субтитры были на английском.", "Корректор придёт завтра.", "Редактор субтитров не работает.",
+            "Вчера редактор проверил субтитры.", "Мне написал Дима Торжок.", "Субтитры создавал DimaTorzok?",
+            "Субтитры создавал DimaTorzok по просьбе режиссёра.", "Спасибо за внимание к этой проблеме.",
+            "И это всё. Спасибо за внимание.", "Спасибо за просмотр. Это название ролика.",
+            "The meeting is over. Thank you.", "Спасибо большое за помощь", "Thank you for the gift",
+            "Did you say “Thanks for watching”?", "请打开字幕。谢谢观看。"
+        )) {
+            assertEquals(text, quiet(text))
+            assertEquals(text, HallucinationFilter.clean(text))
+        }
+    }
+
+    @Test fun `a generic personal credit might be intentional`() {
+        for (text in listOf("Субтитры создал Иван", "Субтитры сделал корректор",
+            "Субтитры подготовил И. Иванов", "Субтитры выполнил И. Иванов",
+            "Субтитры сделал корректор: Иван", "Субтитры подготовил корректор А. Егорова")) {
+            assertEquals(text, "", quiet(text))
+            assertEquals(text, HallucinationFilter.clean(text))
+            assertEquals("Привет. $text", HallucinationFilter.clean("Привет. $text"))
+        }
+    }
+
+    @Test fun `distinctive localized credits can follow paragraphs without altering the original`() {
+        val original = "Первый.  Второй.\n\nТретий."
+        for (credit in listOf(
+            "Субтитры создавал Дима Торжок.", "Субтитры добавил DimaTorzok.",
+            "Субтитры делал DimaTorzok", "Субтитры предоставил DimaTorzok.",
+            "Subtitles by the Amara.org community.", "Untertitel der Amara.org Community.",
+            "Υπότιτλοι AUTHORWAVE", "Υποτιτλοι AUTHORWAVE", "Subtítulos realizados por la comunidad de Amara.org.",
+            "Subtitles by the Amara org community.", "CC por Antarctica Films Argentina.",
+            "Sous-titrage Société Radio-Canada.",
+            "Sous-titres réalisés par la communauté d’Amara.org.",
+            "Sottotitoli e revisione a cura di QTSS.", "Napisy stworzone przez społeczność Amara.org.",
+            "Legendas pela comunidade Amara.org.", "字幕由Amara.org社区提供。"
+        )) {
+            assertEquals(credit, "", HallucinationFilter.clean(credit))
+            assertEquals(credit, original, HallucinationFilter.clean("$original\n$credit"))
+            assertEquals(credit, "你好。", HallucinationFilter.clean("你好。$credit"))
+            assertEquals(credit, "$credit Next.", HallucinationFilter.clean("$credit Next."))
+        }
+    }
+
+    @Test fun `the ellipsis tail from the audio comparison is stripped without banning the spoken phrase`() {
+        val phrase = "Продолжение следует"
+        for (dots in listOf("...", "…")) {
+            assertEquals("Готово.", HallucinationFilter.clean("Готово. $phrase$dots"))
+            assertEquals("$phrase$dots", HallucinationFilter.clean("$phrase$dots"))
+        }
+        for (text in listOf("Готово. $phrase.", "Готово. $phrase завтра...", "Готово. «$phrase...»")) {
+            assertEquals(text, HallucinationFilter.clean(text))
+        }
     }
 
     @Test fun `subtitle credit lines are dropped regardless of duration`() {
         val short = 500L
         assertEquals("", HallucinationFilter.clean("Субтитры создавал DimaTorzok", recordingDurationMs = short))
         assertEquals("", HallucinationFilter.clean("Субтитры подогнал DimaTorzok", recordingDurationMs = short))
-        assertEquals("", HallucinationFilter.clean("Субтитры сделал корректор: Иван", recordingDurationMs = short))
         assertEquals("", HallucinationFilter.clean("Subtitles by Anonymous", recordingDurationMs = short))
         assertEquals("", HallucinationFilter.clean("Sous-titres réalisés par la communauté"))
         assertEquals("", HallucinationFilter.clean("Untertitelung im Auftrag des ZDF, 2018"))
@@ -108,10 +157,6 @@ class HallucinationFilterTest {
         assertEquals(
             "",
             HallucinationFilter.clean("Редактор субтитров А.Семкин Корректор А.Егорова")
-        )
-        assertEquals(
-            "",
-            HallucinationFilter.clean("Субтитры подготовил корректор А. Егорова")
         )
         // Reverse order (corrector mentioned first, then subtitle stem)
         assertEquals(
@@ -292,11 +337,7 @@ class HallucinationFilterTest {
     @Test fun `trailing credit handles RU verb variants`() {
         val variants = listOf(
             "Привет. Субтитры создавал DimaTorzok",
-            "Привет. Субтитры создал Иван",
-            "Привет. Субтитры сделал корректор",
             "Привет. Субтитры подогнал DimaTorzok",
-            "Привет. Субтитры подготовил И. Иванов",
-            "Привет. Субтитры выполнил И. Иванов",
             "Привет. Субтитры перевёл DimaTorzok",
             "Привет. Субтитры перевел DimaTorzok",
             "Привет. Редактор субтитров А.Сёмкин",

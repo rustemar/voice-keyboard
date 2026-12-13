@@ -392,6 +392,7 @@ class InputOrchestrator(
                 onPcm = { samples, count, observedAt ->
                     val current = detector ?: SileroVoiceDetector.create(context).also { detector = it }
                     current.accept(samples, count, observedAt) { probability, frameAt ->
+                        endpointer.quietEvidence.onProbability(probability)
                         main.post {
                             if (speechEndpointer === endpointer) {
                                 endpointer.onProbability(probability, frameAt)
@@ -410,6 +411,7 @@ class InputOrchestrator(
                             }
                         }
                     }
+                    endpointer.quietEvidence.onChunkProcessed(count)
                 },
                 onClosed = { detector?.close(); detector = null },
                 onUnexpectedStop = {
@@ -458,6 +460,7 @@ class InputOrchestrator(
     enum class FinishReason { MANUAL, SILENCE }
 
     fun finishCaptureAndEnqueue(reason: FinishReason = FinishReason.MANUAL) {
+        val quietEvidence = speechEndpointer?.quietEvidence
         speechEndpointer = null
         val identity = captureIdentity ?: return
         captureIdentity = null
@@ -504,9 +507,11 @@ class InputOrchestrator(
                 currentCoroutineContext().ensureActive()
                 prepared = UploadAudioEncoder.prepare(file, readySnapshot.prefs.audioUploadFormat)
                 currentCoroutineContext().ensureActive()
+                val quietRecording = quietEvidence?.coversFinalizedPcm(file) == true
                 val upload = prepared.file
                 DiagnosticLog.record(TAG, "finishCapture, file=${upload.name}, size=${upload.length()}, dur=${pending.durationMs}ms")
-                enqueue(upload, pending.durationMs, readySnapshot, contextToken, editorToken, identity, autoSendRequest)
+                enqueue(upload, pending.durationMs, quietRecording, readySnapshot,
+                    contextToken, editorToken, identity, autoSendRequest)
                 prepared.markEnqueued()
                 ownedFile = null // The process-wide queue now owns it.
             } catch (cancelled: CancellationException) {
@@ -549,7 +554,8 @@ class InputOrchestrator(
     }
 
     private fun enqueue(
-        file: File, durationMs: Long, snapshot: EnqueueSnapshot, contextToken: Long?, editorToken: Long?,
+        file: File, durationMs: Long, quietRecording: Boolean, snapshot: EnqueueSnapshot,
+        contextToken: Long?, editorToken: Long?,
         identity: ProcessingQueue.WorkIdentity, autoSendRequest: AutoSendPolicy.Request?
     ) {
         val prefs = snapshot.prefs
@@ -570,7 +576,8 @@ class InputOrchestrator(
                 TranscriptionLocale.promptFor(language, prefs.prompt), snapshot.vocabulary
             ),
             vocabulary = snapshot.vocabulary,
-            recordingDurationMs = durationMs
+            recordingDurationMs = durationMs,
+            quietRecording = quietRecording
         )
 
         // Snapshot current post-processing state at enqueue time

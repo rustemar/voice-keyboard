@@ -85,7 +85,8 @@ class WhisperApiClient(private val http: OkHttpClient) : SpeechToTextClient {
                             rawText = TranscriptionResponseParser.extractText(responseBody),
                             prompt = config.prompt,
                             vocabulary = config.vocabulary,
-                            recordingDurationMs = config.recordingDurationMs
+                            recordingDurationMs = config.recordingDurationMs,
+                            quietRecording = config.quietRecording
                         )
                     )
                 } else {

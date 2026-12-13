@@ -97,7 +97,8 @@ class ChatCompletionsSpeechClient(private val http: OkHttpClient) : SpeechToText
             try {
                 require(audioFile.isFile && audioFile.length() > 0) { "Audio file is empty or missing" }
                 require(audioFile.length() <= MAX_AUDIO_BYTES) { "Chat audio is too large; use /audio/transcriptions" }
-                Result.success(post(audioFile.readBytes(), audioFormat(audioFile), config))
+                val transcript = post(audioFile.readBytes(), audioFormat(audioFile), config)
+                Result.success(HallucinationPhrases.filter(transcript, config.quietRecording, config.recordingDurationMs))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

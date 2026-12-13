@@ -72,6 +72,37 @@ class ParkedRecordingTest {
         assertEquals(original, restored)
     }
 
+    @Test fun `a retry after restart uses the original quiet recording evidence`() = runTest {
+        val directory = temporary.newFolder()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val store = ParkedRecordingStore(directory, dispatcher)
+        val item = sampleItem(withPp = false)
+        val audio = temporary.newFile("quiet.wav")
+        val quiet = item.copy(
+            audioFile = audio,
+            transcriptionConfig = item.transcriptionConfig.copy(quietRecording = true)
+        )
+        store.park(quiet, audio, ParkedRecording.State.WAITING_NETWORK, 1)
+
+        val restarted = ParkedRecordingStore(directory, dispatcher)
+        val retry = restarted.claimWaiting().single().toQueueItem("KEY", "")
+        assertTrue(retry.transcriptionConfig.quietRecording)
+    }
+
+    @Test fun `missing or malformed quiet recording evidence keeps the retry unclassified`() {
+        val record = ParkedRecording.fromQueueItem(sampleItem(false), "record", "/files/record.ogg",
+            ParkedRecording.State.WAITING_NETWORK, 1)
+        val json = org.json.JSONObject(record.toJson())
+        json.remove("quietRecording")
+        fun retryIsQuiet() = ParkedRecording.fromJson(json.toString())!!
+            .toQueueItem("KEY", "").transcriptionConfig.quietRecording
+        assertFalse(retryIsQuiet())
+        for (invalid in listOf("true", 1, org.json.JSONObject.NULL)) {
+            json.put("quietRecording", invalid)
+            assertFalse(retryIsQuiet())
+        }
+    }
+
     @Test fun `secrets are never written to disk`() {
         val json = ParkedRecording.fromQueueItem(
             sampleItem(withPp = true),

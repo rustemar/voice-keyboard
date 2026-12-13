@@ -41,7 +41,8 @@ data class ParkedRecording(
     val postProcessingVocabulary: String = "",
     val replacementRules: String = "",
     val endpointProfileId: String = EndpointProfile.DEFAULT_ID,
-    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY
+    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY,
+    val quietRecording: Boolean = false
 ) {
     enum class State {
         /** The live queue owns the first attempt. On startup the previous owner is gone. */
@@ -103,6 +104,7 @@ data class ParkedRecording(
         o.put("language", language)
         o.put("prompt", prompt)
         o.put("recordingDurationMs", recordingDurationMs)
+        o.put("quietRecording", quietRecording)
         pp?.let {
             val p = JSONObject()
             p.put("provider", it.provider)
@@ -148,7 +150,8 @@ data class ParkedRecording(
             language = language,
             prompt = prompt,
             vocabulary = vocabulary,
-            recordingDurationMs = recordingDurationMs
+            recordingDurationMs = recordingDurationMs,
+            quietRecording = quietRecording
         )
         val ppPreferences = pp?.let {
             PostProcessingPreferences(
@@ -233,6 +236,7 @@ data class ParkedRecording(
                 language = o.optString("language"),
                 prompt = o.optString("prompt"),
                 recordingDurationMs = o.optLong("recordingDurationMs", 0L),
+                quietRecording = o.opt("quietRecording") == true,
                 pp = pp,
                 flags = Flags(
                     fix = f.optBoolean("fix"),
@@ -290,6 +294,7 @@ data class ParkedRecording(
                 language = c.language,
                 prompt = c.prompt,
                 recordingDurationMs = c.recordingDurationMs,
+                quietRecording = c.quietRecording,
                 pp = pp,
                 flags = Flags(
                     fix = item.ppFix,

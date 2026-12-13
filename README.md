@@ -26,6 +26,7 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 ### Voice Input
 - Real-time voice recording with amplitude visualization
 - **Hold to dictate** (1.19.1+) — pauses won't stop a held recording, even with silence auto-stop enabled. Releasing the microphone counts as a manual stop and leaves the draft for review.
+- **Unwanted phrases** (1.19.3+) — the keyboard filters common phrases that speech models can invent during silence. It checks for speech on your device before dropping phrases like “Thank you” and can trim stray subtitle credits from the end of a dictation. This works even with post-processing off. Existing Saved texts stay unchanged.
 - **Processing queue** — start a new recording immediately, previous ones transcribe in the background
 - **Cancel the latest dictation** — the × button stays available during recognition and post-processing. It cancels only the newest unfinished recording, including one waiting to be resent; earlier recordings continue.
 - **Record now, transcribe later** — queued keyboard recordings are saved privately on the device. If the provider is unreachable, the keyboard retries automatically and can resume after an app restart. For a rejected API key, correct the key and tap Resend. When more than 50 recordings have been set aside after a failure, the app may discard the oldest ones waiting for retry. An unavailable connection counts as a failure even before the first upload.
@@ -196,7 +197,9 @@ cd voice-keyboard
 
 ## Third-party components
 
-Keyboard pause detection uses [Silero VAD](https://github.com/snakers4/silero-vad) by the Silero Team and [ONNX Runtime](https://onnxruntime.ai/) by its contributors, both under the MIT license. The model runs locally and is included in the app; it does not introduce another audio recipient. The source revision, original and bundled model checksums, and license texts are included in `app/src/main/assets/third_party/`. Release builds use the compact runtime built from pinned sources; see [the build recipe](tools/onnxruntime/README.md). Speech-to-text still uses your configured provider.
+Keyboard pause detection and phrase filtering use [Silero VAD](https://github.com/snakers4/silero-vad) by the Silero Team and [ONNX Runtime](https://onnxruntime.ai/) by its contributors, both under the MIT license. The model runs locally and is included in the app. The source revision, original and bundled model checksums, and license texts are included in `app/src/main/assets/third_party/`. Release builds use the compact runtime built from pinned sources. See [the build recipe](tools/onnxruntime/README.md). Speech-to-text still uses your configured provider.
+
+The phrase filter draws on [Sacha Arbonel’s noise transcripts](https://huggingface.co/datasets/sachaarbonel/whisper-hallucinations) and [DSP-AGH’s Whisper research](https://github.com/DSP-AGH/ICASSP2025_Whisper_Hallucination). The rules were checked against [Scicom’s comparison with real speech](https://huggingface.co/datasets/Scicom-intl/Whisper-Hallucination). The app uses a small set of built-in rules and never contacts these sources.
 
 ## License
 

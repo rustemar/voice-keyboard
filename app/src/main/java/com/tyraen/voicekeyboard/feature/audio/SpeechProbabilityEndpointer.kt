@@ -11,6 +11,8 @@ internal class SpeechProbabilityEndpointer(
     private val startedAtMs: Long,
     enabled: Boolean
 ) {
+    /** Updated on the inference worker independently of this main-thread pause timer. */
+    val quietEvidence = QuietRecordingEvidence()
     private var pauseMs = checkedPause(pauseMs)
     private var enabled = enabled
     private var graceStartedAtMs = startedAtMs

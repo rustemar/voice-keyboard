@@ -12,7 +12,9 @@ data class TranscriptionConfig(
     val prompt: String,
     val vocabulary: String = "",
     val recordingDurationMs: Long = 0L,
-    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY
+    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY,
+    /** Every complete frame of the recorded PCM had a low local speech probability. */
+    val quietRecording: Boolean = false
 ) {
     val speechAuthConfigured: Boolean get() = authMode.isConfigured(endpoint, apiKey)
 
