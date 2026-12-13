@@ -152,13 +152,27 @@ class ProcessingQueueDeliveryTest {
         assertFalse(first.audioFile.exists()); assertFalse(second.audioFile.exists())
     }
 
-    @Test fun `a visible editor that declines insertion saves the result`() = runTest {
+    @Test fun `a rejected dictation appears first in Saved texts even after restart`() = runTest {
         val f = Fixture(this)
+        val first = f.saved.save("first", "First saved text", false, 1)
+        val second = f.saved.save("second", "Second saved text", false, 2)
+        val text = "Third dictation ".repeat(10).take(159)
+        f.transcribe = { Result.success(text) }
         f.acceptsInsertion = false
-        f.queue.enqueue(f.item("disconnected-editor")); runCurrent()
+        val item = f.item("disconnected-editor", 3)
+        f.queue.enqueue(item)
+        runCurrent()
+
         assertEquals(1, f.insertAttempts)
         assertTrue(f.inserted.isEmpty())
-        assertEquals("disconnected-editor", f.saved.transcripts.value.single().text)
+        assertFalse(item.audioFile.exists())
+        val newest = PendingTranscript(item.workId, text, item.addTrailingSpace, item.createdAt)
+        val expected = listOf(newest, second, first)
+        assertEquals(expected, f.saved.transcripts.value.inPanelOrder())
+
+        val restarted = PendingTranscriptStore(File(f.dir, "saved"), f.dispatcher)
+        restarted.ensureLoaded()
+        assertEquals(expected, restarted.transcripts.value.inPanelOrder())
     }
 
     @Test fun `a restored recording without a runtime editor session cannot insert automatically`() = runTest {

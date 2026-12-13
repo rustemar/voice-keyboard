@@ -261,6 +261,10 @@ class PendingTranscriptStore internal constructor(
     }
 
     private fun publish() {
+        val previousCount = published.value.size
         published.value = items.values.sortedWith(compareBy<PendingTranscript> { it.createdAt }.thenBy { it.id })
+        if (previousCount != items.size) {
+            DiagnosticLog.record(TAG, "Saved texts count=${items.size}")
+        }
     }
 }

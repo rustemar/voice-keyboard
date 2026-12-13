@@ -1,0 +1,1 @@
+Saved texts now opens with your newest dictation first, even if you previously scrolled down. If an app can’t accept a dictation, tap the count on the keyboard to find it.

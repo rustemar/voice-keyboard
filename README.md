@@ -29,7 +29,7 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 - **Processing queue** — start a new recording immediately, previous ones transcribe in the background
 - **Cancel the latest dictation** — the × button stays available during recognition and post-processing. It cancels only the newest unfinished recording, including one waiting to be resent; earlier recordings continue.
 - **Record now, transcribe later** — queued keyboard recordings are saved privately on the device. If the provider is unreachable, the keyboard retries automatically and can resume after an app restart. For a rejected API key, correct the key and tap Resend. When more than 50 recordings have been set aside after a failure, the app may discard the oldest ones waiting for retry. An unavailable connection counts as a failure even before the first upload.
-- **Saved texts** — if the original text field is unavailable when a dictation finishes, or the app restarts and recovers a queued dictation, the result appears in Saved texts. Tap the count on the keyboard to insert, copy or delete a result. Saved texts survive app restarts. Copying is always your choice.
+- **Saved texts** — if the original text field is unavailable when a dictation finishes, or the app restarts and recovers a queued dictation, the result appears in Saved texts. Tap the count on the keyboard to insert, copy or delete a result. In 1.19.2 and later, the list opens with the newest dictation first. Saved texts survive app restarts. Copying is always your choice.
 - Works with OpenAI-compatible `/audio/transcriptions` and `/chat/completions` audio APIs. Groq with `whisper-large-v3-turbo` is the default. Provider pricing and usage limits depend on your account.
 - **Your own server** — a speech server on your home network works too, over plain `http://` if need be; the settings warn that such an address is not encrypted
 - Configurable API endpoint, model, and language
@@ -172,7 +172,7 @@ Apps choosing a fixed component or using their own speech/pronunciation engine m
 - **"Microphone permission required"** — tap the mic again and the system prompt appears. After "Don't ask again" the app opens its settings page instead; allow the microphone there.
 - **Save and check key says "Not found"** — check the endpoint and model ID. The provider's message in brackets may identify a mistyped address or a retired model.
 - **A red recording counter** — the keyboard is holding recordings for retry. Connection failures retry automatically. Tap Resend after fixing a key, or hold the resend button twice to delete recordings waiting for retry.
-- **My dictation didn’t appear in the field** — open **Saved texts** on the keyboard. If you switched fields or the app did not provide the text around the cursor, Voice Keyboard keeps the result there. Open the field you want and tap **Insert**, or use **Copy** to paste the text yourself.
+- **My dictation didn’t appear in the field** — tap the **Saved texts** count on the keyboard. If you switched fields or the app did not provide the text around the cursor, Voice Keyboard keeps the result there. On versions before 1.19.2, scroll to the bottom for the newest dictation. Open the field you want and tap **Insert**, or use **Copy** to paste the text yourself.
 
 ## Privacy
 

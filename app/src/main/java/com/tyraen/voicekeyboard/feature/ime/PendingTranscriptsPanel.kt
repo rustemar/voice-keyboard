@@ -14,6 +14,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.children
+import androidx.core.view.doOnLayout
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.ui.useReadableActionLabel
@@ -28,6 +30,9 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** The store publishes in capture order. Show the latest dictation above older, full-length cards. */
+internal fun List<PendingTranscript>.inPanelOrder(): List<PendingTranscript> = asReversed()
 
 /** Saved results stay inside the keyboard window, so opening them never changes editor focus. */
 class PendingTranscriptsPanel(
@@ -155,6 +160,8 @@ class PendingTranscriptsPanel(
             child.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
         render()
+        // Reset only on open. Rebuilding the actions on a card must not jump to the top.
+        scroll.scrollTo(0, 0)
         // Compact controls are too short for a scrollable text card plus accessible actions.
         // Expand only this sheet; making it GONE restores the ordinary compact height. An
         // explicit height also keeps MATCH_PARENT from consuming the whole available screen.
@@ -175,6 +182,11 @@ class PendingTranscriptsPanel(
 
     private fun render() {
         title.text = context.getString(R.string.saved_texts_count, transcripts.size)
+        // A result can arrive while someone is reading an older card. Keep that card in place
+        // if they scrolled down, but let a reader at the top see the new result immediately.
+        val anchor = if (overlay.visibility == View.VISIBLE && scroll.scrollY > 0) {
+            list.children.firstOrNull { it.bottom > scroll.scrollY }
+        } else null
         list.removeAllViews()
         list.setPadding(dp(8), 0, dp(8), dp(8))
         if (transcripts.isEmpty()) {
@@ -186,8 +198,13 @@ class PendingTranscriptsPanel(
             })
             return
         }
-        transcripts.forEach { transcript ->
+        transcripts.inPanelOrder().forEach { transcript ->
             val card = LinearLayout(context).apply {
+                tag = transcript.id
+                if (anchor != null && anchor.tag == transcript.id) {
+                    val offset = scroll.scrollY - anchor.top
+                    doOnLayout { scroll.scrollTo(0, it.top + offset) }
+                }
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(8), dp(8), dp(8), dp(12))
                 setBackgroundResource(R.drawable.key_bg)
