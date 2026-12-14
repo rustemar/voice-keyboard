@@ -45,10 +45,22 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          # v6 moved the default cache implementation to a proprietary Gradle service.
-          # 'basic' keeps the MIT, GitHub-hosted one; on tag builds the cache is read-only
-          # anyway, so there is nothing to gain from the commercial path.
-          cache-provider: basic
+          cache-disabled: true
+
+      # Use the same absolute paths and key prefix as setup-gradle's basic cache.
+      # A version bump changes the hash even when all dependencies are unchanged.
+      - name: Locate Gradle user home
+        run: echo "GRADLE_USER_HOME=${GRADLE_USER_HOME:-$HOME/.gradle}" >> "$GITHUB_ENV"
+
+      - name: Restore Gradle dependencies
+        id: gradle-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ${{ env.GRADLE_USER_HOME }}/caches
+            ${{ env.GRADLE_USER_HOME }}/wrapper
+          key: setup-java-${{ runner.os }}-x64-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'buildSrc/**/Versions.kt', 'buildSrc/**/Dependencies.kt', 'gradle/*.versions.toml', '**/versions.properties') }}
+          restore-keys: setup-java-${{ runner.os }}-x64-gradle-
 
       - name: Run unit tests
         run: |
@@ -128,6 +140,16 @@ jobs:
         with:
           name: VoiceKeyboard-${{ steps.version.outputs.name }}-${{ steps.version.outputs.sha }}
           path: app/build/outputs/apk/release/*.apk
+
+      # Only a successful main build can seed the next release.
+      - name: Save Gradle dependencies
+        if: github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            ${{ env.GRADLE_USER_HOME }}/caches
+            ${{ env.GRADLE_USER_HOME }}/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
 
       - name: Read release notes
         if: startsWith(github.ref, 'refs/tags/v')
