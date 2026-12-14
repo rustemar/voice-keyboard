@@ -49,15 +49,22 @@
 
         <TextView android:id="@+id/transferConnectionsHint"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginStart="40dp" android:layout_marginBottom="20dp"
+            android:layout_marginStart="40dp" android:layout_marginBottom="8dp"
             android:text="@string/transfer_connections_hint" android:textColor="@color/status_text"
             android:textSize="14sp" />
+
+        <CheckBox android:id="@+id/transferIncludeKeys"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginStart="32dp" android:layout_marginBottom="12dp"
+            android:minHeight="48dp" android:saveEnabled="false" android:checked="false"
+            android:text="@string/transfer_include_keys" android:textSize="16sp" />
 
         <View android:layout_width="match_parent" android:layout_height="1dp"
             android:background="@color/divider" android:layout_marginBottom="16dp" />
 
         <TextView android:id="@+id/transferNotice"
             android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
             android:layout_marginBottom="16dp" android:text="@string/transfer_privacy"
             android:textColor="@color/text_primary" android:textSize="14sp" />
 

@@ -216,6 +216,10 @@
     <string name="transfer_connections">Recognition and post-processing</string>
     <string name="transfer_connections_hint">Profiles, server addresses, models, dictation languages and prompts</string>
     <string name="transfer_privacy">API keys are excluded. The JSON file is readable by anyone who has it. Keep it private.</string>
+    <string name="transfer_include_keys">Include API keys</string>
+    <string name="transfer_keys_warning">This unencrypted JSON file will include API keys for speech profiles and post-processing. Anyone with the file can use them. Save it locally and avoid synced folders.</string>
+    <string name="transfer_import_keys">This file includes API keys. Importing will replace all profiles and current keys with those in the file. Pending recordings from old profiles can no longer be sent.</string>
+    <string name="transfer_profile_number">Speech profile %1$d</string>
     <string name="transfer_export">Export selected</string>
     <string name="transfer_open">Choose file to import</string>
     <string name="transfer_preview">Choose what to import</string>
@@ -228,7 +232,7 @@
     <string name="transfer_exported">File saved</string>
     <string name="transfer_imported">Settings imported</string>
     <string name="transfer_invalid">Invalid or unsupported settings file. Nothing was imported.</string>
-    <string name="transfer_unsafe">Check your saved text and server addresses for API keys or credentials, or deselect those sections.</string>
+    <string name="transfer_unsafe_field">Check “%1$s” for a saved API key or an unsupported URL. Edit this field or deselect its section.</string>
     <string name="transfer_export_error">Could not export the selected settings. Check your settings and where you are saving the file.</string>
     <string name="transfer_import_error">Could not read the file. Try choosing it again.</string>
     <string name="transfer_save_error">Could not save the imported settings.</string>

@@ -257,6 +257,20 @@ class ProcessingQueueDictionaryTest {
         assertEquals(0, restarted.store.count.value)
     }
 
+    @Test fun `a different text server on retry skips post-processing and keeps local corrections`() = runTest {
+        val f = Fixture(this)
+        val item = f.item("Use gabbord.", "fix", replacements = rules("gabbord" to "Gboard"))
+            .copy(ppPreferences = f.prefs.copy(endpoint = "https://previous.invalid/v1", apiKey = "previous"))
+        f.store.park(item, item.audioFile, ParkedRecording.State.WAITING_NETWORK, 1)
+        f.queue.bootstrap()
+        runCurrent()
+
+        assertEquals(1, f.speechRequests.size)
+        assertTrue(f.ppRequests.isEmpty())
+        assertEquals("Use Gboard.", f.saved.transcripts.value.single().text)
+        assertEquals(0, f.store.count.value)
+    }
+
     @Test fun `legacy parked recordings without dictionary metadata retain normal behavior`() = runTest {
         val f = Fixture(this)
         val item = f.item("Original dictation.", "fix", "LegacyHint")

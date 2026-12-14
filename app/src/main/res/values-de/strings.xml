@@ -201,6 +201,11 @@
     <string name="transfer_connections">Spracherkennung und Nachbearbeitung</string>
     <string name="transfer_connections_hint">Profile, Serveradressen, Modelle, Diktiersprachen und Prompts</string>
     <string name="transfer_privacy">API-Schlüssel werden nicht exportiert. Jeder, der die JSON-Datei hat, kann sie lesen. Bewahren Sie sie vertraulich auf.</string>
+    <string name="transfer_include_keys">API-Schlüssel einschließen</string>
+    <string name="transfer_keys_warning">Die unverschlüsselte JSON-Datei enthält die API-Schlüssel für die Spracherkennungsprofile und die Nachbearbeitung. Wer Zugriff auf die Datei hat, kann die Schlüssel verwenden. Speichern Sie die Datei lokal in einem Ordner, der nicht synchronisiert wird.</string>
+    <string name="transfer_import_keys">Diese Datei enthält API-Schlüssel. Beim Import werden alle bisherigen Profile und Schlüssel durch die aus der Datei ersetzt. Ausstehende Aufnahmen der bisherigen Profile können danach nicht mehr gesendet werden.</string>
+    <string name="transfer_unsafe_field">Prüfen Sie das Feld „%1$s“ auf einen gespeicherten API-Schlüssel oder eine nicht unterstützte URL. Bearbeiten Sie das Feld oder wählen Sie den zugehörigen Abschnitt ab.</string>
+    <string name="transfer_profile_number">Spracherkennungsprofil %1$d</string>
     <string name="transfer_export">Auswahl exportieren</string>
     <string name="transfer_open">Datei zum Importieren wählen</string>
     <string name="transfer_preview">Auswahl für den Import</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">Datei gespeichert</string>
     <string name="transfer_imported">Einstellungen importiert</string>
     <string name="transfer_invalid">Die Einstellungsdatei ist ungültig oder wird nicht unterstützt. Es wurde nichts importiert.</string>
-    <string name="transfer_unsafe">Prüfen Sie die gespeicherten Texte und Serveradressen auf API-Schlüssel oder Zugangsdaten, oder wählen Sie die betroffenen Abschnitte ab.</string>
     <string name="transfer_export_error">Die ausgewählten Einstellungen konnten nicht exportiert werden. Prüfen Sie die Einstellungen und den Speicherort der Datei.</string>
     <string name="transfer_import_error">Die Datei konnte nicht gelesen werden. Wählen Sie sie erneut aus.</string>
     <string name="transfer_save_error">Die importierten Einstellungen konnten nicht gespeichert werden.</string>

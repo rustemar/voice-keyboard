@@ -201,6 +201,11 @@
     <string name="transfer_connections">Rozpoznawanie mowy i przetwarzanie końcowe</string>
     <string name="transfer_connections_hint">Profile, adresy serwerów, modele, języki dyktowania i prompty</string>
     <string name="transfer_privacy">Klucze API są pomijane. Każdy, kto ma ten plik JSON, może go odczytać. Przechowuj go w bezpiecznym miejscu.</string>
+    <string name="transfer_include_keys">Dołącz klucze API</string>
+    <string name="transfer_keys_warning">Ten niezaszyfrowany plik JSON będzie zawierał klucze API profili rozpoznawania mowy i przetwarzania końcowego. Każdy, kto ma dostęp do pliku, może użyć tych kluczy. Zapisz plik na urządzeniu poza synchronizowanymi folderami.</string>
+    <string name="transfer_import_keys">Ten plik zawiera klucze API. Import zastąpi wszystkie profile i obecne klucze danymi z pliku. Oczekujących nagrań z poprzednich profili nie będzie już można wysłać.</string>
+    <string name="transfer_unsafe_field">Sprawdź, czy pole „%1$s” zawiera zapisany klucz API lub nieobsługiwany adres URL. Zmień zawartość pola lub odznacz odpowiednią sekcję.</string>
+    <string name="transfer_profile_number">Profil rozpoznawania mowy %1$d</string>
     <string name="transfer_export">Eksportuj wybrane</string>
     <string name="transfer_open">Wybierz plik do importu</string>
     <string name="transfer_preview">Wybierz, co zaimportować</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">Zapisano plik</string>
     <string name="transfer_imported">Zaimportowano ustawienia</string>
     <string name="transfer_invalid">Plik ustawień jest nieprawidłowy lub jego format nie jest obsługiwany. Niczego nie zaimportowano.</string>
-    <string name="transfer_unsafe">Sprawdź, czy zapisany tekst i adresy serwerów zawierają klucze API lub dane logowania, albo odznacz te sekcje.</string>
     <string name="transfer_export_error">Nie udało się wyeksportować wybranych ustawień. Sprawdź ustawienia i miejsce zapisu pliku.</string>
     <string name="transfer_import_error">Nie udało się odczytać pliku. Spróbuj wybrać go ponownie.</string>
     <string name="transfer_save_error">Nie udało się zapisać zaimportowanych ustawień.</string>

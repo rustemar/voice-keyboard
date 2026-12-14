@@ -201,6 +201,11 @@
     <string name="transfer_connections">Reconnaissance et post-traitement</string>
     <string name="transfer_connections_hint">Profils, adresses des serveurs, modèles, langues de dictée et prompts</string>
     <string name="transfer_privacy">Les clés API sont exclues. Toute personne disposant du fichier JSON peut le lire. Gardez-le confidentiel.</string>
+    <string name="transfer_include_keys">Inclure les clés API</string>
+    <string name="transfer_keys_warning">Ce fichier JSON non chiffré contiendra les clés API des profils de reconnaissance vocale et du post-traitement. Toute personne disposant du fichier pourra utiliser ces clés. Enregistrez-le sur votre appareil dans un dossier non synchronisé.</string>
+    <string name="transfer_import_keys">Ce fichier contient des clés API. L’importation remplacera tous vos profils et clés actuels par ceux du fichier. Les enregistrements en attente des anciens profils ne pourront plus être envoyés.</string>
+    <string name="transfer_unsafe_field">Vérifiez si le champ « %1$s » contient une clé API enregistrée ou une URL non prise en charge. Modifiez le champ ou décochez la section correspondante.</string>
+    <string name="transfer_profile_number">Profil de reconnaissance vocale %1$d</string>
     <string name="transfer_export">Exporter la sélection</string>
     <string name="transfer_open">Choisir un fichier à importer</string>
     <string name="transfer_preview">Choisissez les éléments à importer</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">Fichier enregistré</string>
     <string name="transfer_imported">Paramètres importés</string>
     <string name="transfer_invalid">Le fichier de paramètres est invalide ou son format n’est pas pris en charge. Rien n’a été importé.</string>
-    <string name="transfer_unsafe">Vérifiez si le texte enregistré et les adresses des serveurs contiennent des clés API ou des identifiants, ou décochez les sections concernées.</string>
     <string name="transfer_export_error">Impossible d’exporter les paramètres sélectionnés. Vérifiez vos paramètres et l’emplacement choisi pour enregistrer le fichier.</string>
     <string name="transfer_import_error">Impossible de lire le fichier. Essayez de le sélectionner à nouveau.</string>
     <string name="transfer_save_error">Impossible d’enregistrer les paramètres importés.</string>

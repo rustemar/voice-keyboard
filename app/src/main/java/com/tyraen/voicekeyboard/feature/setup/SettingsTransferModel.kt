@@ -58,41 +58,62 @@ internal class SettingsTransferModel(application: Application) : AndroidViewMode
         private set
     private var exportSelection = TransferSelection()
     var selection = exportSelection
+    // One export attempt only. Never persist consent or restore it from an import preview.
+    var includeApiKeys = false
+    var pendingIncludesKeys = false
+        private set
     private var pendingExport: ByteArray? = null
     var chooseDestination = false
     var message: Int? = null
+    var unsafeContent: SettingsTransferCodec.UnsafeContentException? = null
     var imported = false
         private set
 
     fun prepareExport() = runTask(R.string.transfer_export_error) {
         val selected = selection
+        val withKeys = selected.connections && includeApiKeys
+        includeApiKeys = false
         pendingExport = withContext(Dispatchers.IO) {
-            val source = store.snapshotForTransfer()
+            val source = store.snapshotForTransfer(includeApiKeys = withKeys)
             SettingsTransferCodec.encode(selected.select(source.settings), source.secrets)
         }
+        pendingIncludesKeys = withKeys
         chooseDestination = true
     }
 
     fun saveFile(uri: Uri?) {
         val bytes = pendingExport
         pendingExport = null
-        if (uri == null) return
+        pendingIncludesKeys = false
+        if (uri == null) {
+            bytes?.fill(0)
+            return
+        }
         runTask(R.string.transfer_export_error) {
             // If Android killed the process in the picker, never substitute a fresh snapshot.
             checkNotNull(bytes)
-            withContext(Dispatchers.IO) {
-                check(uri.scheme == "content")
-                checkNotNull(resolver.openOutputStream(uri, "wt")).use { it.write(bytes) }
+            try {
+                withContext(Dispatchers.IO) {
+                    check(uri.scheme == "content")
+                    checkNotNull(resolver.openOutputStream(uri, "wt")).use { it.write(bytes) }
+                }
+            } finally {
+                bytes.fill(0)
             }
             message = R.string.transfer_exported
         }
     }
 
     fun openFile(uri: Uri) = runTask(R.string.transfer_import_error) {
+        includeApiKeys = false
         val decoded = withContext(Dispatchers.IO) {
             check(uri.scheme == "content")
             val bytes = checkNotNull(resolver.openInputStream(uri)).use { it.readTransferFile() }
-            SettingsTransferCodec.decode(bytes)
+            try {
+                SettingsTransferCodec.decode(bytes)
+            } finally {
+                bytes.fill(0)
+            }
         }
         exportSelection = selection
         selection = TransferSelection(decoded.dictionary != null, decoded.keyboard != null, decoded.connections != null)
@@ -121,8 +142,9 @@ internal class SettingsTransferModel(application: Application) : AndroidViewMode
                 action()
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: SettingsTransferCodec.UnsafeContentException) {
-                message = if (failure == R.string.transfer_export_error) R.string.transfer_unsafe else R.string.transfer_invalid
+            } catch (unsafe: SettingsTransferCodec.UnsafeContentException) {
+                if (failure == R.string.transfer_export_error) unsafeContent = unsafe
+                else message = R.string.transfer_invalid
             } catch (_: IllegalArgumentException) {
                 message = if (failure == R.string.transfer_import_error) R.string.transfer_invalid else failure
             } catch (_: Exception) {
@@ -136,6 +158,7 @@ internal class SettingsTransferModel(application: Application) : AndroidViewMode
     }
 
     override fun onCleared() {
+        pendingExport?.fill(0)
         scope.cancel()
     }
 }

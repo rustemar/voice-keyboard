@@ -1,5 +1,7 @@
 package com.tyraen.voicekeyboard.core.config
 
+import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.feature.setup.TransferSelection
 import com.tyraen.voicekeyboard.feature.vocabulary.TextReplacementRules.Rule
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -31,6 +33,96 @@ class SettingsTransferCodecTest {
     private val all = SettingsTransfer(dictionary, keyboard, connections)
 
     private fun encode(transfer: SettingsTransfer) = SettingsTransferCodec.encode(transfer, listOf("pp-secret"))
+
+    private val withKeys = all.copy(connections = connections.copy(
+        profiles = listOf(profiles[0].copy(apiKey = TransferApiKey("")),
+            profiles[1].copy(apiKey = TransferApiKey("speech-\"key\\value"))),
+        postProcessing = postProcessing.copy(apiKey = TransferApiKey("pp-secret"))
+    ))
+
+    @Test fun `only selected connections with explicit keys use version two`() {
+        val bytes = encode(withKeys)
+        val root = JSONObject(bytes.decodeToString())
+        assertEquals(2, root.getInt("version"))
+        val providers = root.getJSONObject("connections")
+        val speech = providers.getJSONArray("profiles")
+        assertEquals("", speech.getJSONObject(0).getString("apiKey"))
+        assertEquals("speech-\"key\\value", speech.getJSONObject(1).getString("apiKey"))
+        assertEquals("pp-secret", providers.getJSONObject("postProcessing").getString("apiKey"))
+        val decoded = SettingsTransferCodec.decode(bytes)
+        assertEquals(withKeys, decoded)
+        val selected = TransferSelection(connections = false).select(decoded)
+        assertNull(selected.connections)
+        val plain = encode(selected).decodeToString()
+        assertEquals(1, JSONObject(plain).getInt("version"))
+        assertFalse(plain.contains("apiKey"))
+        assertFalse(plain.contains("pp-secret"))
+    }
+
+    @Test fun `credential files reject incomplete or unexpected keys and invalid header values`() {
+        fun reject(change: JSONObject.() -> Unit) {
+            val edited = JSONObject(encode(withKeys).decodeToString()).apply(change)
+            assertThrows(IllegalArgumentException::class.java) {
+                SettingsTransferCodec.decode(edited.toString().encodeToByteArray())
+            }
+        }
+        reject { put("version", 1) }
+        reject { put("version", 3) }
+        reject { remove("connections") }
+        reject { put("apiKey", "extra") }
+        reject { getJSONObject("connections").getJSONObject("postProcessing").remove("apiKey") }
+        reject { getJSONObject("connections").getJSONArray("profiles").getJSONObject(0).remove("apiKey") }
+        reject { getJSONObject("connections").getJSONArray("profiles").getJSONObject(0).put("apiKey", "keyless") }
+        for (invalid in listOf(42, true, "part1\r\npart2", "k".repeat(8193))) {
+            reject { getJSONObject("connections").getJSONArray("profiles").getJSONObject(1).put("apiKey", invalid) }
+            reject { getJSONObject("connections").getJSONObject("postProcessing").put("apiKey", invalid) }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            encode(all.copy(connections = connections.copy(profiles = withKeys.connections!!.profiles)))
+        }
+    }
+
+    @Test fun `custom URLs with credentials require opt-in and never appear in error details`() {
+        val address = "https://example.test/speech?token=sample-secret"
+        fun custom(settings: SettingsTransfer): SettingsTransfer {
+            val group = settings.connections!!
+            return settings.copy(connections = group.copy(
+                profiles = listOf(group.profiles.first(), group.profiles.last().copy(endpoint = address))
+            ))
+        }
+        val error = assertThrows(SettingsTransferCodec.UnsafeContentException::class.java) { encode(custom(all)) }
+        assertEquals(R.string.settings_endpoint, error.field)
+        assertEquals(2, error.position)
+        assertFalse(error.toString().contains("sample-secret"))
+        val optedIn = custom(withKeys)
+        assertFalse(optedIn.toString().contains("sample-secret"))
+        val bytes = SettingsTransferCodec.encode(optedIn, listOf("sample-secret"))
+        assertEquals(optedIn, SettingsTransferCodec.decode(bytes))
+        val unsafePrompt = all.copy(connections = connections.copy(prompt = "pp-secret"))
+        val issue = assertThrows(SettingsTransferCodec.UnsafeContentException::class.java) { encode(unsafePrompt) }
+        assertEquals(R.string.settings_prompt, issue.field)
+        assertNull(issue.position)
+        assertFalse(issue.toString().contains("pp-secret"))
+        val unsafeRule = dictionary.copy(replacements = dictionary.replacements + Rule("alias", "pp-secret"))
+        val rule = assertThrows(SettingsTransferCodec.UnsafeContentException::class.java) {
+            encode(SettingsTransfer(dictionary = unsafeRule))
+        }
+        assertEquals(R.string.dictionary_replacement_to, rule.field)
+        assertEquals(3, rule.position)
+    }
+
+    @Test fun `ordinary language parameters and heading links pass without exporting keys`() {
+        val safe = all.copy(
+            dictionary = dictionary.copy(recognitionHints = "https://example.org/help#section"),
+            connections = connections.copy(postProcessing = postProcessing.copy(endpoint = "https://example.org/v1?lang=en"))
+        )
+        assertEquals(safe, SettingsTransferCodec.decode(encode(safe)))
+        for (suffix in listOf("#access_token=secret", "#token", "?api_key=secret", "#pp-secret")) {
+            assertThrows(SettingsTransferCodec.UnsafeContentException::class.java) {
+                encode(SettingsTransfer(dictionary.copy(recognitionHints = "https://example.org/help$suffix")))
+            }
+        }
+    }
 
     @Test fun `selected fields round trip in readable JSON with no API keys or private profile IDs`() {
         val sections = listOf(all, SettingsTransfer(dictionary), SettingsTransfer(keyboard = keyboard),

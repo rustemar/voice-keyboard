@@ -201,6 +201,11 @@
     <string name="transfer_connections">التعرّف على الكلام والمعالجة اللاحقة</string>
     <string name="transfer_connections_hint">ملفات التعريف وعناوين الخوادم والنماذج ولغات الإملاء والنصوص التوجيهية</string>
     <string name="transfer_privacy">تُستثنى مفاتيح API. يمكن لأي شخص لديه ملف JSON قراءة محتوياته. احتفظ به في مكان خاص.</string>
+    <string name="transfer_include_keys">تضمين مفاتيح API</string>
+    <string name="transfer_keys_warning">سيحتوي ملف JSON غير المشفّر على مفاتيح API لملفات تعريف التعرّف على الكلام والمعالجة اللاحقة. يمكن لأي شخص لديه الملف استخدام هذه المفاتيح. احفظ الملف على جهازك وتجنّب المجلدات التي تتم مزامنتها.</string>
+    <string name="transfer_import_keys">يحتوي هذا الملف على مفاتيح API. عند الاستيراد، ستحلّ ملفات التعريف والمفاتيح الواردة في الملف محلّ جميع ملفات التعريف والمفاتيح الحالية. سيتعذّر إرسال التسجيلات المعلّقة المرتبطة بملفات التعريف السابقة.</string>
+    <string name="transfer_unsafe_field">تحقّق مما إذا كان الحقل «%1$s» يحتوي على مفتاح API محفوظ أو عنوان URL غير مدعوم. عدّل الحقل أو ألغِ تحديد القسم الذي يتبعه.</string>
+    <string name="transfer_profile_number">ملف تعريف التعرّف على الكلام رقم %1$d</string>
     <string name="transfer_export">تصدير الأقسام المحددة</string>
     <string name="transfer_open">اختيار ملف للاستيراد</string>
     <string name="transfer_preview">اختر ما تريد استيراده</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">تم حفظ الملف</string>
     <string name="transfer_imported">تم استيراد الإعدادات</string>
     <string name="transfer_invalid">ملف الإعدادات غير صالح أو غير مدعوم. لم يُستورد أي شيء.</string>
-    <string name="transfer_unsafe">تحقّق مما إذا كان النص المحفوظ أو عناوين الخوادم تتضمن مفاتيح API أو بيانات اعتماد، أو ألغِ تحديد الأقسام المعنية.</string>
     <string name="transfer_export_error">تعذّر تصدير الإعدادات المحددة. تحقّق من إعداداتك ومكان حفظ الملف.</string>
     <string name="transfer_import_error">تعذّرت قراءة الملف. حاول اختياره مجددًا.</string>
     <string name="transfer_save_error">تعذّر حفظ الإعدادات المستوردة.</string>

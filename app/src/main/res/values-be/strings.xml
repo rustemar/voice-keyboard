@@ -201,6 +201,11 @@
     <string name="transfer_connections">Распазнаванне і постапрацоўка</string>
     <string name="transfer_connections_hint">Профілі, адрасы сервераў, мадэлі, мовы дыктоўкі і промпты</string>
     <string name="transfer_privacy">Ключы API ў файл не ўваходзяць. Кожны, у каго ёсць гэты файл JSON, можа яго прачытаць. Захоўвайце яго ў бяспечным месцы.</string>
+    <string name="transfer_include_keys">Уключыць ключы API</string>
+    <string name="transfer_keys_warning">Гэты незашыфраваны файл JSON будзе змяшчаць ключы API для профіляў распазнавання і постапрацоўкі. Любы, хто мае доступ да файла, зможа скарыстацца ключамі. Захавайце файл на прыладзе ў папцы, якая не сінхранізуецца.</string>
+    <string name="transfer_import_keys">Гэты файл змяшчае ключы API. Пры імпарце ўсе бягучыя профілі і ключы будуць заменены профілямі і ключамі з файла. Запісы ў чарзе для ранейшых профіляў больш нельга будзе адправіць.</string>
+    <string name="transfer_unsafe_field">Праверце, ці няма ў полі «%1$s» захаванага ключа API або URL-адраса, які не падтрымліваецца. Змяніце змесціва поля або зніміце адзнаку з адпаведнага раздзела.</string>
+    <string name="transfer_profile_number">Профіль распазнавання № %1$d</string>
     <string name="transfer_export">Экспартаваць выбранае</string>
     <string name="transfer_open">Выбраць файл для імпарту</string>
     <string name="transfer_preview">Выберыце, што імпартаваць</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">Файл захаваны</string>
     <string name="transfer_imported">Налады імпартаваны</string>
     <string name="transfer_invalid">Файл налад пашкоджаны або яго фармат не падтрымліваецца. Нічога не імпартавана.</string>
-    <string name="transfer_unsafe">Праверце, ці няма ў захаваным тэксце і адрасах сервераў ключоў API або іншых уліковых даных, ці зніміце адзнакі з гэтых раздзелаў.</string>
     <string name="transfer_export_error">Не ўдалося экспартаваць выбраныя налады. Праверце налады і месца захавання файла.</string>
     <string name="transfer_import_error">Не ўдалося прачытаць файл. Паспрабуйце выбраць яго яшчэ раз.</string>
     <string name="transfer_save_error">Не ўдалося захаваць імпартаваныя налады.</string>

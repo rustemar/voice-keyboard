@@ -172,6 +172,22 @@ class ParkedRecordingTest {
         assertNull(legacy.speechKeyFrom(profiles.copy(profiles = listOf(moved, other))))
     }
 
+    @Test fun `retry accepts a rotated text key only for the same provider and resolved URL`() {
+        val item = sampleItem(withPp = true)
+        val record = ParkedRecording.fromQueueItem(item, "record", "/files/record.ogg",
+            ParkedRecording.State.WAITING_NETWORK, 1)
+        val live = item.ppPreferences!!.copy(apiKey = "rotated")
+        assertEquals("rotated", record.postProcessingKeyFrom(live.copy(endpoint = "")))
+        assertEquals("rotated", record.postProcessingKeyFrom(live.copy(endpoint = "api.anthropic.com/v1")))
+        assertEquals("", record.postProcessingKeyFrom(live.copy(provider = PostProcessingPreferences.PROVIDER_OPENAI)))
+        assertEquals("", record.postProcessingKeyFrom(live.copy(endpoint = live.endpoint + "/other")))
+        assertEquals("", record.postProcessingKeyFrom(live.copy(endpoint = live.endpoint + "?tenant=other")))
+        assertEquals("", record.copy(pp = null).postProcessingKeyFrom(live))
+        val malformed = live.copy(endpoint = "https://[malformed")
+        val invalidRecord = record.copy(pp = record.pp!!.copy(endpoint = malformed.endpoint))
+        assertEquals("", invalidRecord.postProcessingKeyFrom(malformed))
+    }
+
     @Test fun `malformed json returns null instead of throwing`() {
         assertNull(ParkedRecording.fromJson("not json"))
         assertNull(ParkedRecording.fromJson("{}"))

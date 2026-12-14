@@ -10,7 +10,7 @@ _Last updated: 2026‑12‑14_
 - Audio you record is sent **only** to the speech‑to‑text provider you configure (Groq, OpenAI, Mistral, OpenRouter, Google Gemini or any OpenAI‑compatible endpoint, including a server of your own). Requests use your API key when the speech profile uses key authentication.
 - Optional post‑processing sends the transcribed text to the language‑model provider you configure (OpenAI, Anthropic, or an OpenAI‑compatible one such as OpenRouter, Groq, Mistral, Google Gemini or DeepSeek), again using **your own API key**. Recent dictations are included as context only if you enable that separate option, which is off by default.
 - Optional **selected-text actions** send the passage you explicitly select, together with the chosen editing instruction and your reference vocabulary, to your configured post-processing provider. This beta is off by default; requests start only after you choose an action, and results require review before replacement.
-- Android backup and automatic device transfer are disabled for app data. You can manually [export selected settings](#manual-export-and-import) to a file. API keys are excluded.
+- Android backup and automatic device transfer are disabled for app data. You can manually [export selected settings](#manual-export-and-import) to a file. API keys are excluded unless you explicitly include them for that export.
 - The app is open source: <https://github.com/rustemar/voice-keyboard>.
 
 ## Data the app handles
@@ -88,7 +88,7 @@ Your API keys are stored on your device using Android's `DataStore`, in the app'
 
 Saved speech profiles keep their authentication settings in the same private settings store. Queued audio keeps the original transcription endpoint, model, authentication mode, and a profile identifier. A retry uses that profile only if its endpoint and authentication mode still match the recording. If the profile uses key authentication, the retry reads its current API key.
 
-If you uninstall the app, the keys are deleted with it.
+Uninstalling the app deletes its private copy of the keys. It leaves any [exported files](#manual-export-and-import) in your storage.
 
 ### Settings
 
@@ -96,9 +96,13 @@ Your preferences (selected language, theme, post‑processing mode, prompt text,
 
 ### Manual export and import
 
-**Export and import** writes the saved sections you choose to a readable, unencrypted JSON file through Android’s document picker. The dictionary can include names and replacement rules. Other sections can include keyboard preferences, speech profiles, server addresses and custom prompts. Do not put secrets in these fields. Your chosen storage provider may sync the file off your device. You control access to the file and must delete it separately, even after uninstalling Voice Keyboard.
+**Export and import** writes the saved sections you choose to a readable, unencrypted JSON file through Android’s document picker. The dictionary can include names and replacement rules. Other sections can include keyboard preferences, speech profiles, server addresses and custom prompts. Keep secrets out of text fields and server addresses. The file excludes recordings, saved dictations, recent context, logs, crash reports, permission decisions and update consent.
 
-The file excludes API keys, recordings, saved dictations, recent context, logs, crash reports, permission decisions and update consent. Importing a dictionary alone leaves provider settings and keys intact. Importing recognition and post-processing settings replaces existing profiles and clears their keys and the post-processing key. Review the servers before confirming. They can receive future audio or text once configured, including audio sent to a server that accepts requests without a key.
+**Include API keys** is off by default. With **Recognition and post-processing** selected, you can turn it on for one export. The file then includes keys for all speech profiles that use key authentication, including inactive profiles, and the saved post-processing key. Custom server addresses may also contain credentials. **Anyone with the file can read and use these keys.**
+
+Voice Keyboard does not upload the file. For an export with keys, the app requests local storage from Android. Your storage provider or a synced folder may still copy the file off your device. Choose a private location, transfer the file securely and delete copies you no longer need.
+
+Importing only the dictionary or keyboard leaves existing keys in place. Importing **Recognition and post-processing** replaces all profiles and text provider settings. It restores keys from the file if included and clears the previous keys otherwise. Check the listed servers before confirming. Future dictations can send audio, text and credentials to those servers.
 
 ### Diagnostic log
 

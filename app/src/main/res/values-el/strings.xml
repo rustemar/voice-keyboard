@@ -201,6 +201,11 @@
     <string name="transfer_connections">Αναγνώριση και μετεπεξεργασία</string>
     <string name="transfer_connections_hint">Προφίλ, διευθύνσεις διακομιστών, μοντέλα, γλώσσες υπαγόρευσης και οδηγίες προς τα μοντέλα</string>
     <string name="transfer_privacy">Τα κλειδιά API εξαιρούνται. Όποιος έχει το αρχείο JSON μπορεί να το διαβάσει. Κρατήστε το ιδιωτικό.</string>
+    <string name="transfer_include_keys">Συμπερίληψη κλειδιών API</string>
+    <string name="transfer_keys_warning">Το μη κρυπτογραφημένο αρχείο JSON θα περιέχει τα κλειδιά API για τα προφίλ αναγνώρισης και τη μετεπεξεργασία. Όποιος έχει το αρχείο μπορεί να χρησιμοποιήσει τα κλειδιά. Αποθηκεύστε το αρχείο τοπικά σε φάκελο που δεν συγχρονίζεται.</string>
+    <string name="transfer_import_keys">Αυτό το αρχείο περιέχει κλειδιά API. Κατά την εισαγωγή, όλα τα τρέχοντα προφίλ και κλειδιά θα αντικατασταθούν από εκείνα του αρχείου. Οι εκκρεμείς ηχογραφήσεις των παλιών προφίλ δεν θα μπορούν πλέον να σταλούν.</string>
+    <string name="transfer_unsafe_field">Ελέγξτε αν το πεδίο «%1$s» περιέχει αποθηκευμένο κλειδί API ή μη υποστηριζόμενη διεύθυνση URL. Επεξεργαστείτε το πεδίο ή αποεπιλέξτε την ενότητα στην οποία ανήκει.</string>
+    <string name="transfer_profile_number">Προφίλ αναγνώρισης %1$d</string>
     <string name="transfer_export">Εξαγωγή επιλεγμένων</string>
     <string name="transfer_open">Επιλογή αρχείου για εισαγωγή</string>
     <string name="transfer_preview">Επιλέξτε τι θα εισαγάγετε</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">Το αρχείο αποθηκεύτηκε</string>
     <string name="transfer_imported">Οι ρυθμίσεις εισήχθησαν</string>
     <string name="transfer_invalid">Το αρχείο ρυθμίσεων δεν είναι έγκυρο ή δεν υποστηρίζεται. Δεν εισήχθη τίποτα.</string>
-    <string name="transfer_unsafe">Ελέγξτε αν το αποθηκευμένο κείμενο και οι διευθύνσεις διακομιστών περιέχουν κλειδιά API ή στοιχεία σύνδεσης, ή αποεπιλέξτε αυτές τις ενότητες.</string>
     <string name="transfer_export_error">Αποτυχία εξαγωγής των επιλεγμένων ρυθμίσεων. Ελέγξτε τις ρυθμίσεις και τη θέση αποθήκευσης του αρχείου.</string>
     <string name="transfer_import_error">Δεν ήταν δυνατή η ανάγνωση του αρχείου. Δοκιμάστε να το επιλέξετε ξανά.</string>
     <string name="transfer_save_error">Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων που εισαγάγατε.</string>

@@ -124,8 +124,8 @@ class PreferenceStore(private val context: Context) {
 
     suspend fun loadEndpointProfiles(): EndpointProfiles = endpointProfiles(readEndpointSettings())
 
-    /** Take one DataStore snapshot, including the credentials of inactive profiles. */
-    internal suspend fun snapshotForTransfer(): ExportSource = withContext(Dispatchers.IO) {
+    /** Always scan for saved keys, but copy them into the transfer only on explicit request. */
+    internal suspend fun snapshotForTransfer(includeApiKeys: Boolean = false): ExportSource = withContext(Dispatchers.IO) {
         pendingEndpointWrite?.join()
         transferLock.withLock {
             val prefs = context.store.data.first()
@@ -163,14 +163,12 @@ class PreferenceStore(private val context: Context) {
             )
             val pp = postProcessing(prefs)
             val connections = TransferConnections(
-                profiles = profiles.profiles.map {
-                    TransferProfile(it.name, it.endpoint, it.model, it.audioUploadFormat, it.authMode)
-                },
+                profiles = profiles.profiles.map { TransferProfile.from(it, includeApiKeys) },
                 activeIndex = profiles.profiles.indexOfFirst { it.id == profiles.activeId },
                 languages = user.languages,
                 activeLanguage = user.effectiveLanguage,
                 prompt = user.prompt,
-                postProcessing = TransferPostProcessing.from(pp),
+                postProcessing = TransferPostProcessing.from(pp, includeApiKeys),
                 toggles = toggleStates(prefs)
             )
             val secrets = profiles.profiles.map { it.apiKey } + prefs[Keys.API_KEY].orEmpty() + pp.apiKey

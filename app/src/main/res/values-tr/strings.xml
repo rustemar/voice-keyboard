@@ -201,6 +201,11 @@
     <string name="transfer_connections">Konuşma tanıma ve son işleme</string>
     <string name="transfer_connections_hint">Profiller, sunucu adresleri, modeller, dikte dilleri ve istemler</string>
     <string name="transfer_privacy">API anahtarları dosyaya eklenmez. JSON dosyasına erişen herkes içeriğini okuyabilir. Dosyayı gizli tutun.</string>
+    <string name="transfer_include_keys">API anahtarlarını dahil et</string>
+    <string name="transfer_keys_warning">Şifrelenmemiş bu JSON dosyası, konuşma tanıma profillerinin ve son işlemenin API anahtarlarını içerecek. Dosyaya erişen herkes bu anahtarları kullanabilir. Dosyayı cihazınızda eşitlenmeyen bir klasöre kaydedin.</string>
+    <string name="transfer_import_keys">Bu dosya API anahtarları içeriyor. İçe aktardığınızda tüm profillerin ve mevcut anahtarların yerini dosyadakiler alacak. Eski profillerde gönderilmeyi bekleyen kayıtlar artık gönderilemez.</string>
+    <string name="transfer_unsafe_field">“%1$s” alanında kayıtlı bir API anahtarı veya desteklenmeyen bir URL olup olmadığını kontrol edin. Bu alanı düzenleyin veya ilgili bölümün seçimini kaldırın.</string>
+    <string name="transfer_profile_number">Konuşma tanıma profili %1$d</string>
     <string name="transfer_export">Seçilenleri dışa aktar</string>
     <string name="transfer_open">İçe aktarılacak dosyayı seç</string>
     <string name="transfer_preview">İçe aktarılacakları seçin</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">Dosya kaydedildi</string>
     <string name="transfer_imported">Ayarlar içe aktarıldı</string>
     <string name="transfer_invalid">Ayar dosyası geçersiz veya desteklenmiyor. Hiçbir ayar içe aktarılmadı.</string>
-    <string name="transfer_unsafe">Kayıtlı metinde ve sunucu adreslerinde API anahtarı veya kimlik bilgileri olup olmadığını kontrol edin ya da bu bölümlerin seçimini kaldırın.</string>
     <string name="transfer_export_error">Seçilen ayarlar dışa aktarılamadı. Ayarlarınızı ve dosyayı kaydettiğiniz konumu kontrol edin.</string>
     <string name="transfer_import_error">Dosya okunamadı. Dosyayı yeniden seçmeyi deneyin.</string>
     <string name="transfer_save_error">İçe aktarılan ayarlar kaydedilemedi.</string>

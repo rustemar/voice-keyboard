@@ -201,6 +201,11 @@
     <string name="transfer_connections">Reconocimiento y postprocesamiento</string>
     <string name="transfer_connections_hint">Perfiles, direcciones de servidores, modelos, idiomas de dictado y prompts</string>
     <string name="transfer_privacy">Las claves de API quedan excluidas. Cualquiera que tenga el archivo JSON puede leerlo. Guárdalo en un lugar privado.</string>
+    <string name="transfer_include_keys">Incluir claves de API</string>
+    <string name="transfer_keys_warning">Este archivo JSON sin cifrar incluirá las claves de API de los perfiles de reconocimiento y del postprocesamiento. Cualquiera que tenga el archivo podrá usar las claves. Guárdalo en el dispositivo, en una carpeta que no se sincronice.</string>
+    <string name="transfer_import_keys">Este archivo contiene claves de API. Al importarlo, todos los perfiles y las claves actuales se sustituirán por los del archivo. Las grabaciones pendientes de los perfiles anteriores ya no se podrán enviar.</string>
+    <string name="transfer_unsafe_field">Comprueba si el campo «%1$s» contiene una clave de API guardada o una URL no admitida. Edita el campo o desmarca la sección correspondiente.</string>
+    <string name="transfer_profile_number">Perfil de reconocimiento %1$d</string>
     <string name="transfer_export">Exportar selección</string>
     <string name="transfer_open">Elegir archivo para importar</string>
     <string name="transfer_preview">Elige qué importar</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">Archivo guardado</string>
     <string name="transfer_imported">Ajustes importados</string>
     <string name="transfer_invalid">El archivo de ajustes no es válido o su formato no es compatible. No se ha importado nada.</string>
-    <string name="transfer_unsafe">Comprueba si el texto guardado y las direcciones de los servidores contienen claves de API o credenciales, o desmarca esas secciones.</string>
     <string name="transfer_export_error">No se han podido exportar los ajustes seleccionados. Revisa los ajustes y dónde guardas el archivo.</string>
     <string name="transfer_import_error">No se ha podido leer el archivo. Intenta seleccionarlo de nuevo.</string>
     <string name="transfer_save_error">No se han podido guardar los ajustes importados.</string>

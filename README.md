@@ -149,9 +149,11 @@ From 1.20.0, you can move settings between devices or Android user profiles. All
 2. Tap **Export selected** and choose a private location. The readable JSON file can contain names, custom prompts and server addresses.
 3. On the destination, open **Export and import → Choose file to import**. Check the listed servers and uncheck any sections you want to keep unchanged. Tap **Import selected** and confirm. Each selected section replaces its current contents, including empty lists.
 
-**The default export excludes API keys.** Importing **Dictionary** or **Keyboard and interface** leaves your keys in place. Importing **Recognition and post-processing** replaces all speech profiles and text provider settings. Finish pending recordings first, as you cannot retry them with the new profiles. Enter your keys again after import.
+**API keys are excluded by default.** With version 1.20.2 or later on both devices, select **Recognition and post-processing → Include API keys** to transfer them too. The JSON file is unencrypted. Anyone who gets a copy can use the keys, including those for inactive profiles. Save the file in a private local folder that does not sync, transfer it securely and delete unneeded copies.
 
-The app blocks export if it detects saved credentials in the selected text. It also rejects server addresses with embedded logins, fragments or query parameters other than `api-version`. If needed, deselect **Recognition and post-processing** and set up those connections manually.
+Importing **Dictionary** or **Keyboard and interface** leaves your keys in place. Importing **Recognition and post-processing** replaces all speech profiles and text provider settings. It restores the keys from the file if included. Otherwise, enter your keys again. Finish pending recordings first, as you cannot retry them with the new profiles.
+
+If export stops, check the field named in the warning. Keep keys out of prompts and dictionary entries. Server addresses with embedded logins or fragments are unsupported. The default export accepts API version and language parameters. Other server query parameters can contain credentials and require **Include API keys**.
 
 Recordings, saved texts and logs stay out of the file. Microphone permission, voice input for other apps and update consent stay on each device.
 

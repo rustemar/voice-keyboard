@@ -1,5 +1,7 @@
 package com.tyraen.voicekeyboard.core.config
 
+import androidx.annotation.StringRes
+import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
 import com.tyraen.voicekeyboard.feature.ime.QuickCorrectionLayouts
@@ -10,18 +12,22 @@ import org.json.JSONObject
 import java.net.URLDecoder
 import java.nio.charset.CharacterCodingException
 
-/** V1 contains only explicitly selected, portable fields. An absent section stays absent. */
+/** Keep the v1 schema for ordinary exports. Only explicit key exports use version 2. */
 internal object SettingsTransferCodec {
     const val MAX_BYTES = 2 * 1024 * 1024
     private const val FORMAT = "voice-keyboard-settings"
-    private const val VERSION = 1
+    private const val WITHOUT_KEYS = 1
+    private const val WITH_KEYS = 2
     private const val MAX_PROFILES = 128
 
-    class UnsafeContentException : IllegalArgumentException("Settings may contain credentials")
+    // Only resource IDs and positions can reach the error dialog, never the rejected values.
+    class UnsafeContentException(@StringRes val field: Int, val position: Int? = null) :
+        IllegalArgumentException("Settings may contain credentials")
 
     fun encode(settings: SettingsTransfer, secrets: List<String>): ByteArray {
         validate(settings, secrets)
-        val root = JSONObject().put("format", FORMAT).put("version", VERSION)
+        val version = if (settings.connections?.includesApiKeys == true) WITH_KEYS else WITHOUT_KEYS
+        val root = JSONObject().put("format", FORMAT).put("version", version)
         settings.dictionary?.let { root.put("dictionary", encodeDictionary(it)) }
         settings.keyboard?.let { root.put("keyboard", encodeKeyboard(it)) }
         settings.connections?.let { root.put("connections", encodeConnections(it)) }
@@ -38,11 +44,13 @@ internal object SettingsTransferCodec {
             throw IllegalArgumentException("Invalid UTF-8")
         }
         val settings = SettingsJsonReader(json).read().fields {
-            require(take<String>("format") == FORMAT && take<Int>("version") == VERSION)
+            require(take<String>("format") == FORMAT)
+            val version = take<Int>("version")
+            require(version == WITHOUT_KEYS || (version == WITH_KEYS && has("connections")))
             SettingsTransfer(
                 dictionary = if (has("dictionary")) decodeDictionary(take("dictionary")) else null,
                 keyboard = if (has("keyboard")) decodeKeyboard(take("keyboard")) else null,
-                connections = if (has("connections")) decodeConnections(take("connections")) else null
+                connections = if (has("connections")) decodeConnections(take("connections"), version == WITH_KEYS) else null
             )
         }
         validate(settings)
@@ -55,24 +63,35 @@ internal object SettingsTransferCodec {
         require(settings.dictionary != null || settings.keyboard != null || settings.connections != null)
         val keys = secrets.map(String::trim).filter(String::isNotEmpty).distinct()
         val utf8 = Charsets.UTF_8.newEncoder()
-        fun text(value: String, limit: Int) {
+        fun text(value: String, limit: Int, @StringRes field: Int, position: Int? = null, endpoint: Boolean = false) {
             require(value.length <= limit && utf8.canEncode(value))
             require(value.none { it < ' ' && it !in "\r\n\t" })
+            fun unsafe(): Nothing = throw UnsafeContentException(field, position)
+            // Only a connection export with keys may carry credentials in custom server URLs.
+            if (endpoint && settings.connections?.includesApiKeys == true) {
+                if (!safeAddress(value, endpoint = true, allowCredentials = true)) unsafe()
+                return
+            }
             // Compare before JSON escaping, including keys containing quotes or backslashes.
-            if (keys.any { containsCredential(value, it) }) throw UnsafeContentException()
+            if (keys.any { containsCredential(value, it) }) unsafe()
             if ('%' in value && keys.isNotEmpty()) {
                 val decoded = escapedBytes.replace(value) { URLDecoder.decode(it.value, "UTF-8") }
-                if (keys.any { containsCredential(decoded, it) }) throw UnsafeContentException()
+                if (keys.any { containsCredential(decoded, it) }) unsafe()
             }
-            for (url in embeddedUrl.findAll(value)) checkAddress(url.value, endpoint = false)
+            if (endpoint) {
+                if (!safeAddress(value, endpoint = true)) unsafe()
+            } else {
+                for (url in embeddedUrl.findAll(value)) if (!safeAddress(url.value, endpoint = false)) unsafe()
+            }
         }
         settings.dictionary?.let {
-            text(it.recognitionHints, TextDictionaryPreferences.MAX_RECOGNITION_CHARS)
-            text(it.postProcessingVocabulary, TextDictionaryPreferences.MAX_POSTPROCESSING_CHARS)
+            text(it.recognitionHints, TextDictionaryPreferences.MAX_RECOGNITION_CHARS, R.string.dictionary_section_recognition)
+            text(it.postProcessingVocabulary, TextDictionaryPreferences.MAX_POSTPROCESSING_CHARS,
+                R.string.dictionary_section_postprocessing)
             require(it.replacements.size <= TextReplacementRules.MAX_RULES)
-            for (rule in it.replacements) {
-                text(rule.source, TextReplacementRules.MAX_SOURCE_CHARS)
-                text(rule.target, TextReplacementRules.MAX_TARGET_CHARS)
+            for ((index, rule) in it.replacements.withIndex()) {
+                text(rule.source, TextReplacementRules.MAX_SOURCE_CHARS, R.string.dictionary_replacement_from, index + 1)
+                text(rule.target, TextReplacementRules.MAX_TARGET_CHARS, R.string.dictionary_replacement_to, index + 1)
             }
             require(TextReplacementRules.validate(it.replacements).isEmpty())
         }
@@ -83,28 +102,38 @@ internal object SettingsTransferCodec {
             require(SilenceAutoStopSettings.normalizePauseMs(it.silenceAutoStopPauseMs) == it.silenceAutoStopPauseMs)
         }
         val connections = settings.connections ?: return
-        require(connections.profiles.size in 1..MAX_PROFILES && connections.activeIndex in connections.profiles.indices)
-        for (profile in connections.profiles) {
-            text(profile.name, EndpointProfile.MAX_NAME_LENGTH)
-            text(profile.model, 1024)
-            text(profile.endpoint, 4096)
-            checkAddress(profile.endpoint, endpoint = true)
-            require(profile.authMode != SpeechAuthMode.NONE || ApiEndpoint.supportsKeylessSpeech(profile.endpoint))
+        fun validateKey(key: TransferApiKey?) {
+            require((key != null) == connections.includesApiKeys)
+            // Keys go into HTTP headers. Reject control characters and unreasonable sizes before writing.
+            if (key != null) require(key.value.length <= 8192 && key.value.all { it in ' '..'~' })
         }
-        text(connections.languages, 2048)
-        text(connections.activeLanguage, 64)
+        require(connections.profiles.size in 1..MAX_PROFILES && connections.activeIndex in connections.profiles.indices)
+        for ((index, profile) in connections.profiles.withIndex()) {
+            validateKey(profile.apiKey)
+            text(profile.name, EndpointProfile.MAX_NAME_LENGTH, R.string.endpoint_profile_name, index + 1)
+            text(profile.model, 1024, R.string.settings_model, index + 1)
+            text(profile.endpoint, 4096, R.string.settings_endpoint, index + 1, endpoint = true)
+            if (profile.authMode == SpeechAuthMode.NONE) {
+                require(profile.apiKey?.value.isNullOrEmpty() && ApiEndpoint.supportsKeylessSpeech(profile.endpoint))
+            }
+        }
+        text(connections.languages, 2048, R.string.settings_language)
+        text(connections.activeLanguage, 64, R.string.settings_language)
         val codes = TranscriptionLocale.parseCodes(connections.languages)
         require(codes.all { it.length <= 64 })
         require(connections.activeLanguage.isEmpty() || connections.activeLanguage in codes)
-        text(connections.prompt, 100_000)
+        text(connections.prompt, 100_000, R.string.settings_prompt)
         with(connections.postProcessing) {
             require(provider == PostProcessingPreferences.PROVIDER_OPENAI || provider == PostProcessingPreferences.PROVIDER_CLAUDE)
             require(temperature in 0f..2f && TranscriptionLocale.resolve(translateLang) != null)
-            text(endpoint, 4096)
-            if (endpoint.isNotEmpty()) checkAddress(endpoint, endpoint = true)
-            text(model, 1024)
-            text(translateModel, 1024)
-            for (prompt in listOf(promptFix, promptShorten, promptEmoji, promptSuffix)) text(prompt, 100_000)
+            validateKey(apiKey)
+            if (endpoint.isNotEmpty()) text(endpoint, 4096, R.string.pp_endpoint, endpoint = true)
+            text(model, 1024, R.string.pp_model)
+            text(translateModel, 1024, R.string.pp_translate_model)
+            text(promptFix, 100_000, R.string.pp_prompt_fix_label)
+            text(promptShorten, 100_000, R.string.pp_prompt_shorten_label)
+            text(promptEmoji, 100_000, R.string.pp_prompt_emoji_label)
+            text(promptSuffix, 100_000, R.string.pp_prompt_suffix_label)
         }
         with(connections.toggles) {
             // Emoji and Translate can be toggled independently after selecting Terminal.
@@ -127,23 +156,27 @@ internal object SettingsTransferCodec {
 
     private val escapedBytes = Regex("(?:%[0-9A-Fa-f]{2})++")
     private val embeddedUrl = Regex("""https?://[^\s<>"']+""", RegexOption.IGNORE_CASE)
-    private val apiVersion = Regex("api-version=[a-zA-Z0-9._-]{1,64}")
+    private val portableQuery = Regex("api-version=[a-zA-Z0-9._-]{1,64}|(?:lang|language)=[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,4})?")
+    private val linkAnchor = Regex("[a-zA-Z][a-zA-Z0-9_-]{0,31}")
     private val credentialParam = Regex("key|token|password|passwd|secret|auth|bearer|signature|credential|jwt|^sig$",
         RegexOption.IGNORE_CASE)
 
-    /** Endpoints may use a custom path or an API version, but query values often carry keys. */
-    private fun checkAddress(raw: String, endpoint: Boolean) {
+    private fun safeAddress(raw: String, endpoint: Boolean, allowCredentials: Boolean = false): Boolean {
         val address = ApiEndpoint.complete(raw, "")
         val authority = address.substringAfter("://").substringBefore('/').substringBefore('?')
-        if ('@' in authority || '#' in address) throw UnsafeContentException()
+        if ('@' in authority) return false
         val url = address.toHttpUrlOrNull()
-        if (endpoint) require(url != null && raw.none { it.isWhitespace() || it == '\\' })
-        if (url == null) return
-        if (url.username.isNotEmpty() || url.password.isNotEmpty() ||
-            url.queryParameterNames.any(credentialParam::containsMatchIn)
-        ) throw UnsafeContentException()
-        val query = url.encodedQuery
-        if (endpoint && query != null && !apiVersion.matches(query)) throw UnsafeContentException()
+        if (endpoint && (url == null || raw.any { it.isWhitespace() || it == '\\' })) return false
+        if (url == null) return '#' !in address
+        if (url.username.isNotEmpty() || url.password.isNotEmpty()) return false
+        // A link in a dictionary can point to a heading. Fragments have no purpose on API endpoints.
+        url.encodedFragment?.let {
+            if (endpoint || !linkAnchor.matches(it) || credentialParam.containsMatchIn(it)) return false
+        }
+        val query = url.encodedQuery ?: return true
+        if (allowCredentials) return true
+        if (endpoint) return query.split('&').all(portableQuery::matches)
+        return url.queryParameterNames.none(credentialParam::containsMatchIn)
     }
 
     /** Consume required fields by type. Reject leftovers, including injected credential fields. */
@@ -184,6 +217,7 @@ internal object SettingsTransferCodec {
                     put("model", profile.model)
                     put("audioUploadFormat", profile.audioUploadFormat.storageValue)
                     put("authMode", profile.authMode.name)
+                    profile.apiKey?.let { put("apiKey", it.value) }
                 })
             }
         })
@@ -195,7 +229,7 @@ internal object SettingsTransferCodec {
         put("toggles", encodeToggles(value.toggles))
     }
 
-    private fun decodeConnections(json: JSONObject) = json.fields {
+    private fun decodeConnections(json: JSONObject, withKeys: Boolean) = json.fields {
         val profiles = take<JSONArray>("profiles")
         require(profiles.length() <= MAX_PROFILES)
         TransferConnections(
@@ -208,7 +242,8 @@ internal object SettingsTransferCodec {
                         endpoint = take("endpoint"),
                         model = take("model"),
                         audioUploadFormat = requireNotNull(AudioUploadFormat.entries.find { it.storageValue == format }),
-                        authMode = requireNotNull(SpeechAuthMode.entries.find { it.name == mode })
+                        authMode = requireNotNull(SpeechAuthMode.entries.find { it.name == mode }),
+                        apiKey = if (withKeys) TransferApiKey(take("apiKey")) else null
                     )
                 }
             },
@@ -216,7 +251,7 @@ internal object SettingsTransferCodec {
             languages = take("languages"),
             activeLanguage = take("activeLanguage"),
             prompt = take("prompt"),
-            postProcessing = decodePostProcessing(take("postProcessing")),
+            postProcessing = decodePostProcessing(take("postProcessing"), withKeys),
             toggles = decodeToggles(take("toggles"))
         )
     }
@@ -264,6 +299,7 @@ internal object SettingsTransferCodec {
     }
 
     private fun encodePostProcessing(value: TransferPostProcessing) = JSONObject().apply {
+        value.apiKey?.let { put("apiKey", it.value) }
         put("enabled", value.enabled)
         put("provider", value.provider)
         put("endpoint", value.endpoint)
@@ -279,7 +315,7 @@ internal object SettingsTransferCodec {
         put("contextEnabled", value.contextEnabled)
     }
 
-    private fun decodePostProcessing(json: JSONObject) = json.fields {
+    private fun decodePostProcessing(json: JSONObject, withKeys: Boolean) = json.fields {
         val temperature = take<Number>("temperature").toDouble()
         require(temperature in 0.0..2.0)
         TransferPostProcessing(
@@ -295,7 +331,8 @@ internal object SettingsTransferCodec {
             translateLang = take("translateLang"),
             translateModel = take("translateModel"),
             terminalVisible = take("terminalVisible"),
-            contextEnabled = take("contextEnabled")
+            contextEnabled = take("contextEnabled"),
+            apiKey = if (withKeys) TransferApiKey(take("apiKey")) else null
         )
     }
 

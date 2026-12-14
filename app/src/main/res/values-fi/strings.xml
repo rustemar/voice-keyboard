@@ -201,6 +201,11 @@
     <string name="transfer_connections">Puheentunnistus ja jälkikäsittely</string>
     <string name="transfer_connections_hint">Profiilit, palvelinosoitteet, mallit, sanelukielet ja kehotteet</string>
     <string name="transfer_privacy">API-avaimet jätetään pois. Kuka tahansa, jolla on JSON-tiedosto, voi lukea sen. Pidä tiedosto yksityisenä.</string>
+    <string name="transfer_include_keys">Sisällytä API-avaimet</string>
+    <string name="transfer_keys_warning">Salaamaton JSON-tiedosto sisältää puheentunnistusprofiilien ja jälkikäsittelyn API-avaimet. Kuka tahansa, jolla on tiedosto, voi käyttää avaimia. Tallenna tiedosto laitteelle kansioon, jota ei synkronoida.</string>
+    <string name="transfer_import_keys">Tämä tiedosto sisältää API-avaimia. Tuonti korvaa kaikki nykyiset profiilit ja avaimet tiedoston profiileilla ja avaimilla. Vanhojen profiilien jonossa olevia tallenteita ei voi enää lähettää.</string>
+    <string name="transfer_unsafe_field">Tarkista, sisältääkö kenttä ”%1$s” tallennetun API-avaimen tai URL-osoitteen, jota ei tueta. Muokkaa kenttää tai poista valinta sen osiosta.</string>
+    <string name="transfer_profile_number">Puheentunnistusprofiili %1$d</string>
     <string name="transfer_export">Vie valitut</string>
     <string name="transfer_open">Valitse tuotava tiedosto</string>
     <string name="transfer_preview">Valitse tuotavat asetukset</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">Tiedosto tallennettu</string>
     <string name="transfer_imported">Asetukset tuotu</string>
     <string name="transfer_invalid">Asetustiedosto on virheellinen tai sen muotoa ei tueta. Mitään ei tuotu.</string>
-    <string name="transfer_unsafe">Tarkista, sisältävätkö tallennettu teksti ja palvelinosoitteet API-avaimia tai kirjautumistietoja, tai poista valinta kyseisistä osioista.</string>
     <string name="transfer_export_error">Valittujen asetusten vienti epäonnistui. Tarkista asetukset ja tiedoston tallennuspaikka.</string>
     <string name="transfer_import_error">Tiedostoa ei voitu lukea. Yritä valita se uudelleen.</string>
     <string name="transfer_save_error">Tuotuja asetuksia ei voitu tallentaa.</string>

@@ -32,9 +32,14 @@ class SettingsTransferActivity : AppCompatActivity() {
     }
 
     private val model by lazy { ViewModelProvider(this)[SettingsTransferModel::class.java] }
-    private val createDocument = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) {
-        model.saveFile(it)
-    }
+    private val createDocument = registerForActivityResult(
+        object : ActivityResultContracts.CreateDocument("application/json") {
+            override fun createIntent(context: Context, input: String): Intent =
+                super.createIntent(context, input).apply {
+                    if (model.pendingIncludesKeys) putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+                }
+        }
+    ) { model.saveFile(it) }
     private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) {
         if (it != null) model.openFile(it)
     }
@@ -42,6 +47,7 @@ class SettingsTransferActivity : AppCompatActivity() {
     private lateinit var dictionary: CheckBox
     private lateinit var keyboard: CheckBox
     private lateinit var connections: CheckBox
+    private lateinit var includeKeys: CheckBox
     private lateinit var primary: Button
     private lateinit var secondary: Button
     private var showingPreview = false
@@ -56,11 +62,13 @@ class SettingsTransferActivity : AppCompatActivity() {
         dictionary = findViewById(R.id.transferDictionary)
         keyboard = findViewById(R.id.transferKeyboard)
         connections = findViewById(R.id.transferConnections)
+        includeKeys = findViewById(R.id.transferIncludeKeys)
         primary = findViewById(R.id.transferPrimary)
         secondary = findViewById(R.id.transferSecondary)
-        for (box in listOf(dictionary, keyboard, connections)) {
+        for (box in listOf(dictionary, keyboard, connections, includeKeys)) {
             box.setOnClickListener {
                 model.selection = TransferSelection(dictionary.isChecked, keyboard.isChecked, connections.isChecked)
+                model.includeApiKeys = model.preview == null && connections.isChecked && includeKeys.isChecked
                 updateActions()
             }
         }
@@ -71,6 +79,8 @@ class SettingsTransferActivity : AppCompatActivity() {
         secondary.setOnClickListener {
             if (model.preview != null) model.cancelPreview()
             else try {
+                model.includeApiKeys = false
+                updateActions()
                 // Some document providers label JSON as plain text or binary data.
                 openDocument.launch(arrayOf("*/*"))
             } catch (_: RuntimeException) {
@@ -129,10 +139,25 @@ class SettingsTransferActivity : AppCompatActivity() {
             model.message = null
             notifyUser(it)
         }
+        model.unsafeContent?.let {
+            model.unsafeContent = null
+            val label = getString(it.field)
+            val field = when {
+                it.field == R.string.dictionary_replacement_from || it.field == R.string.dictionary_replacement_to ->
+                    getString(R.string.dictionary_section_replacements) + " #${it.position} → " + label
+                it.position != null -> getString(R.string.transfer_profile_number, it.position) + " → " + label
+                it.field == R.string.pp_endpoint || it.field == R.string.pp_model ->
+                    getString(R.string.pp_settings_title) + " → " + label
+                else -> label
+            }
+            AlertDialog.Builder(this).setMessage(getString(R.string.transfer_unsafe_field, field))
+                .setPositiveButton(android.R.string.ok, null).show()
+        }
         if (model.chooseDestination) {
             model.chooseDestination = false
             try {
-                createDocument.launch("voice-keyboard-settings.json")
+                val name = if (model.pendingIncludesKeys) "voice-keyboard-with-keys.json" else "voice-keyboard-settings.json"
+                createDocument.launch(name)
             } catch (_: RuntimeException) {
                 model.saveFile(null)
                 notifyUser(R.string.transfer_export_error)
@@ -143,11 +168,21 @@ class SettingsTransferActivity : AppCompatActivity() {
     private fun updateActions() {
         primary.isEnabled = model.selection.any && !model.busy
         primary.alpha = if (primary.isEnabled) 1f else 0.5f
+        includeKeys.isVisible = model.preview == null
+        includeKeys.isEnabled = model.selection.connections && !model.busy
+        includeKeys.isChecked = model.includeApiKeys
         findViewById<TextView>(R.id.transferNotice).apply {
             isVisible = model.preview == null || model.selection.connections
-            setText(if (model.preview == null) R.string.transfer_privacy else R.string.transfer_replace_keys)
+            setText(when {
+                model.preview != null -> importNotice(model.preview?.connections)
+                model.includeApiKeys -> R.string.transfer_keys_warning
+                else -> R.string.transfer_privacy
+            })
         }
     }
+
+    private fun importNotice(connections: TransferConnections?) =
+        if (connections?.includesApiKeys == true) R.string.transfer_import_keys else R.string.transfer_replace_keys
 
     private fun confirm(settings: SettingsTransfer) {
         val sections = listOf(dictionary, keyboard, connections).filter { it.isChecked }.joinToString("\n") { "• ${it.text}" }
@@ -163,7 +198,7 @@ class SettingsTransferActivity : AppCompatActivity() {
                 for (id in enabled) append("\n• ").append(getString(id))
             }
             settings.connections?.let {
-                append("\n\n").append(getString(R.string.transfer_replace_keys))
+                append("\n\n").append(getString(importNotice(it)))
                 append("\n\n").append(serverSummary(it))
             }
         }

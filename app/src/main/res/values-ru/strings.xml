@@ -201,6 +201,10 @@
     <string name="transfer_connections">Распознавание и постобработка</string>
     <string name="transfer_connections_hint">Профили, адреса серверов, модели, языки диктовки и промпты</string>
     <string name="transfer_privacy">Ключи API в файл не входят. Любой, у кого есть этот файл JSON, может его прочитать. Храните его в безопасном месте.</string>
+    <string name="transfer_include_keys">Включить ключи API</string>
+    <string name="transfer_keys_warning">Ключи API для распознавания и постобработки сохранятся в файле JSON без шифрования. Любой, кто получит файл, сможет использовать ключи. Сохраните его на устройстве в папке без синхронизации.</string>
+    <string name="transfer_import_keys">В файле есть ключи API. При импорте все профили и текущие ключи будут заменены данными из файла. Записи в очереди прежних профилей больше нельзя будет отправить.</string>
+    <string name="transfer_profile_number">Профиль распознавания №%1$d</string>
     <string name="transfer_export">Экспортировать выбранное</string>
     <string name="transfer_open">Выбрать файл для импорта</string>
     <string name="transfer_preview">Выберите, что импортировать</string>
@@ -213,7 +217,7 @@
     <string name="transfer_exported">Файл сохранён</string>
     <string name="transfer_imported">Настройки импортированы</string>
     <string name="transfer_invalid">Файл настроек повреждён или его формат не поддерживается. Ничего не импортировано.</string>
-    <string name="transfer_unsafe">Проверьте, нет ли в сохранённом тексте и адресах серверов ключей API или других учётных данных, либо снимите отметки с этих разделов.</string>
+    <string name="transfer_unsafe_field">Проверьте поле «%1$s». Возможно, в нём есть сохранённый ключ API или неподдерживаемый адрес. Исправьте поле или снимите отметку с этого раздела.</string>
     <string name="transfer_export_error">Не удалось экспортировать выбранные настройки. Проверьте сами настройки и место сохранения файла.</string>
     <string name="transfer_import_error">Не удалось прочитать файл. Попробуйте выбрать его ещё раз.</string>
     <string name="transfer_save_error">Не удалось сохранить импортированные настройки.</string>

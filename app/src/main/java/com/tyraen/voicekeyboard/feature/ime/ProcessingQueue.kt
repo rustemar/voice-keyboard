@@ -674,10 +674,10 @@ class ProcessingQueue internal constructor(
         if (waiting.isEmpty()) return
         // Read a single profile snapshot before claiming files. A temporary settings error can retry later.
         val profiles: EndpointProfiles
-        val ppApiKey: String
+        val postProcessing: PostProcessingPreferences
         try {
             profiles = loadEndpointProfiles()
-            ppApiKey = loadPostProcessing().apiKey
+            postProcessing = loadPostProcessing()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -700,6 +700,7 @@ class ProcessingQueue internal constructor(
                 retryStorage("save the retry state") { store.update(rec.id, ParkedRecording.State.NEEDS_ATTENTION) }
                 continue
             }
+            val ppApiKey = rec.postProcessingKeyFrom(postProcessing)
             queue.add(rec.toQueueItem(apiKey, ppApiKey).copy(editorSessionToken = editorSessionTokens[rec.workId]))
             enqueued++
         }

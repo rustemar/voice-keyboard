@@ -201,6 +201,11 @@
     <string name="transfer_connections">音声認識と後処理</string>
     <string name="transfer_connections_hint">プロファイル、サーバーアドレス、モデル、音声入力の言語、プロンプト</string>
     <string name="transfer_privacy">API キーは含まれません。JSON ファイルを入手した人は誰でも内容を読めます。他人に見られない場所に保管してください。</string>
+    <string name="transfer_include_keys">API キーを含める</string>
+    <string name="transfer_keys_warning">この JSON ファイルは暗号化されず、音声認識プロファイルと後処理の API キーが含まれます。ファイルを入手した人は誰でもキーを使用できます。端末内の同期されないフォルダに保存してください。</string>
+    <string name="transfer_import_keys">このファイルには API キーが含まれています。インポートすると、すべてのプロファイルと現在の API キーがファイル内のものに置き換わります。以前のプロファイルで送信待ちの録音は送信できなくなります。</string>
+    <string name="transfer_unsafe_field">「%1$s」に保存済みの API キーや未対応の URL が含まれていないか確認してください。この欄を編集するか、該当する項目の選択を解除してください。</string>
+    <string name="transfer_profile_number">音声認識プロファイル %1$d</string>
     <string name="transfer_export">選択した項目をエクスポート</string>
     <string name="transfer_open">インポートするファイルを選択</string>
     <string name="transfer_preview">インポートする項目を選択</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">ファイルを保存しました</string>
     <string name="transfer_imported">設定をインポートしました</string>
     <string name="transfer_invalid">設定ファイルが無効か、形式がサポートされていません。何もインポートされませんでした。</string>
-    <string name="transfer_unsafe">保存済みのテキストやサーバーアドレスに API キーや認証情報が含まれていないか確認するか、該当する項目の選択を解除してください。</string>
     <string name="transfer_export_error">選択した設定をエクスポートできませんでした。設定とファイルの保存先を確認してください。</string>
     <string name="transfer_import_error">ファイルを読み込めませんでした。もう一度ファイルを選んでください。</string>
     <string name="transfer_save_error">インポートした設定を保存できませんでした。</string>

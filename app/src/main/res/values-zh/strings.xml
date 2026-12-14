@@ -201,6 +201,11 @@
     <string name="transfer_connections">语音识别与后处理</string>
     <string name="transfer_connections_hint">识别配置、服务器地址、模型、听写语言和提示词</string>
     <string name="transfer_privacy">导出的文件不含 API 密钥。任何拿到此 JSON 文件的人都能阅读其内容。请妥善保管，避免泄露。</string>
+    <string name="transfer_include_keys">包含 API 密钥</string>
+    <string name="transfer_keys_warning">此 JSON 文件未经加密，将包含语音识别配置和后处理的 API 密钥。任何拿到文件的人都能使用这些密钥。请将文件保存在本机上，避开会自动同步的文件夹。</string>
+    <string name="transfer_import_keys">此文件包含 API 密钥。导入后，文件中的配置和密钥将替换所有现有的识别配置和 API 密钥。使用旧配置的待发送录音将无法再发送。</string>
+    <string name="transfer_unsafe_field">请检查“%1$s”中是否包含已保存的 API 密钥或不支持的网址。请修改此字段，或取消勾选其所在的部分。</string>
+    <string name="transfer_profile_number">语音识别配置 %1$d</string>
     <string name="transfer_export">导出所选内容</string>
     <string name="transfer_open">选择要导入的文件</string>
     <string name="transfer_preview">选择要导入的内容</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">文件已保存</string>
     <string name="transfer_imported">设置已导入</string>
     <string name="transfer_invalid">设置文件无效或格式不受支持。未导入任何内容。</string>
-    <string name="transfer_unsafe">请检查已保存的文本和服务器地址中是否含有 API 密钥或登录凭据，或取消勾选相关部分。</string>
     <string name="transfer_export_error">无法导出所选设置。请检查设置和文件的保存位置。</string>
     <string name="transfer_import_error">无法读取文件。请尝试重新选择文件。</string>
     <string name="transfer_save_error">无法保存导入的设置。</string>

@@ -201,6 +201,11 @@
     <string name="transfer_connections">Reconhecimento e pós-processamento</string>
     <string name="transfer_connections_hint">Perfis, endereços de servidores, modelos, idiomas de ditado e prompts</string>
     <string name="transfer_privacy">As chaves de API ficam de fora. Qualquer pessoa com acesso ao arquivo JSON pode lê-lo. Mantenha-o em um local privado.</string>
+    <string name="transfer_include_keys">Incluir chaves de API</string>
+    <string name="transfer_keys_warning">Este arquivo JSON não será criptografado e incluirá as chaves de API dos perfis de reconhecimento de voz e do pós-processamento. Qualquer pessoa com acesso ao arquivo poderá usar as chaves. Salve o arquivo no dispositivo, fora das pastas sincronizadas.</string>
+    <string name="transfer_import_keys">Este arquivo contém chaves de API. A importação substituirá todos os perfis e as chaves atuais pelos perfis e pelas chaves do arquivo. As gravações pendentes dos perfis anteriores não poderão mais ser enviadas.</string>
+    <string name="transfer_unsafe_field">Verifique se o campo “%1$s” contém uma chave de API salva ou um URL não compatível. Edite o campo ou desmarque a seção correspondente.</string>
+    <string name="transfer_profile_number">Perfil de reconhecimento de voz %1$d</string>
     <string name="transfer_export">Exportar seleção</string>
     <string name="transfer_open">Escolher arquivo para importar</string>
     <string name="transfer_preview">Escolha o que importar</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">Arquivo salvo</string>
     <string name="transfer_imported">Configurações importadas</string>
     <string name="transfer_invalid">O arquivo de configurações é inválido ou o formato não é compatível. Nada foi importado.</string>
-    <string name="transfer_unsafe">Verifique se o texto salvo e os endereços dos servidores contêm chaves de API ou credenciais, ou desmarque essas seções.</string>
     <string name="transfer_export_error">Não foi possível exportar as configurações selecionadas. Verifique as configurações e o local onde está salvando o arquivo.</string>
     <string name="transfer_import_error">Não foi possível ler o arquivo. Tente selecioná-lo novamente.</string>
     <string name="transfer_save_error">Não foi possível salvar as configurações importadas.</string>

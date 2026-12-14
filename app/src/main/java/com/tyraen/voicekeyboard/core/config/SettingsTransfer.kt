@@ -12,8 +12,13 @@ internal data class SettingsTransfer(
     val connections: TransferConnections? = null
 )
 
-/** Keep credentials outside the portable objects and their generated toString methods. */
+/** The list used to detect accidental copies of saved keys is never serialized. */
 internal class ExportSource(val settings: SettingsTransfer, val secrets: List<String>)
+
+/** A missing wrapper means the export excluded keys. An included key can be empty. */
+internal data class TransferApiKey(val value: String) {
+    override fun toString() = "[redacted]"
+}
 
 internal data class TransferDictionary(
     val recognitionHints: String,
@@ -49,25 +54,45 @@ internal data class TransferConnections(
     val prompt: String,
     val postProcessing: TransferPostProcessing,
     val toggles: PreferenceStore.ToggleStates
-)
+) {
+    val includesApiKeys: Boolean get() = postProcessing.apiKey != null
+}
 
 internal data class TransferProfile(
     val name: String,
     val endpoint: String,
     val model: String,
     val audioUploadFormat: AudioUploadFormat,
-    val authMode: SpeechAuthMode
+    val authMode: SpeechAuthMode,
+    val apiKey: TransferApiKey? = null
 ) {
+    // Custom endpoints can also contain credentials in a path or query.
+    override fun toString() = "TransferProfile(authMode=$authMode)"
+
     // Both local and foreign queues can refer to an old id, even for the same URL.
     fun newProfile() = EndpointProfile(
         id = UUID.randomUUID().toString(),
         name = name,
-        apiKey = "",
+        apiKey = apiKey?.value.orEmpty(),
         endpoint = ApiEndpoint.complete(endpoint, SpeechToTextClient.REQUEST_PATH),
         model = model,
         audioUploadFormat = audioUploadFormat,
         authMode = authMode
     )
+
+    companion object {
+        fun from(profile: EndpointProfile, includeApiKeys: Boolean = false) = TransferProfile(
+            name = profile.name,
+            endpoint = profile.endpoint,
+            model = profile.model,
+            audioUploadFormat = profile.audioUploadFormat,
+            authMode = profile.authMode,
+            // A key can remain in storage after a user switches to keyless authentication.
+            apiKey = if (includeApiKeys) {
+                TransferApiKey(if (profile.authMode == SpeechAuthMode.API_KEY) profile.apiKey else "")
+            } else null
+        )
+    }
 }
 
 internal data class TransferPostProcessing(
@@ -83,11 +108,15 @@ internal data class TransferPostProcessing(
     val translateLang: String,
     val translateModel: String,
     val terminalVisible: Boolean,
-    val contextEnabled: Boolean
+    val contextEnabled: Boolean,
+    val apiKey: TransferApiKey? = null
 ) {
+    override fun toString() = "TransferPostProcessing(enabled=$enabled)"
+
     fun toPreferences() = PostProcessingPreferences(
         enabled = enabled,
         provider = provider,
+        apiKey = apiKey?.value.orEmpty(),
         endpoint = endpoint,
         model = model,
         temperature = temperature,
@@ -102,7 +131,7 @@ internal data class TransferPostProcessing(
     )
 
     companion object {
-        fun from(prefs: PostProcessingPreferences) = TransferPostProcessing(
+        fun from(prefs: PostProcessingPreferences, includeApiKeys: Boolean = false) = TransferPostProcessing(
             enabled = prefs.enabled,
             provider = prefs.provider,
             endpoint = prefs.endpoint,
@@ -115,7 +144,8 @@ internal data class TransferPostProcessing(
             translateLang = prefs.translateLang,
             translateModel = prefs.translateModel,
             terminalVisible = prefs.terminalVisible,
-            contextEnabled = prefs.contextEnabled
+            contextEnabled = prefs.contextEnabled,
+            apiKey = if (includeApiKeys) TransferApiKey(prefs.apiKey) else null
         )
     }
 }

@@ -140,6 +140,15 @@ data class ParkedRecording(
         return if (authMode == SpeechAuthMode.NONE) "" else profile.apiKey
     }
 
+    /** A settings import can change the text provider between the two preference reads. */
+    internal fun postProcessingKeyFrom(current: PostProcessingPreferences): String {
+        val saved = pp ?: return ""
+        if (saved.provider != current.provider) return ""
+        val destination = PostProcessingPreferences(provider = saved.provider, endpoint = saved.endpoint)
+            .resolvedEndpoint().toHttpUrlOrNull() ?: return ""
+        return if (current.resolvedEndpoint().toHttpUrlOrNull() == destination) current.apiKey else ""
+    }
+
     /** Rebuild a processable [ProcessingQueue.QueueItem], re-injecting the keys read from prefs. */
     fun toQueueItem(apiKey: String, ppApiKey: String): ProcessingQueue.QueueItem {
         val config = TranscriptionConfig(

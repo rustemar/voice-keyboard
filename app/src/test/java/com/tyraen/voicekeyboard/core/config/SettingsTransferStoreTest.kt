@@ -75,7 +75,50 @@ class SettingsTransferStoreTest {
         assertEquals(true, data[RecordingFeedbackMigration.HAPTICS_ENABLED])
     }
 
-    @Test fun `connection import clears every credential and old queue identity even on repeat`() {
+    @Test fun `transfer omits keys by default and never includes dormant keyless credentials`() {
+        val profile = connections().profiles.first().newProfile().copy(apiKey = "speech-secret")
+        val pp = PostProcessingPreferences(apiKey = "text-secret")
+        assertNull(TransferProfile.from(profile).apiKey)
+        assertNull(TransferPostProcessing.from(pp).apiKey)
+        assertFalse(connections().includesApiKeys)
+
+        val keyless = profile.copy(authMode = SpeechAuthMode.NONE)
+        val exported = TransferProfile.from(keyless, includeApiKeys = true)
+        assertEquals(TransferApiKey(""), exported.apiKey)
+        assertEquals("", exported.newProfile().apiKey)
+    }
+
+    @Test fun `opted in import restores keys with their own providers and creates fresh IDs`() {
+        val base = connections()
+        val active = base.profiles.first().newProfile().copy(apiKey = "active-secret")
+        val inactive = active.copy(id = "inactive", name = "Other", apiKey = "inactive-secret")
+        val keyless = base.profiles.last().newProfile().copy(apiKey = "dormant-secret")
+        val source = listOf(inactive, active, keyless)
+        val settings = SettingsTransfer(connections = base.copy(
+            profiles = source.map { TransferProfile.from(it, includeApiKeys = true) },
+            activeIndex = 1,
+            postProcessing = TransferPostProcessing.from(
+                PostProcessingPreferences(enabled = true, apiKey = "text-secret"), includeApiKeys = true
+            )
+        ))
+        assertTrue(settings.connections!!.includesApiKeys)
+        assertFalse(settings.toString().contains("-secret"))
+        val existing = source.map { it.copy(apiKey = "unrelated-key") }
+        val data = mutablePreferencesOf(
+            registry to EndpointProfiles(existing, active.id).encode(),
+            speechKey to "old-legacy", ppKey to "old-pp"
+        )
+        PreferenceStore.writeTransfer(data, settings)
+        val imported = EndpointProfiles.decode(data[registry]!!)
+        assertEquals("active-secret", imported.active.apiKey)
+        assertEquals(listOf("inactive-secret", "active-secret", ""), imported.profiles.map { it.apiKey })
+        assertEquals(SpeechAuthMode.NONE, imported.profiles.last().authMode)
+        assertEquals("text-secret", data[ppKey])
+        assertNull(data[speechKey])
+        assertTrue(imported.profiles.none { profile -> source.any { it.id == profile.id } })
+    }
+
+    @Test fun `connection import without keys clears every credential and old queue identity even on repeat`() {
         val transfer = SettingsTransfer(connections = connections())
         val original = transfer.connections!!.profiles.first().newProfile()
             .copy(id = EndpointProfile.DEFAULT_ID, apiKey = "old-active")

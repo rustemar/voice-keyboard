@@ -201,6 +201,11 @@
     <string name="transfer_connections">Riconoscimento e post-elaborazione</string>
     <string name="transfer_connections_hint">Profili, indirizzi dei server, modelli, lingue di dettatura e prompt</string>
     <string name="transfer_privacy">Le chiavi API sono escluse. Chiunque abbia il file JSON può leggerlo. Conservalo in un luogo privato.</string>
+    <string name="transfer_include_keys">Includi le chiavi API</string>
+    <string name="transfer_keys_warning">Questo file JSON non è crittografato e conterrà le chiavi API dei profili di riconoscimento vocale e della post-elaborazione. Chiunque abbia il file potrà usare le chiavi. Salvalo sul dispositivo, fuori dalle cartelle sincronizzate.</string>
+    <string name="transfer_import_keys">Questo file contiene chiavi API. L’importazione sostituirà tutti i profili e le chiavi attuali con quelli del file. Le registrazioni in attesa dei profili precedenti non potranno più essere inviate.</string>
+    <string name="transfer_unsafe_field">Controlla se il campo «%1$s» contiene una chiave API salvata o un URL non supportato. Modifica il campo o deseleziona la sezione corrispondente.</string>
+    <string name="transfer_profile_number">Profilo di riconoscimento vocale %1$d</string>
     <string name="transfer_export">Esporta selezione</string>
     <string name="transfer_open">Scegli il file da importare</string>
     <string name="transfer_preview">Scegli cosa importare</string>
@@ -213,7 +218,6 @@
     <string name="transfer_exported">File salvato</string>
     <string name="transfer_imported">Impostazioni importate</string>
     <string name="transfer_invalid">Il file delle impostazioni non è valido o il formato non è supportato. Non è stato importato nulla.</string>
-    <string name="transfer_unsafe">Controlla se il testo salvato e gli indirizzi dei server contengono chiavi API o credenziali, oppure deseleziona le sezioni interessate.</string>
     <string name="transfer_export_error">Impossibile esportare le impostazioni selezionate. Controlla le impostazioni e la posizione in cui stai salvando il file.</string>
     <string name="transfer_import_error">Impossibile leggere il file. Prova a selezionarlo di nuovo.</string>
     <string name="transfer_save_error">Impossibile salvare le impostazioni importate.</string>
