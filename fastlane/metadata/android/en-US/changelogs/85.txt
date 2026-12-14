@@ -1,0 +1,1 @@
+Google Gemini is now available for dictation and post-processing. Choose either preset or both and enter your Gemini API key in each section you use. The default model is Gemini 3.5 Flash-Lite. Automatic audio format sends WAV to Gemini.

@@ -1,6 +1,6 @@
 Switch to Voice Keyboard, tap the microphone and dictate into any text field.
 
-Speech recognition needs an API key for a supported service, such as Groq or Mistral, or a server of your own. Audio goes only to your configured endpoint. Compatible Chat Completions services also work; the model must accept your device's recording format.
+Speech recognition needs an API key for a supported service, such as Groq, Google Gemini or Mistral, or a server of your own. Audio goes only to your configured endpoint. Compatible Chat Completions services also work; the model must accept your device's recording format.
 
 <b>Voice input</b>
 Optional auto-stop after a pause (0.3–3 s), off by default. Local speech detection helps distinguish speech from background noise. Other voices, singing or difficult noise can still affect stopping.

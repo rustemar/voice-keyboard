@@ -1,5 +1,5 @@
-v1.20.0 — Export and import your dictionary and settings
+v1.20.1 — Google Gemini for dictation and text editing
 
-- Open Export and import in settings to move your dictionary between Android user profiles or devices. Select Dictionary alone to copy recognition hints, replacements and post-processing terms while keeping your connections and keys. (#22)
-- You can also transfer keyboard preferences, speech profiles and post-processing settings. Review the sections before importing. Each selected section replaces its current contents.
-- API keys are excluded. Importing connections clears existing keys, so finish pending recordings first and re-enter your keys afterwards. Keep the readable JSON file private.
+- Choose Google Gemini for speech recognition, post-processing, or both. Each preset uses Gemini 3.5 Flash-Lite by default. You can still choose a different model. (#23)
+- Get a Gemini API key from Google AI Studio and enter it separately in each section you use. When you switch to or from the Gemini preset, the key field clears so you can enter the right key.
+- Automatic audio format sends WAV to Gemini. Existing profiles keep their saved settings.
