@@ -1,5 +1,7 @@
 package com.tyraen.voicekeyboard.feature.transcription
 
+import com.tyraen.voicekeyboard.core.config.ProviderPresets
+import com.tyraen.voicekeyboard.core.network.ApiEndpoint
 import com.tyraen.voicekeyboard.core.network.awaitResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -31,20 +33,26 @@ class ChatCompletionsSpeechClient(private val http: OkHttpClient) : SpeechToText
             else -> throw IllegalArgumentException("Unsupported chat audio format: ${file.extension}")
         }
 
-        internal fun requestBody(model: String, audioBase64: String, format: String, language: String, prompt: String): JSONObject {
+        private fun requestBody(config: TranscriptionConfig, audioBase64: String, format: String): JSONObject {
+            val gemini = ApiEndpoint.isGemini(config.endpoint)
+            val model = if (gemini && config.model.isBlank()) ProviderPresets.GEMINI_MODEL else config.model
             val instruction = buildString {
                 append(TRANSCRIBE_INSTRUCTION)
-                if (language.isNotBlank()) append("\nLanguage: $language")
-                if (prompt.isNotBlank()) append("\n$prompt")
+                if (config.language.isNotBlank()) append("\nLanguage: ${config.language}")
+                if (config.prompt.isNotBlank()) append("\n${config.prompt}")
             }
             val audio = JSONObject().put("data", audioBase64).put("format", format)
+            val text = JSONObject().put("type", "text").put("text", instruction)
             val messages = JSONArray()
-                .put(JSONObject().put("role", "system").put("content", JSONArray().put(
-                    JSONObject().put("type", "text").put("text", instruction)
-                )))
-                .put(JSONObject().put("role", "user").put("content", JSONArray().put(
-                    JSONObject().put("type", "input_audio").put("input_audio", audio)
-                )))
+            val content = JSONArray()
+            // Google documents a single user message with the instruction followed by audio.
+            if (gemini) {
+                content.put(text)
+            } else {
+                messages.put(JSONObject().put("role", "system").put("content", JSONArray().put(text)))
+            }
+            content.put(JSONObject().put("type", "input_audio").put("input_audio", audio))
+            messages.put(JSONObject().put("role", "user").put("content", content))
             return JSONObject().put("model", model).put("messages", messages).put("stream", false)
         }
 
@@ -107,7 +115,7 @@ class ChatCompletionsSpeechClient(private val http: OkHttpClient) : SpeechToText
         }
 
     private suspend fun post(bytes: ByteArray, format: String, config: TranscriptionConfig): String {
-        val body = requestBody(config.model, bytes.toByteString().base64(), format, config.language, config.prompt)
+        val body = requestBody(config, bytes.toByteString().base64(), format)
         val request = config.requestBuilder()
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()

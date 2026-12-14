@@ -38,7 +38,7 @@ data class PostProcessingPreferences(
          */
         private val OPENAI_STYLE_HOSTS = setOf(
             "api.openai.com", "openrouter.ai", "api.groq.com", "api.mistral.ai",
-            "api.together.xyz", "api.deepseek.com"
+            "api.together.xyz", "api.deepseek.com", ApiEndpoint.GEMINI_HOST
         )
         private const val ANTHROPIC_HOST = "api.anthropic.com"
 
@@ -162,6 +162,7 @@ data class PostProcessingPreferences(
     fun defaultModel(): String = when {
         provider == PROVIDER_CLAUDE -> DEFAULT_CLAUDE_MODEL
         usesDirectOpenAi() -> OPENAI_LUNA_MODEL
+        ApiEndpoint.isGemini(resolvedEndpoint()) -> ProviderPresets.GEMINI_MODEL
         else -> DEFAULT_OPENAI_COMPATIBLE_MODEL
     }
 
@@ -175,6 +176,7 @@ data class PostProcessingPreferences(
      */
     fun resolvedTranslateModel(): String {
         if (translateModel.isNotBlank()) return translateModel
+        if (ApiEndpoint.isGemini(resolvedEndpoint())) return resolvedModel()
         val ownApi = endpoint.isBlank() ||
             ApiEndpoint.hostOf(resolvedEndpoint()) == ApiEndpoint.hostOf(defaultEndpoint(provider))
         return if (ownApi || model.isBlank()) defaultTranslateModel(provider) else model

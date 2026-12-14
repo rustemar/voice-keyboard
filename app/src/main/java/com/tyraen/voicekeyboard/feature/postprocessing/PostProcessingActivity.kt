@@ -159,6 +159,7 @@ class PostProcessingActivity : AppCompatActivity() {
 
         spinnerLlmPreset.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (position != spinnerLlmPreset.selectedItemPosition) return
                 if (position == presetPosSetByCode) {
                     presetPosSetByCode = -1
                     return
@@ -166,6 +167,7 @@ class PostProcessingActivity : AppCompatActivity() {
                 presetPosSetByCode = -1
                 if (loadingPreferences) return
                 val preset = ProviderPresets.postProcessing.getOrNull(position - 1) ?: return
+                if (ProviderPresets.shouldClearApiKey(editEndpoint.text.toString(), preset)) editApiKey.text.clear()
                 preset.provider?.let { spinnerProvider.setSelection(providers.indexOf(it)) }
                 editEndpoint.setText(preset.endpoint)
                 editModel.setText(preset.model)

@@ -11,6 +11,8 @@ object ProviderPresets {
 
     internal const val MISTRAL_TRANSCRIPTIONS_URL = "https://api.mistral.ai/v1/audio/transcriptions"
     internal const val VOXTRAL_MINI_TRANSCRIBE_3 = "voxtral-mini-transcribe-3-0"
+    const val GEMINI_ENDPOINT = "https://${ApiEndpoint.GEMINI_HOST}/v1beta/openai/chat/completions"
+    const val GEMINI_MODEL = "gemini-3.5-flash-lite"
 
     data class Preset(
         val name: String,
@@ -22,6 +24,10 @@ object ProviderPresets {
     )
 
     data class ModelSuggestion(val name: String, val id: String)
+
+    /** Selecting or leaving Gemini requires the key for the newly selected service. */
+    internal fun shouldClearApiKey(currentEndpoint: String, preset: Preset): Boolean =
+        ApiEndpoint.isGemini(currentEndpoint) != ApiEndpoint.isGemini(preset.endpoint)
 
     /** A few transcription models to get started; the model field remains freely editable. */
     val openRouterSpeechModels: List<ModelSuggestion> = listOf(
@@ -35,6 +41,7 @@ object ProviderPresets {
         Preset("OpenAI", "https://api.openai.com/v1/audio/transcriptions", "whisper-1"),
         Preset("Mistral", MISTRAL_TRANSCRIPTIONS_URL, VOXTRAL_MINI_TRANSCRIBE_3),
         Preset("OpenRouter", "https://openrouter.ai/api/v1/audio/transcriptions", openRouterSpeechModels.first().id),
+        Preset("Google Gemini", GEMINI_ENDPOINT, GEMINI_MODEL),
     )
 
     val postProcessing: List<Preset> = listOf(
@@ -44,6 +51,7 @@ object ProviderPresets {
         Preset("Groq", "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b", PostProcessingPreferences.PROVIDER_OPENAI),
         Preset("Mistral", "https://api.mistral.ai/v1/chat/completions", "mistral-small-latest", PostProcessingPreferences.PROVIDER_OPENAI),
         Preset("DeepSeek", "https://api.deepseek.com/v1/chat/completions", "deepseek-flash", PostProcessingPreferences.PROVIDER_OPENAI),
+        Preset("Google Gemini", GEMINI_ENDPOINT, GEMINI_MODEL, PostProcessingPreferences.PROVIDER_OPENAI),
     )
 
     /** The post-processing form shows its built-in service when an override is empty. */

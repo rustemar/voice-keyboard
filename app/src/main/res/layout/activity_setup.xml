@@ -221,6 +221,18 @@
             android:clickable="true"
             android:focusable="true" />
         <TextView
+            android:id="@+id/txtGetApiKeyGemini"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:gravity="center_vertical"
+            android:text="@string/settings_get_api_key_gemini"
+            android:textColor="@color/mic_idle"
+            android:textSize="13sp"
+            android:visibility="gone"
+            android:clickable="true"
+            android:focusable="true" />
+        <TextView
             android:id="@+id/txtGetApiKeyOpenRouter"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

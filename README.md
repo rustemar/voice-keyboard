@@ -56,7 +56,7 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 - Works with OpenAI, Claude, or any OpenAI-compatible provider (OpenRouter, Groq, …)
 - Customize the prompts for Fix, Shorten and Emoji. The modes share one temperature setting.
 - Reasoning models work too: their `<think>` blocks are stripped before the text is inserted, and models that reject a custom temperature are retried without it
-- Provider presets (OpenAI, Claude, OpenRouter, Groq, Mistral, DeepSeek) fill in the endpoint and a model that exists there
+- Provider presets (OpenAI, Claude, OpenRouter, Groq, Mistral, DeepSeek, Google Gemini) fill in the endpoint and a model that exists there
 - **Recent dictation context** (off by default) — include up to five of your own recent dictations from the same app when requesting text processing. This helps the provider recognize names and terms. The context stays in memory, can carry across chats in the same app, and clears when you change apps, turn it off or leave it idle for 30 minutes. The history comes from your dictations.
 
 ### Keyboard
@@ -89,6 +89,7 @@ For ongoing updates, see [Installation and updates](#installation-and-updates).
 - **Mistral** — select the Mistral preset and enter your [API key](https://console.mistral.ai/api-keys). It uses Voxtral Mini Transcribe 3 (`voxtral-mini-transcribe-3-0`) at `https://api.mistral.ai/v1/audio/transcriptions`. To use Voxtral Small Transcribe 3, enter `voxtral-small-transcribe-3-0` under **Connection and recognition details**. On upgrade, the previous `voxtral-mini-latest` setting at the direct Mistral endpoint switches to Mini 3. Other saved model choices are preserved. Mistral API calls require a plan with API usage or prepaid pay-as-you-go credits. [Mistral billing and usage](https://docs.mistral.ai/admin/billing-usage/usage-limits/)
 - **OpenRouter** — select the preset and enter your [OpenRouter API key](https://openrouter.ai/settings/keys). The preset uses `openai/whisper-large-v3-turbo`. **Choose model** offers Whisper and Mistral alternatives. With **Other model**, enter the full ID from the [speech-to-text catalog](https://openrouter.ai/collections/speech-to-text-models), including its provider prefix. OpenRouter ignores formatting hints and custom vocabulary on this transcription endpoint.
 - **OpenAI** — select the OpenAI preset. For another compatible provider, set the endpoint and model under **Connection and recognition details**.
+- **Google Gemini** — select the preset and enter a [Gemini API key from Google AI Studio](https://aistudio.google.com/apikey). The preset uses `gemini-3.5-flash-lite` through Google's [Chat Completions API](https://aistudio.google.com/docs/openai#audio-understanding). **Automatic** sends WAV for this provider. If you change the model, choose one that accepts audio and returns text. Check [Google's terms for your region and account](https://aistudio.google.com/docs/terms) before sending recordings.
 - **Chat Completions audio** — for a server that accepts OpenAI-style `input_audio`, enter its full `/v1/chat/completions` URL and model. A base URL ending in `/v1` uses `/audio/transcriptions` by default.
 
 If your model or server requires WAV, choose **WAV** under **Connection and recognition details → Audio upload format**, then save the profile. **Automatic** is the default and normally sends OGG/Opus on Android 10+ or M4A/AAC on older versions. Use **Test Voice Recognition** to check that your server accepts the selected format. Resending a saved recording uses its original format.
@@ -113,6 +114,8 @@ Queued recordings stay with their original endpoint and model. The app retries t
 Open **Post-processing (optional)** in the app to enable text cleanup or translation and configure a separate provider. Choosing a preset also resets the translation/rhyme model to its default. The field's hint shows the effective default for the current endpoint and main model.
 
 For **OpenAI**, leave the main model field empty to use GPT-6 Luna when connecting directly to OpenAI. You can enter a model ID to override it.
+
+For **Google Gemini**, choose the preset here and enter your [Gemini API key](https://aistudio.google.com/apikey) in the post-processing settings. You can use Gemini for text even if another provider handles dictation. The default is `gemini-3.5-flash-lite`. Leave the translation model blank to reuse the main model for translation and rhyme.
 
 For **OpenRouter**, choose the OpenRouter preset or set the provider to **OpenAI-compatible**, enter `https://openrouter.ai/api/v1` and use a model ID with its vendor prefix, such as `openai/gpt-4o-mini`. Leave the translation model empty to reuse the main model with this endpoint. The enabled keyboard shows buttons for Fix, Shorten, Emoji, Rhyme and Translate above the space bar.
 

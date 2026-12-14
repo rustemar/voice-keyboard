@@ -1,6 +1,7 @@
 package com.tyraen.voicekeyboard.core.config
 
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
+import com.tyraen.voicekeyboard.core.network.ApiEndpoint
 
 data class UserPreferences(
     val apiKey: String,
@@ -34,6 +35,10 @@ data class UserPreferences(
 ) {
     val speechAuthConfigured: Boolean get() = authMode.isConfigured(endpoint, apiKey)
     val languageCodes: List<String> get() = TranscriptionLocale.parseCodes(languages)
+
+    /** Google's chat audio example uses WAV. Keep the saved format when switching providers. */
+    val effectiveAudioUploadFormat: AudioUploadFormat
+        get() = if (ApiEndpoint.isGemini(endpoint)) AudioUploadFormat.WAV else audioUploadFormat
 
     /**
      * The code sent to Whisper. Falls back to the first configured language when the stored

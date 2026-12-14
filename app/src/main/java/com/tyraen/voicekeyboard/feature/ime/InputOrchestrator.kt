@@ -505,7 +505,7 @@ class InputOrchestrator(
                 currentCoroutineContext().ensureActive()
                 val readySnapshot = snapshot ?: loadEnqueueSnapshotUntilAvailable()
                 currentCoroutineContext().ensureActive()
-                prepared = UploadAudioEncoder.prepare(file, readySnapshot.prefs.audioUploadFormat)
+                prepared = UploadAudioEncoder.prepare(file, readySnapshot.prefs.effectiveAudioUploadFormat)
                 currentCoroutineContext().ensureActive()
                 val quietRecording = quietEvidence?.coversFinalizedPcm(file) == true
                 val upload = prepared.file

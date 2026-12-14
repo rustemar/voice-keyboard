@@ -124,7 +124,7 @@ class DictationRecognitionService : RecognitionService() {
                     capture = object : RecognitionSession.Capture {
                         override fun start(onAmplitude: (Int) -> Unit): Boolean {
                             if (!MicPermission.isGranted(this@DictationRecognitionService)) throw SecurityException()
-                            val began = capture.beginForUpload(prefs.audioUploadFormat, onAmplitude) {
+                            val began = capture.beginForUpload(prefs.effectiveAudioUploadFormat, onAmplitude) {
                                 request.session?.stop()
                             }
                             if (began) request.recordingFeedback.started(prefs.recordingSoundsEnabled)

@@ -2,13 +2,13 @@
 
 **Voice Keyboard** is an Android keyboard (input method) that converts speech to text using third‑party transcription APIs. This document describes what data the app handles, where it goes, and what stays on your device.
 
-_Last updated: 2026‑12‑13_
+_Last updated: 2026‑12‑14_
 
 ## TL;DR
 
 - The app does **not** collect, sell, or transmit any analytics, telemetry, advertising IDs, or device identifiers.
-- Audio you record is sent **only** to the speech‑to‑text provider you configure (Groq, OpenAI, Mistral, OpenRouter or any OpenAI‑compatible endpoint, including a server of your own). Requests use your API key when the speech profile uses key authentication.
-- Optional post‑processing sends the transcribed text to the language‑model provider you configure (OpenAI, Anthropic, or an OpenAI‑compatible one such as OpenRouter, Groq, Mistral or DeepSeek), again using **your own API key**. Recent dictations are included as context only if you enable that separate option, which is off by default.
+- Audio you record is sent **only** to the speech‑to‑text provider you configure (Groq, OpenAI, Mistral, OpenRouter, Google Gemini or any OpenAI‑compatible endpoint, including a server of your own). Requests use your API key when the speech profile uses key authentication.
+- Optional post‑processing sends the transcribed text to the language‑model provider you configure (OpenAI, Anthropic, or an OpenAI‑compatible one such as OpenRouter, Groq, Mistral, Google Gemini or DeepSeek), again using **your own API key**. Recent dictations are included as context only if you enable that separate option, which is off by default.
 - Optional **selected-text actions** send the passage you explicitly select, together with the chosen editing instruction and your reference vocabulary, to your configured post-processing provider. This beta is off by default; requests start only after you choose an action, and results require review before replacement.
 - Android backup and automatic device transfer are disabled for app data. You can manually [export selected settings](#manual-export-and-import) to a file. API keys are excluded.
 - The app is open source: <https://github.com/rustemar/voice-keyboard>.
@@ -26,6 +26,9 @@ The app does **not** receive a copy of the audio after sending — handling and 
 - Groq: <https://groq.com/privacy-policy/>
 - OpenAI: <https://openai.com/policies/privacy-policy>
 - Mistral: <https://mistral.ai/terms/#privacy-policy>
+- Google Gemini: [Gemini API terms and data use](https://aistudio.google.com/docs/terms)
+
+The Gemini speech preset sends WAV audio to Google. The separate Gemini post-processing preset sends text. Google may use content submitted through its unpaid services to improve products. Check the terms for your region and billing status before using Gemini. Avoid sending personal, sensitive or confidential content through unpaid services.
 
 ### Transcribed text
 

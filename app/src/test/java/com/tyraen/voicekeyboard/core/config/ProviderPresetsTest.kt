@@ -6,6 +6,18 @@ import org.junit.Test
 
 class ProviderPresetsTest {
 
+    @Test fun `speech and text preset changes clear the key when switching to or from Gemini`() {
+        for (presets in listOf(ProviderPresets.speechToText, ProviderPresets.postProcessing)) {
+            val gemini = presets.single { it.name == "Google Gemini" }
+            val groq = presets.single { it.name == "Groq" }
+            assertTrue(ProviderPresets.shouldClearApiKey(groq.endpoint, gemini))
+            assertTrue(ProviderPresets.shouldClearApiKey(gemini.endpoint, groq))
+            assertTrue(ProviderPresets.shouldClearApiKey("", gemini))
+            assertEquals(false, ProviderPresets.shouldClearApiKey("generativelanguage.googleapis.com/v1beta/openai", gemini))
+            assertEquals(false, ProviderPresets.shouldClearApiKey(groq.endpoint, groq))
+        }
+    }
+
     @Test fun `a preset is recognised by host regardless of path or scheme`() {
         assertEquals(0, ProviderPresets.indexOf(ProviderPresets.speechToText, "https://api.groq.com/openai/v1/audio/transcriptions"))
         assertEquals(2, ProviderPresets.indexOf(ProviderPresets.speechToText, "api.mistral.ai/v1"))
@@ -56,7 +68,10 @@ class ProviderPresetsTest {
     }
 
     @Test fun `every preset address is a complete request path for its dialect`() {
-        ProviderPresets.speechToText.forEach { assertTrue(it.name, it.endpoint.endsWith("/audio/transcriptions")) }
+        ProviderPresets.speechToText.forEach {
+            val expected = if (it.name == "Google Gemini") "/chat/completions" else "/audio/transcriptions"
+            assertTrue(it.name, it.endpoint.endsWith(expected))
+        }
         ProviderPresets.postProcessing.forEach { p ->
             val expected = if (p.provider == PostProcessingPreferences.PROVIDER_CLAUDE) "/messages" else "/chat/completions"
             assertTrue(p.name, p.endpoint.endsWith(expected))

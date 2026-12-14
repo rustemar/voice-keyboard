@@ -19,9 +19,10 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * both when saving and when resolving.
  */
 object ApiEndpoint {
+    internal const val GEMINI_HOST = "generativelanguage.googleapis.com"
     private val PUBLIC_API_HOSTS = setOf(
         "api.openai.com", "api.groq.com", "api.anthropic.com", "api.mistral.ai",
-        "openrouter.ai", "eu.openrouter.ai", "api.deepseek.com", "api.together.xyz"
+        "openrouter.ai", "eu.openrouter.ai", "api.deepseek.com", "api.together.xyz", GEMINI_HOST
     )
 
     internal fun isKnownProviderHost(host: String) = host.trimEnd('.') in PUBLIC_API_HOSTS
@@ -36,6 +37,9 @@ object ApiEndpoint {
     fun usesChatCompletions(url: String): Boolean =
         pathOf(url).trimEnd('/').endsWith("/chat/completions")
 
+    fun isGemini(url: String): Boolean =
+        complete(url, "").toHttpUrlOrNull()?.host?.trimEnd('.') == GEMINI_HOST
+
     /** OpenRouter's public API hosts, including a scheme-less address while editing settings. */
     fun isOpenRouter(url: String): Boolean =
         when (complete(url, "").toHttpUrlOrNull()?.host) {
@@ -48,6 +52,10 @@ object ApiEndpoint {
         if (url.isEmpty()) return ""
         if (!url.contains("://")) url = "https://$url"
         if (url.contains('?') || url.contains('#')) return url
+        // Google's OpenAI base URL uses chat completions for both audio and text.
+        if (defaultPath.isNotEmpty() && pathOf(url) == "/v1beta/openai" &&
+            url.toHttpUrlOrNull()?.host?.trimEnd('.') == GEMINI_HOST
+        ) return "$url/chat/completions"
         return if (pathOf(url).endsWith("/v1")) url + defaultPath else url
     }
 

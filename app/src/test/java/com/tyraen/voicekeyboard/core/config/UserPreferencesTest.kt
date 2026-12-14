@@ -17,6 +17,15 @@ class UserPreferencesTest {
         prompt = ""
     )
 
+    @Test fun `automatic uses WAV on Gemini without changing the saved format or other servers`() {
+        val google = prefs("ru", "ru").copy(endpoint = ProviderPresets.GEMINI_ENDPOINT)
+        assertEquals(AudioUploadFormat.WAV, google.effectiveAudioUploadFormat)
+        assertEquals(AudioUploadFormat.AUTO, google.audioUploadFormat)
+        val proxy = google.copy(endpoint = "https://proxy.example/v1/chat/completions")
+        assertEquals(AudioUploadFormat.AUTO, proxy.effectiveAudioUploadFormat)
+        assertEquals(AudioUploadFormat.WAV, proxy.copy(audioUploadFormat = AudioUploadFormat.WAV).effectiveAudioUploadFormat)
+    }
+
     @Test fun `the active language is used when it is still in the list`() {
         assertEquals("en", prefs("ru, en", "en").effectiveLanguage)
     }

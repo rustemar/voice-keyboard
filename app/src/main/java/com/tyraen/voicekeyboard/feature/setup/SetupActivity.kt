@@ -284,6 +284,7 @@ class SetupActivity : AppCompatActivity() {
 
         setupLink(txtGetApiKey, "https://console.groq.com/keys")
         setupLink(txtGetApiKeyMistral, "https://console.mistral.ai/api-keys")
+        setupLink(findViewById(R.id.txtGetApiKeyGemini), "https://aistudio.google.com/apikey")
         setupLink(findViewById(R.id.txtGetApiKeyOpenRouter), "https://openrouter.ai/settings/keys")
         setupLink(findViewById(R.id.txtOpenRouterModels), "https://openrouter.ai/collections/speech-to-text-models")
         setupLink(txtGithub, "https://github.com/rustemar/voice-keyboard")
@@ -556,6 +557,7 @@ class SetupActivity : AppCompatActivity() {
                     if (preferencesLoaded) sections.setExpanded(R.id.btnRecognitionDetails, true)
                     return
                 }
+                if (ProviderPresets.shouldClearApiKey(editEndpoint.text.toString(), preset)) editApiKey.text.clear()
                 editEndpoint.setText(preset.endpoint)
                 editModel.setText(preset.model)
             }
@@ -569,7 +571,7 @@ class SetupActivity : AppCompatActivity() {
                 txtEndpointWarning.isVisible = ApiEndpoint.isUnencrypted(s?.toString() ?: "")
                 if (txtEndpointWarning.isVisible) sections.setExpanded(R.id.btnRecognitionDetails, true)
                 refreshAuthControls()
-                updateOpenRouterHelp()
+                updateSpeechProviderHelp()
                 val pos = ProviderPresets.indexOf(ProviderPresets.speechToText, s?.toString() ?: "") + 1
                 if (spinnerSttPreset.selectedItemPosition != pos) {
                     presetPosSetByCode = pos
@@ -580,11 +582,11 @@ class SetupActivity : AppCompatActivity() {
         editModel.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) { updateOpenRouterHelp() }
+            override fun afterTextChanged(s: Editable?) { updateSpeechProviderHelp() }
         })
     }
 
-    private fun updateOpenRouterHelp() {
+    private fun updateSpeechProviderHelp() {
         val endpoint = ApiEndpoint.complete(editEndpoint.text.toString(), "")
         val openRouter = ApiEndpoint.isOpenRouter(endpoint)
         // Chat-audio accepts prompts and uses a different model catalog.
@@ -594,6 +596,7 @@ class SetupActivity : AppCompatActivity() {
         findViewById<View>(R.id.txtGetApiKeyOpenRouter).isVisible = openRouter
         findViewById<View>(R.id.txtGetApiKey).isVisible = host == "api.groq.com"
         findViewById<View>(R.id.txtGetApiKeyMistral).isVisible = host == "api.mistral.ai"
+        findViewById<View>(R.id.txtGetApiKeyGemini).isVisible = ApiEndpoint.isGemini(endpoint)
     }
 
     private fun chooseOpenRouterModel() {
@@ -865,7 +868,7 @@ class SetupActivity : AppCompatActivity() {
 
         val session = MicrophoneCaptureSession(this)
         val started = session.beginForUpload(
-            format = prefs.audioUploadFormat,
+            format = prefs.effectiveAudioUploadFormat,
             onAmplitude = {},
             onUnexpectedStop = {
                 if (capture === session) stopTestAndTranscribe(session)
