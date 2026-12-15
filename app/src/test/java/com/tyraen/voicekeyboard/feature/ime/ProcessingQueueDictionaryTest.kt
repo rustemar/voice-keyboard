@@ -39,7 +39,7 @@ class ProcessingQueueDictionaryTest {
         val dispatcher = StandardTestDispatcher(test.testScheduler)
         val store = ParkedRecordingStore(File(dir, "parked"), dispatcher)
         val saved = PendingTranscriptStore(File(dir, "saved"), dispatcher)
-        val prefs = PostProcessingPreferences(enabled = true, apiKey = "pp-test")
+        val prefs = PostProcessingPreferences(enabled = true, apiKey = "pp-test", terminalVisible = true)
         var online = true
         var editorSession = 1L
         var acceptsInsertion = true
@@ -61,7 +61,7 @@ class ProcessingQueueDictionaryTest {
             },
             { prompt, _, _ -> ppRequests += prompt; postProcess(prompt) },
             store, { online }, { queueTestProfiles("speech-test") }, { prefs },
-            { identity, text, trailing -> saved.save(identity.workId, text, trailing, identity.createdAt) },
+            { saved.save(it) },
             test.backgroundScope, { 0L }, { saved.isCompleted(it) }, { saved.acknowledgeAudioCleanup(it) }
         )
         val listener = object : ProcessingQueue.Listener {
@@ -193,7 +193,10 @@ class ProcessingQueueDictionaryTest {
         runCurrent()
 
         assertEquals("beta", currentDictation(f.ppRequests.single()))
-        assertEquals(listOf("printf beta"), f.inserted)
+        assertTrue(f.inserted.isEmpty())
+        val command = f.saved.transcripts.value.single()
+        assertEquals("printf beta", command.text)
+        assertTrue(command.terminal)
     }
 
     @Test fun `a late result saved for another editor uses the same corrected text`() = runTest {

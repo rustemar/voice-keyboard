@@ -15,6 +15,24 @@ import java.io.IOException
 class PendingTranscriptStoreTest {
     @get:Rule val temporary = TemporaryFolder()
 
+    @Test fun `terminal restrictions survive recovery and ordinary multiline text remains usable`() = runTest {
+        val dir = temporary.newFolder()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val store = PendingTranscriptStore(dir, dispatcher)
+        val text = "first\nsecond"
+        store.save(PendingTranscript("command", text, false, 1L, terminal = true))
+        store.acknowledgeAudioCleanup("command")
+        store.save("ordinary", text, true, 2L)
+        val restored = PendingTranscriptStore(dir, dispatcher)
+        restored.ensureLoaded()
+        val (command, ordinary) = restored.transcripts.value
+        assertEquals(text, command.text)
+        assertTrue(command.terminal)
+        assertFalse(command.canInsertInto(terminalTarget = false))
+        assertFalse(ordinary.canInsertInto(terminalTarget = true))
+        assertTrue(ordinary.canInsertInto(terminalTarget = false))
+    }
+
     @Test fun `separate completed dictations survive store recreation in capture order`() = runTest {
         val dir = temporary.newFolder()
         val store = PendingTranscriptStore(dir, StandardTestDispatcher(testScheduler))

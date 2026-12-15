@@ -1,12 +1,13 @@
 package com.tyraen.voicekeyboard.feature.ime
 
-import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
+import android.widget.Toast
+import com.tyraen.voicekeyboard.R
 
 class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?) {
 
@@ -149,14 +150,30 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
         return true
     }
 
-    fun pasteFromClipboard(context: Context) {
+    fun pasteFromClipboard(context: Context, terminalTarget: Boolean) {
+        try {
+            pasteCurrentClip(context, terminalTarget)
+        } catch (_: RuntimeException) {
+            // Clipboard access may be refused or the editor may have gone away. Never retry
+            // through a different connection or a less restrictive paste path.
+            Toast.makeText(context, R.string.saved_texts_insert_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun pasteCurrentClip(context: Context, terminalTarget: Boolean) {
+        val connection = connectionProvider() ?: return
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clip = clipboard.primaryClip
-        if (clip != null && clip.itemCount > 0) {
-            val text = clip.getItemAt(0).coerceToText(context)
-            if (text.isNotEmpty()) {
-                insertText(text.toString())
-            }
+        val clip = clipboard.primaryClip ?: return
+        if (clip.itemCount == 0 || connectionProvider() !== connection) return
+        // Never open a clipboard provider in the keyboard. An ordinary editor can perform its
+        // own explicit paste of a document. In a terminal only verified text may be committed.
+        val text = clip.getItemAt(0).text?.toString()
+        if (terminalTarget && (text == null || !TerminalInput.canInsert(text))) {
+            Toast.makeText(context, R.string.terminal_insert_blocked, Toast.LENGTH_LONG).show()
+        } else if (text == null) {
+            connection.performContextMenuAction(android.R.id.pasteAsPlainText)
+        } else if (text.isNotEmpty()) {
+            connection.commitText(text, 1)
         }
     }
 }

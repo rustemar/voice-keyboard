@@ -51,7 +51,7 @@ class ProcessingQueueConnectivityTest {
             },
             { _, _, _ -> error("Post-processing not enabled") },
             store, { internet }, { profiles }, { PostProcessingPreferences() },
-            { _, text, _ -> saved += text }, test.backgroundScope, { 0L },
+            { saved += it.text }, test.backgroundScope, { 0L },
             canAccessEndpoint = policy::canAccessEndpoint
         )
 

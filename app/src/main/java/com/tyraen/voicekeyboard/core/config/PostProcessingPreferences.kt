@@ -90,7 +90,7 @@ data class PostProcessingPreferences(
             "For example, 'си ди точка эс эс эйч' → 'cd .ssh'; " +
             "'нано пробел авторайст кейс' → 'nano authorized_keys'. " +
             "A spoken space between parts of a known filename does not necessarily mean a shell argument separator. " +
-            "Interpret the intent and output ONLY the resulting shell command(s), one per line. " +
+            "Output only one command on one line, without line breaks or control characters. " +
             "Do not add explanations, comments, or markdown formatting. Do not wrap in code blocks."
 
         const val DEFAULT_PROMPT_SUFFIX = "Output ONLY the resulting text, no explanations."

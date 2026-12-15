@@ -391,9 +391,7 @@ class PreferenceStore(private val context: Context) {
     }
 
     suspend fun setPostProcessingTerminalVisible(value: Boolean) {
-        context.store.edit { data ->
-            data[Keys.PP_TERMINAL_VISIBLE] = value
-        }
+        context.store.edit { data -> writeTerminalVisibility(data, value) }
     }
 
     suspend fun setPostProcessingContextEnabled(value: Boolean) {
@@ -526,7 +524,7 @@ class PreferenceStore(private val context: Context) {
             emojiActive = prefs[Keys.PP_EMOJI_ACTIVE] ?: false,
             rhymeActive = prefs[Keys.PP_RHYME_ACTIVE] ?: false,
             translateActive = prefs[Keys.PP_TRANSLATE_ACTIVE] ?: false,
-            terminalActive = prefs[Keys.PP_TERMINAL_ACTIVE] ?: false
+            terminalActive = prefs[Keys.PP_TERMINAL_VISIBLE] == true && prefs[Keys.PP_TERMINAL_ACTIVE] == true
         )
     }
 
@@ -589,8 +587,14 @@ class PreferenceStore(private val context: Context) {
             data[Keys.PP_PROMPT_SUFFIX] = prefs.promptSuffix
             data[Keys.PP_TRANSLATE_LANG] = prefs.translateLang
             data[Keys.PP_TRANSLATE_MODEL] = prefs.translateModel
-            data[Keys.PP_TERMINAL_VISIBLE] = prefs.terminalVisible
+            writeTerminalVisibility(data, prefs.terminalVisible)
             data[Keys.PP_CONTEXT_ENABLED] = prefs.contextEnabled
+        }
+
+        internal fun writeTerminalVisibility(data: MutablePreferences, visible: Boolean) {
+            // Retire stale hidden state on upgrade, including when first revealing the button.
+            if (!visible || data[Keys.PP_TERMINAL_VISIBLE] != true) data[Keys.PP_TERMINAL_ACTIVE] = false
+            data[Keys.PP_TERMINAL_VISIBLE] = visible
         }
 
         private fun writeToggleStates(data: MutablePreferences, states: ToggleStates) {
@@ -599,7 +603,7 @@ class PreferenceStore(private val context: Context) {
             data[Keys.PP_EMOJI_ACTIVE] = states.emojiActive
             data[Keys.PP_RHYME_ACTIVE] = states.rhymeActive
             data[Keys.PP_TRANSLATE_ACTIVE] = states.translateActive
-            data[Keys.PP_TERMINAL_ACTIVE] = states.terminalActive
+            data[Keys.PP_TERMINAL_ACTIVE] = states.terminalActive && data[Keys.PP_TERMINAL_VISIBLE] == true
         }
     }
 

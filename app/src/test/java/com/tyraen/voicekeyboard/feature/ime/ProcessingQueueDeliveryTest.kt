@@ -55,9 +55,9 @@ class ProcessingQueueDeliveryTest {
             },
             { _, _, _ -> error("Post-processing is not enabled") },
             store, { online }, { queueTestProfiles("synthetic-key") }, { PostProcessingPreferences() },
-            { identity, text, trailing ->
+            { transcript ->
                 beforeSave()
-                saved.save(identity.workId, text, trailing, identity.createdAt)
+                saved.save(transcript)
             },
             scope, { 0L }, { savedExists(it) }, { saved.acknowledgeAudioCleanup(it) },
             checkpointEditorDelivery = saved::checkpointEditorDelivery,
@@ -99,6 +99,28 @@ class ProcessingQueueDeliveryTest {
         assertTrue(File(f.dir, "saved").listFiles()!!.isEmpty())
         assertFalse(item.audioFile.exists())
         assertFalse(f.queue.hasCancellableWork)
+    }
+
+    @Test fun `changing editor during command storage keeps the result private without opening a stale review`() = runTest {
+        val f = Fixture(this)
+        val reviews = mutableListOf<String>()
+        fun editor(name: String) = object : ProcessingQueue.Listener by f.listener {
+            override fun onCommandSaved(id: String, editorSessionToken: Long) { reviews += name }
+        }
+        f.queue.bindListener(editor("original"))
+        f.beforeSave = { f.queue.bindListener(editor("replacement")) }
+        val item = f.item("command").copy(ppTerminal = true)
+        f.queue.enqueue(item)
+        runCurrent()
+
+        assertEquals(0, f.insertAttempts)
+        assertTrue(reviews.isEmpty())
+        val restarted = PendingTranscriptStore(File(f.dir, "saved"), f.dispatcher)
+        restarted.ensureLoaded()
+        val result = restarted.transcripts.value.single()
+        assertTrue(result.terminal)
+        assertEquals("command", result.text)
+        assertFalse(item.audioFile.exists())
     }
 
     @Test fun `process loss at editor acknowledgement restores the finished text without recognition or insertion`() = runTest {

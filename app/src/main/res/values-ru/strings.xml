@@ -115,6 +115,8 @@
     <string name="pp_terminal">Терминал</string>
     <string name="pp_terminal_visible">Показать кнопку терминала</string>
     <string name="pp_terminal_visible_hint">Преобразует голосовой ввод в команды терминала. Полезно для работы с SSH.</string>
+    <string name="terminal_review">Проверьте текст перед вставкой</string>
+    <string name="terminal_insert_blocked">В терминал можно вставить только одну строку обычного текста без управляющих символов.</string>
     <string name="pp_open_settings">Постобработка (необязательно)</string>
     <string name="settings_postprocessing_hint">Для улучшения текста ключ настраивается отдельно. Распознавание работает и без постобработки.</string>
 

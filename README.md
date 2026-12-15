@@ -56,6 +56,8 @@ Choose a [text provider](#optional-text-provider) and switch modes on the keyboa
 | Translate | Translates into the target language shown on the key, such as →EN. |
 | Terminal | Generates a shell command for you to review. Enable **Show terminal mode button** to use it. |
 
+**Review commands before inserting them.** Terminal mode opens a preview and keeps the result in **Saved texts** until you insert or delete it. The same safeguard applies to ordinary dictation in Termux, Termius, ConnectBot, JuiceSSH and Android Terminal Emulator. For other terminals, turn on Terminal mode. The keyboard blocks line breaks and control characters in terminal results and pastes. Always read the command before running it.
+
 Customize the prompts for Fix, Shorten and Emoji. The modes share a temperature setting. The app strips `<think>` blocks from responses and retries without a custom temperature if a model rejects it.
 
 **Recent dictation context** is off by default. When enabled, text requests can include up to five of your own recent dictations from the same app to help recognize names and terms. This can span different chats in that app. Context stays in memory and clears when you change apps, disable the option or leave it idle for 30 minutes.
@@ -64,7 +66,7 @@ Customize the prompts for Fix, Shorten and Emoji. The modes share a temperature 
 
 - **Switch back.** Tap the keyboard icon in the top corner to return to your previous keyboard. If Android has no usable keyboard history, the picker opens. Hold the space bar on the voice panel to switch keyboards. Use Android’s back gesture or button to hide the panel.
 - **Send and Enter.** The paper plane sends in supported chats, even when Enter inserts a line break. Other fields can use Ctrl+Enter. Enter follows the field’s action, such as Search, Next or Done. In chats where Enter sends, hold it for a new line.
-- **Small edits.** Hold Backspace to delete faster. Punctuation keys remove a trailing space. Dictation adds spacing after words and avoids doubling spaces. The clipboard bar stays available after pasting.
+- **Small edits.** Hold Backspace to delete faster. Punctuation keys remove a trailing space. Dictation adds spacing after words and avoids doubling spaces. The clipboard bar stays available after pasting. It hides the preview for sensitive clips and private fields.
 - **Password fields.** The microphone and automatic recording are disabled in fields identified as passwords.
 - **Compact terminal panel.** Enable a smaller panel in **Advanced settings** for Terminal mode. Expand it during a tap-started recording to keep dictating. Narrow windows retain the full panel.
 

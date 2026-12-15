@@ -115,6 +115,8 @@
     <string name="pp_terminal">터미널</string>
     <string name="pp_terminal_visible">터미널 모드 버튼 표시</string>
     <string name="pp_terminal_visible_hint">음성 입력을 셸 명령어로 변환합니다. SSH/터미널 작업에 유용합니다.</string>
+    <string name="terminal_review">삽입하기 전에 확인하세요</string>
+    <string name="terminal_insert_blocked">터미널에는 제어 문자가 없는 일반 텍스트 한 줄만 삽입할 수 있습니다.</string>
     <string name="pp_open_settings">후처리 (선택 사항)</string>
     <string name="settings_postprocessing_hint">텍스트 수정을 위한 API 키는 별도로 설정합니다. 음성 인식은 후처리 없이도 작동합니다.</string>
 

@@ -124,9 +124,12 @@ class PendingTranscriptStore internal constructor(
         text: String,
         addTrailingSpace: Boolean,
         createdAt: Long
-    ): PendingTranscript = withContext(dispatcher) {
+    ): PendingTranscript = save(PendingTranscript(workId, text, addTrailingSpace, createdAt))
+
+    internal suspend fun save(result: PendingTranscript): PendingTranscript = withContext(dispatcher) {
+        val workId = result.id
         require(workId.isNotBlank()) { "Missing dictation identity" }
-        require(text.isNotBlank()) { "Empty dictation" }
+        require(result.text.isNotBlank()) { "Empty dictation" }
         mutex.withLock {
             loadIfNeeded()
             items[workId]?.let {
@@ -134,7 +137,6 @@ class PendingTranscriptStore internal constructor(
                 return@withLock it
             }
             ensureDirectory()
-            val result = PendingTranscript(workId, text, addTrailingSpace, createdAt)
             val destination = fileFor(workId)
             // Retain/repair a JSON committed before a failed marker write. A corrupt file throws
             // instead of being overwritten, even if its old completion marker still exists.

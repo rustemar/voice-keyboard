@@ -51,7 +51,7 @@ class ProcessingQueue internal constructor(
     private val isOnline: () -> Boolean,
     private val loadEndpointProfiles: suspend () -> EndpointProfiles,
     private val loadPostProcessing: suspend () -> PostProcessingPreferences,
-    private val savedTranscriptDelivery: suspend (WorkIdentity, String, Boolean) -> Unit,
+    private val savedTranscriptDelivery: suspend (PendingTranscript) -> Unit,
     private val scope: CoroutineScope,
     elapsedRealtime: () -> Long,
     private val isTranscriptCompleted: suspend (String) -> Boolean = { false },
@@ -75,9 +75,7 @@ class ProcessingQueue internal constructor(
         connectivity::isOnline,
         preferenceStore::loadEndpointProfiles,
         preferenceStore::loadPostProcessing,
-        { identity, text, trailingSpace ->
-            pendingTranscriptStore.save(identity.workId, text, trailingSpace, identity.createdAt)
-        },
+        { pendingTranscriptStore.save(it) },
         CoroutineScope(Dispatchers.Main + SupervisorJob()),
         SystemClock::elapsedRealtime,
         pendingTranscriptStore::isCompleted,
@@ -104,6 +102,8 @@ class ProcessingQueue internal constructor(
         fun onFailedCountChanged(count: Int)
         fun onError(message: String)
         fun onCancellableWorkChanged(available: Boolean) {}
+        fun requiresTerminalReview(editorSessionToken: Long): Boolean = false
+        fun onCommandSaved(id: String, editorSessionToken: Long) {}
         /** A failed/unfinished chunk must not be sent later as part of a newer composed draft. */
         fun onAutoSendInvalidated() {}
     }
@@ -613,7 +613,12 @@ class ProcessingQueue internal constructor(
     private suspend fun deliver(item: QueueItem, text: String, pipelineSucceeded: Boolean): Boolean {
         val l = listener
         val editorToken = item.editorSessionToken
-        if (l != null && editorToken != null) {
+        // A terminal result must reach private storage before the user decides to insert it.
+        // This includes raw fallbacks and retries whose capture-time mode is no longer active.
+        val terminal = item.ppTerminal || (editorToken != null && notifyListener("terminal editor", l) {
+            it.requiresTerminalReview(editorToken)
+        } == true)
+        if (!terminal && l != null && editorToken != null) {
             checkpointEditorDelivery(item.workId, text, item.addTrailingSpace, item.createdAt)
         }
         // A newer capture can begin after the error itself. Revoke its intention at delivery
@@ -621,7 +626,7 @@ class ProcessingQueue internal constructor(
         val pipelineReason = when {
             !pipelineSucceeded -> "pipeline_fallback"
             item.isReplay -> "parked_replay"
-            item.ppTerminal -> "terminal_mode"
+            terminal -> "terminal_mode"
             else -> null
         }
         if (pipelineReason != null) invalidatePendingAutoSend(pipelineReason)
@@ -629,20 +634,23 @@ class ProcessingQueue internal constructor(
         if (item.autoSendRequest?.isPending == true && !isolated) {
             DiagnosticLog.record(TAG, "Auto-send blocked reason=queue_work")
         }
-        if (item.isReplay || item.ppTerminal || !isolated) item.autoSendRequest?.cancel()
-        if (editorToken != null && notifyListener("text delivery", l) {
+        if (item.isReplay || terminal || !isolated) item.autoSendRequest?.cancel()
+        if (!terminal && editorToken != null && notifyListener("text delivery", l) {
                 // Preserve overrides on delegated legacy listeners: Kotlin delegation of the
                 // overload would otherwise bypass their three-argument delivery callback.
                 if (item.autoSendRequest == null) it.onTextReady(text, item.addTrailingSpace, editorToken)
                 else it.onTextReady(text, item.addTrailingSpace, editorToken, item.autoSendRequest)
             } == true) return true
-        invalidatePendingAutoSend("editor_unavailable")
+        if (!terminal) invalidatePendingAutoSend("editor_unavailable")
         // A save failure must propagate: processNext parks the original audio and retries instead
         // of deleting the only copy of a dictation. No system clipboard is changed automatically.
         withContext(NonCancellable) {
-            savedTranscriptDelivery(WorkIdentity(item.workId, item.createdAt), text, item.addTrailingSpace)
+            savedTranscriptDelivery(PendingTranscript(item.workId, text, item.addTrailingSpace, item.createdAt, terminal))
         }
-        DiagnosticLog.record(TAG, "Original editor unavailable — saved transcript for later")
+        if (terminal && editorToken != null) {
+            notifyListener("terminal review", l) { it.onCommandSaved(item.workId, editorToken) }
+        }
+        DiagnosticLog.record(TAG, "Saved transcript for later insertion")
         return false
     }
 

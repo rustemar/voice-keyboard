@@ -58,7 +58,7 @@ class ProcessingQueueCancellationTest {
             },
             { prompt, _, _ -> ppRequests += prompt; postProcess(prompt) },
             store, { online }, { queueTestProfiles(apiKey()) }, { prefs },
-            { _, text, _ -> saved += text }, test.backgroundScope, { 0L }
+            { saved += it.text }, test.backgroundScope, { 0L }
         )
         val listener = object : ProcessingQueue.Listener {
             override fun onTextReady(text: String, addTrailingSpace: Boolean, editorSessionToken: Long): Boolean {

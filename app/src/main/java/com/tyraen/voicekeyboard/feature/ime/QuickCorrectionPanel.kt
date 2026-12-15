@@ -36,6 +36,7 @@ class QuickCorrectionPanel(
     private val root: FrameLayout,
     private val getInputConnection: () -> InputConnection?,
     private val getDictationLanguages: () -> List<String>,
+    private val isTerminalTarget: () -> Boolean,
     private val onEnter: () -> Unit,
     private val onShown: (Boolean) -> Unit,
     private val onNotice: (String) -> Unit
@@ -120,7 +121,7 @@ class QuickCorrectionPanel(
         configureHeaderIcon(more, R.id.btnQuickCorrectionCharacters, R.drawable.ic_correction_more,
             R.string.qc_more_characters) { if (page == Page.CHARACTERS) render() else showCharacters() }
         configureHeaderIcon(paste, R.id.btnQuickCorrectionPaste, R.drawable.ic_paste,
-            android.R.string.paste) { keystrokes.pasteFromClipboard(context) }
+            android.R.string.paste) { keystrokes.pasteFromClipboard(context, !isInstructionMode && isTerminalTarget()) }
         configureHeaderIcon(close, R.id.btnQuickCorrectionClose, R.drawable.ic_close,
             R.string.qc_return_to_voice) { finishEditing() }
         overlay.addView(header, LinearLayout.LayoutParams(-1, headerHeight).apply { bottomMargin = rowGap })

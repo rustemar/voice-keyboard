@@ -39,6 +39,7 @@ class PendingTranscriptsPanel(
     private val root: FrameLayout,
     private val store: PendingTranscriptStore,
     private val savedActionsLeft: Flow<Boolean>,
+    private val isTerminalTarget: () -> Boolean,
     private val onInsert: (PendingTranscript) -> Boolean,
     private val onNotice: (String) -> Unit
 ) {
@@ -69,6 +70,7 @@ class PendingTranscriptsPanel(
         isClickable = true
     }
     private var transcripts = emptyList<PendingTranscript>()
+    private var reviewId: String? = null
     private var confirmingDelete: String? = null
     private var actionsOnLeft = false
     private val accessibilityState = HashMap<View, Int>()
@@ -150,6 +152,15 @@ class PendingTranscriptsPanel(
         ViewCompat.setTooltipText(button, button.contentDescription)
     }
 
+    /** A new command must never replace a preview already under the user's finger. */
+    fun reviewCommand(id: String) {
+        if (destroyed || overlay.visibility == View.VISIBLE) return
+        transcripts = store.transcripts.value
+        if (transcripts.none { it.id == id && it.terminal }) return
+        reviewId = id
+        show()
+    }
+
     private fun show() {
         if (overlay.visibility == View.VISIBLE) return
         confirmingDelete = null
@@ -176,12 +187,20 @@ class PendingTranscriptsPanel(
     fun hide() {
         overlay.visibility = View.GONE
         confirmingDelete = null
+        reviewId = null
         accessibilityState.forEach { (view, value) -> view.importantForAccessibility = value }
         accessibilityState.clear()
     }
 
     private fun render() {
-        title.text = context.getString(R.string.saved_texts_count, transcripts.size)
+        val review = reviewId
+        val visibleItems = if (review == null) transcripts.inPanelOrder() else transcripts.filter { it.id == review }
+        if (review != null && visibleItems.isEmpty()) {
+            hide()
+            return
+        }
+        title.text = if (review != null) context.getString(R.string.terminal_review)
+            else context.getString(R.string.saved_texts_count, transcripts.size)
         // A result can arrive while someone is reading an older card. Keep that card in place
         // if they scrolled down, but let a reader at the top see the new result immediately.
         val anchor = if (overlay.visibility == View.VISIBLE && scroll.scrollY > 0) {
@@ -198,7 +217,9 @@ class PendingTranscriptsPanel(
             })
             return
         }
-        transcripts.inPanelOrder().forEach { transcript ->
+        val terminalTarget = isTerminalTarget()
+        visibleItems.forEach { transcript ->
+            val insertAllowed = transcript.canInsertInto(terminalTarget)
             val card = LinearLayout(context).apply {
                 tag = transcript.id
                 if (anchor != null && anchor.tag == transcript.id) {
@@ -211,6 +232,10 @@ class PendingTranscriptsPanel(
             }
             val preview = TextView(context).apply {
                 id = R.id.pendingTranscriptText
+                if (terminalTarget || transcript.terminal) {
+                    typeface = android.graphics.Typeface.MONOSPACE
+                    textDirection = View.TEXT_DIRECTION_LTR
+                }
                 text = transcript.text
                 textSize = 16f
                 setTextIsSelectable(true)
@@ -218,6 +243,13 @@ class PendingTranscriptsPanel(
                 setPadding(dp(4), 0, dp(4), dp(4))
             }
             card.addView(preview, LinearLayout.LayoutParams(-1, -2))
+            if (!insertAllowed) {
+                card.addView(TextView(context).apply {
+                    setText(R.string.terminal_insert_blocked)
+                    setTextColor(ContextCompat.getColor(context, R.color.key_text))
+                    setPadding(dp(4), dp(8), dp(4), 0)
+                })
+            }
             if (confirmingDelete == transcript.id) {
                 card.addView(TextView(context).apply {
                     id = R.id.pendingDeletePrompt
@@ -240,9 +272,15 @@ class PendingTranscriptsPanel(
                     remove(transcript)
                 }, actionParams())
             } else {
-                actions.addView(iconAction(R.string.saved_texts_insert, R.drawable.ic_paste, R.id.btnPendingInsert, transcript) {
-                    insert(transcript)
-                }, iconActionParams())
+                val insertButton = if (review != null) {
+                    action(R.string.saved_texts_insert, R.id.btnPendingInsert, transcript) { insert(transcript) }
+                } else {
+                    iconAction(R.string.saved_texts_insert, R.drawable.ic_paste, R.id.btnPendingInsert, transcript) {
+                        insert(transcript)
+                    }
+                }
+                if (!insertAllowed) insertButton.isEnabled = false
+                actions.addView(insertButton, if (review != null) actionParams() else iconActionParams())
                 actions.addView(iconAction(R.string.saved_texts_copy, R.drawable.ic_copy, R.id.btnPendingCopy, transcript) {
                     copy(transcript)
                 }, iconActionParams(gapBefore = true))
@@ -303,6 +341,11 @@ class PendingTranscriptsPanel(
         }
 
     private fun insert(transcript: PendingTranscript) {
+        if (overlay.visibility != View.VISIBLE || (reviewId != null && reviewId != transcript.id)) return
+        if (!transcript.canInsertInto(isTerminalTarget())) {
+            onNotice(context.getString(R.string.terminal_insert_blocked))
+            return
+        }
         if (!claim(transcript)) return
         val inserted = try {
             onInsert(transcript)

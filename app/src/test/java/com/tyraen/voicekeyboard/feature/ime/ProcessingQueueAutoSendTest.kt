@@ -27,6 +27,8 @@ class ProcessingQueueAutoSendTest {
         val policy = AutoSendPolicy()
         val inserted = ArrayList<String>()
         val saved = ArrayList<String>()
+        val reviews = ArrayList<String>()
+        var terminalTarget = false
         var online = true
         var acceptsInsertion = true
         var canInsert: (String) -> Boolean = { acceptsInsertion }
@@ -34,7 +36,7 @@ class ProcessingQueueAutoSendTest {
         var transcribe: suspend (String) -> Result<String> = { Result.success(it) }
         var postProcess: suspend () -> Result<String> = { Result.success("Final processed text") }
         var send: () -> Boolean = { true }
-        val pp = PostProcessingPreferences(enabled = true, apiKey = "pp-test")
+        val pp = PostProcessingPreferences(enabled = true, apiKey = "pp-test", terminalVisible = true)
         val queue = ProcessingQueue(
             object : SpeechToTextClient {
                 override suspend fun transcribe(audioFile: File, config: TranscriptionConfig) =
@@ -45,9 +47,16 @@ class ProcessingQueueAutoSendTest {
             },
             { _, _, _ -> postProcess() },
             store, { online }, { queueTestProfiles("speech-test") }, { pp },
-            { _, text, _ -> saved += text }, test.backgroundScope, { 0L }
+            { saved += it.text }, test.backgroundScope, { 0L }
         )
         val listener = object : ProcessingQueue.Listener {
+            override fun requiresTerminalReview(editorSessionToken: Long) = terminalTarget
+            override fun onCommandSaved(id: String, editorSessionToken: Long) {
+                assertTrue("Review must follow the save", saved.isNotEmpty())
+                assertEquals(1L, editorSessionToken)
+                reviews += id
+            }
+
             override fun onTextReady(text: String, addTrailingSpace: Boolean, editorSessionToken: Long) =
                 onTextReady(text, addTrailingSpace, editorSessionToken, null)
 
@@ -102,6 +111,37 @@ class ProcessingQueueAutoSendTest {
         f.queue.enqueue(f.item("Manual stop", auto = false)); runCurrent()
         assertEquals(listOf("Manual stop"), f.inserted)
         assertEquals(0, f.sendAttempts)
+    }
+
+    @Test fun `ordinary dictation in a terminal is saved for review without insertion or send`() = runTest {
+        val f = Fixture(this); f.load(); runCurrent()
+        f.terminalTarget = true
+        val item = f.item("Ordinary dictation")
+        f.queue.enqueue(item); runCurrent()
+        assertEquals(listOf("Ordinary dictation"), f.saved)
+        assertEquals(listOf(item.workId), f.reviews)
+        assertTrue(f.inserted.isEmpty())
+        assertFalse(item.autoSendRequest!!.isPending)
+        assertEquals(0, f.sendAttempts)
+    }
+
+    @Test fun `terminal mode and raw fallback both require explicit review after a retry`() = runTest {
+        for (fallback in listOf(false, true)) {
+            val f = Fixture(this); f.load(); runCurrent()
+            f.online = false
+            f.postProcess = {
+                if (fallback) Result.failure(IOException("Unavailable")) else Result.success("one\ntwo")
+            }
+            val item = f.item("Raw input", processing = true).copy(ppFix = false, ppTerminal = true)
+            f.queue.enqueue(item); runCurrent()
+            assertTrue(f.reviews.isEmpty())
+            f.online = true
+            f.queue.retryFailed(); runCurrent()
+            assertEquals(listOf(if (fallback) "Raw input" else "one\ntwo"), f.saved)
+            assertEquals(listOf(item.workId), f.reviews)
+            assertTrue(f.inserted.isEmpty())
+            assertEquals(0, f.sendAttempts)
+        }
     }
 
     @Test fun `turning timer off while processing prevents send even after enabling again`() = runTest {

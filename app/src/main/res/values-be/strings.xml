@@ -115,6 +115,8 @@
     <string name="pp_terminal">Тэрмінал</string>
     <string name="pp_terminal_visible">Паказаць кнопку тэрмінала</string>
     <string name="pp_terminal_visible_hint">Пераўтварае галасавы ўвод у каманды тэрмінала. Карысна для працы з SSH.</string>
+    <string name="terminal_review">Праверце тэкст перад устаўкай</string>
+    <string name="terminal_insert_blocked">У тэрмінал можна ўставіць толькі адзін радок звычайнага тэксту без кіравальных сімвалаў.</string>
     <string name="pp_open_settings">Постапрацоўка (неабавязкова)</string>
     <string name="settings_postprocessing_hint">Для паляпшэння тэксту ключ наладжваецца асобна. Распазнаванне працуе і без постапрацоўкі.</string>
 

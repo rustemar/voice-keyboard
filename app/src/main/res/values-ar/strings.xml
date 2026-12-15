@@ -115,6 +115,8 @@
     <string name="pp_terminal">طرفية</string>
     <string name="pp_terminal_visible">إظهار زر وضع الطرفية</string>
     <string name="pp_terminal_visible_hint">يحوّل الإدخال الصوتي إلى أوامر طرفية. مفيد للعمل عبر SSH.</string>
+    <string name="terminal_review">راجع النص قبل إدراجه</string>
+    <string name="terminal_insert_blocked">يجب أن يكون الإدخال في الطرفية سطرًا واحدًا من نص عادي بلا أحرف تحكم.</string>
     <string name="pp_open_settings">المعالجة اللاحقة (اختيارية)</string>
     <string name="settings_postprocessing_hint">يُضبط مفتاح API لتحسين النص بشكل منفصل. يعمل التعرف على الكلام دون المعالجة اللاحقة.</string>
 

@@ -28,7 +28,7 @@ class InputPanelController(rootView: View) {
     val retryFrame: View = rootView.findViewById(R.id.retryFrame)
     private val retryBadge: TextView = rootView.findViewById(R.id.retryBadge)
     val clipboardBar: View = rootView.findViewById(R.id.clipboardBar)
-    private val clipboardText: TextView = rootView.findViewById(R.id.clipboardText)
+    private val clipboardText = rootView.findViewById<TextView>(R.id.clipboardText).apply { isSaveEnabled = false }
     val btnSilenceAutoStop: ImageButton = rootView.findViewById(R.id.btnSilenceAutoStop)
 
     // Post-processing toggle UI
@@ -283,9 +283,9 @@ class InputPanelController(rootView: View) {
     fun updateClipboard(text: String?) {
         if (text.isNullOrBlank()) {
             clipboardBar.visibility = View.GONE
+            clipboardText.text = ""
         } else {
-            val displayText = text.replace('\n', ' ')
-            clipboardText.text = displayText
+            clipboardText.text = text
             clipboardBar.visibility = View.VISIBLE
 
             // Reset bar to full width first so we can measure the maximum available space,
@@ -299,7 +299,10 @@ class InputPanelController(rootView: View) {
             clipboardText.layoutParams = textParams
 
             clipboardBar.post {
-                val textWidth = clipboardText.paint.measureText(displayText)
+                // Never retain an old editor's clipboard text in a pending layout callback.
+                if (clipboardBar.visibility != View.VISIBLE) return@post
+                val current = clipboardText.text
+                val textWidth = clipboardText.paint.measureText(current, 0, current.length)
                 val density = clipboardBar.resources.displayMetrics.density
                 val iconWidth = 18 * density // 18dp icon
                 val textMargin = 8 * density // 8dp marginStart on text

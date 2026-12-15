@@ -47,6 +47,8 @@ class InputOrchestrator(
     private val onCancellableWorkChanged: (Boolean) -> Unit = {},
     /** The live editor's RAM-only identity, captured when recording starts, not when it finishes. */
     private val editorSessionToken: () -> Long? = { null },
+    private val isTerminalTarget: () -> Boolean = { false },
+    private val onCommandSaved: (String) -> Unit = {},
     private val createAutoSendRequest: (enabled: Boolean) -> AutoSendPolicy.Request? = { null },
     private val invalidateAutoSend: () -> Unit = {},
     /** The host view supplies haptics at the same capture transitions as the sound cues. */
@@ -106,6 +108,14 @@ class InputOrchestrator(
         ): Boolean = viewVisible && this@InputOrchestrator.onTextReady(
             text, addTrailingSpace, editorSessionToken, autoSendRequest
         )
+        override fun requiresTerminalReview(editorSessionToken: Long): Boolean =
+            editorSessionToken == this@InputOrchestrator.editorSessionToken() && isTerminalTarget()
+
+        override fun onCommandSaved(id: String, editorSessionToken: Long) {
+            if (viewVisible && editorSessionToken == this@InputOrchestrator.editorSessionToken() &&
+                voiceAllowed() && currentPhase !is InputPhase.Capturing
+            ) this@InputOrchestrator.onCommandSaved(id)
+        }
         override fun onQueueCountChanged(count: Int) = this@InputOrchestrator.onQueueCountChanged(count)
         override fun onProcessingPhaseChanged(phase: ProcessingQueue.ProcessingPhase) =
             this@InputOrchestrator.onProcessingPhaseChanged(phase)
@@ -596,7 +606,7 @@ class InputOrchestrator(
             ppEmoji = ppEnabled && s.emojiActive,
             ppRhyme = ppEnabled && s.rhymeActive,
             ppTranslate = ppEnabled && s.translateActive,
-            ppTerminal = ppEnabled && s.terminalActive,
+            ppTerminal = ppEnabled && snapshot.postProcessing?.terminalVisible == true && s.terminalActive,
             contextToken = contextToken,
             editorSessionToken = editorToken,
             autoSendRequest = autoSendRequest,

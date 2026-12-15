@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -85,6 +86,7 @@ class DictationInputMethod : InputMethodService() {
     private var currentTheme: String = ""
     private var currentUiLanguage: String = ""
     private var clipboardListener: ClipboardManager.OnPrimaryClipChangedListener? = null
+    private var clipboardInputViewStarted = false
     private var keyboardVisible = false
     private var hidingWindow = false
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -125,6 +127,7 @@ class DictationInputMethod : InputMethodService() {
     }
 
     private fun createInputView(): View {
+        stopClipboardMonitor()
         invalidateAutoSend()
         quickCorrectionPanel?.destroy()
         quickCorrectionPanel = null
@@ -160,6 +163,14 @@ class DictationInputMethod : InputMethodService() {
             processingQueue = ServiceLocator.transcriptionQueue,
             capture = MicrophoneCaptureSession(this),
             editorSessionToken = { editorSessionToken },
+            isTerminalTarget = ::isTerminalTarget,
+            onCommandSaved = { id ->
+                suspendAutomaticReturn()
+                savedResultSinceShown = true
+                if (keyboardVisible && quickCorrectionPanel?.visible != true && textActionsPanel?.isVisible != true) {
+                    pendingTranscriptsPanel?.reviewCommand(id)
+                }
+            },
             createAutoSendRequest = { enabled -> prepareAutoSend(enabled) },
             invalidateAutoSend = { invalidateAutoSend() },
             onTextReady = { text, addTrailingSpace, originSessionToken, autoSendRequest ->
@@ -205,12 +216,17 @@ class DictationInputMethod : InputMethodService() {
             view,
             ServiceLocator.pendingTranscriptStore,
             savedActionsLeft = ServiceLocator.preferenceStore.savedActionsLeft,
+            isTerminalTarget = ::isTerminalTarget,
             onInsert = { transcript ->
                 invalidateAutoSend()
                 val targetSessionToken = editorSessionToken
-                if (targetSessionToken == null) false
-                else keystrokes.insertDictation(transcript.text, transcript.addTrailingSpace) {
-                    editorSessionToken == targetSessionToken && keyboardVisible && !isVoiceBlocked()
+                fun stillValid() = targetSessionToken != null && targetSessionToken == editorSessionToken &&
+                    keyboardVisible && !isVoiceBlocked() && transcript.canInsertInto(isTerminalTarget())
+                if (transcript.terminal || isTerminalTarget()) {
+                    // Insert exactly what was reviewed. A terminal may expose no cursor context.
+                    stillValid() && currentInputConnection?.commitText(transcript.text, 1) == true
+                } else {
+                    keystrokes.insertDictation(transcript.text, transcript.addTrailingSpace, ::stillValid)
                 }
             },
             onNotice = { message -> Toast.makeText(this, message, Toast.LENGTH_SHORT).show() }
@@ -221,12 +237,14 @@ class DictationInputMethod : InputMethodService() {
             editorInfo = { currentInputEditorInfo },
             editorSession = { editorSessionToken },
             allowed = { keyboardVisible && !isVoiceBlocked() },
+            isTerminalTarget = ::isTerminalTarget,
             onNotice = { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
         )
         quickCorrectionPanel = QuickCorrectionPanel(
             root = view,
             getInputConnection = { currentInputConnection },
             getDictationLanguages = { orchestrator.getLanguageCodes() },
+            isTerminalTarget = ::isTerminalTarget,
             onEnter = { keystrokes.pressEnter(enterFor(currentInputEditorInfo)) },
             onShown = { shown -> if (shown) suspendAutomaticReturn() },
             onNotice = { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
@@ -242,6 +260,8 @@ class DictationInputMethod : InputMethodService() {
 
     override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
         super.onStartInput(info, restarting)
+        clipboardInputViewStarted = false
+        stopClipboardMonitor()
         invalidateAutoSend()
         quickCorrectionPanel?.stopRepeatingKeys()
         // Even restartInput can represent another DOM field in a browser. Treat replacement
@@ -250,6 +270,7 @@ class DictationInputMethod : InputMethodService() {
             orchestrator.gracefulShutdown()
         }
         editorSessionToken = editorSessionSequence.incrementAndGet()
+        pendingTranscriptsPanel?.hide()
         if (quickCorrectionPanel?.isInstructionMode == true) quickCorrectionPanel?.hide()
         textActionsPanel?.onEditorChanged()
         lastDictationInserted = false
@@ -264,9 +285,12 @@ class DictationInputMethod : InputMethodService() {
     }
 
     override fun onFinishInput() {
+        clipboardInputViewStarted = false
+        stopClipboardMonitor()
         invalidateAutoSend()
         quickCorrectionPanel?.stopRepeatingKeys()
         editorSessionToken = null
+        pendingTranscriptsPanel?.hide()
         if (quickCorrectionPanel?.isInstructionMode == true) quickCorrectionPanel?.hide()
         textActionsPanel?.onEditorChanged()
         lastDictationInserted = false
@@ -277,6 +301,8 @@ class DictationInputMethod : InputMethodService() {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        clipboardInputViewStarted = false
+        stopClipboardMonitor()
         // Android finishes the input view before hiding it and cancelling its pointer stream.
         // Hand off a held dictation now so the later touch cancellation cannot discard it.
         if (::orchestrator.isInitialized) orchestrator.releaseMicrophone(longPress = true)
@@ -295,6 +321,8 @@ class DictationInputMethod : InputMethodService() {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         applyFieldToPanel(info)
+        clipboardInputViewStarted = info != null
+        setupClipboardMonitor()
         // A recording started in the previous field (a login's user name, say) stops when focus
         // moves into a password field, so the mic is not left open there. What was said is still
         // queued, and its result is saved for later insertion.
@@ -311,6 +339,11 @@ class DictationInputMethod : InputMethodService() {
         refreshExperimentalControls()
         panel.updateEnterKey(enter, newLineOnLongPress = enter is EditorField.Enter.Action && EditorField.isMultiLine(inputType))
     }
+
+    private fun isTerminalTarget() = TerminalInput.requiresReview(
+        currentInputEditorInfo?.packageName,
+        ::orchestrator.isInitialized && orchestrator.isPostProcessingEnabled() && orchestrator.toggles.terminalActive
+    )
 
     private fun isVoiceBlocked(info: EditorInfo? = currentInputEditorInfo): Boolean {
         val inputType = info?.inputType ?: InputType.TYPE_NULL
@@ -400,7 +433,7 @@ class DictationInputMethod : InputMethodService() {
         // The queue saves a result only if insertion fails. Sending has its own contained failure
         // path: a rejected/throwing SEND must never create a duplicate saved transcript.
         val inserted = keystrokes.insertDictation(text, addTrailingSpace) {
-            originSessionToken == editorSessionToken && keyboardVisible && !isVoiceBlocked()
+            originSessionToken == editorSessionToken && keyboardVisible && !isVoiceBlocked() && !isTerminalTarget()
         }
         if (inserted && maySend) {
             try {
@@ -463,7 +496,7 @@ class DictationInputMethod : InputMethodService() {
             orchestrator.viewVisible = true
             orchestrator.reloadAndAutoStart()
         }
-        refreshClipboardBar()
+        setupClipboardMonitor()
         refreshExperimentalControls()
     }
 
@@ -471,6 +504,7 @@ class DictationInputMethod : InputMethodService() {
         invalidateAutoSend()
         super.onWindowHidden()
         keyboardVisible = false
+        stopClipboardMonitor()
         lastDictationInserted = false
         mainHandler.removeCallbacks(returnCheck)
         mainHandler.removeCallbacks(switchCheck)
@@ -563,6 +597,7 @@ class DictationInputMethod : InputMethodService() {
             // The service lives on until onDestroy, still holding the editor's connection, which the
             // app has already deactivated: anything delivered in that gap is saved for later.
             keyboardVisible = false
+            stopClipboardMonitor()
             orchestrator.viewVisible = false
             mainHandler.removeCallbacks(returnCheck)
             hideIfSwitchFails = hideIfItFails
@@ -583,6 +618,7 @@ class DictationInputMethod : InputMethodService() {
         if (!ReturnToPreviousKeyboard.switchDidNotHappen(selected, packageName) || !isInputViewShown) return
         DiagnosticLog.record(TAG, "Switch to previous keyboard: reported done, but this keyboard is still selected")
         keyboardVisible = true
+        setupClipboardMonitor()
         if (::orchestrator.isInitialized) orchestrator.viewVisible = true
         if (hideIfSwitchFails) showKeyboardPickerOrHide()
     }
@@ -603,6 +639,8 @@ class DictationInputMethod : InputMethodService() {
     }
 
     override fun onDestroy() {
+        clipboardInputViewStarted = false
+        stopClipboardMonitor()
         invalidateAutoSend()
         super.onDestroy()
         mainHandler.removeCallbacks(returnCheck)
@@ -615,10 +653,6 @@ class DictationInputMethod : InputMethodService() {
         pendingTranscriptsPanel?.destroy()
         pendingTranscriptsPanel = null
         if (::keystrokes.isInitialized) keystrokes.stopBackspaceRepeat()
-        clipboardListener?.let {
-            (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager)
-                .removePrimaryClipChangedListener(it)
-        }
         if (::orchestrator.isInitialized) {
             // Switching keyboards (the back key, the system picker) destroys this service without
             // onWindowHidden: queue a recording still in progress, or destroy() would discard it.
@@ -777,7 +811,7 @@ class DictationInputMethod : InputMethodService() {
         // Clipboard bar
         panel.clipboardBar.setOnClickListener {
             invalidateAutoSend()
-            keystrokes.pasteFromClipboard(this)
+            keystrokes.pasteFromClipboard(this, isTerminalTarget())
         }
         setupClipboardMonitor()
 
@@ -827,26 +861,71 @@ class DictationInputMethod : InputMethodService() {
     }
 
     private fun setupClipboardMonitor() {
-        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-        // Remove old listener if any
-        clipboardListener?.let { clipboard.removePrimaryClipChangedListener(it) }
-        val listener = ClipboardManager.OnPrimaryClipChangedListener {
-            refreshClipboardBar()
+        if (!::panel.isInitialized || !keyboardVisible || !clipboardInputViewStarted) {
+            stopClipboardMonitor()
+            return
         }
-        clipboardListener = listener
-        clipboard.addPrimaryClipChangedListener(listener)
-        // Show current clipboard content
+        if (clipboardListener == null) {
+            val clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+            val listener = ClipboardManager.OnPrimaryClipChangedListener { refreshClipboardBar() }
+            try {
+                clipboard.addPrimaryClipChangedListener(listener)
+                clipboardListener = listener
+            } catch (_: RuntimeException) {
+                panel.updateClipboard(null)
+                return
+            }
+        }
         refreshClipboardBar()
     }
 
+    private fun stopClipboardMonitor() {
+        if (::panel.isInitialized) panel.updateClipboard(null)
+        val listener = clipboardListener ?: return
+        clipboardListener = null
+        try {
+            (getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager)?.removePrimaryClipChangedListener(listener)
+        } catch (_: RuntimeException) {
+            // A late callback still has to pass the visibility and editor checks.
+        }
+    }
+
     private fun refreshClipboardBar() {
-        if (!::panel.isInitialized) return
-        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-        val clip = clipboard.primaryClip
-        val text = if (clip != null && clip.itemCount > 0) {
-            clip.getItemAt(0).coerceToText(this)?.toString()
-        } else null
-        panel.updateClipboard(text)
+        if (clipboardListener == null || !keyboardVisible || !clipboardInputViewStarted) return
+        val info = currentInputEditorInfo
+        if (editorSessionToken == null || currentInputConnection == null || info == null || info.packageName.isNullOrBlank()) {
+            panel.updateClipboard(null)
+            return
+        }
+        val label = try {
+            clipboardLabel(info)
+        } catch (_: RuntimeException) {
+            null // Denied access or a malformed clip must also erase the previous preview.
+        }
+        panel.updateClipboard(label)
+    }
+
+    // The string key is inlined on older releases where apps may already send this extra.
+    @android.annotation.SuppressLint("InlinedApi")
+    private fun ClipDescription.isSensitive() = extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true
+
+    private fun clipboardLabel(info: EditorInfo): String? {
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
+        val paste = panel.clipboardBar.context.getString(android.R.string.paste)
+        if (!ClipboardPreview.allowsText(info.inputType, info.imeOptions)) {
+            return if (clipboard.hasPrimaryClip()) paste else null
+        }
+        val description = clipboard.primaryClipDescription ?: return null
+        if (description.isSensitive() ||
+            !(description.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) ||
+                description.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML))
+        ) return paste
+        val clip = clipboard.primaryClip ?: return null
+        if (clip.itemCount == 0) return null
+        // The clip can change between the metadata and content reads. Recheck before accessing
+        // an item. Never resolve a clipboard URI in the background or render its spans.
+        val sensitive = clip.description.isSensitive()
+        return ClipboardPreview.text(sensitive) { clip.getItemAt(0).text } ?: paste
     }
 
     private fun wirePostProcessingToggles() {

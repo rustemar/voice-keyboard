@@ -115,6 +115,8 @@
     <string name="pp_terminal">Terminal</string>
     <string name="pp_terminal_visible">Afficher le bouton mode terminal</string>
     <string name="pp_terminal_visible_hint">Convertit la saisie vocale en commandes shell. Utile pour le travail SSH/terminal.</string>
+    <string name="terminal_review">Vérifiez le texte avant insertion</string>
+    <string name="terminal_insert_blocked">Le terminal accepte uniquement une ligne de texte brut sans caractères de contrôle.</string>
     <string name="pp_open_settings">Post-traitement (facultatif)</string>
     <string name="settings_postprocessing_hint">La clé API du traitement du texte se configure séparément. La reconnaissance vocale fonctionne sans post-traitement.</string>
 

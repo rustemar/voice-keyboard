@@ -47,7 +47,7 @@ class ProcessingQueueListenerSafetyTest {
             },
             { _, _, _ -> error("Post-processing is disabled") },
             store, { true }, { queueTestProfiles("synthetic-key") }, { PostProcessingPreferences() },
-            { _, text, _ -> saved += text }, test.backgroundScope, { 0L }
+            { saved += it.text }, test.backgroundScope, { 0L }
         )
 
         fun item(name: String) = ProcessingQueue.QueueItem(

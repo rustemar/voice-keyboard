@@ -115,6 +115,8 @@
     <string name="pp_terminal">Terminal</string>
     <string name="pp_terminal_visible">Terminal-Modus-Taste anzeigen</string>
     <string name="pp_terminal_visible_hint">Wandelt Spracheingabe in Shell-Befehle um. Nützlich für SSH-/Terminal-Arbeit.</string>
+    <string name="terminal_review">Vor dem Einfügen prüfen</string>
+    <string name="terminal_insert_blocked">Im Terminal kann nur eine Zeile Klartext ohne Steuerzeichen eingefügt werden.</string>
     <string name="pp_open_settings">Nachbearbeitung (optional)</string>
     <string name="settings_postprocessing_hint">Für die Textüberarbeitung wird der API-Schlüssel separat eingerichtet. Spracherkennung funktioniert auch ohne Nachbearbeitung.</string>
 

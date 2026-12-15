@@ -115,6 +115,8 @@
     <string name="pp_terminal">Terminaali</string>
     <string name="pp_terminal_visible">Näytä terminaalitilan painike</string>
     <string name="pp_terminal_visible_hint">Muuntaa puhesyötteen komentotulkin komennoiksi. Hyödyllinen SSH-/terminaalityössä.</string>
+    <string name="terminal_review">Tarkista ennen lisäämistä</string>
+    <string name="terminal_insert_blocked">Päätteeseen voi lisätä vain yhden rivin muotoilematonta tekstiä ilman ohjausmerkkejä.</string>
     <string name="pp_open_settings">Jälkikäsittely (valinnainen)</string>
     <string name="settings_postprocessing_hint">Tekstin muokkauksen API-avain määritetään erikseen. Puheentunnistus toimii ilman jälkikäsittelyä.</string>
 

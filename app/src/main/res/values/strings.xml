@@ -133,6 +133,8 @@
     <string name="pp_terminal">Terminal</string>
     <string name="pp_terminal_visible">Show terminal mode button</string>
     <string name="pp_terminal_visible_hint">Converts voice input into shell commands. Useful for SSH/terminal work.</string>
+    <string name="terminal_review">Review before inserting</string>
+    <string name="terminal_insert_blocked">Terminal input must be a single line of plain text without control characters.</string>
     <string name="pp_open_settings">Post-processing (optional)</string>
     <string name="settings_postprocessing_hint">Text cleanup uses a separately configured API key. Speech recognition works without post-processing.</string>
     <string name="vocabulary_open_settings">Custom vocabulary</string>

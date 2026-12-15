@@ -115,6 +115,8 @@
     <string name="pp_terminal">टर्मिनल</string>
     <string name="pp_terminal_visible">टर्मिनल मोड बटन दिखाएं</string>
     <string name="pp_terminal_visible_hint">वॉइस इनपुट को शेल कमांड में बदलता है। SSH/टर्मिनल काम के लिए उपयोगी।</string>
+    <string name="terminal_review">डालने से पहले जाँचें</string>
+    <string name="terminal_insert_blocked">टर्मिनल में केवल एक पंक्ति का सादा टेक्स्ट डालें। इसमें कंट्रोल वर्ण नहीं होने चाहिए।</string>
     <string name="pp_open_settings">पोस्ट-प्रोसेसिंग (वैकल्पिक)</string>
     <string name="settings_postprocessing_hint">टेक्स्ट सुधारने की API कुंजी अलग से सेट होती है। वाक् पहचान पोस्ट-प्रोसेसिंग के बिना भी काम करती है।</string>
 

@@ -51,6 +51,7 @@ class SelectedTextActionsPanel(
     private val editorInfo: () -> EditorInfo?,
     private val editorSession: () -> Long?,
     private val allowed: () -> Boolean,
+    private val isTerminalTarget: () -> Boolean,
     private val onNotice: (String) -> Unit
 ) {
     companion object {
@@ -425,6 +426,10 @@ class SelectedTextActionsPanel(
     private fun applyResult() {
         val captured = source ?: return
         val result = replacement ?: return
+        if (isTerminalTarget() && !TerminalInput.canInsert(result)) {
+            notice(R.string.terminal_insert_blocked)
+            return
+        }
         if (!canApply()) {
             selectionChanged = true
             notice(R.string.text_actions_selection_changed)
@@ -460,6 +465,10 @@ class SelectedTextActionsPanel(
 
     private fun undo() {
         val captured = source ?: return
+        if (isTerminalTarget() && !TerminalInput.canInsert(captured.text)) {
+            notice(R.string.terminal_insert_blocked)
+            return
+        }
         if (!canUndo()) {
             notice(R.string.text_actions_selection_changed)
             return

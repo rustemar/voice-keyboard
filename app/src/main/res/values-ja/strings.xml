@@ -115,6 +115,8 @@
     <string name="pp_terminal">ターミナル</string>
     <string name="pp_terminal_visible">ターミナルモードボタンを表示</string>
     <string name="pp_terminal_visible_hint">音声入力をシェルコマンドに変換します。SSH/ターミナル作業に便利です。</string>
+    <string name="terminal_review">挿入前に内容を確認</string>
+    <string name="terminal_insert_blocked">ターミナルには制御文字を含まない 1 行のプレーンテキストのみ挿入できます。</string>
     <string name="pp_open_settings">後処理（任意）</string>
     <string name="settings_postprocessing_hint">テキスト修正用の API キーは別途設定します。音声認識は後処理なしでも利用できます。</string>
 

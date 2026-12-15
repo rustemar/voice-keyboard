@@ -25,6 +25,25 @@ class SettingsTransferStoreTest {
     private val ppKey = stringPreferencesKey("pp_api_key")
     private val hints = stringPreferencesKey("vocabulary")
     private val update = booleanPreferencesKey("update_check_enabled")
+
+    @Test fun `hiding the terminal clears active mode and revealing a legacy hidden toggle stays off`() {
+        val visible = booleanPreferencesKey("pp_terminal_visible")
+        val active = booleanPreferencesKey("pp_terminal_active")
+        val data = mutablePreferencesOf(visible to true, active to true)
+        PreferenceStore.writeTerminalVisibility(data, false)
+        assertEquals(false, data[active])
+        data[active] = true // Old versions could store an active mode with no button.
+        PreferenceStore.writeTerminalVisibility(data, true)
+        assertEquals(false, data[active])
+    }
+
+    @Test fun `import cannot turn on a hidden terminal`() {
+        val data = mutablePreferencesOf()
+        val connections = connections().copy(toggles = PreferenceStore.ToggleStates(terminalActive = true))
+        PreferenceStore.writeTransfer(data, SettingsTransfer(connections = connections))
+        assertEquals(false, data[booleanPreferencesKey("pp_terminal_active")])
+    }
+
     private val dictionary = TransferDictionary(
         "Лея", "OpenStreetMap", listOf(TextReplacementRules.Rule("лес", "Лес"))
     )

@@ -115,6 +115,8 @@
     <string name="pp_terminal">Terminal</string>
     <string name="pp_terminal_visible">Pokaż przycisk trybu terminala</string>
     <string name="pp_terminal_visible_hint">Zamienia mowę na polecenia terminala. Przydatne do pracy z SSH.</string>
+    <string name="terminal_review">Sprawdź przed wstawieniem</string>
+    <string name="terminal_insert_blocked">W terminalu można wstawić tylko jeden wiersz zwykłego tekstu bez znaków sterujących.</string>
     <string name="pp_open_settings">Przetwarzanie tekstu (opcjonalne)</string>
     <string name="settings_postprocessing_hint">Klucz API do poprawiania tekstu ustawia się osobno. Rozpoznawanie mowy działa bez przetwarzania tekstu.</string>
 

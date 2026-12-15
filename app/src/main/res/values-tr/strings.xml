@@ -115,6 +115,8 @@
     <string name="pp_terminal">Terminal</string>
     <string name="pp_terminal_visible">Terminal modu düğmesini göster</string>
     <string name="pp_terminal_visible_hint">Sesli girdiyi kabuk komutlarına dönüştürür. SSH/terminal çalışması için kullanışlıdır.</string>
+    <string name="terminal_review">Eklemeden önce kontrol edin</string>
+    <string name="terminal_insert_blocked">Terminale yalnızca kontrol karakteri içermeyen tek satırlık düz metin eklenebilir.</string>
     <string name="pp_open_settings">Son işleme (isteğe bağlı)</string>
     <string name="settings_postprocessing_hint">Metin düzenleme için API anahtarı ayrıca yapılandırılır. Konuşma tanıma, son işleme olmadan çalışır.</string>
 
