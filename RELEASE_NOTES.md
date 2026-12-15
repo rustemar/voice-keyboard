@@ -1,6 +1,7 @@
-v1.20.2 — Optional API key transfer
+v1.20.3 — Safer connections and resumable updates
 
-- To move keys to another device, select Include API keys under Recognition and post-processing. This option is off by default and resets after each export. Use version 1.20.2 or later on both devices. (#22)
-- The JSON file is unencrypted. Anyone with a copy can use the keys. Save it in a private folder that does not sync.
-- Export now accepts language parameters in server addresses and simple links to page sections. If a check fails, the warning identifies the field to review.
-- When a recording is retried, its post-processing key is used only if the provider and server address still match.
+- Changing the server, port or HTTP/HTTPS scheme clears the API key field. Speech and text requests no longer follow redirects. If you use a custom server, enter its final URL.
+- Turning off post-processing stops new text requests for queued recordings.
+- The microphone test in settings now cancels without sending audio if you leave the screen or reach one minute.
+- Review terminal dictation before inserting it. Terminal input blocks line breaks and control characters. The clipboard bar hides sensitive previews.
+- For future in-app updates, tap Update again after a cancellation or interruption to resume the download. Voice Keyboard checks the entire APK, its version and its signing certificates before opening the installer. Issue #14 tracks the Google Play Protect warning.
