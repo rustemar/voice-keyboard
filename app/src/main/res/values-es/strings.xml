@@ -166,7 +166,8 @@
     <string name="keyboard_switch">Cambiar teclado</string>
     <string name="settings_saved">Ajustes guardados.</string>
     <string name="test_status_set_key">Introduce primero la clave API y pulsa «%1$s»</string>
-    <string name="test_status_recording">Grabando… pulsa «Detener y transcribir» cuando termines</string>
+    <string name="test_status_recording">Grabando… pulsa «Detener y transcribir» cuando termines\nLa prueba se cancela al cabo de un minuto.</string>
+    <string name="test_cancelled">Grabación de prueba cancelada. No se envió el audio.</string>
     <string name="test_status_failed">La grabación falló</string>
     <string name="test_status_success">Correcto</string>
     <string name="test_status_no_speech">No se detectó voz. Intenta hablar más alto.</string>

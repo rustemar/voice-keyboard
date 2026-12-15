@@ -166,7 +166,8 @@
     <string name="keyboard_switch">키보드 전환</string>
     <string name="settings_saved">설정이 저장되었습니다.</string>
     <string name="test_status_set_key">먼저 API 키를 입력하고 «%1$s»을 누르세요</string>
-    <string name="test_status_recording">녹음 중… 끝나면 «중지 및 변환»을 누르세요</string>
+    <string name="test_status_recording">녹음 중… 끝나면 «중지 및 변환»을 누르세요\n1분 후에 테스트가 취소됩니다.</string>
+    <string name="test_cancelled">테스트 녹음이 취소되었습니다. 오디오는 전송되지 않았습니다.</string>
     <string name="test_status_failed">녹음에 실패했습니다</string>
     <string name="test_status_success">성공</string>
     <string name="test_status_no_speech">음성이 감지되지 않았습니다. 더 크게 말해 보세요.</string>

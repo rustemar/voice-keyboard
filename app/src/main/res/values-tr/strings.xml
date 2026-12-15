@@ -166,7 +166,8 @@
     <string name="keyboard_switch">Klavye değiştir</string>
     <string name="settings_saved">Ayarlar kaydedildi.</string>
     <string name="test_status_set_key">Önce API anahtarını girip «%1$s» düğmesine dokunun</string>
-    <string name="test_status_recording">Kaydediliyor… bitince «Durdur ve dönüştür» düğmesine dokunun</string>
+    <string name="test_status_recording">Kaydediliyor… bitince «Durdur ve dönüştür» düğmesine dokunun\nTest bir dakika sonra iptal edilir.</string>
+    <string name="test_cancelled">Test kaydı iptal edildi. Ses gönderilmedi.</string>
     <string name="test_status_failed">Kayıt başarısız</string>
     <string name="test_status_success">Başarılı</string>
     <string name="test_status_no_speech">Konuşma algılanmadı. Daha yüksek sesle konuşmayı deneyin.</string>

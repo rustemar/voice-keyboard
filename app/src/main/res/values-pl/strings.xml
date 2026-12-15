@@ -166,7 +166,8 @@
     <string name="keyboard_switch">Zmień klawiaturę</string>
     <string name="settings_saved">Ustawienia zapisane.</string>
     <string name="test_status_set_key">Najpierw wpisz klucz API i naciśnij „%1$s”</string>
-    <string name="test_status_recording">Nagrywanie… naciśnij „Zatrzymaj i transkrybuj”, gdy skończysz</string>
+    <string name="test_status_recording">Nagrywanie… naciśnij „Zatrzymaj i transkrybuj”, gdy skończysz\nTest zostanie anulowany po minucie.</string>
+    <string name="test_cancelled">Anulowano nagrywanie próbne. Nie wysłano dźwięku.</string>
     <string name="test_status_failed">Nagrywanie nie powiodło się</string>
     <string name="test_status_success">Gotowe</string>
     <string name="test_status_no_speech">Nie wykryto mowy. Spróbuj mówić głośniej.</string>

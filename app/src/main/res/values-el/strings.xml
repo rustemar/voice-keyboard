@@ -166,7 +166,8 @@
     <string name="keyboard_switch">Αλλαγή πληκτρολογίου</string>
     <string name="settings_saved">Οι ρυθμίσεις αποθηκεύτηκαν.</string>
     <string name="test_status_set_key">Εισαγάγετε πρώτα το κλειδί API και πατήστε «%1$s»</string>
-    <string name="test_status_recording">Ηχογράφηση… πατήστε «Διακοπή και μεταγραφή» όταν τελειώσετε</string>
+    <string name="test_status_recording">Ηχογράφηση… πατήστε «Διακοπή και μεταγραφή» όταν τελειώσετε\nΗ δοκιμή ακυρώνεται μετά από ένα λεπτό.</string>
+    <string name="test_cancelled">Η δοκιμαστική ηχογράφηση ακυρώθηκε. Δεν στάλθηκε ήχος.</string>
     <string name="test_status_failed">Η ηχογράφηση απέτυχε</string>
     <string name="test_status_success">Επιτυχία</string>
     <string name="test_status_no_speech">Δεν ανιχνεύθηκε ομιλία. Δοκιμάστε να μιλήσετε πιο δυνατά.</string>

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.Rect
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
@@ -38,6 +39,7 @@ import com.tyraen.voicekeyboard.core.network.ApiEndpoint
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.logging.FaultCapture
 import com.tyraen.voicekeyboard.core.ui.ApiKeyField
+import com.tyraen.voicekeyboard.core.ui.IconActionButton
 import com.tyraen.voicekeyboard.core.ui.LinkOpener
 import com.tyraen.voicekeyboard.feature.audio.MicrophoneCaptureSession
 import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingActivity
@@ -124,7 +126,7 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var btnEnableKeyboard: Button
     private lateinit var btnSwitchKeyboard: Button
     private lateinit var btnTestRecord: Button
-    private lateinit var btnTestClear: Button
+    private lateinit var btnTestClear: IconActionButton
     private lateinit var btnApply: Button
     private lateinit var btnSaveLogs: Button
     private lateinit var btnShareLogs: Button
@@ -142,6 +144,8 @@ class SetupActivity : AppCompatActivity() {
     private var activeLanguage: String = ""
 
     private var capture: MicrophoneCaptureSession? = null
+    private var testTimeout: Job? = null
+    private var testDeadlineMs = 0L
     private val scope = MainScope()
 
     /** Position the code itself put the preset spinner at; its echo callback is ignored. */
@@ -211,6 +215,11 @@ class SetupActivity : AppCompatActivity() {
         if (requestCode == MicPermission.REQUEST_CODE) {
             scope.launch { MicPermission.recordResult(this@SetupActivity, preferenceStore, grantResults) }
         }
+    }
+
+    override fun onStop() {
+        capture?.let(::cancelTestRecording)
+        super.onStop()
     }
 
     override fun onDestroy() {
@@ -342,8 +351,13 @@ class SetupActivity : AppCompatActivity() {
         }
 
         btnTestClear.setOnClickListener {
-            txtTestResult.text = ""
-            txtTestStatus.visibility = View.GONE
+            val session = capture
+            if (session != null) {
+                cancelTestRecording(session)
+            } else {
+                txtTestResult.text = ""
+                txtTestStatus.visibility = View.GONE
+            }
         }
 
         btnSaveLogs.setOnClickListener {
@@ -883,9 +897,7 @@ class SetupActivity : AppCompatActivity() {
         val started = session.beginForUpload(
             format = prefs.effectiveAudioUploadFormat,
             onAmplitude = {},
-            onUnexpectedStop = {
-                if (capture === session) stopTestAndTranscribe(session)
-            }
+            onUnexpectedStop = { cancelTestRecording(session) }
         )
         if (!started) {
             session.release()
@@ -894,19 +906,51 @@ class SetupActivity : AppCompatActivity() {
         }
         capture = session
         testPreferences = prefs
+        val limitMs = 60_000L
+        testDeadlineMs = SystemClock.elapsedRealtime() + limitMs
+        testTimeout = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            delay(limitMs)
+            cancelTestRecording(session)
+        }
         refreshConnectionControls()
 
+        btnTestClear.setIconResource(R.drawable.ic_close)
+        btnTestClear.setActionLabel(getString(android.R.string.cancel))
         btnTestRecord.text = getString(R.string.test_stop)
         btnTestRecord.backgroundTintList = ContextCompat.getColorStateList(this, R.color.mic_transcribing)
         showTestStatus(getString(R.string.test_status_recording), Color.parseColor(COLOR_WARN))
     }
 
-    private fun stopTestAndTranscribe(session: MicrophoneCaptureSession) {
+    private fun detachTestRecording() {
         capture = null
-        val finalization = session.finalizeAsync()
-        session.release()
+        testTimeout?.cancel()
+        testTimeout = null
+        btnTestClear.setIconResource(R.drawable.ic_delete)
+        btnTestClear.setActionLabel(getString(R.string.test_clear))
         btnTestRecord.text = getString(R.string.test_record)
         btnTestRecord.backgroundTintList = ContextCompat.getColorStateList(this, R.color.mic_recording)
+    }
+
+    private fun cancelTestRecording(session: MicrophoneCaptureSession) {
+        // A late WAV callback or timeout belongs only to the session that registered it.
+        if (capture !== session) return
+        detachTestRecording()
+        session.release()
+        showTestStatus(getString(R.string.test_cancelled), Color.parseColor(COLOR_WARN))
+        finishTest()
+    }
+
+    /** Only the explicit Stop & Transcribe action may hand a recording to the speech client. */
+    private fun stopTestAndTranscribe(session: MicrophoneCaptureSession) {
+        if (capture !== session) return
+        // A queued tap can run before a delayed timeout callback when the main thread was busy.
+        if (SystemClock.elapsedRealtime() >= testDeadlineMs) {
+            cancelTestRecording(session)
+            return
+        }
+        detachTestRecording()
+        val finalization = session.finalizeAsync()
+        session.release()
 
         btnTestRecord.isEnabled = false
         showTestStatus(getString(R.string.status_transcribing), Color.GRAY)
@@ -949,14 +993,18 @@ class SetupActivity : AppCompatActivity() {
                 showTestStatus(getString(R.string.status_error, error.message), Color.parseColor(COLOR_ERROR))
             } finally {
                 finalization.cancel()
-                testPreferences = null
-                refreshConnectionControls()
-                if (reloadAfterTest && scope.isActive) {
-                    reloadAfterTest = false
-                    restoredRecognitionForm = captureRecognitionForm(onlyEdits = true)
-                    loadCurrentPreferences()
-                }
+                finishTest()
             }
+        }
+    }
+
+    private fun finishTest() {
+        testPreferences = null
+        refreshConnectionControls()
+        if (reloadAfterTest && scope.isActive) {
+            reloadAfterTest = false
+            restoredRecognitionForm = captureRecognitionForm(onlyEdits = true)
+            loadCurrentPreferences()
         }
     }
 

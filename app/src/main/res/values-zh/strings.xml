@@ -166,7 +166,8 @@
     <string name="keyboard_switch">切换键盘</string>
     <string name="settings_saved">设置已保存。</string>
     <string name="test_status_set_key">请先输入 API 密钥并点击“%1$s”</string>
-    <string name="test_status_recording">录音中… 完成后点击“停止并识别”</string>
+    <string name="test_status_recording">录音中… 完成后点击“停止并识别”\n测试将在 1 分钟后取消。</string>
+    <string name="test_cancelled">测试录音已取消。未发送音频。</string>
     <string name="test_status_failed">录音失败</string>
     <string name="test_status_success">成功</string>
     <string name="test_status_no_speech">未检测到语音。请尝试大声一点。</string>

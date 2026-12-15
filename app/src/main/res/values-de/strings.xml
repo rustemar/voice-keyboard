@@ -166,7 +166,8 @@
     <string name="keyboard_switch">Tastatur wechseln</string>
     <string name="settings_saved">Einstellungen gespeichert.</string>
     <string name="test_status_set_key">Zuerst den API-Schlüssel eingeben und auf „%1$s“ tippen</string>
-    <string name="test_status_recording">Aufnahme… tippen Sie auf „Stopp und transkribieren“, wenn Sie fertig sind</string>
+    <string name="test_status_recording">Aufnahme… tippen Sie auf „Stopp und transkribieren“, wenn Sie fertig sind\nDer Test wird nach einer Minute abgebrochen.</string>
+    <string name="test_cancelled">Testaufnahme abgebrochen. Es wurden keine Audiodaten gesendet.</string>
     <string name="test_status_failed">Aufnahme fehlgeschlagen</string>
     <string name="test_status_success">Erfolgreich</string>
     <string name="test_status_no_speech">Keine Sprache erkannt. Versuchen Sie, lauter zu sprechen.</string>

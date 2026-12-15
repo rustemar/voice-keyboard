@@ -166,7 +166,8 @@
     <string name="keyboard_switch">キーボードを切り替える</string>
     <string name="settings_saved">設定を保存しました。</string>
     <string name="test_status_set_key">先にAPIキーを入力して「%1$s」を押してください</string>
-    <string name="test_status_recording">録音中… 終わったら「停止して文字起こし」を押してください</string>
+    <string name="test_status_recording">録音中… 終わったら「停止して文字起こし」を押してください\n1 分後にテストはキャンセルされます。</string>
+    <string name="test_cancelled">テスト録音をキャンセルしました。音声は送信されていません。</string>
     <string name="test_status_failed">録音に失敗しました</string>
     <string name="test_status_success">成功</string>
     <string name="test_status_no_speech">音声が検出されませんでした。もっと大きな声で話してみてください。</string>

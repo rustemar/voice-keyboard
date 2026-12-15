@@ -166,7 +166,8 @@
     <string name="keyboard_switch">Cambia tastiera</string>
     <string name="settings_saved">Impostazioni salvate.</string>
     <string name="test_status_set_key">Inserisci prima la chiave API e tocca «%1$s»</string>
-    <string name="test_status_recording">Registrazione… tocca «Ferma e trascrivi» quando hai finito</string>
+    <string name="test_status_recording">Registrazione… tocca «Ferma e trascrivi» quando hai finito\nIl test viene annullato dopo un minuto.</string>
+    <string name="test_cancelled">Registrazione di prova annullata. Nessun audio inviato.</string>
     <string name="test_status_failed">Registrazione non riuscita</string>
     <string name="test_status_success">Riuscito</string>
     <string name="test_status_no_speech">Nessun parlato rilevato. Prova a parlare più forte.</string>

@@ -166,7 +166,8 @@
     <string name="keyboard_switch">Vaihda näppäimistöä</string>
     <string name="settings_saved">Asetukset tallennettu.</string>
     <string name="test_status_set_key">Anna ensin API-avain ja napauta ”%1$s”</string>
-    <string name="test_status_recording">Tallennetaan… napauta ”Pysäytä ja litteroi”, kun olet valmis</string>
+    <string name="test_status_recording">Tallennetaan… napauta ”Pysäytä ja litteroi”, kun olet valmis\nTesti perutaan minuutin kuluttua.</string>
+    <string name="test_cancelled">Testitallennus peruttu. Ääntä ei lähetetty.</string>
     <string name="test_status_failed">Tallennus epäonnistui</string>
     <string name="test_status_success">Onnistui</string>
     <string name="test_status_no_speech">Puhetta ei havaittu. Kokeile puhua kovempaa.</string>

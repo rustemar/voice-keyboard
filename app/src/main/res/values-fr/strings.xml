@@ -166,7 +166,8 @@
     <string name="keyboard_switch">Changer de clavier</string>
     <string name="settings_saved">Paramètres enregistrés.</string>
     <string name="test_status_set_key">Saisissez d\'abord la clé API et appuyez sur « %1$s »</string>
-    <string name="test_status_recording">Enregistrement… appuyez sur « Arrêter et transcrire » quand vous avez terminé</string>
+    <string name="test_status_recording">Enregistrement… appuyez sur « Arrêter et transcrire » quand vous avez terminé\nLe test sera annulé au bout d’une minute.</string>
+    <string name="test_cancelled">Enregistrement de test annulé. Aucun son n’a été envoyé.</string>
     <string name="test_status_failed">Échec de l\'enregistrement</string>
     <string name="test_status_success">Réussi</string>
     <string name="test_status_no_speech">Aucune parole détectée. Essayez de parler plus fort.</string>

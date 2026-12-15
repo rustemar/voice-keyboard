@@ -188,7 +188,8 @@
     <string name="keyboard_switch">Switch keyboard</string>
     <string name="settings_saved">Settings saved.</string>
     <string name="test_status_set_key">Set the API key first and press \"%1$s\"</string>
-    <string name="test_status_recording">Recording… tap \"Stop &amp; Transcribe\" when done</string>
+    <string name="test_status_recording">Recording… tap \"Stop &amp; Transcribe\" when done\nThe test is cancelled after 1 minute.</string>
+    <string name="test_cancelled">Test recording cancelled. No audio was sent.</string>
     <string name="test_status_failed">Recording failed</string>
     <string name="test_status_success">Success</string>
     <string name="test_status_no_speech">No speech detected. Try speaking louder.</string>

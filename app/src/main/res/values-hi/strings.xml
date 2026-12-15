@@ -166,7 +166,8 @@
     <string name="keyboard_switch">कीबोर्ड बदलें</string>
     <string name="settings_saved">सेटिंग सहेजी गईं।</string>
     <string name="test_status_set_key">पहले API कुंजी दर्ज करें और «%1$s» दबाएँ</string>
-    <string name="test_status_recording">रिकॉर्डिंग… पूरा होने पर «रोकें और ट्रांसक्राइब करें» दबाएँ</string>
+    <string name="test_status_recording">रिकॉर्डिंग… पूरा होने पर «रोकें और ट्रांसक्राइब करें» दबाएँ\nएक मिनट बाद परीक्षण रद्द हो जाएगा।</string>
+    <string name="test_cancelled">परीक्षण रिकॉर्डिंग रद्द कर दी गई। ऑडियो नहीं भेजा गया।</string>
     <string name="test_status_failed">रिकॉर्डिंग विफल रही</string>
     <string name="test_status_success">सफल</string>
     <string name="test_status_no_speech">कोई आवाज़ नहीं मिली। ज़ोर से बोलकर देखें।</string>

@@ -78,7 +78,7 @@ Two optional betas are available under **Advanced settings → Experimental feat
 - Choose from 17 interface languages and light, dark or automatic themes. Changing the interface language preserves your dictation languages and prompts.
 - [Transfer your dictionary and settings](#transfer-your-dictionary-or-settings) between devices or Android users. The default export excludes API keys.
 - Use Voice Keyboard [alongside another keyboard](#using-it-with-another-keyboard) or [as a speech service for other apps](#voice-input-for-other-apps).
-- Test recognition, save or share diagnostic logs and crash reports, and manage [update checks](#installation-and-updates) in settings.
+- Test recognition, share diagnostic logs and manage [update checks](#installation-and-updates) in settings. Tap **Stop & Transcribe** within one minute to send a test recording. Leaving the settings screen cancels an unfinished recording.
 
 ## Speech providers
 

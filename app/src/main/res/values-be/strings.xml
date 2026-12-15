@@ -166,7 +166,8 @@
     <string name="keyboard_switch">Змяніць клавіятуру</string>
     <string name="settings_saved">Налады захаваныя.</string>
     <string name="test_status_set_key">Спачатку ўвядзіце API-ключ і націсніце «%1$s»</string>
-    <string name="test_status_recording">Запіс… націсніце «Спыніць і распазнаць», калі скончыце</string>
+    <string name="test_status_recording">Запіс… націсніце «Спыніць і распазнаць», калі скончыце\nПраз хвіліну пробны запіс будзе скасаваны.</string>
+    <string name="test_cancelled">Пробны запіс скасаваны. Аўдыя не адпраўлена.</string>
     <string name="test_status_failed">Запіс не ўдаўся</string>
     <string name="test_status_success">Гатова</string>
     <string name="test_status_no_speech">Маўленне не распазнана. Паспрабуйце гаварыць гучней.</string>

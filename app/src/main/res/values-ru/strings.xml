@@ -166,7 +166,8 @@
     <string name="keyboard_switch">Сменить клавиатуру</string>
     <string name="settings_saved">Настройки сохранены.</string>
     <string name="test_status_set_key">Сначала укажите API-ключ и нажмите «%1$s»</string>
-    <string name="test_status_recording">Запись… нажмите «Стоп и распознать», когда закончите</string>
+    <string name="test_status_recording">Запись… нажмите «Стоп и распознать», когда закончите\nЧерез минуту пробная запись отменится.</string>
+    <string name="test_cancelled">Пробная запись отменена. Аудио не отправлено.</string>
     <string name="test_status_failed">Запись не удалась</string>
     <string name="test_status_success">Готово</string>
     <string name="test_status_no_speech">Речь не распознана. Попробуйте говорить громче.</string>
