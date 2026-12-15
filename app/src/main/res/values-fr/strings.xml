@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">Téléchargement de la mise à jour… %d%%</string>
     <string name="update_download_failed">Échec du téléchargement</string>
     <string name="update_download_failed_message">Impossible de télécharger la mise à jour. Réessayez plus tard.</string>
+    <string name="update_verification_failed">Impossible de vérifier la mise à jour. L’installation a été interrompue.</string>
     <string name="update_cancel">Annuler</string>
     <string name="update_open_browser">Ouvrir dans le navigateur</string>
     <string name="update_check">Vérifier les mises à jour</string>

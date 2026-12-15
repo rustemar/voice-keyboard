@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">Спампоўка абнаўлення… %d%%</string>
     <string name="update_download_failed">Памылка спампоўкі</string>
     <string name="update_download_failed_message">Не ўдалося спампаваць абнаўленне. Паспрабуйце пазней.</string>
+    <string name="update_verification_failed">Не ўдалося праверыць сапраўднасць абнаўлення. Усталяванне спынена.</string>
     <string name="update_cancel">Скасаваць</string>
     <string name="update_open_browser">Адкрыць у браўзеры</string>
     <string name="update_check">Праверыць абнаўленні</string>

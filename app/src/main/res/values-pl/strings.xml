@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">Pobieranie aktualizacji… %d%%</string>
     <string name="update_download_failed">Pobieranie nie powiodło się</string>
     <string name="update_download_failed_message">Nie udało się pobrać aktualizacji. Spróbuj ponownie później.</string>
+    <string name="update_verification_failed">Nie udało się zweryfikować aktualizacji. Instalacja została zatrzymana.</string>
     <string name="update_cancel">Anuluj</string>
     <string name="update_open_browser">Otwórz w przeglądarce</string>
     <string name="update_check">Sprawdź aktualizacje</string>

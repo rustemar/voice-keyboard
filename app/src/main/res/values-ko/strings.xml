@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">업데이트 다운로드 중… %d%%</string>
     <string name="update_download_failed">다운로드 실패</string>
     <string name="update_download_failed_message">업데이트를 다운로드할 수 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="update_verification_failed">업데이트를 확인할 수 없어 설치를 중단했습니다.</string>
     <string name="update_cancel">취소</string>
     <string name="update_open_browser">브라우저에서 열기</string>
     <string name="update_check">업데이트 확인</string>

@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">Update wird heruntergeladen… %d%%</string>
     <string name="update_download_failed">Download fehlgeschlagen</string>
     <string name="update_download_failed_message">Das Update konnte nicht heruntergeladen werden. Versuchen Sie es später erneut.</string>
+    <string name="update_verification_failed">Das Update konnte nicht verifiziert werden. Die Installation wurde gestoppt.</string>
     <string name="update_cancel">Abbrechen</string>
     <string name="update_open_browser">Im Browser öffnen</string>
     <string name="update_check">Nach Updates suchen</string>

@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">Ladataan päivitystä… %d%%</string>
     <string name="update_download_failed">Lataus epäonnistui</string>
     <string name="update_download_failed_message">Päivityksen lataus epäonnistui. Yritä myöhemmin uudelleen.</string>
+    <string name="update_verification_failed">Päivitystä ei voitu vahvistaa. Asennus keskeytettiin.</string>
     <string name="update_cancel">Peruuta</string>
     <string name="update_open_browser">Avaa selaimessa</string>
     <string name="update_check">Tarkista päivitykset</string>

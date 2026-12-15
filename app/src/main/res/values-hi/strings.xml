@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">अपडेट डाउनलोड हो रहा है… %d%%</string>
     <string name="update_download_failed">डाउनलोड विफल</string>
     <string name="update_download_failed_message">अपडेट डाउनलोड नहीं हो सका। बाद में पुनः प्रयास करें।</string>
+    <string name="update_verification_failed">अपडेट की पुष्टि नहीं हो सकी। इंस्टॉलेशन रोक दिया गया।</string>
     <string name="update_cancel">रद्द करें</string>
     <string name="update_open_browser">ब्राउज़र में खोलें</string>
     <string name="update_check">अपडेट जाँचें</string>

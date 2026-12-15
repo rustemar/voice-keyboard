@@ -183,6 +183,8 @@ Voice Keyboard declares Android’s `QUERY_ALL_PACKAGES` permission so the speec
 - **[GitHub Releases](https://github.com/rustemar/voice-keyboard/releases/latest)** offers the latest stable `VoiceKeyboard.apk`. Automatic checks are off by default. Use **Updates and about → Check for updates** to check GitHub manually. You choose whether to download the update.
 - **[Obtainium](https://github.com/ImranR98/Obtainium/releases)** can track the GitHub releases for you. In Obtainium, tap **Add App** and paste `https://github.com/rustemar/voice-keyboard`.
 
+If an in-app download stops or you tap **Cancel**, choose **Update** again to resume it. Clearing the app cache or choosing a different release starts a fresh download. Before opening the Android installer, Voice Keyboard checks the APK size, SHA-256, package name, version and signing certificates. If verification fails, use the same distribution channel you installed from. Keep Play Protect enabled.
+
 ## Troubleshooting
 
 - **The keyboard is missing.** Tap **Enable keyboard** in the app, then turn on Voice Keyboard in Android’s keyboard list.

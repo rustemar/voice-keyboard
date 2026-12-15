@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">جارٍ تنزيل التحديث… %d%%</string>
     <string name="update_download_failed">فشل التنزيل</string>
     <string name="update_download_failed_message">تعذّر تنزيل التحديث. حاول مرة أخرى لاحقاً.</string>
+    <string name="update_verification_failed">تعذّر التحقق من التحديث. تم إيقاف التثبيت.</string>
     <string name="update_cancel">إلغاء</string>
     <string name="update_open_browser">فتح في المتصفح</string>
     <string name="update_check">التحقق من التحديثات</string>

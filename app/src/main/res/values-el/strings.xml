@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">Λήψη ενημέρωσης… %d%%</string>
     <string name="update_download_failed">Η λήψη απέτυχε</string>
     <string name="update_download_failed_message">Δεν ήταν δυνατή η λήψη της ενημέρωσης. Δοκιμάστε ξανά αργότερα.</string>
+    <string name="update_verification_failed">Δεν ήταν δυνατή η επαλήθευση της ενημέρωσης. Η εγκατάσταση σταμάτησε.</string>
     <string name="update_cancel">Ακύρωση</string>
     <string name="update_open_browser">Άνοιγμα στο πρόγραμμα περιήγησης</string>
     <string name="update_check">Έλεγχος ενημερώσεων</string>

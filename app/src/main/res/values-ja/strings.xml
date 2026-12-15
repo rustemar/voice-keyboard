@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">アップデートをダウンロード中… %d%%</string>
     <string name="update_download_failed">ダウンロード失敗</string>
     <string name="update_download_failed_message">アップデートをダウンロードできませんでした。後でもう一度お試しください。</string>
+    <string name="update_verification_failed">アップデートを検証できなかったため、インストールを中止しました。</string>
     <string name="update_cancel">キャンセル</string>
     <string name="update_open_browser">ブラウザで開く</string>
     <string name="update_check">アップデートを確認</string>

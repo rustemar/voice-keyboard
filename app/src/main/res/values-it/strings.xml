@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">Download dell\'aggiornamento… %d%%</string>
     <string name="update_download_failed">Download fallito</string>
     <string name="update_download_failed_message">Impossibile scaricare l\'aggiornamento. Riprova più tardi.</string>
+    <string name="update_verification_failed">Impossibile verificare l’aggiornamento. Installazione interrotta.</string>
     <string name="update_cancel">Annulla</string>
     <string name="update_open_browser">Apri nel browser</string>
     <string name="update_check">Controlla aggiornamenti</string>

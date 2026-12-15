@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">Güncelleme indiriliyor… %d%%</string>
     <string name="update_download_failed">İndirme başarısız</string>
     <string name="update_download_failed_message">Güncelleme indirilemedi. Daha sonra tekrar deneyin.</string>
+    <string name="update_verification_failed">Güncelleme doğrulanamadı. Yükleme durduruldu.</string>
     <string name="update_cancel">İptal</string>
     <string name="update_open_browser">Tarayıcıda aç</string>
     <string name="update_check">Güncellemeleri kontrol et</string>

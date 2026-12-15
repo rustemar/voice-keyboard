@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">Baixando atualização… %d%%</string>
     <string name="update_download_failed">Falha no download</string>
     <string name="update_download_failed_message">Não foi possível baixar a atualização. Tente novamente mais tarde.</string>
+    <string name="update_verification_failed">Não foi possível verificar a atualização. A instalação foi interrompida.</string>
     <string name="update_cancel">Cancelar</string>
     <string name="update_open_browser">Abrir no navegador</string>
     <string name="update_check">Verificar atualizações</string>

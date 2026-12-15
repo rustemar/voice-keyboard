@@ -63,6 +63,7 @@
     <string name="update_downloading_progress">Загрузка обновления… %d%%</string>
     <string name="update_download_failed">Ошибка загрузки</string>
     <string name="update_download_failed_message">Не удалось загрузить обновление. Попробуйте позже.</string>
+    <string name="update_verification_failed">Не удалось проверить подлинность обновления. Установка остановлена.</string>
     <string name="update_cancel">Отмена</string>
     <string name="update_open_browser">Открыть в браузере</string>
     <string name="update_check">Проверить обновления</string>

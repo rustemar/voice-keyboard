@@ -17,17 +17,20 @@ import androidx.appcompat.app.AlertDialog
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.ui.LinkOpener
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
+import org.json.JSONObject
 
-class ReleaseChecker(private val http: OkHttpClient) {
+class ReleaseChecker(client: OkHttpClient) {
 
     companion object {
         // The API returns 30 releases a page by default; 100 keeps the combined notes complete for
@@ -37,7 +40,8 @@ class ReleaseChecker(private val http: OkHttpClient) {
         private val RELEASE_HEADING = Regex("^v\\d+(\\.\\d+)+ — .*")
     }
 
-    private val installer = ApkInstaller(http)
+    private val http = client.newBuilder().followRedirects(false).build()
+    private val downloader = ApkDownload(http)
     private val downloadScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     /** The running update download, its progress dialog and the screen that owns both. */
@@ -53,7 +57,6 @@ class ReleaseChecker(private val http: OkHttpClient) {
     fun cancelDownload(owner: Context? = null) {
         if (owner != null && owner !== downloadOwner) return
         downloadJob?.cancel()
-        installer.cancelDownload()
         downloadDialog?.takeIf { it.isShowing }?.dismiss()
         downloadJob = null
         downloadDialog = null
@@ -62,70 +65,63 @@ class ReleaseChecker(private val http: OkHttpClient) {
 
     suspend fun checkForUpdate(context: Context, showUpToDate: Boolean = false) {
         val currentVersion = getCurrentVersion(context) ?: return
-        val releases = fetchNewerReleases(currentVersion)
+        val releases = try {
+            fetchNewerReleases(currentVersion)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (e: Exception) {
+            DiagnosticLog.recordFailure("ReleaseChecker", "Failed to check for updates", e)
+            if (showUpToDate) withContext(Dispatchers.Main) {
+                val message = if (e is InvalidUpdate || e is IllegalArgumentException || e is org.json.JSONException)
+                    R.string.update_verification_failed else R.string.update_check_failed
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            }
+            return
+        }
 
         withContext(Dispatchers.Main) {
-            when {
-                releases == null && showUpToDate -> {
-                    Toast.makeText(context, context.getString(R.string.update_check_failed), Toast.LENGTH_SHORT).show()
-                }
-                releases.isNullOrEmpty() && showUpToDate -> {
-                    Toast.makeText(context, context.getString(R.string.update_no_updates), Toast.LENGTH_SHORT).show()
-                }
-                !releases.isNullOrEmpty() -> {
-                    presentUpdateDialog(context, releases)
-                }
+            if (releases.isNotEmpty()) {
+                presentUpdateDialog(context, releases)
+            } else if (showUpToDate) {
+                Toast.makeText(context, R.string.update_no_updates, Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    private suspend fun fetchNewerReleases(currentVersion: String): List<ReleaseDetails>? =
+    private suspend fun fetchNewerReleases(currentVersion: String): List<ReleaseDetails> =
         withContext(Dispatchers.IO) {
-            try {
-                val request = Request.Builder()
-                    .url(RELEASES_URL)
-                    .header("Accept", "application/vnd.github+json")
-                    .build()
+            val request = Request.Builder()
+                .url(RELEASES_URL)
+                .header("Accept", "application/vnd.github+json")
+                .build()
 
-                http.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) return@withContext null
-
-                    val jsonArray = JSONArray(response.body!!.string())
-                    val newer = mutableListOf<ReleaseDetails>()
-
-                    for (i in 0 until jsonArray.length()) {
-                        val json = jsonArray.getJSONObject(i)
-                        // Drafts and prereleases are never offered; compareVersions would read "1.9.3-rc1" as 1.9.3.
-                        if (json.optBoolean("draft", false) || json.optBoolean("prerelease", false)) continue
-
-                        val tagName = json.getString("tag_name").removePrefix("v")
-                        if (!isVersionNewer(tagName, currentVersion)) continue
-
-                        val htmlUrl = json.getString("html_url")
-                        val body = json.optString("body", "")
-
-                        var apkUrl: String? = null
-                        val assets = json.optJSONArray("assets")
-                        if (assets != null) {
-                            for (j in 0 until assets.length()) {
-                                val asset = assets.getJSONObject(j)
-                                if (asset.getString("name").endsWith(".apk")) {
-                                    apkUrl = asset.getString("browser_download_url")
-                                    break
-                                }
-                            }
-                        }
-
-                        newer.add(ReleaseDetails(tagName, htmlUrl, apkUrl, ownNotes(body)))
-                    }
-
-                    newer.sortedWith { a, b -> compareVersions(b.version, a.version) }
-                }
-            } catch (e: Exception) {
-                DiagnosticLog.recordFailure("ReleaseChecker", "Failed to check for updates", e)
-                null
+            http.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) throw java.io.IOException("GitHub release check failed (${response.code})")
+                val source = response.body?.source() ?: throw InvalidUpdate()
+                // Bound the decoded catalog as well as the downloaded application.
+                if (source.request(2L * 1024 * 1024 + 1)) throw InvalidUpdate()
+                parseReleases(JSONArray(source.readUtf8()), currentVersion)
             }
         }
+
+    internal fun parseReleases(array: JSONArray, currentVersion: String): List<ReleaseDetails> {
+        val newer = mutableListOf<Pair<String, JSONObject>>()
+        for (index in 0 until array.length()) {
+            val json = array.getJSONObject(index)
+            if (json.opt("draft") != false || json.opt("prerelease") != false) continue
+            val tag = json.getString("tag_name")
+            val version = tag.removePrefix("v")
+            if (!tag.startsWith("v") || !VERSION.matches(version) || !isVersionNewer(version, currentVersion)) continue
+
+            newer.add(version to json)
+        }
+        // Historical releases only contribute notes. Their assets may predate GitHub digests.
+        newer.sortWith { a, b -> compareVersions(b.first, a.first) }
+        return newer.mapIndexed { index, (version, json) ->
+            val asset = if (index == 0) UpdateAsset.fromRelease(json, version) else null
+            ReleaseDetails(version, asset, ownNotes(json.optString("body")))
+        }
+    }
 
     private fun getCurrentVersion(context: Context): String? {
         return try {
@@ -200,9 +196,9 @@ class ReleaseChecker(private val http: OkHttpClient) {
             .setView(scrollView)
             .setNegativeButton(context.getString(R.string.update_later), null)
 
-        if (latest.directDownloadUrl != null) {
+        if (latest.asset != null) {
             builder.setPositiveButton(context.getString(R.string.update_button)) { _, _ ->
-                startDownload(context, latest.directDownloadUrl, latest.version)
+                startDownload(context, latest.asset)
             }
         } else {
             builder.setPositiveButton(context.getString(R.string.update_open_browser)) { _, _ ->
@@ -214,51 +210,35 @@ class ReleaseChecker(private val http: OkHttpClient) {
     }
 
     private fun renderClickableLinks(context: Context, text: String): SpannableStringBuilder {
-        val mdPattern = Regex("""\[([^\]]+)]\(([^)]+)\)""")
-        val urlPattern = Regex("""(?<!\()(https?://\S+)""")
-
+        // Build spans in display order. Replacing earlier Markdown links after collecting
+        // offsets would move later labels and could even place a span outside the text.
+        val links = Regex("""\[([^\[\]\n]+)]\(([^()\s]+)\)|(https://\S+)""")
         val result = SpannableStringBuilder()
-
-        val sb = StringBuilder(text)
-        data class PendingSpan(val start: Int, val end: Int, val url: String)
-        val pending = mutableListOf<PendingSpan>()
-
-        val mdMatches = mdPattern.findAll(text).toList().reversed()
-        for (match in mdMatches) {
-            val displayText = match.groupValues[1]
-            val url = match.groupValues[2]
-            sb.replace(match.range.first, match.range.last + 1, displayText)
-            pending.add(PendingSpan(match.range.first, match.range.first + displayText.length, url))
-        }
-
-        result.append(sb.toString())
-
-        for (span in pending) {
-            val url = span.url
+        var cursor = 0
+        for (match in links.findAll(text)) {
+            val url = safeLink(match.groupValues[2].ifEmpty { match.value }) ?: continue
+            result.append(text, cursor, match.range.first)
+            val start = result.length
+            result.append(match.groupValues[1].ifEmpty { match.value })
             result.setSpan(object : ClickableSpan() {
                 override fun onClick(widget: View) {
                     LinkOpener.open(context, url)
                 }
-            }, span.start, span.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }, start, result.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            cursor = match.range.last + 1
         }
-
-        val plainMatches = urlPattern.findAll(result.toString())
-        for (match in plainMatches) {
-            val existing = result.getSpans(match.range.first, match.range.last + 1, ClickableSpan::class.java)
-            if (existing.isEmpty()) {
-                val url = match.value
-                result.setSpan(object : ClickableSpan() {
-                    override fun onClick(widget: View) {
-                        LinkOpener.open(context, url)
-                    }
-                }, match.range.first, match.range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-        }
-
-        return result
+        return result.append(text, cursor, text.length)
     }
 
-    private fun startDownload(context: Context, apkUrl: String, version: String) {
+    internal fun safeLink(raw: String): String? {
+        if (!raw.startsWith("https://", ignoreCase = true) || raw.any { it <= ' ' || it == '\\' }) return null
+        return raw.toHttpUrlOrNull()?.takeIf {
+            it.isHttps && it.username.isEmpty() && it.password.isEmpty()
+        }?.toString()
+    }
+
+    private fun startDownload(context: Context, asset: UpdateAsset) {
+        val activity = context as? Activity ?: return
         val progressText = TextView(context).apply {
             text = context.getString(R.string.update_downloading_progress, 0)
             setPadding(48, 32, 48, 0)
@@ -290,19 +270,29 @@ class ReleaseChecker(private val http: OkHttpClient) {
         downloadDialog = dialog
         downloadOwner = context
 
-        val activity = context as? Activity ?: return
-
         downloadJob = downloadScope.launch {
-            val file = withContext(Dispatchers.IO) {
-                installer.download(context, apkUrl, version) { percent ->
-                    activity.runOnUiThread {
-                        if (!activity.isFinishing && !activity.isDestroyed) {
-                            progressBar.progress = percent
-                            progressText.text = context.getString(R.string.update_downloading_progress, percent)
+            var rejected = false
+            val file = try {
+                withContext(Dispatchers.IO) {
+                    downloader.download(context.cacheDir, asset, { apk ->
+                        ApkVerifier.isTrustedUpdate(context, apk, asset.version)
+                    }) { percent ->
+                        activity.runOnUiThread {
+                            if (downloadDialog === dialog && !activity.isFinishing && !activity.isDestroyed) {
+                                progressBar.progress = percent
+                                progressText.text = context.getString(R.string.update_downloading_progress, percent)
+                            }
                         }
                     }
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                rejected = error is InvalidUpdate
+                DiagnosticLog.recordFailure("ReleaseChecker", "Update failed", error)
+                null
             }
+            if (downloadDialog !== dialog) return@launch
 
             downloadJob = null
             downloadDialog = null
@@ -311,12 +301,12 @@ class ReleaseChecker(private val http: OkHttpClient) {
             dialog.dismiss()
 
             if (file != null) {
-                installer.promptInstall(context, file)
+                ApkInstaller.promptInstall(context, file)
             } else {
                 AlertDialog.Builder(context)
                     .setTitle(context.getString(R.string.update_download_failed))
-                    .setMessage(context.getString(R.string.update_download_failed_message))
-                    .setPositiveButton("OK", null)
+                    .setMessage(if (rejected) R.string.update_verification_failed else R.string.update_download_failed_message)
+                    .setPositiveButton(android.R.string.ok, null)
                     .show()
             }
         }
