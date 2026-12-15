@@ -18,6 +18,7 @@ import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
+import com.tyraen.voicekeyboard.core.ui.ApiKeyField
 import kotlinx.coroutines.*
 
 class PostProcessingActivity : AppCompatActivity() {
@@ -52,6 +53,7 @@ class PostProcessingActivity : AppCompatActivity() {
     private lateinit var spinnerProvider: Spinner
     private lateinit var spinnerLlmPreset: Spinner
     private lateinit var editApiKey: EditText
+    private lateinit var apiKeyField: ApiKeyField
     private lateinit var editEndpoint: EditText
     private lateinit var txtEndpointWarning: TextView
     private lateinit var editModel: EditText
@@ -116,6 +118,17 @@ class PostProcessingActivity : AppCompatActivity() {
         spinnerLlmPreset = findViewById(R.id.spinnerLlmPreset)
         editApiKey = findViewById(R.id.editPpApiKey)
         editEndpoint = findViewById(R.id.editPpEndpoint)
+        // Reload the entire connection together. Independent view restoration can combine
+        // a draft server with a saved key, including via the empty-address fallback.
+        spinnerProvider.isSaveEnabled = false
+        spinnerLlmPreset.isSaveEnabled = false
+        editEndpoint.isSaveEnabled = false
+        apiKeyField = ApiKeyField(editApiKey) {
+            val provider = providers.getOrNull(spinnerProvider.selectedItemPosition)
+            if (provider == null) "" else PostProcessingPreferences(
+                provider = provider, endpoint = editEndpoint.text.toString()
+            ).resolvedEndpoint()
+        }
         txtEndpointWarning = findViewById(R.id.txtPpEndpointWarning)
         editModel = findViewById(R.id.editPpModel)
         editTemperature = findViewById(R.id.editPpTemperature)
@@ -137,6 +150,7 @@ class PostProcessingActivity : AppCompatActivity() {
         spinnerProvider.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 if (suppressProviderChange) return
+                apiKeyField.clearIfChanged()
                 val provider = providers[position]
                 editEndpoint.hint = PostProcessingPreferences.defaultEndpoint(provider)
                 updatePresetSelection()
@@ -167,7 +181,6 @@ class PostProcessingActivity : AppCompatActivity() {
                 presetPosSetByCode = -1
                 if (loadingPreferences) return
                 val preset = ProviderPresets.postProcessing.getOrNull(position - 1) ?: return
-                if (ProviderPresets.shouldClearApiKey(editEndpoint.text.toString(), preset)) editApiKey.text.clear()
                 preset.provider?.let { spinnerProvider.setSelection(providers.indexOf(it)) }
                 editEndpoint.setText(preset.endpoint)
                 editModel.setText(preset.model)
@@ -181,6 +194,7 @@ class PostProcessingActivity : AppCompatActivity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
+                apiKeyField.clearIfChanged()
                 txtEndpointWarning.isVisible = ApiEndpoint.isUnencrypted(s?.toString() ?: "")
                 updatePresetSelection()
                 updateModelHints()
@@ -272,8 +286,8 @@ class PostProcessingActivity : AppCompatActivity() {
             spinnerProvider.setSelection(providerIndex)
             suppressProviderChange = false
 
-            editApiKey.setText(pp.apiKey)
             editEndpoint.setText(pp.endpoint)
+            apiKeyField.load(pp.apiKey, pp.resolvedEndpoint())
             editModel.setText(pp.model)
             editTemperature.setText(pp.temperature.toString())
 
@@ -323,7 +337,7 @@ class PostProcessingActivity : AppCompatActivity() {
         val prefs = PostProcessingPreferences(
             enabled = switchEnabled.isChecked,
             provider = provider,
-            apiKey = editApiKey.text.toString().trim(),
+            apiKey = apiKeyField.valueFor(endpoint.ifBlank { PostProcessingPreferences.defaultEndpoint(provider) }).trim(),
             endpoint = endpoint,
             model = editModel.text.toString().trim(),
             temperature = temperature.coerceIn(0f, 2f),

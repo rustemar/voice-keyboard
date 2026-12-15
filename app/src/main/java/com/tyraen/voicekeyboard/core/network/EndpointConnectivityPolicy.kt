@@ -26,12 +26,15 @@ internal class EndpointConnectivityPolicy(
     }
 
     companion object {
-        private fun literalAddress(host: String): InetAddress? {
+        internal fun literalAddress(host: String): InetAddress? {
             // A colon in HttpUrl's canonical host denotes a numeric IPv6 address, not a DNS
             // name. Numeric parsing does not query DNS, including IPv4-mapped IPv6 literals.
             if (host.contains(':')) return runCatching { InetAddress.getByName(host) }.getOrNull()
             val parts = host.split('.')
-            if (parts.size != 4 || parts.any { it.isEmpty() || it.any { c -> c !in '0'..'9' } }) return null
+            // Avoid ambiguous octets that different platform parsers can treat as octal.
+            if (parts.size != 4 || parts.any { it.length !in 1..3 ||
+                    (it.length > 1 && it.startsWith('0')) || it.any { c -> c !in '0'..'9' }
+                }) return null
             val octets = parts.map { it.toIntOrNull() ?: return null }
             if (octets.any { it !in 0..255 }) return null
             return InetAddress.getByAddress(octets.map(Int::toByte).toByteArray())

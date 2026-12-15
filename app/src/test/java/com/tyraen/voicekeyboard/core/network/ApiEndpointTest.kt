@@ -60,7 +60,25 @@ class ApiEndpointTest {
     @Test fun `a server on the phone itself is not flagged`() {
         assertFalse(ApiEndpoint.isUnencrypted("http://localhost:8080/v1"))
         assertFalse(ApiEndpoint.isUnencrypted("http://127.0.0.1:8000/v1/audio/transcriptions"))
+        assertFalse(ApiEndpoint.isUnencrypted("http://[::1]:8000/v1"))
+        assertTrue(ApiEndpoint.isUnencrypted("http://127.example.org/v1"))
+        assertTrue(ApiEndpoint.isUnencrypted("http://127.0.0.1.example.org/v1"))
+        assertTrue(ApiEndpoint.isUnencrypted("http://127.0.0.256/v1"))
+        assertTrue(ApiEndpoint.isUnencrypted("http://0127.0.0.1/v1"))
+        assertTrue(ApiEndpoint.isUnencrypted("http://localhost@proxy.example.org/v1"))
         assertTrue(ApiEndpoint.isUnencrypted("http://10.0.2.2:8765/v1"))
+    }
+
+    @Test fun `manual address edits retain a key only for a valid canonical origin`() {
+        val original = "https://api.example.com/v1"
+        assertTrue(ApiEndpoint.sameOrigin(original, ApiEndpoint.complete("API.example.com:443/v1", chat)))
+        assertTrue(ApiEndpoint.sameOrigin(original, "https://api.example.com/other?version=1"))
+        assertTrue(ApiEndpoint.sameOrigin("https://[::1]:443/", "https://[0:0:0:0:0:0:0:1]/v1"))
+        for (different in listOf(
+            "", "https://", "not a URL", "http://api.example.com/v1", "https://api.example.com:444/",
+            "https://api.example.com.other.test/", "https://api.example.com@proxy.example.org/v1"
+        )) assertFalse(different, ApiEndpoint.sameOrigin(original, different))
+        assertFalse(ApiEndpoint.sameOrigin("", ""))
     }
 
     @Test fun `host and path are split without port credentials or query`() {

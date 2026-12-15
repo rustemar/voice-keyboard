@@ -27,6 +27,13 @@ object ApiEndpoint {
 
     internal fun isKnownProviderHost(host: String) = host.trimEnd('.') in PUBLIC_API_HOSTS
 
+    /** Compare the actual recipients after each form has resolved its own default address. */
+    internal fun sameOrigin(first: String, second: String): Boolean {
+        val a = first.toHttpUrlOrNull() ?: return false
+        val b = second.toHttpUrlOrNull() ?: return false
+        return a.scheme == b.scheme && a.host == b.host && a.port == b.port
+    }
+
     /** Custom HTTP(S) servers can explicitly opt out of bearer authentication. */
     fun supportsKeylessSpeech(endpoint: String): Boolean {
         val url = complete(endpoint, "").toHttpUrlOrNull() ?: return false
@@ -65,20 +72,15 @@ object ApiEndpoint {
      * A server on the phone itself (localhost, 127.x) is left out: nothing leaves the device.
      */
     fun isUnencrypted(url: String): Boolean {
-        if (!url.trim().startsWith("http://", ignoreCase = true)) return false
-        val host = hostOf(url)
-        return host != "localhost" && !host.startsWith("127.")
+        val address = complete(url, "").toHttpUrlOrNull()
+            ?: return url.trim().startsWith("http://", ignoreCase = true)
+        if (address.scheme != "http") return false
+        val host = address.host
+        return host != "localhost" && EndpointConnectivityPolicy.literalAddress(host)?.isLoopbackAddress != true
     }
 
     /** Host part of the URL, lowercased, without credentials or port; "" when there is none. */
-    fun hostOf(url: String): String {
-        val afterScheme = url.trim().substringAfter("://", "")
-        if (afterScheme.isEmpty()) return ""
-        return afterScheme
-            .substringBefore('/').substringBefore('?').substringBefore('#')
-            .substringAfterLast('@').substringBefore(':')
-            .lowercase()
-    }
+    fun hostOf(url: String): String = url.toHttpUrlOrNull()?.host.orEmpty()
 
     /** Path part of the URL ("/api/v1"), without query or fragment; "" when there is none. */
     fun pathOf(url: String): String {

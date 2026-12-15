@@ -156,6 +156,14 @@ data class PostProcessingPreferences(
     fun resolvedEndpoint(): String =
         ApiEndpoint.complete(endpoint, defaultPath(provider)).ifBlank { defaultEndpoint(provider) }
 
+    /** A queued prompt may only use the credentials and destination still approved now. */
+    internal fun permitsRequest(snapshot: PostProcessingPreferences): Boolean {
+        if (!enabled || !snapshot.enabled || provider != snapshot.provider ||
+            apiKey.isBlank() || apiKey != snapshot.apiKey) return false
+        val current = resolvedEndpoint().toHttpUrlOrNull() ?: return false
+        return current == snapshot.resolvedEndpoint().toHttpUrlOrNull()
+    }
+
     fun usesDirectOpenAi(): Boolean =
         provider == PROVIDER_OPENAI && resolvedEndpoint().toHttpUrlOrNull()?.host == "api.openai.com"
 

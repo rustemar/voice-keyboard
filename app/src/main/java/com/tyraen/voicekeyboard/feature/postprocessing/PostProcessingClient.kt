@@ -13,7 +13,10 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 
-class PostProcessingClient(private val httpClient: OkHttpClient) {
+class PostProcessingClient(
+    private val httpClient: OkHttpClient,
+    private val loadPreferences: (suspend () -> PostProcessingPreferences)? = null
+) {
 
     companion object {
         private const val TAG = "PostProcessing"
@@ -48,6 +51,14 @@ class PostProcessingClient(private val httpClient: OkHttpClient) {
         modelOverride: String? = null
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
+            // The retry reuses the whole prompt. It can contain history that the user
+            // has since disabled. A settings validation probe carries no user text.
+            val beforeRetry: suspend () -> Unit = {
+                if (loadPreferences != null) {
+                    val live = loadPreferences.invoke()
+                    check(live.permitsRequest(prefs) && (!prefs.contextEnabled || live.contextEnabled))
+                }
+            }
             val model = modelOverride ?: prefs.resolvedModel()
             val result = when (prefs.provider) {
                 PostProcessingPreferences.PROVIDER_CLAUDE -> callClaude(
@@ -55,6 +66,7 @@ class PostProcessingClient(private val httpClient: OkHttpClient) {
                     userText = prompt.userText,
                     prefs = prefs,
                     model = model,
+                    beforeRetry = beforeRetry,
                     maxTokens = 16384
                 )
                 else -> callOpenAI(
@@ -62,6 +74,7 @@ class PostProcessingClient(private val httpClient: OkHttpClient) {
                     userText = prompt.userText,
                     prefs = prefs,
                     model = model,
+                    beforeRetry = beforeRetry,
                     maxTokens = null
                 )
             }
@@ -113,7 +126,8 @@ class PostProcessingClient(private val httpClient: OkHttpClient) {
         userText: String,
         prefs: PostProcessingPreferences,
         model: String = prefs.resolvedModel(),
-        maxTokens: Int? = null
+        maxTokens: Int? = null,
+        beforeRetry: suspend () -> Unit = {}
     ): String {
         val messages = JSONArray()
         if (systemInstruction != null) {
@@ -141,6 +155,7 @@ class PostProcessingClient(private val httpClient: OkHttpClient) {
         // OpenAI's reasoning models (o-series, gpt-5 family) accept only the default temperature
         // and answer 400 to anything else. Retrying without the field keeps them usable.
         if (code == 400 && responseBody.contains("temperature", ignoreCase = true)) {
+            beforeRetry()
             DiagnosticLog.record(TAG, "Model rejects temperature, retrying without it")
             val retry = postOpenAI(prefs, body(withTemperature = false))
             code = retry.first
@@ -169,7 +184,8 @@ class PostProcessingClient(private val httpClient: OkHttpClient) {
         userText: String,
         prefs: PostProcessingPreferences,
         model: String = prefs.resolvedModel(),
-        maxTokens: Int
+        maxTokens: Int,
+        beforeRetry: suspend () -> Unit = {}
     ): String {
         fun body(withTemperature: Boolean) = JSONObject().apply {
             put("model", model)
@@ -191,6 +207,7 @@ class PostProcessingClient(private val httpClient: OkHttpClient) {
         // Newer Claude models reject sampling parameters with a 400; without this retry
         // post-processing would quietly fall back to the raw transcript on them.
         if (code == 400 && responseBody.contains("temperature", ignoreCase = true)) {
+            beforeRetry()
             DiagnosticLog.record(TAG, "Model rejects temperature, retrying without it")
             val retry = postClaude(prefs, body(withTemperature = false))
             code = retry.first

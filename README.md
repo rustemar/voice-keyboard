@@ -92,9 +92,11 @@ Each preset fills in the endpoint and model under **Speech recognition**. You ca
 | OpenRouter | `openai/whisper-large-v3-turbo` | [OpenRouter](https://openrouter.ai/settings/keys) |
 | Google Gemini | `gemini-3.5-flash-lite` | [Google AI Studio](https://aistudio.google.com/apikey) |
 
-- **Google Gemini** (1.20.1+) accepts dictation through Google’s [OpenAI-compatible API](https://aistudio.google.com/docs/openai#audio-understanding). Choose a model that accepts audio and returns text. Switching to or from the Gemini preset clears the key field. Check [Google’s data use terms](https://aistudio.google.com/docs/terms) before sending audio or text, especially on an unpaid plan.
+- **Google Gemini** (1.20.1+) accepts dictation through Google’s [OpenAI-compatible API](https://aistudio.google.com/docs/openai#audio-understanding). Choose a model that accepts audio and returns text. Check [Google’s data use terms](https://aistudio.google.com/docs/terms) before sending audio or text, especially on an unpaid plan.
 - **OpenRouter** offers Whisper and Voxtral under **Choose model**. For other models, select **Other model** and paste the full ID from the [speech-to-text catalog](https://openrouter.ai/collections/speech-to-text-models), including the provider prefix. Support for [formatting and vocabulary hints](https://openrouter.ai/docs/guides/overview/multimodal/stt#context-prompting) depends on the underlying provider.
 - **Mistral** uses Voxtral Mini Transcribe 3. To try Small, enter `voxtral-small-transcribe-3-0`. Mistral requires [a plan with API usage or prepaid credits](https://docs.mistral.ai/admin/billing-usage/usage-limits/).
+
+Choose the server before entering its key. Changing the host, port or HTTP/HTTPS scheme clears the key field in both speech and text settings. Use a direct API address. Voice Keyboard does not follow provider redirects.
 
 **Audio upload format** defaults to **Automatic**. Gemini receives WAV. Other providers usually receive OGG/Opus on Android 10+ or M4A/AAC on older versions. If a provider rejects the format, select **WAV (16 kHz, mono)** in **Connection and recognition details**, save and try **Test Voice Recognition**. The key check always uses a silent WAV file. Recordings already queued keep their original format.
 

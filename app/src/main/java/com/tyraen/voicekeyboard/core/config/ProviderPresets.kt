@@ -25,10 +25,6 @@ object ProviderPresets {
 
     data class ModelSuggestion(val name: String, val id: String)
 
-    /** Selecting or leaving Gemini requires the key for the newly selected service. */
-    internal fun shouldClearApiKey(currentEndpoint: String, preset: Preset): Boolean =
-        ApiEndpoint.isGemini(currentEndpoint) != ApiEndpoint.isGemini(preset.endpoint)
-
     /** A few transcription models to get started; the model field remains freely editable. */
     val openRouterSpeechModels: List<ModelSuggestion> = listOf(
         ModelSuggestion("Whisper Large V3 Turbo", "openai/whisper-large-v3-turbo"),

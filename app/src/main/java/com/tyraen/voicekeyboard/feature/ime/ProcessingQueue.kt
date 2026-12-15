@@ -788,14 +788,16 @@ class ProcessingQueue internal constructor(
             return text
         }
 
-        // The option is live consent, even for a recording whose other preferences were
-        // snapshotted earlier. Settings also invalidate the generation synchronously on disable.
-        if (!canUseContext(item)) {
+        // A previous stage can take minutes. Re-read consent immediately before each
+        // new request and keep any result already obtained if the user revoked access.
+        suspend fun maySend(): Boolean {
             val live = loadPostProcessing()
+            checkActive(item)
             if (!live.enabled || !live.contextEnabled) recentContext.clear()
+            if (live.permitsRequest(pp)) return true
+            onFallback()
+            return false
         }
-        // Re-read this same generation before each stage: turning the option off during a call
-        // removes history from subsequent stages too, without ever adding this dictation to itself.
         fun context() = if (pp.contextEnabled) recentContext.snapshot(item.contextToken) else emptyList()
 
         checkActive(item)
@@ -803,6 +805,7 @@ class ProcessingQueue internal constructor(
 
         // Terminal mode: convert voice to shell commands (exclusive, skips all other modes)
         if (item.ppTerminal) {
+            if (!maySend()) return processed
             DiagnosticLog.record(TAG, "Terminal mode")
             val terminalPrompt = PostProcessingPrompts.buildTerminal(processed, pp)
             val result = processText(terminalPrompt, pp, null)
@@ -818,6 +821,7 @@ class ProcessingQueue internal constructor(
 
         // First: fix/shorten/emoji
         if (PostProcessingPrompts.hasAnyMode(item.ppFix, item.ppShorten, item.ppEmoji)) {
+            if (!maySend()) return processed
             DiagnosticLog.record(TAG, "Post-processing: fix=${item.ppFix}, shorten=${item.ppShorten}, emoji=${item.ppEmoji}")
             val promptParts = PostProcessingPrompts.build(item.ppFix, item.ppShorten, item.ppEmoji, processed, pp, referenceVocabulary, context())
             val result = processText(promptParts, pp, null)
@@ -833,6 +837,7 @@ class ProcessingQueue internal constructor(
 
         // Then: rhyme
         if (item.ppRhyme) {
+            if (!maySend()) return processed
             DiagnosticLog.record(TAG, "Rhyming text")
             val rhymePrompt = PostProcessingPrompts.buildRhyme(processed, referenceVocabulary, context())
             val result = processText(rhymePrompt, pp, pp.resolvedTranslateModel())
@@ -848,6 +853,7 @@ class ProcessingQueue internal constructor(
 
         // Then: translate
         if (item.ppTranslate) {
+            if (!maySend()) return processed
             DiagnosticLog.record(TAG, "Translating to: ${pp.translateLang}")
             val translatePrompt = PostProcessingPrompts.buildTranslate(processed, pp.translateLang, referenceVocabulary, context())
             val result = processText(translatePrompt, pp, pp.resolvedTranslateModel())
@@ -867,7 +873,8 @@ class ProcessingQueue internal constructor(
     private suspend fun canUseContext(item: QueueItem): Boolean {
         if (item.ppPreferences?.contextEnabled != true || item.ppTerminal || item.contextToken == null) return false
         val live = loadPostProcessing()
-        return live.enabled && live.contextEnabled
+        if (!live.enabled || !live.contextEnabled) recentContext.clear()
+        return live.contextEnabled && live.permitsRequest(item.ppPreferences)
     }
 
     private suspend fun checkActive(item: QueueItem) {

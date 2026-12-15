@@ -177,6 +177,7 @@ class ParkedRecordingTest {
         val record = ParkedRecording.fromQueueItem(item, "record", "/files/record.ogg",
             ParkedRecording.State.WAITING_NETWORK, 1)
         val live = item.ppPreferences!!.copy(apiKey = "rotated")
+        assertEquals("", record.postProcessingKeyFrom(live.copy(enabled = false)))
         assertEquals("rotated", record.postProcessingKeyFrom(live.copy(endpoint = "")))
         assertEquals("rotated", record.postProcessingKeyFrom(live.copy(endpoint = "api.anthropic.com/v1")))
         assertEquals("", record.postProcessingKeyFrom(live.copy(provider = PostProcessingPreferences.PROVIDER_OPENAI)))

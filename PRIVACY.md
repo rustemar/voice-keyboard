@@ -38,7 +38,7 @@ For keyboard dictation, the text returned by the transcription provider is inser
 - OpenRouter: <https://openrouter.ai/privacy>
 - DeepSeek: <https://platform.deepseek.com/downloads/DeepSeek%20Privacy%20Policy.html>
 
-If post‑processing is disabled, no third‑party request is made for text. Local replacement rules can still correct the recognized words before insertion.
+The keyboard checks your current post-processing settings before each stage, including when a queued recording resumes. Turning off post-processing stops new stages. It cannot recall data already sent. If the provider or credentials change during processing, the keyboard keeps the text it already has. Local replacement rules can still correct the recognized words before insertion.
 
 ### Personal dictionary
 
@@ -85,6 +85,8 @@ Your API keys are stored on your device using Android's `DataStore`, in the app'
 - never logged,
 - never sent to any server other than the corresponding provider's own API,
 - explicitly excluded from Android cloud backup and device‑transfer (see `AndroidManifest.xml` and `res/xml/data_extraction_rules.xml`).
+
+When loading or editing a connection, the settings screen checks the key’s destination locally. Changing the host, port or HTTP/HTTPS scheme clears the key field. Opening settings alone does not send a key to a provider for validation. Speech and text requests do not follow redirects.
 
 Saved speech profiles keep their authentication settings in the same private settings store. Queued audio keeps the original transcription endpoint, model, authentication mode, and a profile identifier. A retry uses that profile only if its endpoint and authentication mode still match the recording. If the profile uses key authentication, the retry reads its current API key.
 

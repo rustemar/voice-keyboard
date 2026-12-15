@@ -37,6 +37,26 @@ class ClaudeTemperatureRetryTest {
         return runBlocking { PostProcessingClient(http).process(PromptParts("guard", "raw text"), prefs) }
     }
 
+    @Test fun `temperature fallback cannot replay text after consent changes`() = runBlocking {
+        for (provider in listOf(PostProcessingPreferences.PROVIDER_CLAUDE, PostProcessingPreferences.PROVIDER_OPENAI)) {
+            val prefs = PostProcessingPreferences(enabled = true, provider = provider, apiKey = "test-key", contextEnabled = true)
+            for (changed in listOf(prefs.copy(enabled = false), prefs.copy(contextEnabled = false),
+                prefs.copy(apiKey = "other"), prefs.copy(endpoint = "https://changed.invalid"))) {
+                var calls = 0
+                var live = prefs
+                val http = OkHttpClient.Builder().addInterceptor { chain ->
+                    calls++
+                    live = changed
+                    Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+                        .code(400).message("fixture").body("temperature".toResponseBody()).build()
+                }.build()
+                val result = PostProcessingClient(http) { live }.process(PromptParts("guard", "original"), prefs)
+                assertTrue(result.isFailure)
+                assertEquals(1, calls)
+            }
+        }
+    }
+
     @Test fun `retries without temperature when the model rejects it`() {
         val result = process(
             400 to """{"type":"error","error":{"type":"invalid_request_error","message":"`temperature` is not supported for this model."}}""",

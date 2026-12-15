@@ -19,6 +19,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.view.ViewCompat
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.PreferenceStore
@@ -35,6 +37,7 @@ import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.logging.FaultCapture
+import com.tyraen.voicekeyboard.core.ui.ApiKeyField
 import com.tyraen.voicekeyboard.core.ui.LinkOpener
 import com.tyraen.voicekeyboard.feature.audio.MicrophoneCaptureSession
 import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingActivity
@@ -46,10 +49,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.*
 import java.text.NumberFormat
 
+/** Retain the whole draft together across rotation without putting keys into saved instance state. */
+internal class RecognitionFormModel : ViewModel() {
+    var draft: Bundle? = null
+}
+
 class SetupActivity : AppCompatActivity() {
 
     companion object {
-        private const val RECOGNITION_FORM_STATE = "recognition_form"
         private const val PROFILE_DIALOG_STATE = "profile_dialog"
         private const val AUDIO_UPLOAD_FORMAT_STATE = "audioUploadFormat"
         private const val COLOR_OK = "#4CAF50"
@@ -87,6 +94,7 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var txtOpenRouterModel: TextView
     private lateinit var switchNoApiKey: CompoundButton
     private lateinit var editApiKey: EditText
+    private lateinit var apiKeyField: ApiKeyField
     private lateinit var editEndpoint: EditText
     private lateinit var txtEndpointWarning: TextView
     private lateinit var editModel: EditText
@@ -146,6 +154,7 @@ class SetupActivity : AppCompatActivity() {
     private var preferencesLoaded = false
     private var preferencesLoad: Job? = null
     private var restoredRecognitionForm: Bundle? = null
+    private val recognitionForm by lazy { ViewModelProvider(this)[RecognitionFormModel::class.java] }
     private var restoredProfileDialog: Bundle? = null
     private lateinit var profiles: EndpointProfileControls
     private var lastLoadedPreferences: UserPreferences? = null
@@ -160,7 +169,8 @@ class SetupActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        restoredRecognitionForm = savedInstanceState?.getBundle(RECOGNITION_FORM_STATE)
+        restoredRecognitionForm = recognitionForm.draft
+        recognitionForm.draft = null
         restoredProfileDialog = savedInstanceState?.getBundle(PROFILE_DIALOG_STATE)
         setContentView(R.layout.activity_setup)
         sections = SettingsSections(this, savedInstanceState)
@@ -184,8 +194,7 @@ class SetupActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         sections.saveState(outState)
-        val form = if (preferencesLoaded) captureRecognitionForm() else restoredRecognitionForm
-        if (form != null) outState.putBundle(RECOGNITION_FORM_STATE, form)
+        recognitionForm.draft = if (preferencesLoaded) captureRecognitionForm() else restoredRecognitionForm
         (profiles.saveDialogState() ?: restoredProfileDialog)?.let { outState.putBundle(PROFILE_DIALOG_STATE, it) }
         super.onSaveInstanceState(outState)
     }
@@ -223,6 +232,7 @@ class SetupActivity : AppCompatActivity() {
         switchNoApiKey.isSaveEnabled = false
         editApiKey = findViewById(R.id.editApiKey)
         editEndpoint = findViewById(R.id.editEndpoint)
+        apiKeyField = ApiKeyField(editApiKey) { speechEndpoint() }
         txtEndpointWarning = findViewById(R.id.txtEndpointWarning)
         editModel = findViewById(R.id.editModel)
         editLanguage = findViewById(R.id.editLanguage)
@@ -297,6 +307,7 @@ class SetupActivity : AppCompatActivity() {
             // Never restore a draft (especially a key) onto a newly imported connection.
             preferencesLoaded = false
             restoredRecognitionForm = null
+            recognitionForm.draft = null
             restoredProfileDialog = null
             clearValidation()
         }
@@ -557,7 +568,6 @@ class SetupActivity : AppCompatActivity() {
                     if (preferencesLoaded) sections.setExpanded(R.id.btnRecognitionDetails, true)
                     return
                 }
-                if (ProviderPresets.shouldClearApiKey(editEndpoint.text.toString(), preset)) editApiKey.text.clear()
                 editEndpoint.setText(preset.endpoint)
                 editModel.setText(preset.model)
             }
@@ -568,6 +578,7 @@ class SetupActivity : AppCompatActivity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
+                apiKeyField.clearIfChanged()
                 txtEndpointWarning.isVisible = ApiEndpoint.isUnencrypted(s?.toString() ?: "")
                 if (txtEndpointWarning.isVisible) sections.setExpanded(R.id.btnRecognitionDetails, true)
                 refreshAuthControls()
@@ -671,8 +682,8 @@ class SetupActivity : AppCompatActivity() {
         val previousId = profiles.state?.activeId
         profiles.bind(saved)
         val active = saved.active
-        editApiKey.setText(active.apiKey)
         editEndpoint.setText(active.endpoint)
+        apiKeyField.load(active.apiKey, speechEndpoint(active.endpoint))
         switchNoApiKey.isChecked = active.authMode == SpeechAuthMode.NONE && ApiEndpoint.supportsKeylessSpeech(active.endpoint)
         editModel.setText(active.model)
         spinnerAudioUploadFormat.setSelection(active.audioUploadFormat.ordinal)
@@ -757,7 +768,7 @@ class SetupActivity : AppCompatActivity() {
         putString("profileId", active.id)
         if (!onlyEdits || hasConnectionDraft()) {
             putString("authMode", selectedAuthMode().name)
-            putString("apiKey", editApiKey.text.toString())
+            putString("apiKey", apiKeyField.valueFor())
             putString("endpoint", editEndpoint.text.toString())
             putString("model", editModel.text.toString())
             putString(AUDIO_UPLOAD_FORMAT_STATE, selectedAudioUploadFormat().storageValue)
@@ -778,8 +789,10 @@ class SetupActivity : AppCompatActivity() {
         form.getString("prompt")?.let { editPrompt.setText(it) }
         activeLanguage = form.getString("activeLanguage", activeLanguage)
         if (form.getString("profileId") == profiles.state?.activeId) {
-            form.getString("apiKey")?.let { editApiKey.setText(it) }
-            form.getString("endpoint")?.let { editEndpoint.setText(it) }
+            form.getString("endpoint")?.let { endpoint ->
+                editEndpoint.setText(endpoint)
+                apiKeyField.load(form.getString("apiKey").orEmpty(), speechEndpoint(endpoint))
+            }
             form.getString("authMode")?.let {
                 switchNoApiKey.isChecked = SpeechAuthMode.fromStorage(it) == SpeechAuthMode.NONE && switchNoApiKey.isVisible
             }
@@ -951,14 +964,14 @@ class SetupActivity : AppCompatActivity() {
         AudioUploadFormat.entries.getOrNull(spinnerAudioUploadFormat.selectedItemPosition)
             ?: AudioUploadFormat.AUTO
 
+    private fun speechEndpoint(raw: String = editEndpoint.text.toString()): String =
+        ApiEndpoint.complete(raw, SpeechToTextClient.REQUEST_PATH).ifBlank { getString(R.string.default_endpoint) }
+
     private fun buildPreferences() = UserPreferences(
         endpointProfileId = checkNotNull(profiles.state).activeId,
         authMode = selectedAuthMode(),
-        apiKey = editApiKey.text.toString().trim(),
-        // A pasted base URL ("api.mistral.ai/v1") or a scheme-less one is completed here, and an
-        // empty field falls back to the default instead of saving an address that cannot work.
-        endpoint = ApiEndpoint.complete(editEndpoint.text.toString(), SpeechToTextClient.REQUEST_PATH)
-            .ifBlank { getString(R.string.default_endpoint) },
+        apiKey = apiKeyField.valueFor().trim(),
+        endpoint = speechEndpoint(),
         model = editModel.text.toString().trim(),
         languages = TranscriptionLocale.formatCodes(
             TranscriptionLocale.parseCodes(editLanguage.text.toString())

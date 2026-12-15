@@ -130,6 +130,52 @@ class ProcessingQueueCancellationTest {
         assertEquals(0, f.store.count.value)
     }
 
+    @Test fun `disable while offline resumes transcription without a text request`() = runTest {
+        val f = Fixture(this)
+        f.online = false
+        f.queue.enqueue(f.item("A", 1, "all"))
+        runCurrent()
+        assertEquals(1, f.store.count.value)
+        f.prefs = f.prefs.copy(enabled = false)
+        f.online = true
+        f.queue.retryFailed()
+        runCurrent()
+        assertEquals(listOf("A"), f.delivered)
+        assertTrue(f.ppRequests.isEmpty())
+        assertEquals(0, f.store.count.value)
+    }
+
+    @Test fun `a destination or credential change during transcription stops every new request`() = runTest {
+        val f = Fixture(this)
+        val original = f.prefs
+        val changes = listOf(
+            original.copy(enabled = false),
+            original.copy(apiKey = "replacement"),
+            original.copy(provider = PostProcessingPreferences.PROVIDER_OPENAI),
+            original.copy(endpoint = original.resolvedEndpoint() + "?tenant=other")
+        )
+        for ((i, next) in changes.withIndex()) {
+            f.prefs = original
+            f.transcribe = { f.prefs = next; Result.success(it) }
+            f.queue.enqueue(f.item("item$i", i.toLong(), "all"))
+            runCurrent()
+        }
+        assertEquals(changes.indices.map { "item$it" }, f.delivered)
+        assertTrue(f.ppRequests.isEmpty())
+    }
+
+    @Test fun `disabling post-processing between stages retains first result without sending it again`() = runTest {
+        val f = Fixture(this)
+        f.postProcess = {
+            f.prefs = f.prefs.copy(enabled = false)
+            Result.success("one result")
+        }
+        f.queue.enqueue(f.item("A", 1, "all"))
+        runCurrent()
+        assertEquals(1, f.ppRequests.size)
+        assertEquals(listOf("one result"), f.delivered)
+    }
+
     @Test fun `every PP mode cancels without raw fallback later stages or context append`() = runTest {
         for (mode in listOf("fix", "shorten", "emoji", "rhyme", "translate", "terminal", "all")) {
             val f = Fixture(this)

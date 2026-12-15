@@ -1,21 +1,29 @@
 package com.tyraen.voicekeyboard.core.config
 
+import com.tyraen.voicekeyboard.core.network.ApiEndpoint
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProviderPresetsTest {
 
-    @Test fun `speech and text preset changes clear the key when switching to or from Gemini`() {
+    @Test fun `speech and text keys stay only on their own preset origin`() {
         for (presets in listOf(ProviderPresets.speechToText, ProviderPresets.postProcessing)) {
-            val gemini = presets.single { it.name == "Google Gemini" }
-            val groq = presets.single { it.name == "Groq" }
-            assertTrue(ProviderPresets.shouldClearApiKey(groq.endpoint, gemini))
-            assertTrue(ProviderPresets.shouldClearApiKey(gemini.endpoint, groq))
-            assertTrue(ProviderPresets.shouldClearApiKey("", gemini))
-            assertEquals(false, ProviderPresets.shouldClearApiKey("generativelanguage.googleapis.com/v1beta/openai", gemini))
-            assertEquals(false, ProviderPresets.shouldClearApiKey(groq.endpoint, groq))
+            for (current in presets) for (next in presets) {
+                assertEquals(current.name == next.name, ApiEndpoint.sameOrigin(current.endpoint, next.endpoint))
+            }
         }
+        val gemini = ApiEndpoint.complete("generativelanguage.googleapis.com/v1beta/openai", "/chat/completions")
+        assertTrue(ApiEndpoint.sameOrigin(gemini, ProviderPresets.GEMINI_ENDPOINT))
+    }
+
+    @Test fun `changing format can change the recipient behind an empty address`() {
+        val claude = PostProcessingPreferences(provider = PostProcessingPreferences.PROVIDER_CLAUDE)
+        val openAi = claude.copy(provider = PostProcessingPreferences.PROVIDER_OPENAI)
+        assertFalse(ApiEndpoint.sameOrigin(claude.resolvedEndpoint(), openAi.resolvedEndpoint()))
+        assertTrue(ApiEndpoint.sameOrigin(claude.resolvedEndpoint(), "https://api.anthropic.com:443/v1"))
+        assertFalse(ApiEndpoint.sameOrigin("https://custom.example/messages", claude.resolvedEndpoint()))
     }
 
     @Test fun `a preset is recognised by host regardless of path or scheme`() {
