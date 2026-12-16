@@ -10,6 +10,7 @@ import android.widget.Button
 import android.widget.Switch
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
@@ -49,14 +50,18 @@ class AdvancedSettingsActivity : AppCompatActivity() {
             isChecked = options.compactTerminal
             setOnCheckedChangeListener { _, enabled -> options.compactTerminal = enabled }
         }
-        findViewById<Switch>(R.id.switchRecognitionApps).apply {
-            isChecked = options.recognitionEnabled
-            setOnCheckedChangeListener { _, enabled ->
-                options.recognitionEnabled = enabled
-                if (enabled && !MicPermission.isGranted(this@AdvancedSettingsActivity)) {
-                    scope.launch {
-                        MicPermission.requestOrOpenSettings(this@AdvancedSettingsActivity, ServiceLocator.preferenceStore)
-                    }
+        findViewById<SwitchCompat>(R.id.switchRecognitionOffline).setOnCheckedChangeListener { _, enabled ->
+            if (options.allowProviderForOfflineRequests != enabled) {
+                options.allowProviderForOfflineRequests = enabled
+            }
+        }
+        findViewById<SwitchCompat>(R.id.switchRecognitionApps).setOnCheckedChangeListener { _, enabled ->
+            if (options.recognitionEnabled == enabled) return@setOnCheckedChangeListener
+            options.recognitionEnabled = enabled
+            refreshRecognitionOptions()
+            if (enabled && !MicPermission.isGranted(this)) {
+                scope.launch {
+                    MicPermission.requestOrOpenSettings(this@AdvancedSettingsActivity, ServiceLocator.preferenceStore)
                 }
             }
         }
@@ -77,6 +82,20 @@ class AdvancedSettingsActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnRecognitionGuide).setOnClickListener {
             LinkOpener.open(this, "https://github.com/rustemar/voice-keyboard#voice-input-for-other-apps")
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshRecognitionOptions()
+    }
+
+    private fun refreshRecognitionOptions() {
+        val enabled = options.recognitionEnabled
+        findViewById<SwitchCompat>(R.id.switchRecognitionApps).isChecked = enabled
+        findViewById<SwitchCompat>(R.id.switchRecognitionOffline).apply {
+            isEnabled = enabled
+            isChecked = options.allowProviderForOfflineRequests
         }
     }
 

@@ -227,6 +227,10 @@
     <string name="transfer_save_error">Impossibile salvare le impostazioni importate.</string>
     <string name="recognition_apps">Input vocale per altre app</string>
     <string name="recognition_apps_hint">Consenti alle app di usare il servizio vocale salvato. Richiede una connessione di rete al servizio vocale. Senza post-elaborazione o contesto recente.</string>
+    <string name="recognition_offline_allow">Usa il servizio vocale anche per le richieste offline</string>
+    <string name="recognition_offline_allow_hint">Nella finestra di dettatura, invia l’audio al servizio vocale salvato senza chiedere conferma ogni volta, anche se un’altra app richiede il riconoscimento offline. Il servizio di riconoscimento vocale continua a rifiutare le richieste offline ricevute direttamente.</string>
+    <string name="recognition_offline_prompt">L’app che ha aperto questa finestra ha richiesto il riconoscimento offline. Per trascrivere l’audio, Voice Keyboard deve inviarlo al servizio vocale che hai scelto. Se accetti, l’app che ha fatto la richiesta riceverà il testo.</string>
+    <string name="recognition_offline_once">Usa il servizio una volta</string>
     <string name="recognition_select">Impostazioni di input vocale Android</string>
     <string name="recognition_select_hint">Scegli Voice Keyboard se Android permette di selezionare il servizio di riconoscimento vocale. Le app compatibili possono anche aprire la finestra di dettatura senza cambiare il servizio predefinito. Le app con un proprio riconoscimento possono ignorare questa scelta.</string>
     <string name="recognition_disabled">Input vocale per le app disattivato. Attivalo nelle impostazioni avanzate.</string>

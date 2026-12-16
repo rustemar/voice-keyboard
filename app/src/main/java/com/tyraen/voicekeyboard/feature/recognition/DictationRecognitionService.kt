@@ -239,7 +239,7 @@ class DictationRecognitionService : RecognitionService() {
             (intent.getParcelableExtra<android.os.Parcelable>(audioKey) as? ParcelFileDescriptor)?.close()
         }
         external || intent.hasExtra("android.speech.extra.SEGMENTED_SESSION") ||
-            intent.getBooleanExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false)
+            intent.extras.requestsOfflineRecognition()
     } catch (_: Exception) { true }
 
     private fun languageError() = if (Build.VERSION.SDK_INT >= 31) {

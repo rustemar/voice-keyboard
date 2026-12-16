@@ -227,6 +227,10 @@
     <string name="transfer_save_error">No se han podido guardar los ajustes importados.</string>
     <string name="recognition_apps">Entrada de voz para otras aplicaciones</string>
     <string name="recognition_apps_hint">Permitir que las aplicaciones usen su proveedor de voz guardado. Requiere conexión de red al proveedor de voz. Sin posprocesamiento ni contexto reciente.</string>
+    <string name="recognition_offline_allow">Usar el proveedor de voz incluso en solicitudes sin conexión</string>
+    <string name="recognition_offline_allow_hint">En la ventana de dictado, enviar el audio al proveedor de voz guardado sin pedir confirmación cada vez, aunque otra aplicación solicite reconocimiento sin conexión. El servicio de voz seguirá rechazando las solicitudes sin conexión que reciba directamente.</string>
+    <string name="recognition_offline_prompt">La aplicación que abrió esta ventana solicitó reconocimiento sin conexión. Para transcribir el audio, Voice Keyboard debe enviarlo al proveedor de voz que eligió. Si acepta, la aplicación que hizo la solicitud recibirá el texto.</string>
+    <string name="recognition_offline_once">Usar el proveedor una vez</string>
     <string name="recognition_select">Ajustes de entrada de voz de Android</string>
     <string name="recognition_select_hint">Elige Voice Keyboard si Android permite seleccionar el servicio de reconocimiento de voz. Las aplicaciones compatibles también pueden abrir su ventana de dictado sin cambiar el servicio predeterminado. Las aplicaciones con reconocimiento propio pueden ignorar esta elección.</string>
     <string name="recognition_disabled">La entrada de voz para aplicaciones está desactivada. Actívela en los ajustes avanzados.</string>

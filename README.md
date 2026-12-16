@@ -177,6 +177,10 @@ An app that uses Android’s speech APIs can request a transcript without openin
 - **System speech service** — tap **Android voice input settings** and select **Voice Keyboard** under **Speech → Voice input**. Some manufacturers hide this selector. On some older versions, choosing **None** as the default digital assistant reveals it. This changes your assistant choice.
 - **Dictation window** — choose **Voice Keyboard** when Android asks which app to open. This works without changing your assistant, default speech service or keyboard.
 
+If an app such as SwiftKey requests offline recognition, the dictation window asks before recording. Tap **Use provider once** to send this recording to your saved speech provider, or **Cancel** to leave without recording. The requesting app receives the transcript.
+
+To skip this prompt for all apps that open the window, turn on **Advanced settings → Use the speech provider for offline requests**. This option starts off and resets when you disable **Voice input for other apps**. Direct offline requests to the system speech service are still declined.
+
 Apps with their own recognizer can bypass both routes. The service uses the language requested by the caller and returns the final transcript directly. It skips keyboard vocabulary, replacements, post-processing, recent context, clipboard delivery and delayed retries. Each session allows up to 45 seconds of recording and 45 seconds for the provider request. A pause ends recording automatically. The provider must be reachable. Offline recognition, partial results, segmented sessions and supplied audio are unsupported.
 
 Voice Keyboard declares Android’s `QUERY_ALL_PACKAGES` permission so the speech service can verify microphone access for any requesting app. Without this visibility, Android can reject a caller that has permission. Voice Keyboard does not enumerate, store or transmit your installed-app list.

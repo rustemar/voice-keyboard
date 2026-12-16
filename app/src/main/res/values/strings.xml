@@ -242,6 +242,10 @@
     <string name="transfer_save_error">Could not save the imported settings.</string>
     <string name="recognition_apps">Voice input for other apps</string>
     <string name="recognition_apps_hint">Allow apps to use your saved speech provider. Needs a network connection to the speech provider. No post-processing or recent context.</string>
+    <string name="recognition_offline_allow">Use the speech provider for offline requests</string>
+    <string name="recognition_offline_allow_hint">In the dictation window, send audio to your saved provider without asking each time, even when an app requests offline recognition. The speech service still rejects direct offline requests.</string>
+    <string name="recognition_offline_prompt">The requesting app asked for offline recognition. Voice Keyboard can only transcribe by sending audio to your saved speech provider. The app will receive the text.</string>
+    <string name="recognition_offline_once">Use provider once</string>
     <string name="recognition_select">Android voice input settings</string>
     <string name="recognition_select_hint">Choose Voice Keyboard if Android offers a speech-service selector. Compatible apps can also open its dictation window without changing the default service. Apps with their own recognizer may ignore this choice.</string>
     <string name="recognition_disabled">Voice input for other apps is off. Enable it in Advanced settings.</string>

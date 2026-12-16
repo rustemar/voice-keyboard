@@ -227,6 +227,10 @@
     <string name="transfer_save_error">Die importierten Einstellungen konnten nicht gespeichert werden.</string>
     <string name="recognition_apps">Spracheingabe für andere Apps</string>
     <string name="recognition_apps_hint">Apps dürfen Ihren gespeicherten Sprachanbieter verwenden. Eine Netzwerkverbindung zum Sprachanbieter ist erforderlich. Keine Nachbearbeitung und kein Verlaufskontext.</string>
+    <string name="recognition_offline_allow">Sprachanbieter auch bei Offline-Anfragen verwenden</string>
+    <string name="recognition_offline_allow_hint">Im Diktierfenster die Aufnahme ohne erneute Rückfrage an Ihren gespeicherten Sprachanbieter senden, auch wenn eine andere App eine Offline-Erkennung anfordert. Der Spracherkennungsdienst lehnt direkte Offline-Anfragen weiterhin ab.</string>
+    <string name="recognition_offline_prompt">Eine andere App hat eine Offline-Erkennung angefordert. Für die Erkennung muss Voice Keyboard die Aufnahme an Ihren gespeicherten Sprachanbieter senden. Wenn Sie zustimmen, erhält die anfragende App den Text.</string>
+    <string name="recognition_offline_once">Anbieter einmal verwenden</string>
     <string name="recognition_select">Android-Einstellungen für die Spracheingabe</string>
     <string name="recognition_select_hint">Wähle Voice Keyboard, wenn Android eine Auswahl des Spracherkennungsdienstes anbietet. Kompatible Apps können auch das Diktierfenster öffnen, ohne den Standarddienst zu ändern. Apps mit eigener Spracherkennung können diese Auswahl ignorieren.</string>
     <string name="recognition_disabled">Spracheingabe für andere Apps ist aus. Aktivieren Sie sie in den erweiterten Einstellungen.</string>

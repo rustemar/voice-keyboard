@@ -227,6 +227,10 @@
     <string name="transfer_save_error">İçe aktarılan ayarlar kaydedilemedi.</string>
     <string name="recognition_apps">Diğer uygulamalar için sesli giriş</string>
     <string name="recognition_apps_hint">Uygulamaların kayıtlı konuşma sağlayıcınızı kullanmasına izin verin. Konuşma sağlayıcısına ağ bağlantısı gerekir. Son işleme ve son bağlam kullanılmaz.</string>
+    <string name="recognition_offline_allow">Çevrimdışı isteklerde de konuşma sağlayıcısını kullan</string>
+    <string name="recognition_offline_allow_hint">Dikte penceresinde, başka bir uygulama çevrimdışı tanıma istese bile ses kaydını her seferinde sormadan kayıtlı konuşma sağlayıcınıza gönderin. Konuşma tanıma hizmeti, doğrudan kendisine iletilen çevrimdışı istekleri reddetmeye devam eder.</string>
+    <string name="recognition_offline_prompt">Bu pencereyi açan uygulama çevrimdışı konuşma tanıma istedi. Voice Keyboard, konuşmayı metne dönüştürmek için ses kaydını seçtiğiniz sağlayıcıya göndermelidir. Onaylarsanız metin, isteği gönderen uygulamaya iletilir.</string>
+    <string name="recognition_offline_once">Sağlayıcıyı bir kez kullan</string>
     <string name="recognition_select">Android sesli giriş ayarları</string>
     <string name="recognition_select_hint">Android konuşma tanıma hizmeti seçmeye izin veriyorsa Voice Keyboard seçin. Uyumlu uygulamalar varsayılan hizmeti değiştirmeden dikte penceresini de açabilir. Kendi tanıma sistemini kullanan uygulamalar bu seçimi yok sayabilir.</string>
     <string name="recognition_disabled">Uygulamalar için sesli giriş kapalı. Gelişmiş ayarlardan açın.</string>

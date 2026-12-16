@@ -22,7 +22,6 @@ import com.tyraen.voicekeyboard.feature.setup.MicPermission
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 /** Standard visible activity result for apps that launch ACTION_RECOGNIZE_SPEECH. */
 class RecognitionActivity : AppCompatActivity() {
@@ -34,6 +33,7 @@ class RecognitionActivity : AppCompatActivity() {
     private var generation = 0L
     private lateinit var status: TextView
     private lateinit var button: Button
+    private lateinit var useOnce: Button
     private lateinit var progress: ProgressBar
 
     override fun attachBaseContext(newBase: Context) =
@@ -52,6 +52,10 @@ class RecognitionActivity : AppCompatActivity() {
         setContentView(R.layout.activity_recognition)
         status = findViewById(R.id.recognitionStatus)
         button = findViewById(R.id.btnRecognitionStartStop)
+        useOnce = findViewById(R.id.btnRecognitionUseOnce)
+        useOnce.setOnClickListener {
+            if (useOnce.isShown) startRecognition(allowOnce = true)
+        }
         progress = findViewById(R.id.recognitionProgress)
         button.setOnClickListener {
             if (listening) {
@@ -73,12 +77,18 @@ class RecognitionActivity : AppCompatActivity() {
         if (firstResume) {
             firstResume = false
             startRecognition()
+        } else if (useOnce.visibility == View.VISIBLE) {
+            // Returning from settings must never start recording on its own.
+            val options = AdvancedPreferences(this)
+            if (!options.recognitionEnabled) showError(R.string.recognition_disabled)
+            else if (options.allowProviderForOfflineRequests) showError(R.string.recognition_start)
         }
     }
 
-    private fun startRecognition() {
+    private fun startRecognition(allowOnce: Boolean = false) {
         if (isFinishing || isDestroyed || requestActive) return
-        if (!AdvancedPreferences(this).recognitionEnabled) {
+        val options = AdvancedPreferences(this)
+        if (!options.recognitionEnabled) {
             showError(R.string.recognition_disabled)
             return
         }
@@ -87,27 +97,34 @@ class RecognitionActivity : AppCompatActivity() {
             scope.launch { MicPermission.requestOrOpenSettings(this@RecognitionActivity, ServiceLocator.preferenceStore) }
             return
         }
-        val request = try {
-            val supplied = intent.extras?.get(RecognizerIntent.EXTRA_LANGUAGE)
-            val language = when (supplied) {
-                null -> null
-                is String -> supplied
-                is Locale -> supplied.toLanguageTag()
-                else -> throw IllegalArgumentException("Invalid language")
-            }
+        val input = try {
             require(!intent.hasExtra("android.speech.extra.AUDIO_SOURCE"))
             require(!intent.hasExtra("android.speech.extra.SEGMENTED_SESSION"))
-            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                language?.let { putExtra(RecognizerIntent.EXTRA_LANGUAGE, it) }
-                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,
-                    intent.getBooleanExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false))
-            }
+            val extras = intent.extras
+            @Suppress("DEPRECATION")
+            DictationWindowRequest(
+                extras?.get(RecognizerIntent.EXTRA_LANGUAGE),
+                extras.requestsOfflineRecognition()
+            )
         } catch (_: Exception) {
             showError(R.string.recognition_failed)
             return
         }
+        if (input.needsConsent(options.allowProviderForOfflineRequests, allowOnce)) {
+            status.setText(R.string.recognition_offline_prompt)
+            button.visibility = View.GONE
+            useOnce.visibility = View.VISIBLE
+            return
+        }
+        // Build a fresh request. The caller cannot supply consent, and the service still
+        // rejects direct offline-only requests regardless of the window preference.
+        val request = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            input.languageTag?.let { putExtra(RecognizerIntent.EXTRA_LANGUAGE, it) }
+        }
         dispose()
+        useOnce.visibility = View.GONE
+        button.visibility = View.VISIBLE
         requestActive = true
         button.isEnabled = false
         progress.visibility = View.VISIBLE
@@ -165,6 +182,8 @@ class RecognitionActivity : AppCompatActivity() {
         dispose()
         status.setText(message)
         progress.visibility = View.GONE
+        useOnce.visibility = View.GONE
+        button.visibility = View.VISIBLE
         button.isEnabled = true
         button.setText(R.string.recognition_start)
     }

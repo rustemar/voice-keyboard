@@ -227,6 +227,10 @@
     <string name="transfer_save_error">インポートした設定を保存できませんでした。</string>
     <string name="recognition_apps">他のアプリの音声入力</string>
     <string name="recognition_apps_hint">保存した音声サービスを他のアプリで使用できます。音声サービスへのネットワーク接続が必要です。後処理や最近の文脈は使いません。</string>
+    <string name="recognition_offline_allow">オフライン認識のリクエストにも音声サービスを使う</string>
+    <string name="recognition_offline_allow_hint">他のアプリがオフライン認識を指定しても、音声入力ウィンドウでは毎回確認せずに、設定した音声サービスに音声を送信します。音声認識サービスへの直接のオフライン認識リクエストは引き続き拒否します。</string>
+    <string name="recognition_offline_prompt">このウィンドウを開いたアプリがオフライン認識を指定しています。Voice Keyboard で文字起こしをするには、設定した音声サービスに音声を送信する必要があります。同意すると、リクエスト元のアプリにテキストが渡されます。</string>
+    <string name="recognition_offline_once">今回だけサービスを使う</string>
     <string name="recognition_select">Android の音声入力設定</string>
     <string name="recognition_select_hint">Android で音声認識サービスを選択できる場合は、Voice Keyboard を選んでください。対応アプリは、既定のサービスを変更せずに音声入力ウィンドウを開くこともできます。独自の音声認識を使うアプリには、この選択が適用されない場合があります。</string>
     <string name="recognition_disabled">他のアプリの音声入力は無効です。詳細設定で有効にしてください。</string>

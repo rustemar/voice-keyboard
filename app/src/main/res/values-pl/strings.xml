@@ -227,6 +227,10 @@
     <string name="transfer_save_error">Nie udało się zapisać zaimportowanych ustawień.</string>
     <string name="recognition_apps">Wprowadzanie głosowe w innych aplikacjach</string>
     <string name="recognition_apps_hint">Zezwól aplikacjom używać zapisanego dostawcy mowy. Wymaga połączenia sieciowego z dostawcą mowy. Bez przetwarzania tekstu i ostatniego kontekstu.</string>
+    <string name="recognition_offline_allow">Używaj usługi także przy żądaniach rozpoznawania offline</string>
+    <string name="recognition_offline_allow_hint">W oknie dyktowania wysyłaj nagranie do wybranego dostawcy bez pytania za każdym razem, nawet gdy inna aplikacja prosi o rozpoznawanie mowy offline. Usługa rozpoznawania mowy nadal odrzuca takie żądania, jeśli trafiają do niej bezpośrednio.</string>
+    <string name="recognition_offline_prompt">Inna aplikacja poprosiła o rozpoznawanie mowy offline. Aby zamienić mowę na tekst, Voice Keyboard musi wysłać nagranie do wybranego dostawcy. Jeśli wyrazisz zgodę, aplikacja, która wysłała żądanie, otrzyma tekst.</string>
+    <string name="recognition_offline_once">Użyj usługi jednorazowo</string>
     <string name="recognition_select">Ustawienia wprowadzania głosowego Androida</string>
     <string name="recognition_select_hint">Wybierz Voice Keyboard, jeśli Android pozwala wybrać usługę rozpoznawania mowy. Zgodne aplikacje mogą też otwierać okno dyktowania bez zmiany usługi domyślnej. Aplikacje z własnym rozpoznawaniem mogą ignorować ten wybór.</string>
     <string name="recognition_disabled">Wprowadzanie głosowe dla aplikacji jest wyłączone. Włącz je w ustawieniach zaawansowanych.</string>

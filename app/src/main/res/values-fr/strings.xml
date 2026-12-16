@@ -227,6 +227,10 @@
     <string name="transfer_save_error">Impossible d’enregistrer les paramètres importés.</string>
     <string name="recognition_apps">Saisie vocale pour les autres applications</string>
     <string name="recognition_apps_hint">Autoriser les applications à utiliser votre service vocal enregistré. Une connexion réseau au service vocal est requise. Sans post-traitement ni contexte récent.</string>
+    <string name="recognition_offline_allow">Utiliser le service vocal même pour les demandes hors ligne</string>
+    <string name="recognition_offline_allow_hint">Dans la fenêtre de dictée, envoyer l’audio au service vocal enregistré sans redemander confirmation, même si une autre application demande une reconnaissance hors ligne. Le service de reconnaissance vocale refuse toujours les demandes hors ligne reçues directement.</string>
+    <string name="recognition_offline_prompt">L’application qui a ouvert cette fenêtre a demandé une reconnaissance hors ligne. Pour transcrire l’audio, Voice Keyboard doit l’envoyer au service vocal que vous avez choisi. Si vous acceptez, l’application à l’origine de la demande recevra le texte.</string>
+    <string name="recognition_offline_once">Utiliser le service une fois</string>
     <string name="recognition_select">Paramètres de saisie vocale Android</string>
     <string name="recognition_select_hint">Choisissez Voice Keyboard si Android permet de sélectionner le service de reconnaissance vocale. Les applications compatibles peuvent aussi ouvrir sa fenêtre de dictée sans changer le service par défaut. Les applications avec leur propre reconnaissance peuvent ignorer ce choix.</string>
     <string name="recognition_disabled">La saisie vocale pour les applications est désactivée. Activez-la dans les paramètres avancés.</string>

@@ -227,6 +227,10 @@
     <string name="transfer_save_error">Tuotuja asetuksia ei voitu tallentaa.</string>
     <string name="recognition_apps">Puheensyöttö muille sovelluksille</string>
     <string name="recognition_apps_hint">Salli sovellusten käyttää tallennettua puhepalvelua. Vaatii verkkoyhteyden puhepalveluun. Ei jälkikäsittelyä tai viimeaikaista kontekstia.</string>
+    <string name="recognition_offline_allow">Käytä puhepalvelua myös offline-pyynnöissä</string>
+    <string name="recognition_offline_allow_hint">Lähetä äänite saneluikkunasta tallennettuun puhepalveluun kysymättä joka kerta, vaikka toinen sovellus pyytäisi tunnistusta ilman verkkoyhteyttä. Puheentunnistuspalvelu hylkää edelleen suoraan sille lähetetyt offline-pyynnöt.</string>
+    <string name="recognition_offline_prompt">Tämän ikkunan avannut sovellus pyysi puheentunnistusta ilman verkkoyhteyttä. Jotta Voice Keyboard voi muuntaa puheen tekstiksi, sen on lähetettävä äänite valitsemaasi puhepalveluun. Jos hyväksyt tämän, pyynnön lähettänyt sovellus saa tekstin.</string>
+    <string name="recognition_offline_once">Käytä palvelua kerran</string>
     <string name="recognition_select">Androidin puhesyötön asetukset</string>
     <string name="recognition_select_hint">Valitse Voice Keyboard, jos Android tarjoaa puheentunnistuspalvelun valinnan. Yhteensopivat sovellukset voivat myös avata saneluikkunan vaihtamatta oletuspalvelua. Omaa puheentunnistusta käyttävät sovellukset voivat ohittaa tämän valinnan.</string>
     <string name="recognition_disabled">Sovellusten puheensyöttö on pois käytöstä. Ota se käyttöön lisäasetuksissa.</string>

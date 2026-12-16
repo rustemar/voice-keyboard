@@ -227,6 +227,10 @@
     <string name="transfer_save_error">आयात की गई सेटिंग्स सहेजी नहीं जा सकीं।</string>
     <string name="recognition_apps">अन्य ऐप के लिए वॉइस इनपुट</string>
     <string name="recognition_apps_hint">ऐप को आपके सहेजे गए वॉइस प्रदाता का उपयोग करने दें। वॉइस प्रदाता से नेटवर्क कनेक्शन आवश्यक है। पोस्ट-प्रोसेसिंग या हाल का संदर्भ नहीं भेजा जाता।</string>
+    <string name="recognition_offline_allow">ऑफ़लाइन अनुरोधों के लिए भी वॉइस प्रदाता का उपयोग करें</string>
+    <string name="recognition_offline_allow_hint">डिक्टेशन विंडो में हर बार अनुमति माँगे बिना ऑडियो अपने सहेजे गए वॉइस प्रदाता को भेजें, भले ही कोई दूसरा ऐप ऑफ़लाइन पहचान का अनुरोध करे। वाक् पहचान सेवा को सीधे भेजे गए ऑफ़लाइन अनुरोध अब भी अस्वीकार किए जाएँगे।</string>
+    <string name="recognition_offline_prompt">यह विंडो खोलने वाले ऐप ने ऑफ़लाइन वाक् पहचान का अनुरोध किया है। आवाज़ को टेक्स्ट में बदलने के लिए Voice Keyboard को रिकॉर्डिंग आपके चुने हुए वॉइस प्रदाता को भेजनी होगी। अगर आप सहमत हैं, तो अनुरोध करने वाले ऐप को टेक्स्ट मिलेगा।</string>
+    <string name="recognition_offline_once">प्रदाता का एक बार उपयोग करें</string>
     <string name="recognition_select">Android की वॉइस इनपुट सेटिंग</string>
     <string name="recognition_select_hint">अगर Android में वाक् पहचान सेवा चुनने का विकल्प हो, तो Voice Keyboard चुनें। संगत ऐप डिफ़ॉल्ट सेवा बदले बिना इसकी डिक्टेशन विंडो भी खोल सकते हैं। अपनी पहचान प्रणाली वाले ऐप इस विकल्प को अनदेखा कर सकते हैं।</string>
     <string name="recognition_disabled">ऐप के लिए वॉइस इनपुट बंद है। इसे उन्नत सेटिंग्स में चालू करें।</string>

@@ -227,6 +227,10 @@
     <string name="transfer_save_error">Não foi possível salvar as configurações importadas.</string>
     <string name="recognition_apps">Entrada de voz para outros aplicativos</string>
     <string name="recognition_apps_hint">Permitir que aplicativos usem seu provedor de voz salvo. Requer conexão de rede com o provedor de voz. Sem pós-processamento nem contexto recente.</string>
+    <string name="recognition_offline_allow">Usar o provedor de voz também nas solicitações offline</string>
+    <string name="recognition_offline_allow_hint">Na janela de ditado, enviar o áudio ao provedor de voz salvo sem pedir confirmação a cada vez, mesmo que outro aplicativo solicite reconhecimento offline. O serviço de reconhecimento de voz continua recusando as solicitações offline que recebe diretamente.</string>
+    <string name="recognition_offline_prompt">O aplicativo que abriu esta janela solicitou reconhecimento offline. Para transcrever o áudio, o Voice Keyboard precisa enviá-lo ao provedor de voz que você escolheu. Se você aceitar, o aplicativo que fez a solicitação receberá o texto.</string>
+    <string name="recognition_offline_once">Usar o provedor uma vez</string>
     <string name="recognition_select">Configurações de entrada de voz do Android</string>
     <string name="recognition_select_hint">Escolha Voice Keyboard se o Android permitir selecionar o serviço de reconhecimento de voz. Apps compatíveis também podem abrir a janela de ditado sem mudar o serviço padrão. Apps com reconhecimento próprio podem ignorar essa escolha.</string>
     <string name="recognition_disabled">A entrada de voz para aplicativos está desativada. Ative nas configurações avançadas.</string>

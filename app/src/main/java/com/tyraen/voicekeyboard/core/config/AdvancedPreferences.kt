@@ -9,7 +9,18 @@ class AdvancedPreferences(private val context: Context) {
 
     var recognitionEnabled: Boolean
         get() = preferences.getBoolean(RECOGNITION_ENABLED, false)
-        set(value) { preferences.edit().putBoolean(RECOGNITION_ENABLED, value).apply() }
+        set(value) {
+            val edit = preferences.edit().putBoolean(RECOGNITION_ENABLED, value)
+            if (!value) edit.remove(RECOGNITION_OFFLINE_ALLOWED)
+            edit.apply()
+        }
+
+    /** Only the visible dictation window may use this opt-in. Never transfer it between devices. */
+    var allowProviderForOfflineRequests: Boolean
+        get() = recognitionEnabled && preferences.getBoolean(RECOGNITION_OFFLINE_ALLOWED, false)
+        set(value) {
+            preferences.edit().putBoolean(RECOGNITION_OFFLINE_ALLOWED, value && recognitionEnabled).apply()
+        }
 
     var compactTerminal: Boolean
         get() = preferences.getBoolean(COMPACT_TERMINAL, false)
@@ -47,6 +58,7 @@ class AdvancedPreferences(private val context: Context) {
 
     companion object {
         const val RECOGNITION_ENABLED = "recognition_enabled"
+        private const val RECOGNITION_OFFLINE_ALLOWED = "recognition_offline_allowed"
         const val COMPACT_TERMINAL = "compact_terminal"
         const val QUICK_CORRECTION_ENABLED = "quick_correction_enabled"
         const val TEXT_ACTIONS_ENABLED = "text_actions_enabled"
