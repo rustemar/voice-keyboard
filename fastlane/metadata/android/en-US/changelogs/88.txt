@@ -1,0 +1,1 @@
+When SwiftKey or another app requests offline recognition, the dictation window now lets you use your saved provider once or cancel before recording. To skip the prompt for all apps that open the window, enable Use the speech provider for offline requests in Advanced settings. This option is off by default. Direct offline requests to the speech service are still declined.
