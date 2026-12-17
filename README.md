@@ -168,7 +168,13 @@ Recordings, saved texts and logs stay out of the file. Microphone permission, vo
 - **HeliBoard and other compatible keyboards** can open Voice Keyboard from their microphone key. In HeliBoard, enable the key in the toolbar. If it opens Google voice typing instead, you can disable Google voice typing in Android’s keyboard list.
 - **Gboard and Samsung Keyboard** have their own voice input. Switch to Voice Keyboard with Android’s keyboard switcher. In Gboard you can also hold the space bar.
 
-Tap the key in the top corner of Voice Keyboard to go back. Turn on **Auto-start recording** and **Return to previous keyboard after dictation** to start when the panel opens and switch back after insertion. The keyboard waits until it inserts the text, finishes the queue and clears any errors or pending retries.
+Tap the keyboard icon in the top corner of Voice Keyboard to switch back manually.
+
+#### Start recording and switch back automatically
+
+1. Open the Voice Keyboard app and expand **Keyboard and appearance**. Turn on **Auto-start recording** and **Return to previous keyboard after dictation**.
+2. Tap a text field. Use the keyboard button on Android’s navigation bar to open the list. If a short tap switches to the next keyboard, **press and hold** the button instead.
+3. Choose **Voice Keyboard** and start speaking. Recording starts automatically. Voice Keyboard inserts your text and switches back when the queue is empty and any errors or pending retries are resolved.
 
 ### Voice input for other apps
 
@@ -181,7 +187,9 @@ If an app such as SwiftKey requests offline recognition, the dictation window as
 
 To skip this prompt for all apps that open the window, turn on **Advanced settings → Use the speech provider for offline requests**. This option starts off and resets when you disable **Voice input for other apps**. Direct offline requests to the system speech service are still declined.
 
-The window returns one transcript even when a keyboard asks to split speech at pauses. The calling keyboard inserts the text. If dictation finishes but the field stays empty, as [reported with SwiftKey on Android 17](https://github.com/rustemar/voice-keyboard/issues/24#issuecomment-7795486526), [switch to Voice Keyboard](#using-it-with-another-keyboard) from the Android keyboard list. You can have it start recording and switch back automatically.
+The window returns one transcript even when a keyboard asks to split speech at pauses. The calling keyboard inserts the text.
+
+**SwiftKey on Android 17.** If the field stays empty after you dictate through SwiftKey’s microphone, choose Voice Keyboard from Android’s keyboard list. In the Voice Keyboard app, expand **Keyboard and appearance** to [start recording and switch back automatically](#start-recording-and-switch-back-automatically). [plbonneville confirmed this works on GrapheneOS](https://github.com/rustemar/voice-keyboard/issues/24#issuecomment-7812257383).
 
 Apps with their own recognizer can bypass both routes. The service uses the language requested by the caller and returns the final transcript directly. It skips keyboard vocabulary, replacements, post-processing, recent context, clipboard delivery and delayed retries. Each session allows up to 45 seconds of recording and 45 seconds for the provider request. A pause ends recording automatically. The provider must be reachable. The service declines direct requests for segmented sessions. Neither route supports offline recognition, partial results or audio supplied by the caller.
 
