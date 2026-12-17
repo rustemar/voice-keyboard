@@ -1,5 +1,5 @@
-v1.20.4 — Dictation from SwiftKey and other apps
+v1.20.5 — Starting dictation from SwiftKey
 
-- When an app requests offline recognition, the dictation window now explains why a provider is needed. Tap Use provider once to send audio to your saved provider or Cancel to leave without recording. This addresses the SwiftKey report in #24.
-- To skip the prompt for all apps that open the window, enable Use the speech provider for offline requests in Advanced settings. It is off by default and resets when you disable Voice input for other apps.
-- Direct offline requests to the Android speech service are still declined. Voice Keyboard needs a connection to your provider to transcribe audio.
+- Fixed a startup error that plbonneville tracked down in #24. When a keyboard asks to split speech at pauses, the dictation window now returns one transcript. Your choice about using a provider for offline requests still applies.
+- SwiftKey can still leave the field empty after dictation on Android 17. If that happens, switch to Voice Keyboard from the Android keyboard list. Enable Auto-start recording and Return to previous keyboard after dictation to switch back automatically.
+- Requests for external audio are rejected before recording. The window now explains when a request is unsupported so you can skip troubleshooting your provider settings.

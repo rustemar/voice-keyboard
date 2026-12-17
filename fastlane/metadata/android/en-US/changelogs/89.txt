@@ -1,0 +1,1 @@
+Voice Keyboard can now start dictation when a keyboard asks to split speech at pauses. It returns one transcript. If SwiftKey leaves the field empty after dictation, switch to Voice Keyboard from the Android keyboard list. Requests for external audio are rejected before recording. Unsupported requests now show a clearer message.
