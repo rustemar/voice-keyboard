@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">Valitse Voice Keyboard, jos Android tarjoaa puheentunnistuspalvelun valinnan. Yhteensopivat sovellukset voivat myös avata saneluikkunan vaihtamatta oletuspalvelua. Omaa puheentunnistusta käyttävät sovellukset voivat ohittaa tämän valinnan.</string>
     <string name="recognition_disabled">Sovellusten puheensyöttö on pois käytöstä. Ota se käyttöön lisäasetuksissa.</string>
     <string name="recognition_start">Aloita sanelu</string>
+    <string name="recognition_unsupported">Voice Keyboard ei tue tätä puhesyöttöpyyntöä. Voit sanella valitsemalla näppäimistöluettelosta Voice Keyboardin.</string>
     <string name="recognition_failed">Tunnistus epäonnistui. Tarkista puhepalvelun asetukset.</string>
 
     <!-- Optional compact terminal panel -->

@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">اختر Voice Keyboard إذا كان Android يتيح اختيار خدمة التعرف على الكلام. يمكن للتطبيقات المتوافقة أيضًا فتح نافذة الإملاء دون تغيير الخدمة الافتراضية. قد تتجاهل التطبيقات التي تستخدم نظام التعرف الخاص بها هذا الاختيار.</string>
     <string name="recognition_disabled">الإدخال الصوتي للتطبيقات مغلق. فعّله في الإعدادات المتقدمة.</string>
     <string name="recognition_start">بدء الإملاء</string>
+    <string name="recognition_unsupported">لا تدعم Voice Keyboard طلب الإدخال الصوتي هذا. للإملاء، اختر Voice Keyboard من قائمة لوحات المفاتيح.</string>
     <string name="recognition_failed">فشل التعرف. تحقق من إعدادات خدمة الصوت.</string>
 
     <!-- Optional compact terminal panel -->

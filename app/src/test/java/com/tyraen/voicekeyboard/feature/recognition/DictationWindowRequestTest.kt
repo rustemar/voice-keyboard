@@ -42,4 +42,12 @@ class DictationWindowRequestTest {
     fun `unsupported language extra is rejected`() {
         DictationWindowRequest(42, true)
     }
+
+    @Test fun `invalid language tag cannot reach the provider prompt`() {
+        assertThrows(IllegalArgumentException::class.java) { DictationWindowRequest("bad tag", true) }
+    }
+
+    @Test fun `empty language can use the default locale`() {
+        assertEquals("", DictationWindowRequest("", false).languageTag)
+    }
 }

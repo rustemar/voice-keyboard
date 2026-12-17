@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">Выберыце Voice Keyboard, калі Android дазваляе выбраць службу распазнавання маўлення. Сумяшчальныя праграмы таксама могуць адкрыць акно дыктоўкі без змены службы па змаўчанні. Праграмы з уласным распазнаваннем могуць ігнараваць гэты выбар.</string>
     <string name="recognition_disabled">Галасавы ўвод для праграм выключаны. Уключыце яго ў пашыраных наладах.</string>
     <string name="recognition_start">Пачаць дыктоўку</string>
+    <string name="recognition_unsupported">Voice Keyboard не падтрымлівае такі запыт на галасавы ўвод. Каб прадыктаваць тэкст, выберыце Voice Keyboard у спісе клавіятур.</string>
     <string name="recognition_failed">Не ўдалося распазнаць маўленне. Праверце налады сэрвісу распазнавання.</string>
 
     <!-- Optional compact terminal panel -->

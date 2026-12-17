@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">Επιλέξτε Voice Keyboard αν το Android προσφέρει επιλογή υπηρεσίας αναγνώρισης ομιλίας. Οι συμβατές εφαρμογές μπορούν επίσης να ανοίξουν το παράθυρο υπαγόρευσης χωρίς αλλαγή της προεπιλεγμένης υπηρεσίας. Οι εφαρμογές με δική τους αναγνώριση ενδέχεται να αγνοήσουν αυτήν την επιλογή.</string>
     <string name="recognition_disabled">Η φωνητική εισαγωγή για εφαρμογές είναι κλειστή. Ενεργοποιήστε τη στις σύνθετες ρυθμίσεις.</string>
     <string name="recognition_start">Έναρξη υπαγόρευσης</string>
+    <string name="recognition_unsupported">Το Voice Keyboard δεν υποστηρίζει αυτό το αίτημα φωνητικής εισαγωγής. Για να υπαγορεύσετε κείμενο, επιλέξτε το Voice Keyboard από τη λίστα πληκτρολογίων.</string>
     <string name="recognition_failed">Η αναγνώριση απέτυχε. Ελέγξτε τις ρυθμίσεις του παρόχου ομιλίας.</string>
 
     <!-- Optional compact terminal panel -->

@@ -250,6 +250,7 @@
     <string name="recognition_select_hint">Choose Voice Keyboard if Android offers a speech-service selector. Compatible apps can also open its dictation window without changing the default service. Apps with their own recognizer may ignore this choice.</string>
     <string name="recognition_disabled">Voice input for other apps is off. Enable it in Advanced settings.</string>
     <string name="recognition_start">Start dictation</string>
+    <string name="recognition_unsupported">Voice Keyboard can’t handle this voice input request. Try switching to Voice Keyboard to dictate.</string>
     <string name="recognition_failed">Recognition failed. Check your speech provider settings.</string>
 
     <!-- Optional compact terminal panel -->

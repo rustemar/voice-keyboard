@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">Android에서 음성 인식 서비스를 선택할 수 있다면 Voice Keyboard를 선택하세요. 호환 앱은 기본 서비스를 바꾸지 않고도 받아쓰기 창을 열 수 있습니다. 자체 음성 인식을 사용하는 앱은 이 선택을 무시할 수 있습니다.</string>
     <string name="recognition_disabled">다른 앱의 음성 입력이 꺼져 있습니다. 고급 설정에서 켜세요.</string>
     <string name="recognition_start">음성 입력 시작</string>
+    <string name="recognition_unsupported">Voice Keyboard에서 지원하지 않는 음성 입력 요청입니다. 받아쓰려면 키보드 목록에서 Voice Keyboard를 선택하세요.</string>
     <string name="recognition_failed">인식하지 못했습니다. 음성 서비스 설정을 확인하세요.</string>
 
     <!-- Optional compact terminal panel -->

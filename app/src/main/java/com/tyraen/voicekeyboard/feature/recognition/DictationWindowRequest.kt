@@ -24,6 +24,12 @@ internal class DictationWindowRequest(language: Any?, private val preferOffline:
         else -> throw IllegalArgumentException("Invalid language")
     }
 
+    init {
+        // Check a supplied tag before asking for microphone access or provider consent.
+        // Leave an omitted or blank tag for the service to resolve against the device locale.
+        require(RecognitionLanguage.resolve(languageTag, "") != null) { "Invalid language" }
+    }
+
     fun needsConsent(alwaysAllow: Boolean, allowOnce: Boolean): Boolean =
         preferOffline && !alwaysAllow && !allowOnce
 }

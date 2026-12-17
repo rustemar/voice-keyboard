@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">अगर Android में वाक् पहचान सेवा चुनने का विकल्प हो, तो Voice Keyboard चुनें। संगत ऐप डिफ़ॉल्ट सेवा बदले बिना इसकी डिक्टेशन विंडो भी खोल सकते हैं। अपनी पहचान प्रणाली वाले ऐप इस विकल्प को अनदेखा कर सकते हैं।</string>
     <string name="recognition_disabled">ऐप के लिए वॉइस इनपुट बंद है। इसे उन्नत सेटिंग्स में चालू करें।</string>
     <string name="recognition_start">डिक्टेशन शुरू करें</string>
+    <string name="recognition_unsupported">Voice Keyboard इस तरह के वॉइस इनपुट अनुरोध को स्वीकार नहीं कर सकता। बोलकर लिखने के लिए कीबोर्ड की सूची में Voice Keyboard चुनें।</string>
     <string name="recognition_failed">पहचान विफल रही। अपने वॉइस प्रदाता की सेटिंग्स जाँचें।</string>
 
     <!-- Optional compact terminal panel -->

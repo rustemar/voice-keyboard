@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">Android で音声認識サービスを選択できる場合は、Voice Keyboard を選んでください。対応アプリは、既定のサービスを変更せずに音声入力ウィンドウを開くこともできます。独自の音声認識を使うアプリには、この選択が適用されない場合があります。</string>
     <string name="recognition_disabled">他のアプリの音声入力は無効です。詳細設定で有効にしてください。</string>
     <string name="recognition_start">音声入力を開始</string>
+    <string name="recognition_unsupported">Voice Keyboard はこの音声入力リクエストに対応していません。音声で入力するには、キーボードの一覧から Voice Keyboard を選択してください。</string>
     <string name="recognition_failed">認識に失敗しました。音声サービスの設定を確認してください。</string>
 
     <!-- Optional compact terminal panel -->

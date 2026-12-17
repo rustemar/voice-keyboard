@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">Wybierz Voice Keyboard, jeśli Android pozwala wybrać usługę rozpoznawania mowy. Zgodne aplikacje mogą też otwierać okno dyktowania bez zmiany usługi domyślnej. Aplikacje z własnym rozpoznawaniem mogą ignorować ten wybór.</string>
     <string name="recognition_disabled">Wprowadzanie głosowe dla aplikacji jest wyłączone. Włącz je w ustawieniach zaawansowanych.</string>
     <string name="recognition_start">Rozpocznij dyktowanie</string>
+    <string name="recognition_unsupported">Voice Keyboard nie obsługuje tego żądania wprowadzania głosowego. Aby dyktować, wybierz Voice Keyboard z listy klawiatur.</string>
     <string name="recognition_failed">Rozpoznawanie nie powiodło się. Sprawdź ustawienia dostawcy mowy.</string>
 
     <!-- Optional compact terminal panel -->

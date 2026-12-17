@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.ParcelFileDescriptor
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -17,6 +16,7 @@ import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
+import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.feature.setup.AdvancedSettingsActivity
 import com.tyraen.voicekeyboard.feature.setup.MicPermission
 import kotlinx.coroutines.MainScope
@@ -31,6 +31,7 @@ class RecognitionActivity : AppCompatActivity() {
     private var requestActive = false
     private var firstResume = true
     private var generation = 0L
+    private lateinit var inputMode: RecognitionInput
     private lateinit var status: TextView
     private lateinit var button: Button
     private lateinit var useOnce: Button
@@ -42,13 +43,7 @@ class RecognitionActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED)
-        // Supplied-PCM sessions are unsupported. Close this activity's parcelled descriptor;
-        // the caller owns its separate copy and no microphone is substituted for this input.
-        runCatching {
-            @Suppress("DEPRECATION")
-            (intent.getParcelableExtra<android.os.Parcelable>("android.speech.extra.AUDIO_SOURCE")
-                as? ParcelFileDescriptor)?.close()
-        }
+        inputMode = intent.readRecognitionInput()
         setContentView(R.layout.activity_recognition)
         status = findViewById(R.id.recognitionStatus)
         button = findViewById(R.id.btnRecognitionStartStop)
@@ -92,14 +87,8 @@ class RecognitionActivity : AppCompatActivity() {
             showError(R.string.recognition_disabled)
             return
         }
-        if (!MicPermission.isGranted(this)) {
-            showError(R.string.error_mic_permission)
-            scope.launch { MicPermission.requestOrOpenSettings(this@RecognitionActivity, ServiceLocator.preferenceStore) }
-            return
-        }
+        if (!inputMode.allowedInWindow) return rejectRequest(inputMode)
         val input = try {
-            require(!intent.hasExtra("android.speech.extra.AUDIO_SOURCE"))
-            require(!intent.hasExtra("android.speech.extra.SEGMENTED_SESSION"))
             val extras = intent.extras
             @Suppress("DEPRECATION")
             DictationWindowRequest(
@@ -107,7 +96,11 @@ class RecognitionActivity : AppCompatActivity() {
                 extras.requestsOfflineRecognition()
             )
         } catch (_: Exception) {
-            showError(R.string.recognition_failed)
+            return rejectRequest(RecognitionInput.MALFORMED)
+        }
+        if (!MicPermission.isGranted(this)) {
+            showError(R.string.error_mic_permission)
+            scope.launch { MicPermission.requestOrOpenSettings(this@RecognitionActivity, ServiceLocator.preferenceStore) }
             return
         }
         if (input.needsConsent(options.allowProviderForOfflineRequests, allowOnce)) {
@@ -116,8 +109,8 @@ class RecognitionActivity : AppCompatActivity() {
             useOnce.visibility = View.VISIBLE
             return
         }
-        // Build a fresh request. The caller cannot supply consent, and the service still
-        // rejects direct offline-only requests regardless of the window preference.
+        // The caller may include timing hints for segmented recognition (#24).
+        // Only forward the language. This window returns one final transcript.
         val request = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             input.languageTag?.let { putExtra(RecognizerIntent.EXTRA_LANGUAGE, it) }
@@ -156,6 +149,7 @@ class RecognitionActivity : AppCompatActivity() {
                 }
                 override fun onError(error: Int) {
                     if (!current()) return
+                    DiagnosticLog.record("Recognition", "Window failed ($inputMode, code $error)")
                     showError(when (error) {
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> R.string.error_mic_permission
                         SpeechRecognizer.ERROR_AUDIO, SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> R.string.error_mic_unavailable
@@ -169,13 +163,25 @@ class RecognitionActivity : AppCompatActivity() {
                     if (texts.isNullOrEmpty()) { showError(R.string.test_status_no_speech); return }
                     dispose()
                     setResult(RESULT_OK, Intent().putStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS, texts))
+                    DiagnosticLog.record("Recognition", "Window returned result ($inputMode)")
                     finish()
                 }
                 override fun onPartialResults(partialResults: Bundle?) {}
                 override fun onEvent(eventType: Int, params: Bundle?) {}
             })
             speech.startListening(request)
-        } catch (_: Exception) { showError(R.string.recognition_failed) }
+        } catch (_: Exception) {
+            DiagnosticLog.recordFailure("Recognition", "Could not open recognizer")
+            showError(R.string.recognition_failed)
+        }
+    }
+
+    private fun rejectRequest(reason: RecognitionInput) {
+        DiagnosticLog.record("Recognition", "Window rejected request ($reason)")
+        showError(R.string.recognition_unsupported)
+        // Neither retrying the same input nor changing provider settings can fix it.
+        button.visibility = View.GONE
+        findViewById<Button>(R.id.btnRecognitionAdvanced).visibility = View.GONE
     }
 
     private fun showError(message: Int) {

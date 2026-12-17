@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">Escolha Voice Keyboard se o Android permitir selecionar o serviço de reconhecimento de voz. Apps compatíveis também podem abrir a janela de ditado sem mudar o serviço padrão. Apps com reconhecimento próprio podem ignorar essa escolha.</string>
     <string name="recognition_disabled">A entrada de voz para aplicativos está desativada. Ative nas configurações avançadas.</string>
     <string name="recognition_start">Iniciar ditado</string>
+    <string name="recognition_unsupported">O Voice Keyboard não aceita esta solicitação de entrada de voz. Para ditar, selecione Voice Keyboard na lista de teclados.</string>
     <string name="recognition_failed">Falha no reconhecimento. Verifique as configurações do provedor de voz.</string>
 
     <!-- Optional compact terminal panel -->

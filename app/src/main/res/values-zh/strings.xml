@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">如果 Android 提供语音识别服务选择，请选择 Voice Keyboard。兼容的应用也可以直接打开听写窗口，无需更改默认服务。使用自有语音识别的应用可能会忽略此选择。</string>
     <string name="recognition_disabled">其他应用的语音输入已关闭。请在高级设置中启用。</string>
     <string name="recognition_start">开始语音输入</string>
+    <string name="recognition_unsupported">Voice Keyboard 不支持此语音输入请求。要进行语音输入，请在键盘列表中选择 Voice Keyboard。</string>
     <string name="recognition_failed">识别失败。请检查语音服务设置。</string>
 
     <!-- Optional compact terminal panel -->

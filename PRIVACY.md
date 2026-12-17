@@ -2,7 +2,7 @@
 
 **Voice Keyboard** is an Android keyboard (input method) that converts speech to text using third‑party transcription APIs. This document describes what data the app handles, where it goes, and what stays on your device.
 
-_Last updated: 2026‑12‑15_
+_Last updated: 2026‑12‑17_
 
 ## TL;DR
 
@@ -80,7 +80,9 @@ This separate integration is **off by default**. If you enable it in Advanced se
 
 If another app requests offline recognition, the dictation window asks before recording. **Use provider once** allows Voice Keyboard to send audio to the saved provider for that attempt. Cancelling the prompt leaves the microphone off. **Use the speech provider for offline requests** in Advanced settings lets all apps that open this window skip the prompt. This option is off by default, stays on this device and resets when you disable **Voice input for other apps**. The speech service declines direct offline requests even when this option is on.
 
-These requests do not use keyboard post-processing, custom vocabulary, recent dictations, clipboard delivery, or the keyboard’s saved-recording queue. Temporary audio is deleted on success, failure, cancellation or session teardown; it is not retained for later retry. A pause ends recording automatically, and capture and network operations have time limits. Cancelling stops local processing; audio already received by your provider remains subject to its policy.
+The window can return a single transcript when a keyboard asks to split speech at pauses. Both the window and the service reject requests to use an external audio source before starting microphone capture. Diagnostics can include the request category and outcome. They omit the calling app’s request data and the transcript.
+
+These requests do not use keyboard post-processing, custom vocabulary, recent dictations, clipboard delivery, or the keyboard’s saved-recording queue. Temporary audio is deleted on success, failure, cancellation or session teardown and is never retained for a later retry. A pause ends recording automatically, and capture and network operations have time limits. Cancelling stops local processing. Audio already received by your provider remains subject to its policy.
 
 The service uses Android’s caller permissions and attribution checks. It receives a recognition request, not the requesting app’s focused field or chat history, so the keyboard’s password-field detection does not apply to this separate interface. On modern Android, microphone access is attributed to the requesting app through the platform API. Apps that use their own fixed recognition engine are outside this integration.
 

@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">Выберите Voice Keyboard, если Android позволяет выбрать службу распознавания речи. Совместимые приложения также могут открыть окно диктовки без смены службы по умолчанию. Приложения с собственным распознаванием могут игнорировать этот выбор.</string>
     <string name="recognition_disabled">Голосовой ввод для приложений выключен. Включите его в расширенных настройках.</string>
     <string name="recognition_start">Начать диктовку</string>
+    <string name="recognition_unsupported">Voice Keyboard не поддерживает такой запрос на голосовой ввод. Чтобы продиктовать текст, переключитесь на Voice Keyboard в списке клавиатур.</string>
     <string name="recognition_failed">Не удалось распознать речь. Проверьте настройки сервиса распознавания.</string>
 
     <!-- Optional compact terminal panel -->

@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">Wähle Voice Keyboard, wenn Android eine Auswahl des Spracherkennungsdienstes anbietet. Kompatible Apps können auch das Diktierfenster öffnen, ohne den Standarddienst zu ändern. Apps mit eigener Spracherkennung können diese Auswahl ignorieren.</string>
     <string name="recognition_disabled">Spracheingabe für andere Apps ist aus. Aktivieren Sie sie in den erweiterten Einstellungen.</string>
     <string name="recognition_start">Diktat starten</string>
+    <string name="recognition_unsupported">Voice Keyboard unterstützt diese Anfrage zur Spracheingabe nicht. Wechseln Sie zum Diktieren in der Tastaturliste zu Voice Keyboard.</string>
     <string name="recognition_failed">Erkennung fehlgeschlagen. Prüfen Sie die Einstellungen Ihres Sprachanbieters.</string>
 
     <!-- Optional compact terminal panel -->

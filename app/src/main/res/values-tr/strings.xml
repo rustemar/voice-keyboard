@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">Android konuşma tanıma hizmeti seçmeye izin veriyorsa Voice Keyboard seçin. Uyumlu uygulamalar varsayılan hizmeti değiştirmeden dikte penceresini de açabilir. Kendi tanıma sistemini kullanan uygulamalar bu seçimi yok sayabilir.</string>
     <string name="recognition_disabled">Uygulamalar için sesli giriş kapalı. Gelişmiş ayarlardan açın.</string>
     <string name="recognition_start">Dikteyi başlat</string>
+    <string name="recognition_unsupported">Voice Keyboard bu sesli giriş isteğini desteklemiyor. Dikte etmek için klavye listesinden Voice Keyboard’u seçin.</string>
     <string name="recognition_failed">Tanıma başarısız. Konuşma sağlayıcınızın ayarlarını kontrol edin.</string>
 
     <!-- Optional compact terminal panel -->

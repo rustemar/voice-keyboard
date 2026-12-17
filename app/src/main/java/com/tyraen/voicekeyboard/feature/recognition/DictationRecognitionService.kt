@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
-import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.speech.RecognitionService
 import android.speech.RecognizerIntent
@@ -55,16 +54,29 @@ class DictationRecognitionService : RecognitionService() {
     }
 
     override fun onStartListening(recognizerIntent: Intent, listener: Callback) {
+        val input = recognizerIntent.readRecognitionInput()
         if (!MicPermission.isGranted(this)) {
-            rejectUnsupportedInput(recognizerIntent) // Close any supplied descriptor as well.
             // Android 12+ checks the full caller/proxy permission chain after this method and
             // emits its own error. Sending another one here would duplicate the terminal event.
             if (Build.VERSION.SDK_INT < 31) error(listener, SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS)
             return
         }
-        // These input modes need different capture protocols. Reject them rather than silently
-        // recording the microphone or implying offline/segmented recognition is available.
-        if (rejectUnsupportedInput(recognizerIntent)) {
+        // Direct clients expect actual segment callbacks. Only the window can
+        // offer a single result and ask to use a provider for offline requests.
+        if (!input.allowedInService) {
+            DiagnosticLog.record("Recognition", "Service rejected request ($input)")
+            error(listener, SpeechRecognizer.ERROR_CLIENT)
+            return
+        }
+        val offline = try {
+            recognizerIntent.extras.requestsOfflineRecognition()
+        } catch (_: Exception) {
+            DiagnosticLog.record("Recognition", "Service rejected malformed request")
+            error(listener, SpeechRecognizer.ERROR_CLIENT)
+            return
+        }
+        if (offline) {
+            DiagnosticLog.record("Recognition", "Service rejected offline request")
             error(listener, SpeechRecognizer.ERROR_CLIENT)
             return
         }
@@ -80,6 +92,7 @@ class DictationRecognitionService : RecognitionService() {
         val language = try {
             // A few clients send Locale despite the documented String extra. Both represent a
             // language; arbitrary parcelables and malformed tags are rejected without a crash.
+            @Suppress("DEPRECATION")
             val supplied = recognizerIntent.extras?.get(RecognizerIntent.EXTRA_LANGUAGE)
             val tag = when (supplied) {
                 null -> null
@@ -230,17 +243,6 @@ class DictationRecognitionService : RecognitionService() {
     private fun error(callback: Callback, code: Int) {
         try { callback.error(code) } catch (_: Exception) { /* Client has gone away. */ }
     }
-
-    private fun rejectUnsupportedInput(intent: Intent): Boolean = try {
-        val audioKey = "android.speech.extra.AUDIO_SOURCE"
-        val external = intent.hasExtra(audioKey)
-        if (external) {
-            @Suppress("DEPRECATION")
-            (intent.getParcelableExtra<android.os.Parcelable>(audioKey) as? ParcelFileDescriptor)?.close()
-        }
-        external || intent.hasExtra("android.speech.extra.SEGMENTED_SESSION") ||
-            intent.extras.requestsOfflineRecognition()
-    } catch (_: Exception) { true }
 
     private fun languageError() = if (Build.VERSION.SDK_INT >= 31) {
         SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED

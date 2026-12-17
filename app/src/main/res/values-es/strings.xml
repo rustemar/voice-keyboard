@@ -235,6 +235,7 @@
     <string name="recognition_select_hint">Elige Voice Keyboard si Android permite seleccionar el servicio de reconocimiento de voz. Las aplicaciones compatibles también pueden abrir su ventana de dictado sin cambiar el servicio predeterminado. Las aplicaciones con reconocimiento propio pueden ignorar esta elección.</string>
     <string name="recognition_disabled">La entrada de voz para aplicaciones está desactivada. Actívela en los ajustes avanzados.</string>
     <string name="recognition_start">Iniciar dictado</string>
+    <string name="recognition_unsupported">Voice Keyboard no admite esta solicitud de entrada de voz. Para dictar, selecciona Voice Keyboard en la lista de teclados.</string>
     <string name="recognition_failed">Error de reconocimiento. Compruebe los ajustes del proveedor de voz.</string>
 
     <!-- Optional compact terminal panel -->
