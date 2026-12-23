@@ -47,7 +47,8 @@ class InputOrchestrator(
     private val onCancellableWorkChanged: (Boolean) -> Unit = {},
     /** The live editor's RAM-only identity, captured when recording starts, not when it finishes. */
     private val editorSessionToken: () -> Long? = { null },
-    private val isTerminalTarget: () -> Boolean = { false },
+    private val dictationTarget: () -> DictationTarget = { DictationTarget.EDITOR },
+    private val onTerminalTextReady: (String) -> Boolean = { false },
     private val onCommandSaved: (String) -> Unit = {},
     private val createAutoSendRequest: (enabled: Boolean) -> AutoSendPolicy.Request? = { null },
     private val invalidateAutoSend: () -> Unit = {},
@@ -108,12 +109,17 @@ class InputOrchestrator(
         ): Boolean = viewVisible && this@InputOrchestrator.onTextReady(
             text, addTrailingSpace, editorSessionToken, autoSendRequest
         )
-        override fun requiresTerminalReview(editorSessionToken: Long): Boolean =
-            editorSessionToken == this@InputOrchestrator.editorSessionToken() && isTerminalTarget()
+        override fun dictationTarget(editorSessionToken: Long): DictationTarget =
+            if (editorSessionToken == this@InputOrchestrator.editorSessionToken()) this@InputOrchestrator.dictationTarget()
+            else DictationTarget.EDITOR
+
+        override fun onTerminalTextReady(text: String, editorSessionToken: Long): Boolean =
+            viewVisible && voiceAllowed() && editorSessionToken == this@InputOrchestrator.editorSessionToken() &&
+                this@InputOrchestrator.onTerminalTextReady(text)
 
         override fun onCommandSaved(id: String, editorSessionToken: Long) {
             if (viewVisible && editorSessionToken == this@InputOrchestrator.editorSessionToken() &&
-                voiceAllowed() && currentPhase !is InputPhase.Capturing
+                voiceAllowed()
             ) this@InputOrchestrator.onCommandSaved(id)
         }
         override fun onQueueCountChanged(count: Int) = this@InputOrchestrator.onQueueCountChanged(count)

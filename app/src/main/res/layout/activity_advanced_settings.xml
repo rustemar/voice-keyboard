@@ -43,6 +43,14 @@
             android:thumbTint="@color/switch_thumb_color" android:trackTint="@color/switch_track_color" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/terminal_compact_hint" android:textColor="@color/status_text"
+            android:textSize="14sp" android:layout_marginTop="8dp" android:layout_marginBottom="16dp" />
+        <androidx.appcompat.widget.SwitchCompat android:id="@+id/switchReviewTerminalDictation" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp"
+            android:saveEnabled="false" android:filterTouchesWhenObscured="true"
+            android:text="@string/terminal_review_dictation" android:textColor="@color/key_text"
+            app:thumbTint="@color/switch_thumb_color" app:trackTint="@color/switch_track_color" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/terminal_review_dictation_hint" android:textColor="@color/status_text"
             android:textSize="14sp" android:layout_marginTop="8dp" />
         <View android:layout_width="match_parent" android:layout_height="1dp"
             android:background="@color/divider" android:layout_marginTop="24dp"

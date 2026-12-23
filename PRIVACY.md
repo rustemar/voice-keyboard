@@ -52,7 +52,7 @@ Unsent keyboard recordings retain a private snapshot of these settings for consi
 
 ### Saved dictations
 
-Results from Terminal mode and dictation into recognized terminal apps go to **Saved texts** for review before insertion. Closing the preview keeps the result there. Inserting or deleting it removes the saved entry.
+Terminal mode always sends results to **Saved texts** for review. Closing the preview keeps the result there. Inserting or deleting it removes the saved entry. Ordinary dictation in recognized terminal apps follows the same rules by default. Turning off **Review dictation in terminal apps** allows direct insertion of single-line dictation into the original terminal. Blocked or rejected results stay in **Saved texts**.
 
 Just before delivering a finished dictation to the keyboard’s current editor, the app temporarily saves its text in private storage. A successful insertion clears that copy. If the process stops during delivery, the text is available in **Saved texts** after restart.
 
@@ -108,7 +108,7 @@ Your preferences (selected language, theme, post‑processing mode, prompt text,
 
 ### Manual export and import
 
-**Export and import** writes the saved sections you choose to a readable, unencrypted JSON file through Android’s document picker. The dictionary can include names and replacement rules. Other sections can include keyboard preferences, speech profiles, server addresses and custom prompts. Keep secrets out of text fields and server addresses. The file excludes recordings, saved dictations, recent context, logs, crash reports, permission decisions and update consent.
+**Export and import** writes the saved sections you choose to a readable, unencrypted JSON file through Android’s document picker. The dictionary can include names and replacement rules. Other sections can include keyboard preferences, speech profiles, server addresses and custom prompts. Keep secrets out of text fields and server addresses. The file excludes recordings, saved dictations, recent context, logs, crash reports, permission decisions, the terminal review setting and update consent.
 
 **Include API keys** is off by default. With **Recognition and post-processing** selected, you can turn it on for one export. The file then includes keys for all speech profiles that use key authentication, including inactive profiles, and the saved post-processing key. Custom server addresses may also contain credentials. **Anyone with the file can read and use these keys.**
 

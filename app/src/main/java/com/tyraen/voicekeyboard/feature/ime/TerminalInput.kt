@@ -1,5 +1,7 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+enum class DictationTarget { EDITOR, TERMINAL_REVIEW, TERMINAL_DIRECT }
+
 /** Some terminal editors handle line breaks in commitText as Enter, even without a Send action. */
 internal object TerminalInput {
     // Android has no terminal input type. Also protect these apps during ordinary dictation.
@@ -8,8 +10,12 @@ internal object TerminalInput {
         "jackpal.androidterm"
     )
 
-    fun requiresReview(packageName: String?, terminalMode: Boolean): Boolean =
-        terminalMode || packageName in terminals
+    fun target(packageName: String?, terminalMode: Boolean, reviewDictation: Boolean): DictationTarget = when {
+        terminalMode -> DictationTarget.TERMINAL_REVIEW
+        packageName !in terminals -> DictationTarget.EDITOR
+        reviewDictation -> DictationTarget.TERMINAL_REVIEW
+        else -> DictationTarget.TERMINAL_DIRECT
+    }
 
     /** Never silently rewrite a command. Keep unsafe results available for review and editing elsewhere. */
     fun canInsert(text: String): Boolean {

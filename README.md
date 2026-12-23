@@ -56,7 +56,11 @@ Choose a [text provider](#optional-text-provider) and switch modes on the keyboa
 | Translate | Translates into the target language shown on the key, such as →EN. |
 | Terminal | Generates a shell command for you to review. Enable **Show terminal mode button** to use it. |
 
-**Review commands before inserting them.** Terminal mode opens a preview and keeps the result in **Saved texts** until you insert or delete it. The same safeguard applies to ordinary dictation in Termux, Termius, ConnectBot, JuiceSSH and Android Terminal Emulator. For other terminals, turn on Terminal mode. The keyboard blocks line breaks and control characters in terminal results and pastes. Always read the command before running it.
+**Terminal mode** always opens a preview and keeps the result in **Saved texts** until you insert or delete it. By default, ordinary dictation also opens a preview in Termux, Termius, ConnectBot, JuiceSSH and Android Terminal Emulator. For other terminals, turn on Terminal mode.
+
+**Hands-free dictation in Termux and other supported terminals.** Leave Terminal mode off and turn off **Advanced settings → Review dictation in terminal apps**. The keyboard inserts a single line as dictated, without adding spaces or pressing Enter. Enable **Return to previous keyboard after dictation** to switch back after insertion. A terminal program may act on individual keystrokes immediately.
+
+Line breaks and control characters stay blocked in terminal results and pastes. The keyboard never auto-sends dictation in supported terminals. Results from retries or failed text processing still require review.
 
 Customize the prompts for Fix, Shorten and Emoji. The modes share a temperature setting. The app strips `<think>` blocks from responses and retries without a custom temperature if a model rejects it.
 
@@ -159,7 +163,7 @@ Importing **Dictionary** or **Keyboard and interface** leaves your keys in place
 
 If export stops, check the field named in the warning. Keep keys out of prompts and dictionary entries. Server addresses with embedded logins or fragments are unsupported. The default export accepts API version and language parameters. Other server query parameters can contain credentials and require **Include API keys**.
 
-Recordings, saved texts and logs stay out of the file. Microphone permission, voice input for other apps and update consent stay on each device.
+Recordings, saved texts and logs stay out of the file. Microphone permission, voice input for other apps, terminal review and update consent stay on each device.
 
 ### Using it with another keyboard
 

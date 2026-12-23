@@ -8,6 +8,7 @@ import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import android.widget.Toast
 import com.tyraen.voicekeyboard.R
+import java.util.concurrent.CancellationException
 
 class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?) {
 
@@ -56,6 +57,19 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
 
     fun insertText(text: String) {
         connectionProvider()?.commitText(text, 1)
+    }
+
+    /** Terminal editors may expose no cursor context. Never add whitespace or send a key. */
+    fun insertTerminalText(text: String): Boolean {
+        if (!TerminalInput.canInsert(text)) return false
+        return try {
+            connectionProvider()?.commitText(text, 1) == true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            // A disconnected host must not tear down the queue listener or lose the review.
+            false
+        }
     }
 
     /**

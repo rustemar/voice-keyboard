@@ -26,6 +26,11 @@ class AdvancedPreferences(private val context: Context) {
         get() = preferences.getBoolean(COMPACT_TERMINAL, false)
         set(value) { preferences.edit().putBoolean(COMPACT_TERMINAL, value).apply() }
 
+    /** Direct insertion is a per-device choice. Settings transfer must never disable review. */
+    var reviewTerminalDictation: Boolean
+        get() = preferences.getBoolean(REVIEW_TERMINAL_DICTATION, true)
+        set(value) { preferences.edit().putBoolean(REVIEW_TERMINAL_DICTATION, value).apply() }
+
     var quickCorrectionEnabled: Boolean
         get() = preferences.getBoolean(QUICK_CORRECTION_ENABLED, false)
         set(value) { preferences.edit().putBoolean(QUICK_CORRECTION_ENABLED, value).apply() }
@@ -60,6 +65,7 @@ class AdvancedPreferences(private val context: Context) {
         const val RECOGNITION_ENABLED = "recognition_enabled"
         private const val RECOGNITION_OFFLINE_ALLOWED = "recognition_offline_allowed"
         const val COMPACT_TERMINAL = "compact_terminal"
+        private const val REVIEW_TERMINAL_DICTATION = "review_terminal_dictation"
         const val QUICK_CORRECTION_ENABLED = "quick_correction_enabled"
         const val TEXT_ACTIONS_ENABLED = "text_actions_enabled"
     }

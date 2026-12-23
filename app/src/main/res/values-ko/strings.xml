@@ -239,6 +239,8 @@
     <string name="recognition_failed">인식하지 못했습니다. 음성 서비스 설정을 확인하세요.</string>
 
     <!-- Optional compact terminal panel -->
+    <string name="terminal_review_dictation">터미널 앱에서 받아쓰기 내용 확인</string>
+    <string name="terminal_review_dictation_hint">끄면 한 줄짜리 텍스트가 바로 삽입됩니다. 앱이 입력에 즉시 반응할 수 있습니다. 터미널 모드에서는 항상 확인이 필요합니다.</string>
     <string name="terminal_compact_show">터미널용 간소화 키보드</string>
     <string name="terminal_compact_hint">후처리에서 터미널 모드가 켜져 있을 때 작은 패널을 사용합니다. 확장 버튼으로 모든 키를 표시할 수 있습니다.</string>
     <string name="terminal_compact_expand">전체 키보드 표시</string>

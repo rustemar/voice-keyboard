@@ -28,7 +28,8 @@ class ProcessingQueueAutoSendTest {
         val inserted = ArrayList<String>()
         val saved = ArrayList<String>()
         val reviews = ArrayList<String>()
-        var terminalTarget = false
+        var target = DictationTarget.EDITOR
+        val terminalInsertions = ArrayList<String>()
         var online = true
         var acceptsInsertion = true
         var canInsert: (String) -> Boolean = { acceptsInsertion }
@@ -50,7 +51,13 @@ class ProcessingQueueAutoSendTest {
             { saved += it.text }, test.backgroundScope, { 0L }
         )
         val listener = object : ProcessingQueue.Listener {
-            override fun requiresTerminalReview(editorSessionToken: Long) = terminalTarget
+            override fun dictationTarget(editorSessionToken: Long) = target
+            override fun onTerminalTextReady(text: String, editorSessionToken: Long): Boolean {
+                assertEquals(1L, editorSessionToken)
+                terminalInsertions += text
+                return true
+            }
+
             override fun onCommandSaved(id: String, editorSessionToken: Long) {
                 assertTrue("Review must follow the save", saved.isNotEmpty())
                 assertEquals(1L, editorSessionToken)
@@ -115,7 +122,7 @@ class ProcessingQueueAutoSendTest {
 
     @Test fun `ordinary dictation in a terminal is saved for review without insertion or send`() = runTest {
         val f = Fixture(this); f.load(); runCurrent()
-        f.terminalTarget = true
+        f.target = DictationTarget.TERMINAL_REVIEW
         val item = f.item("Ordinary dictation")
         f.queue.enqueue(item); runCurrent()
         assertEquals(listOf("Ordinary dictation"), f.saved)
@@ -123,6 +130,69 @@ class ProcessingQueueAutoSendTest {
         assertTrue(f.inserted.isEmpty())
         assertFalse(item.autoSendRequest!!.isPending)
         assertEquals(0, f.sendAttempts)
+    }
+
+    @Test fun `direct terminal dictation inserts the final line verbatim without sending`() = runTest {
+        val f = Fixture(this); f.load(); runCurrent()
+        f.target = DictationTarget.TERMINAL_DIRECT
+        val item = f.item("Original text", processing = true).copy(addTrailingSpace = true)
+        f.queue.enqueue(item); runCurrent()
+        assertEquals(listOf("Final processed text"), f.terminalInsertions)
+        assertTrue(f.inserted.isEmpty())
+        assertTrue(f.saved.isEmpty())
+        assertTrue(f.reviews.isEmpty())
+        assertFalse(item.autoSendRequest!!.isPending)
+        assertEquals(0, f.sendAttempts)
+    }
+
+    @Test fun `direct terminal dictation checks the final text including post-processing`() = runTest {
+        for (output in listOf("first\nsecond", "one\rtwo", "a\tb", "a\u001bb", "a\u202eb")) {
+            val f = Fixture(this); f.load(); runCurrent()
+            f.target = DictationTarget.TERMINAL_DIRECT
+            f.postProcess = { Result.success(output) }
+            val item = f.item("Plain input", processing = true)
+            f.queue.enqueue(item); runCurrent()
+            assertEquals(listOf(output), f.saved)
+            assertEquals(listOf(item.workId), f.reviews)
+            assertTrue(f.terminalInsertions.isEmpty())
+            assertTrue(f.inserted.isEmpty())
+            assertEquals(0, f.sendAttempts)
+        }
+    }
+
+    @Test fun `command mode at capture still requires review when direct dictation is allowed later`() = runTest {
+        for (fallback in listOf(false, true)) {
+            val f = Fixture(this); f.load(); runCurrent()
+            f.target = DictationTarget.TERMINAL_DIRECT
+            if (fallback) f.postProcess = { Result.failure(IOException("Unavailable")) }
+            val item = f.item("Raw input", processing = true).copy(ppFix = false, ppTerminal = true)
+            f.queue.enqueue(item); runCurrent()
+            assertEquals(listOf(if (fallback) "Raw input" else "Final processed text"), f.saved)
+            assertEquals(listOf(item.workId), f.reviews)
+            assertTrue(f.terminalInsertions.isEmpty())
+            assertTrue(f.inserted.isEmpty())
+            assertEquals(0, f.sendAttempts)
+        }
+    }
+
+    @Test fun `direct terminal dictation keeps delayed retries and raw fallbacks for review`() = runTest {
+        for (replay in listOf(false, true)) {
+            val f = Fixture(this); f.load(); runCurrent()
+            f.target = DictationTarget.TERMINAL_DIRECT
+            f.online = !replay
+            f.postProcess = { Result.failure(IOException("Unavailable")) }
+            val item = f.item("Raw input", processing = !replay)
+            f.queue.enqueue(item); runCurrent()
+            if (replay) {
+                f.online = true
+                f.queue.retryFailed(); runCurrent()
+            }
+            assertEquals(listOf("Raw input"), f.saved)
+            assertEquals(listOf(item.workId), f.reviews)
+            assertTrue(f.terminalInsertions.isEmpty())
+            assertTrue(f.inserted.isEmpty())
+            assertEquals(0, f.sendAttempts)
+        }
     }
 
     @Test fun `terminal mode and raw fallback both require explicit review after a retry`() = runTest {

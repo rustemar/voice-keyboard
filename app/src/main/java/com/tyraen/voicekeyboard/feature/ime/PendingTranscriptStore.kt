@@ -60,16 +60,14 @@ class PendingTranscriptStore internal constructor(
      * process death the existing startup loader exposes this same file as a saved dictation.
      * Rejected editor delivery promotes it through [save] without rewriting the text.
      */
-    suspend fun checkpointEditorDelivery(id: String, text: String, trailing: Boolean, createdAt: Long) =
-        withContext(dispatcher) {
-            mutex.withLock {
-                loadIfNeeded()
-                val destination = fileFor(id)
-                if (destination.exists() || hasCompletionMarker(id)) throw IOException("Dictation already completed")
-                val result = PendingTranscript(id, text, trailing, createdAt)
-                writeAtomically(destination, serialize(result, acknowledged = false))
-            }
+    suspend fun checkpointEditorDelivery(result: PendingTranscript) = withContext(dispatcher) {
+        mutex.withLock {
+            loadIfNeeded()
+            val destination = fileFor(result.id)
+            if (destination.exists() || hasCompletionMarker(result.id)) throw IOException("Dictation already completed")
+            writeAtomically(destination, serialize(result, acknowledged = false))
         }
+    }
 
     /** The editor accepted the text and its durable audio has been removed. Nothing was published. */
     suspend fun discardEditorCheckpoint(id: String) = withContext(dispatcher) {

@@ -39,6 +39,7 @@ class ProcessingQueueDeliveryTest {
         var insertAttempts = 0
         var transcribe: suspend (String) -> Result<String> = { Result.success(it) }
         var beforeSave: suspend () -> Unit = {}
+        var afterCheckpoint: () -> Unit = {}
         var afterInsertion: () -> Unit = {}
         var savedExists: suspend (String) -> Boolean = { saved.isCompleted(it) }
         val queue = ProcessingQueue(
@@ -60,7 +61,7 @@ class ProcessingQueueDeliveryTest {
                 saved.save(transcript)
             },
             scope, { 0L }, { savedExists(it) }, { saved.acknowledgeAudioCleanup(it) },
-            checkpointEditorDelivery = saved::checkpointEditorDelivery,
+            checkpointEditorDelivery = { saved.checkpointEditorDelivery(it); afterCheckpoint() },
             discardEditorCheckpoint = saved::discardEditorCheckpoint
         )
         val listener = object : ProcessingQueue.Listener {
@@ -99,6 +100,58 @@ class ProcessingQueueDeliveryTest {
         assertTrue(File(f.dir, "saved").listFiles()!!.isEmpty())
         assertFalse(item.audioFile.exists())
         assertFalse(f.queue.hasCancellableWork)
+    }
+
+    @Test fun `direct terminal insertion clears its checkpoint only after acceptance`() = runTest {
+        for (accepted in listOf(true, false)) {
+            val f = Fixture(this)
+            val attempts = mutableListOf<String>()
+            val reviews = mutableListOf<String>()
+            f.queue.bindListener(object : ProcessingQueue.Listener by f.listener {
+                override fun dictationTarget(editorSessionToken: Long) = DictationTarget.TERMINAL_DIRECT
+                override fun onTerminalTextReady(text: String, editorSessionToken: Long): Boolean {
+                    assertTrue(f.saved.transcripts.value.isEmpty())
+                    assertTrue(File(f.dir, "saved").listFiles()!!.any { it.extension == "json" })
+                    attempts += text
+                    return accepted
+                }
+                override fun onCommandSaved(id: String, editorSessionToken: Long) { reviews += id }
+            })
+            f.queue.enqueue(f.item("one-line"))
+            runCurrent()
+            assertEquals(listOf("one-line"), attempts)
+            assertEquals(0, f.insertAttempts)
+            val restarted = PendingTranscriptStore(File(f.dir, "saved"), f.dispatcher)
+            restarted.ensureLoaded()
+            if (accepted) {
+                assertTrue(reviews.isEmpty())
+                assertTrue(restarted.transcripts.value.isEmpty())
+            } else {
+                assertEquals(listOf("one-line"), reviews)
+                val result = restarted.transcripts.value.single()
+                assertEquals("one-line", result.text)
+                assertTrue(result.terminal)
+            }
+        }
+    }
+
+    @Test fun `changing editor or restoring review during the checkpoint stops terminal insertion`() = runTest {
+        for (changed in listOf(DictationTarget.EDITOR, DictationTarget.TERMINAL_REVIEW)) {
+            val f = Fixture(this)
+            var target = DictationTarget.TERMINAL_DIRECT
+            f.afterCheckpoint = { target = changed }
+            f.queue.bindListener(object : ProcessingQueue.Listener by f.listener {
+                override fun dictationTarget(editorSessionToken: Long) = target
+                override fun onTerminalTextReady(text: String, editorSessionToken: Long): Boolean {
+                    fail("Must not commit after the target changes")
+                    return false
+                }
+            })
+            f.queue.enqueue(f.item("check-again"))
+            runCurrent()
+            assertEquals(0, f.insertAttempts)
+            assertTrue(f.saved.transcripts.value.single().terminal)
+        }
     }
 
     @Test fun `changing editor during command storage keeps the result private without opening a stale review`() = runTest {

@@ -254,6 +254,8 @@
     <string name="recognition_failed">Recognition failed. Check your speech provider settings.</string>
 
     <!-- Optional compact terminal panel -->
+    <string name="terminal_review_dictation">Review dictation in terminal apps</string>
+    <string name="terminal_review_dictation_hint">When off, single-line dictation goes straight into the terminal. Apps may act on it immediately. Terminal mode still requires review.</string>
     <string name="terminal_compact_show">Compact terminal keyboard</string>
     <string name="terminal_compact_hint">Use a smaller panel while Terminal mode is enabled in post-processing. The expand button shows all keyboard controls.</string>
     <string name="terminal_compact_expand">Show full keyboard</string>

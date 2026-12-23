@@ -50,6 +50,10 @@ class AdvancedSettingsActivity : AppCompatActivity() {
             isChecked = options.compactTerminal
             setOnCheckedChangeListener { _, enabled -> options.compactTerminal = enabled }
         }
+        findViewById<SwitchCompat>(R.id.switchReviewTerminalDictation).apply {
+            isChecked = options.reviewTerminalDictation
+            setOnCheckedChangeListener { _, enabled -> options.reviewTerminalDictation = enabled }
+        }
         findViewById<SwitchCompat>(R.id.switchRecognitionOffline).setOnCheckedChangeListener { _, enabled ->
             if (options.allowProviderForOfflineRequests != enabled) {
                 options.allowProviderForOfflineRequests = enabled

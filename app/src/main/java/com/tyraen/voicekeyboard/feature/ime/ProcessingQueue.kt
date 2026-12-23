@@ -58,7 +58,7 @@ class ProcessingQueue internal constructor(
     private val acknowledgeTranscriptCleanup: suspend (String) -> Unit = {},
     private val canAccessEndpoint: suspend (String) -> Boolean = { isOnline() },
     private val dictionaryDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
-    private val checkpointEditorDelivery: suspend (String, String, Boolean, Long) -> Unit = { _, _, _, _ -> },
+    private val checkpointEditorDelivery: suspend (PendingTranscript) -> Unit = {},
     private val discardEditorCheckpoint: suspend (String) -> Unit = {}
 ) {
     constructor(
@@ -102,7 +102,9 @@ class ProcessingQueue internal constructor(
         fun onFailedCountChanged(count: Int)
         fun onError(message: String)
         fun onCancellableWorkChanged(available: Boolean) {}
-        fun requiresTerminalReview(editorSessionToken: Long): Boolean = false
+        fun dictationTarget(editorSessionToken: Long): DictationTarget = DictationTarget.EDITOR
+        /** Commit exactly this text in the original terminal. No spacing or send action. */
+        fun onTerminalTextReady(text: String, editorSessionToken: Long): Boolean = false
         fun onCommandSaved(id: String, editorSessionToken: Long) {}
         /** A failed/unfinished chunk must not be sent later as part of a newer composed draft. */
         fun onAutoSendInvalidated() {}
@@ -613,13 +615,20 @@ class ProcessingQueue internal constructor(
     private suspend fun deliver(item: QueueItem, text: String, pipelineSucceeded: Boolean): Boolean {
         val l = listener
         val editorToken = item.editorSessionToken
-        // A terminal result must reach private storage before the user decides to insert it.
-        // This includes raw fallbacks and retries whose capture-time mode is no longer active.
-        val terminal = item.ppTerminal || (editorToken != null && notifyListener("terminal editor", l) {
-            it.requiresTerminalReview(editorToken)
-        } == true)
-        if (!terminal && l != null && editorToken != null) {
-            checkpointEditorDelivery(item.workId, text, item.addTrailingSpace, item.createdAt)
+        // A command remains a command even if the user left Terminal mode during processing.
+        val target = when {
+            item.ppTerminal -> DictationTarget.TERMINAL_REVIEW
+            editorToken == null -> DictationTarget.EDITOR
+            else -> notifyListener("dictation target", l) { it.dictationTarget(editorToken) }
+                ?: DictationTarget.EDITOR
+        }
+        val terminal = target != DictationTarget.EDITOR
+        val result = PendingTranscript(item.workId, text, item.addTrailingSpace, item.createdAt, terminal)
+        val directTerminal = target == DictationTarget.TERMINAL_DIRECT && !item.isReplay &&
+            pipelineSucceeded && TerminalInput.canInsert(text)
+        if ((!terminal || directTerminal) && l != null && editorToken != null) {
+            // Preserve terminal restrictions if the editor refuses or the process dies mid-commit.
+            checkpointEditorDelivery(result)
         }
         // A newer capture can begin after the error itself. Revoke its intention at delivery
         // too, so recovered/fallback, parked and terminal chunks never enter an automatic send.
@@ -635,6 +644,11 @@ class ProcessingQueue internal constructor(
             DiagnosticLog.record(TAG, "Auto-send blocked reason=queue_work")
         }
         if (item.isReplay || terminal || !isolated) item.autoSendRequest?.cancel()
+        if (directTerminal && editorToken != null && notifyListener("terminal dictation", l) {
+                // The checkpoint suspends. Recheck the session, mode and review preference.
+                it.dictationTarget(editorToken) == DictationTarget.TERMINAL_DIRECT &&
+                    it.onTerminalTextReady(text, editorToken)
+            } == true) return true
         if (!terminal && editorToken != null && notifyListener("text delivery", l) {
                 // Preserve overrides on delegated legacy listeners: Kotlin delegation of the
                 // overload would otherwise bypass their three-argument delivery callback.
@@ -645,7 +659,7 @@ class ProcessingQueue internal constructor(
         // A save failure must propagate: processNext parks the original audio and retries instead
         // of deleting the only copy of a dictation. No system clipboard is changed automatically.
         withContext(NonCancellable) {
-            savedTranscriptDelivery(PendingTranscript(item.workId, text, item.addTrailingSpace, item.createdAt, terminal))
+            savedTranscriptDelivery(result)
         }
         if (terminal && editorToken != null) {
             notifyListener("terminal review", l) { it.onCommandSaved(item.workId, editorToken) }

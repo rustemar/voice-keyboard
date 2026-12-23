@@ -163,11 +163,19 @@ class DictationInputMethod : InputMethodService() {
             processingQueue = ServiceLocator.transcriptionQueue,
             capture = MicrophoneCaptureSession(this),
             editorSessionToken = { editorSessionToken },
-            isTerminalTarget = ::isTerminalTarget,
+            dictationTarget = ::dictationTarget,
+            onTerminalTextReady = { text ->
+                val inserted = keyboardVisible && keystrokes.insertTerminalText(text)
+                scheduleReturnToPreviousKeyboard(inserted)
+                inserted
+            },
             onCommandSaved = { id ->
                 suspendAutomaticReturn()
                 savedResultSinceShown = true
-                if (keyboardVisible && quickCorrectionPanel?.visible != true && textActionsPanel?.isVisible != true) {
+                // A saved result must prevent auto-return even during the next recording.
+                if (keyboardVisible && orchestrator.currentPhase !is InputPhase.Capturing &&
+                    quickCorrectionPanel?.visible != true && textActionsPanel?.isVisible != true
+                ) {
                     pendingTranscriptsPanel?.reviewCommand(id)
                 }
             },
@@ -223,8 +231,7 @@ class DictationInputMethod : InputMethodService() {
                 fun stillValid() = targetSessionToken != null && targetSessionToken == editorSessionToken &&
                     keyboardVisible && !isVoiceBlocked() && transcript.canInsertInto(isTerminalTarget())
                 if (transcript.terminal || isTerminalTarget()) {
-                    // Insert exactly what was reviewed. A terminal may expose no cursor context.
-                    stillValid() && currentInputConnection?.commitText(transcript.text, 1) == true
+                    stillValid() && keystrokes.insertTerminalText(transcript.text)
                 } else {
                     keystrokes.insertDictation(transcript.text, transcript.addTrailingSpace, ::stillValid)
                 }
@@ -340,10 +347,13 @@ class DictationInputMethod : InputMethodService() {
         panel.updateEnterKey(enter, newLineOnLongPress = enter is EditorField.Enter.Action && EditorField.isMultiLine(inputType))
     }
 
-    private fun isTerminalTarget() = TerminalInput.requiresReview(
+    private fun dictationTarget() = TerminalInput.target(
         currentInputEditorInfo?.packageName,
-        ::orchestrator.isInitialized && orchestrator.isPostProcessingEnabled() && orchestrator.toggles.terminalActive
+        ::orchestrator.isInitialized && orchestrator.isPostProcessingEnabled() && orchestrator.toggles.terminalActive,
+        advancedPreferences.reviewTerminalDictation
     )
+
+    private fun isTerminalTarget() = dictationTarget() != DictationTarget.EDITOR
 
     private fun isVoiceBlocked(info: EditorInfo? = currentInputEditorInfo): Boolean {
         val inputType = info?.inputType ?: InputType.TYPE_NULL

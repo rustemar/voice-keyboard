@@ -239,6 +239,8 @@
     <string name="recognition_failed">Échec de la reconnaissance. Vérifiez les paramètres de votre service vocal.</string>
 
     <!-- Optional compact terminal panel -->
+    <string name="terminal_review_dictation">Vérifier la dictée dans les applications de terminal</string>
+    <string name="terminal_review_dictation_hint">Si vous désactivez cette option, le texte dicté sur une seule ligne est inséré directement. L’application peut réagir aussitôt. En mode Terminal, la vérification reste obligatoire.</string>
     <string name="terminal_compact_show">Clavier compact pour terminal</string>
     <string name="terminal_compact_hint">Utiliser un panneau réduit lorsque le mode Terminal est actif dans le post-traitement. Le bouton d’agrandissement affiche toutes les touches.</string>
     <string name="terminal_compact_expand">Afficher le clavier complet</string>

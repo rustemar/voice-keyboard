@@ -239,6 +239,8 @@
     <string name="recognition_failed">Tanıma başarısız. Konuşma sağlayıcınızın ayarlarını kontrol edin.</string>
 
     <!-- Optional compact terminal panel -->
+    <string name="terminal_review_dictation">Terminal uygulamalarında dikte edilen metni kontrol et</string>
+    <string name="terminal_review_dictation_hint">Kapalıyken tek satırlık metin doğrudan eklenir. Uygulama bu metne göre hemen işlem yapabilir. Terminal modunda kontrol her zaman zorunludur.</string>
     <string name="terminal_compact_show">Kompakt terminal klavyesi</string>
     <string name="terminal_compact_hint">Son işlemede Terminal modu açıkken daha küçük bir panel kullanın. Genişletme düğmesi tüm tuşları gösterir.</string>
     <string name="terminal_compact_expand">Tam klavyeyi göster</string>

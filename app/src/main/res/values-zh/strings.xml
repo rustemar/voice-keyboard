@@ -239,6 +239,8 @@
     <string name="recognition_failed">识别失败。请检查语音服务设置。</string>
 
     <!-- Optional compact terminal panel -->
+    <string name="terminal_review_dictation">在终端应用中检查听写内容</string>
+    <string name="terminal_review_dictation_hint">关闭后，单行听写文本将直接插入，应用可能会立即执行相应操作。在终端模式下，插入前仍需检查。</string>
     <string name="terminal_compact_show">终端紧凑键盘</string>
     <string name="terminal_compact_hint">在后处理的终端模式开启时使用较小面板。点击展开按钮可显示全部按键。</string>
     <string name="terminal_compact_expand">显示完整键盘</string>

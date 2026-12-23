@@ -239,6 +239,8 @@
     <string name="recognition_failed">Tunnistus epäonnistui. Tarkista puhepalvelun asetukset.</string>
 
     <!-- Optional compact terminal panel -->
+    <string name="terminal_review_dictation">Tarkista sanelu päätesovelluksissa</string>
+    <string name="terminal_review_dictation_hint">Kun tarkistus on pois päältä, yksirivinen sanelu lisätään suoraan. Sovellus voi reagoida siihen heti. Päätetilassa tarkistus on aina pakollinen.</string>
     <string name="terminal_compact_show">Kompakti päätenäppäimistö</string>
     <string name="terminal_compact_hint">Käytä pienempää paneelia, kun jälkikäsittelyn päätetila on käytössä. Laajennuspainike näyttää kaikki näppäimet.</string>
     <string name="terminal_compact_expand">Näytä koko näppäimistö</string>

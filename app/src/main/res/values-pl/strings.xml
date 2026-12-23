@@ -239,6 +239,8 @@
     <string name="recognition_failed">Rozpoznawanie nie powiodło się. Sprawdź ustawienia dostawcy mowy.</string>
 
     <!-- Optional compact terminal panel -->
+    <string name="terminal_review_dictation">Sprawdzaj dyktowany tekst w aplikacjach terminalowych</string>
+    <string name="terminal_review_dictation_hint">Po wyłączeniu tej opcji tekst w jednym wierszu jest wstawiany bezpośrednio. Aplikacja może od razu zareagować. W trybie terminala sprawdzenie tekstu jest nadal wymagane.</string>
     <string name="terminal_compact_show">Kompaktowa klawiatura terminala</string>
     <string name="terminal_compact_hint">Używaj mniejszego panelu, gdy tryb terminala jest włączony w przetwarzaniu końcowym. Przycisk rozwijania pokazuje wszystkie klawisze.</string>
     <string name="terminal_compact_expand">Pokaż pełną klawiaturę</string>

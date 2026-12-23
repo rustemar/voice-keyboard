@@ -239,6 +239,8 @@
     <string name="recognition_failed">Falha no reconhecimento. Verifique as configurações do provedor de voz.</string>
 
     <!-- Optional compact terminal panel -->
+    <string name="terminal_review_dictation">Revisar o ditado em aplicativos de terminal</string>
+    <string name="terminal_review_dictation_hint">Se você desativar esta opção, o ditado de uma única linha será inserido diretamente. O aplicativo pode reagir na hora. O modo Terminal continua exigindo revisão.</string>
     <string name="terminal_compact_show">Teclado compacto para terminal</string>
     <string name="terminal_compact_hint">Usar um painel menor quando o modo Terminal estiver ativo no pós-processamento. O botão de expandir mostra todas as teclas.</string>
     <string name="terminal_compact_expand">Mostrar teclado completo</string>
