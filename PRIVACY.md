@@ -1,50 +1,65 @@
 # Privacy Policy
 
-**Voice Keyboard** is an Android keyboard (input method) that converts speech to text using third‑party transcription APIs. This document describes what data the app handles, where it goes, and what stays on your device.
+**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). It transcribes speech using a service you choose or a compatible server you run.
 
-_Last updated: 2026‑12‑17_
+_Last updated: 2026‑12‑23_
 
 ## TL;DR
 
-- The app does **not** collect, sell, or transmit any analytics, telemetry, advertising IDs, or device identifiers.
-- Audio you record is sent **only** to the speech‑to‑text provider you configure (Groq, OpenAI, Mistral, OpenRouter, Google Gemini or any OpenAI‑compatible endpoint, including a server of your own). Requests use your API key when the speech profile uses key authentication.
-- Optional post‑processing sends the transcribed text to the language‑model provider you configure (OpenAI, Anthropic, or an OpenAI‑compatible one such as OpenRouter, Groq, Mistral, Google Gemini or DeepSeek), again using **your own API key**. Recent dictations are included as context only if you enable that separate option, which is off by default.
-- Optional **selected-text actions** send the passage you explicitly select, together with the chosen editing instruction and your reference vocabulary, to your configured post-processing provider. This beta is off by default; requests start only after you choose an action, and results require review before replacement.
+- Your [speech provider](#audio) receives the whole recording, including background sounds, and any recognition hints. The default is [GroqCloud](#groqcloud). Voice Keyboard sends requests directly to your configured endpoint.
+- The keyboard saves recordings privately on your device before sending them. Uploads and retries can continue after you close the keyboard. [Saved texts](#saved-dictations) stay on your device until you insert or delete them.
+- [Text editing](#transcribed-text) is off by default. When you use it, your text provider receives the transcript or the passage you select, editing instructions and applicable spelling references. [Recent dictations](#recent-dictation-context) require a separate opt-in.
+- No ads, tracking, analytics or telemetry. [Diagnostic logs](#diagnostic-log) stay on your device unless you share them.
 - Android backup and automatic device transfer are disabled for app data. You can manually [export selected settings](#manual-export-and-import) to a file. API keys are excluded unless you explicitly include them for that export.
-- The app is open source: <https://github.com/rustemar/voice-keyboard>.
 
 ## Data the app handles
 
 ### Audio
 
-For keyboard dictation, when you press the microphone button (or open the keyboard with optional auto-start enabled), the app records audio from the device microphone and sends it to the transcription endpoint you configured in settings (by default, Groq Whisper). In the keyboard, password fields disable the microphone and auto-record. The request travels over HTTPS unless you configure a plain `http://` address (see below). When you enable **Use without an API key** on a profile for your own server, the app sends its speech requests without an authorization header. The keyboard captures audio in its private cache. Before the first transcription attempt, it saves the queued audio and the settings needed to retry in private app storage. If the process stops during recognition, the queue can resume after restart and place the result in Saved texts. The app deletes completed audio after inserting or saving the text. A recording that could **not** be transcribed or whose result could not be saved is kept in the app's private storage. If the cause was an unavailable provider connection, it is resent automatically once that connection returns and deleted after successful delivery; if the provider rejected it (wrong key, provider error), it waits until you tap the resend key. Either way you can delete every unsent recording from the keyboard by holding the resend key twice. Nothing leaves the device meanwhile.
+Tap or hold the microphone to start dictation. With auto-start enabled, opening the keyboard can start a recording. To discard a recording before sending it, tap **×** while recording. Hiding the keyboard can finish the recording and queue it for transcription.
 
-The separate microphone test in settings sends audio only when you tap **Stop & Transcribe**. Cancelling, leaving the screen while recording or reaching the one-minute limit discards the unfinished test without sending it.
+Voice Keyboard blocks recording in password fields. Termius marks its terminal as a visible password field to suppress suggestions. The keyboard allows dictation in that specific terminal view and still blocks it in Termius credential fields. Avoid dictating secrets in a terminal.
 
-Keyboard dictation uses a bundled, on-device speech detector (Silero VAD with ONNX Runtime) for optional stopping after a pause and for filtering unwanted phrases during silence. The detector processes microphone samples locally, even when automatic stopping is off. The queue saves a yes/no flag with each recording so retries can apply the same filter. The flag stays on your device and is deleted with the queued recording. The configured transcription provider still receives the recording. Temporary raw PCM files used during recording and encoding stay in the app’s private cache.
+Your speech provider receives the entire completed audio file. The request can include a language, a prompt and [recognition hints](#personal-dictionary). It uses HTTPS unless you set a plain `http://` address. With **Use without an API key** enabled for your own server, speech requests omit the authorization header.
 
-The app does **not** receive a copy of the audio after sending — handling and retention of submitted audio is governed by the policy of the provider you choose:
+The keyboard detects pauses and helps filter unwanted phrases during silence with Silero VAD and ONNX Runtime. Detection runs on your device even when automatic stopping is off. A flag indicating whether the recording was quiet stays with the queued recording for retries. The detector does not remove background sounds from the file.
 
-- Groq: <https://groq.com/privacy-policy/>
-- OpenAI: <https://openai.com/policies/privacy-policy>
-- Mistral: <https://mistral.ai/terms/#privacy-policy>
-- Google Gemini: [Gemini API terms and data use](https://aistudio.google.com/docs/terms)
+The separate microphone test in settings sends audio and any recognition hints only when you tap **Stop & Transcribe**. Cancelling, leaving the screen while recording or reaching the one-minute limit discards the unfinished test without sending it.
+
+#### Queued recordings and retries
+
+The keyboard records to the app’s private cache. Before the first transcription attempt, it saves the audio and retry settings in private app storage. Uploads can continue after you close the keyboard or resume after the app restarts. The app deletes queued audio after it inserts the result or saves it in **Saved texts**. A crash or a failure to prepare the recording can leave a temporary file in the private cache.
+
+- Temporary connection failures, timeouts, rate limits and server errors can trigger automatic retries. If the result cannot be saved, the same recording may be sent again. A rejected key requires your attention. Correct it in the original speech profile and tap **Resend**.
+- Tap **×** to cancel the newest unfinished dictation. Earlier recordings continue. To delete recordings waiting for retry, hold **Resend** twice. This skips active retries. Neither action can recall data a provider has already received.
+- If more than 50 recordings are waiting after failures, the app can remove the oldest ones. A failed attempt counts even if the device was offline and no audio reached the provider.
+
+### GroqCloud
+
+The default speech profile sends audio to Groq’s Whisper transcription API using your key. [Groq says](https://console.groq.com/docs/your-data) it normally does not retain recordings or transcripts. To investigate failures or abuse it may log them for up to 30 days, or longer if legally required. Its [Trust Center](https://trust.groq.com/faq) says Groq does not use customer data to train models for its own purposes.
+
+An organization administrator can turn on **Zero Data Retention** in [Groq Data Controls](https://console.groq.com/settings/data-controls) to disable that logging. Groq still collects usage metadata without the contents of requests or responses. This setting affects Groq only. It leaves the keyboard’s local queue and any other provider’s settings unchanged.
+
+### Other providers
+
+Each service sets its own retention and training policies. Check the terms for the API, model and account you use, including any service that processes requests on behalf of your chosen provider. For a server you run, check its logging and storage settings.
+
+- Speech or text processing can use [OpenAI](https://openai.com/policies/privacy-policy), [Mistral](https://mistral.ai/terms/#privacy-policy), [OpenRouter](https://openrouter.ai/privacy) or [Google Gemini](https://aistudio.google.com/docs/terms).
+- Text processing also supports [Anthropic](https://www.anthropic.com/legal/privacy) and [DeepSeek](https://platform.deepseek.com/downloads/DeepSeek%20Privacy%20Policy.html).
 
 The Gemini speech preset sends WAV audio to Google. The separate Gemini post-processing preset sends text. Google may use content submitted through its unpaid services to improve products. Check the terms for your region and billing status before using Gemini. Avoid sending personal, sensitive or confidential content through unpaid services.
 
 ### Transcribed text
 
-For keyboard dictation, the text returned by the transcription provider is inserted into the app you are typing in (as if you typed it yourself). If you enable a post‑processing mode (Fix, Shorten, Emoji, Rhyme, Translate, Terminal), the transcribed text is additionally sent to the post‑processing provider you selected using your own API key, and the cleaned‑up text replaces the original.
+After transcription, the keyboard applies your local replacement rules. If you use Fix, Shorten, Emoji, Rhyme, Translate or Terminal, it sends the text to your chosen text provider using your API key. The speech and text providers can be different. The text provider receives no audio from this step.
 
-- Anthropic: <https://www.anthropic.com/legal/privacy>
-- OpenRouter: <https://openrouter.ai/privacy>
-- DeepSeek: <https://platform.deepseek.com/downloads/DeepSeek%20Privacy%20Policy.html>
+The keyboard inserts the result into the original field when possible or keeps it in [Saved texts](#saved-dictations). The receiving app handles inserted text under its own policies. If you enable **Send after a pause** (off by default), supported chat apps can send the entire draft, including text already in the field.
 
 The keyboard checks your current post-processing settings before each stage, including when a queued recording resumes. Turning off post-processing stops new stages. It cannot recall data already sent. If the provider or credentials change during processing, the keyboard keeps the text it already has. Local replacement rules can still correct the recognized words before insertion.
 
 ### Personal dictionary
 
-Recognition hints are stored locally and sent with keyboard audio when supported by the speech provider. They also supply spelling references to supported post-processing modes and selected-text actions. The separate post-processing vocabulary is sent only to your text provider when you use a supported keyboard processing mode or selected-text action; Terminal mode omits these spelling references.
+Recognition hints are stored locally and sent with keyboard audio and microphone tests. Your speech model may ignore them. They also supply spelling references to supported post-processing modes and selected-text actions. The separate post-processing vocabulary goes only to your text provider. Terminal mode omits these spelling references.
 
 Local replacement rules are stored privately and applied on the device once after keyboard recognition, before optional post-processing. The rule list is not sent to either provider. When a post-processing mode is used, the corrected transcript is sent as text; replacement terms actually used in it also serve as spelling references, except in Terminal mode. Local rules do not run on selected-text actions or the separate Android speech-recognition service.
 
@@ -64,7 +79,7 @@ While the keyboard is visible in an editor, the clipboard bar can show a short p
 
 The basic letter layout types directly into the focused editor. It does not send typed keys to a server or collect a typing history. Its selected layout is stored privately on the device and remains independent of interface and dictation languages. Configured dictation languages determine which available layouts appear first in the layout list.
 
-Selected-text actions read the selected passage and a small amount of adjacent text to verify the destination before replacement. Only the selected passage, your editing instruction and reference vocabulary are sent to the post-processing provider; neighbouring text stays in memory on the device. These actions do not add the passage to recent-dictation context. Password fields are excluded. A preview is shown before applying a replacement; the app checks the editor session, selection and text again before Apply or Undo. An unapplied completed preview is kept in Saved texts when closed, using the same private storage and deletion controls described above. Explicit Copy writes to the system clipboard; explicit Paste reads it for a custom instruction. Neither happens automatically.
+For selected-text actions, the keyboard requests text from the editor to check the selection. It keeps short snippets on either side in memory on your device to verify the destination. It sends only the selected passage, your editing instruction and reference vocabulary to the post-processing provider. These actions do not add the passage to recent-dictation context. Password fields are excluded. A preview is shown before applying a replacement; the app checks the editor session, selection and text again before Apply or Undo. An unapplied completed preview is kept in Saved texts when closed, using the same private storage and deletion controls described above. Explicit Copy writes to the system clipboard; explicit Paste reads it for a custom instruction. Neither happens automatically.
 
 ### Recent dictation context
 
@@ -72,7 +87,7 @@ Selected-text actions read the selected passage and a small amount of adjacent t
 
 The app sends this additional text to your chosen post-processing provider with subsequent post-processing requests. It does not read conversations or other text from the receiving app to build this history. Context is scoped to the app, so switching between chats in the same app can reuse earlier dictations.
 
-The buffer is cleared when you switch apps, enter a password field or a field that requests no personalized learning, turn off context or post-processing, save a different post-processing provider or endpoint, or restart the app process. It also expires after 30 minutes of inactivity. The provider's own policy governs text already sent to it.
+The buffer is cleared when you open the keyboard in another app, enter a password field or a field that requests no personalized learning, turn off context or post-processing, save a different post-processing provider or endpoint, or restart the app process. After 30 minutes of inactivity, the keyboard discards this context before using it again. The provider's own policy governs text already sent to it.
 
 ### Voice input for other apps
 
@@ -90,11 +105,7 @@ The app declares `QUERY_ALL_PACKAGES`, which allows package visibility on Androi
 
 ### API keys
 
-Your API keys are stored on your device using Android's `DataStore`, in the app's private storage. They are:
-
-- never logged,
-- never sent to any server other than the corresponding provider's own API,
-- explicitly excluded from Android cloud backup and device‑transfer (see `AndroidManifest.xml` and `res/xml/data_extraction_rules.xml`).
+The app stores API keys privately on your device in Android’s `DataStore`. It sends each key only to the API endpoint you configured for it. It excludes keys from logs, Android cloud backup and automatic device transfer.
 
 When loading or editing a connection, the settings screen checks the key’s destination locally. Changing the host, port or HTTP/HTTPS scheme clears the key field. Opening settings alone does not send a key to a provider for validation. Speech and text requests do not follow redirects.
 
@@ -104,7 +115,7 @@ Uninstalling the app deletes its private copy of the keys. It leaves any [export
 
 ### Settings
 
-Your preferences (selected language, theme, post‑processing mode, prompt text, endpoint URLs, etc.) are stored locally in `DataStore`; advanced opt-ins use private `SharedPreferences`. Both are excluded from cloud backup and device transfer.
+Voice Keyboard stores speech profiles, dictation languages and text processing settings locally in Android’s `DataStore`. It keeps your theme, interface language and advanced options in private `SharedPreferences`. Both are excluded from cloud backup and device transfer.
 
 ### Manual export and import
 
@@ -118,9 +129,11 @@ Importing only the dictionary or keyboard leaves existing keys in place. Importi
 
 ### Diagnostic log
 
-The app keeps a small ring‑buffered log file (`app_log.txt`, capped at 500 lines) in its private storage to help you debug issues. The log records technical events such as "recording started", "transcription succeeded", available HTTP error codes, and similar. It does **not** record audio, dictated or selected text, API keys, or provider response bodies. Failures retain the operation and exception type; exception messages are excluded because providers and parsers can echo private content in them.
+The diagnostic log stays on your device unless you choose to share it. Entries can include timestamps, device model, Android version, recording duration, language, transcript length and error codes. The app periodically trims the log to the latest 500 lines. In **Tests and diagnostics → Logs**, you can save a copy, share it or clear the private log. Clearing the log leaves any copies you saved or shared.
 
-The log can be saved to a file, shared through any app you choose, or cleared from the **Logs** section of the settings screen. It is never uploaded on its own.
+**Versions through 1.20.6.** From 1.15.0 through 1.20.6, the app can log the receiving app’s package name and text field settings, even with automatic sending off. Logs carried over from before 1.11.0 can contain snippets of dictation. Versions before 1.13.0 could log exception messages. To collect fresh diagnostics, clear the log first, reproduce the problem and review the saved copy before sharing it.
+
+**Unreleased changes on the main branch.** The app starts a separate log after upgrading from 1.20.6 or earlier. New send events omit app names, package names and field settings. Save and Share use only the new log. The old private log is removed when you clear the log or when a scheduled trim finds at least 500 lines in the new one. New entries exclude audio, dictated or selected text, API keys, provider response bodies and exception messages.
 
 ### Crash reports
 
@@ -134,35 +147,37 @@ The pending crash file is deleted whether you choose to save it or not.
 |---|---|
 | `RECORD_AUDIO` | To capture speech for keyboard dictation, a settings test, or an explicitly enabled Android speech-recognition request. Recording ends when you finish or cancel; recognition sessions also stop after a pause or a bounded timeout. |
 | `QUERY_ALL_PACKAGES` | To let Android’s speech-service permission checks verify microphone grants for any requesting app. The app does not enumerate, store or transmit your installed-app list. |
-| `INTERNET` | To send recorded audio to your transcription provider, and transcribed or explicitly selected text to your post-processing provider when you choose those features. |
+| `INTERNET` | To contact your chosen providers for connection tests, transcription and optional text editing, and GitHub for optional updates. |
+| `ACCESS_NETWORK_STATE` | To check connectivity before sending queued recordings and retry when the network changes. |
 | `REQUEST_INSTALL_PACKAGES` | To let you install a newer version directly from inside the app. The app looks for one only if you switch the GitHub update check on (it is off by default) or press “Check for updates” yourself; it then offers to download and install a newer APK signed with the same key. You can also obtain updates entirely outside the app (e.g. via Obtainium, F‑Droid, or by downloading the APK from GitHub manually). |
 
-The app does **not** request access to contacts, SMS, location, photos, files outside its own sandbox, or any system identifier.
+The app requests no access to contacts, SMS, location, photos or device identifiers. Import and export use Android’s document picker for the file you choose.
 
 ## What we do **not** do
 
 - No analytics SDK (no Crashlytics, Firebase Analytics, Sentry, Amplitude, Mixpanel, etc.).
 - No advertising. The app shows no ads and contains no ad SDK.
-- No tracking. We have no servers and no way to identify you.
+- No tracking. The app does not collect, sell or transmit advertising IDs or device identifiers.
 - No account. The app has no sign‑up, no login, no user account.
-- No telemetry. The app does not "phone home" on launch or in the background.
+- No telemetry. The app does not send usage reports to the developer.
 
-The only outbound network requests the app ever makes are:
+### Network requests
 
-1. To the transcription endpoint you configured (default: `api.groq.com`).
-2. To the post‑processing endpoint you configured, if you use post‑processing (default: `api.anthropic.com`).
-   Provider presets in the settings only fill in an address; no request is made until you record or press Apply.
-3. To the GitHub Releases API to check whether a newer version of the app exists — on its own **only if you turned the update check on**, which is off by default, or when you press “Check for updates” — and, if you accept the update, to GitHub's download URL for the APK.
+Selecting a preset fills in connection details locally. The keyboard connects to the services you configure when you check a connection or use a feature.
 
-Every built‑in address uses HTTPS. If you configure a plain `http://` address for either endpoint, for example a server on your home network, everything sent to it (audio, text and your API key) travels unencrypted; the settings screens show a warning under the address when that is the case.
+- **Speech provider** (default `api.groq.com`) for transcription, including retries. **Save and check key** and **Save and test connection** send a short, generated silent WAV without using your microphone.
+- **Text provider** (default `api.anthropic.com`) for optional editing. Checking the key sends a short test prompt.
+- **GitHub** for [optional update checks and downloads](#updates).
 
-You can verify all of the above by reading the source.
+Every built-in address uses HTTPS. If you configure a plain `http://` address, your audio, text and any API key sent there travel unencrypted. The settings screen warns about plain HTTP except for localhost and loopback IP addresses.
+
+You can inspect the app’s [source code](https://github.com/rustemar/voice-keyboard/tree/main/app/src/main).
 
 ## Updates
 
 The update check is **off by default**. The app asks once — on a launch after you have acknowledged the microphone notice — whether it may check GitHub for new versions, explaining that updates obtained this way come straight from the developer and are not reviewed by the app store you installed from; declining is remembered and the switch stays in settings under "Check GitHub for updates".
 
-While it is off, the app never contacts GitHub on its own. While it is on, it polls `https://api.github.com/repos/rustemar/voice-keyboard/releases` when you open the setup screen. The "Check for updates" button works either way, because pressing it is itself a deliberate request. If a newer release exists you are shown the changelog, told where the file comes from, and offered the choice to download the APK.
+While it is off, the app never contacts GitHub on its own. While it is on, it polls `https://api.github.com/repos/rustemar/voice-keyboard/releases?per_page=100` when you open the setup screen. The "Check for updates" button works either way, because pressing it is itself a deliberate request. If a newer release exists you are shown the changelog, told where the file comes from, and offered the choice to download the APK.
 
 Cancelling or losing the connection may leave a partial APK in the app’s private cache. A new tap on **Update** can request just the missing bytes from GitHub or reuse a complete cached file. Android can clear this cache. Downloading a different release clears the old update files. Each installation attempt checks the full file against the size and SHA-256 published by GitHub, then checks the package name, expected version, increasing version code and current signing certificates against the installed app. Only a verified APK is shared with the Android installer.
 
@@ -170,7 +185,7 @@ GitHub's privacy policy applies to those requests: <https://docs.github.com/en/s
 
 ## Children
 
-The app is not directed at children under 13 and does not knowingly handle any data about them. As above, the app does not collect personal data from anyone.
+The app is not directed at children under 13. Recordings and text can contain personal information. Consider who may be heard in a recording before sending it to a provider.
 
 ## Changes to this policy
 

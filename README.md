@@ -19,11 +19,11 @@ Choose **Google Gemini**, **Groq** (the default), **OpenAI**, **Mistral** or **O
 ## Setup
 
 1. **Enable the keyboard.** Install the APK or use [F-Droid](#installation-and-updates), where updates can arrive later. Open the app, tap **Enable keyboard** and turn on **Voice Keyboard** in Android’s keyboard list. Keep your usual keyboard selected while you enter your key.
-2. **Connect a speech provider.** Under **Speech recognition**, enter your [Groq key](https://console.groq.com/keys) or choose a [different provider](#speech-providers) first. For Gemini, select **Google Gemini** and enter a [key from Google AI Studio](https://aistudio.google.com/apikey). Tap **Save and check key**. The app sends a short, silent WAV file to check the connection.
+2. **Connect a speech provider.** Under **Speech recognition**, enter your [Groq key](https://console.groq.com/keys) or choose a [different provider](#speech-providers) first. For Gemini, select **Google Gemini** and enter a [key from Google AI Studio](https://aistudio.google.com/apikey). Tap **Save and check key**. The app sends a short, generated silent WAV file without using your microphone.
 3. **Try a phrase.** Open **Tests and diagnostics → Test Voice Recognition** and tap **Record**. If prompted, allow microphone access and tap **Record** again. Speak, then tap **Stop & Transcribe**.
 4. **Dictate in an app.** Tap **Switch keyboard** at the top of settings, choose **Voice Keyboard** and open a text field. Tap the microphone to start and again to stop, or hold it and release when you finish. You can also [keep using your usual keyboard](#using-it-with-another-keyboard).
 
-**Already have a working setup?** Add a [speech profile](#saved-speech-profiles) to try a different provider without overwriting your current connection. To edit or translate text with Gemini, set it up separately under [Post-processing](#optional-text-provider), even if you already use it for speech recognition.
+See the [Groq setup guide](https://voice.rustemar.dev/guides/groq/) for a walkthrough. To try another provider without overwriting your current connection, add a [speech profile](#saved-speech-profiles). To edit or translate text with Gemini, set it up separately under [Post-processing](#optional-text-provider), even if you already use it for speech recognition.
 
 ## Features
 
@@ -39,8 +39,9 @@ Choose **Google Gemini**, **Groq** (the default), **OpenAI**, **Mistral** or **O
 
 #### Background dictation and recovery
 
-- Start the next recording while earlier ones are transcribing. Tap **×** to cancel only the latest unfinished dictation, even during text processing or while it is waiting for retry.
-- The keyboard saves queued audio privately on the device. It can retry in the background after a connection failure or an app restart. If a key is rejected, fix it and tap **Resend**. Hold the resend key twice to delete failed recordings. The app can discard the oldest recordings if more than 50 are waiting after failures, including those that had no connection for the first upload.
+- Start the next recording while earlier ones are transcribing. Tap **×** to cancel only the latest unfinished dictation, even during text processing or while it is waiting for retry. Hiding the keyboard can finish and queue a recording. To discard it before upload, tap **×** while recording.
+- The keyboard saves queued audio privately on the device. Temporary connection failures, rate limits and server errors can trigger automatic retries even after an app restart. If a key is rejected, fix it and tap **Resend**.
+- Hold **Resend** twice to delete recordings waiting for retry. This skips active retries. If more than 50 recordings are waiting after failures, the app can remove the oldest ones, including those that had no connection for the first upload.
 - If the original text field is unavailable or the app recovers a recording after a restart, open **Saved texts** from the keyboard counter. Results appear newest first and survive restarts. Choose whether to insert, copy or delete each one.
 
 ### Post-Processing
@@ -56,7 +57,7 @@ Choose a [text provider](#optional-text-provider) and switch modes on the keyboa
 | Translate | Translates into the target language shown on the key, such as →EN. |
 | Terminal | Generates a shell command for you to review. Enable **Show terminal mode button** to use it. |
 
-**Terminal mode** always opens a preview and keeps the result in **Saved texts** until you insert or delete it. By default, ordinary dictation also opens a preview in Termux, Termius, ConnectBot, JuiceSSH and Android Terminal Emulator. For other terminals, turn on Terminal mode.
+**Terminal mode** keeps the result in **Saved texts** for review until you insert or delete it. The preview opens if you are still in the original field with the keyboard visible. By default, ordinary dictation also requires review in Termux, Termius, ConnectBot, JuiceSSH and Android Terminal Emulator. For other terminals, turn on Terminal mode.
 
 **Hands-free dictation in Termux and other supported terminals.** Leave Terminal mode off and turn off **Advanced settings → Review dictation in terminal apps**. The keyboard inserts a single line as dictated, without adding spaces or pressing Enter. Enable **Return to previous keyboard after dictation** to switch back after insertion. A terminal program may act on individual keystrokes immediately.
 
@@ -64,7 +65,7 @@ Line breaks and control characters stay blocked in terminal results and pastes. 
 
 Customize the prompts for Fix, Shorten and Emoji. The modes share a temperature setting. The app strips `<think>` blocks from responses and retries without a custom temperature if a model rejects it.
 
-**Recent dictation context** is off by default. When enabled, text requests can include up to five of your own recent dictations from the same app to help recognize names and terms. This can span different chats in that app. Context stays in memory and clears when you change apps, disable the option or leave it idle for 30 minutes.
+**Recent dictation context** is off by default. When enabled, text requests can include up to five of your own recent dictations from the same app to help recognize names and terms. This can span different chats in that app. The keyboard keeps this context in memory and clears it when you open the keyboard in another app or disable the option. After 30 minutes of inactivity, it discards the context before using it again.
 
 ### Keyboard
 
@@ -108,7 +109,7 @@ Choose the server before entering its key. Changing the host, port or HTTP/HTTPS
 
 ### Your own server
 
-Open **Connection and recognition details** and enter the **API Endpoint** and **Model** for your server.
+Open **Connection and recognition details** and enter the **API Endpoint** and **Model** for your server. See the [self-hosted speech guide](https://voice.rustemar.dev/guides/self-hosted/) for setup instructions.
 
 - **Transcription API** — for servers such as Speaches or LocalAI, enter a base URL like `http://192.168.1.50:8000/v1`. Voice Keyboard appends `/audio/transcriptions`. For whisper.cpp, start its server with `--inference-path /v1/audio/transcriptions`.
 - **Chat Completions API** — for servers that accept OpenAI-style `input_audio` in chat messages, enter the full URL ending in `/chat/completions`. Voice Keyboard limits chat audio files to 25 MiB, including for Gemini.
@@ -169,7 +170,7 @@ Recordings, saved texts and logs stay out of the file. Microphone permission, vo
 
 [Enable Voice Keyboard](#setup) and keep your usual keyboard selected. The main Voice Keyboard panel is for dictation. For occasional typing, you can enable the **Keyboard for quick corrections** beta in **Advanced settings → Experimental features**.
 
-- **HeliBoard and other compatible keyboards** can open Voice Keyboard from their microphone key. In HeliBoard, enable the key in the toolbar. If it opens Google voice typing instead, you can disable Google voice typing in Android’s keyboard list.
+- **HeliBoard and other compatible keyboards** can open Voice Keyboard from their microphone key. In HeliBoard, enable the key in the toolbar. If it opens Google voice typing instead, you can disable Google voice typing in Android’s keyboard list. See the [HeliBoard setup guide](https://voice.rustemar.dev/guides/heliboard/).
 - **Gboard and Samsung Keyboard** have their own voice input. Switch to Voice Keyboard with Android’s keyboard switcher. In Gboard you can also hold the space bar.
 
 Tap the keyboard icon in the top corner of Voice Keyboard to switch back manually.
@@ -220,9 +221,10 @@ If an in-app download stops or you tap **Cancel**, choose **Update** again to re
 
 ## Privacy
 
-- **Audio** goes to your chosen speech provider. Before sending, the keyboard saves queued audio in private app storage. Uploads and retries can continue after you close the keyboard. Successful delivery clears the recording. Saved texts stay on the device until you insert or delete them.
+- **Audio** goes directly to your speech provider. It receives the whole recording, including background sounds, and any recognition hints. See [how Groq handles recordings](PRIVACY.md#groqcloud) for retention, training and the Zero Data Retention setting.
+- **On your device**, the keyboard saves queued audio privately. [Uploads and retries](#background-dictation-and-recovery) can continue after you close the keyboard. The app deletes queued audio after inserting or saving the result. Saved texts stay until you insert or delete them.
 - **Optional text processing** sends the transcript to your text provider. If you enable recent context, that request can include earlier dictations from the same app. Selected-text actions send the chosen passage, editing instruction and reference vocabulary when you request an edit.
-- **No ads, analytics or telemetry.** The app shows a microphone notice before requesting Android permission. See the [full privacy policy](PRIVACY.md) for storage, permissions and provider data use.
+- **No ads, analytics or telemetry.** The app shows a microphone notice before requesting Android permission. See the [full privacy policy](PRIVACY.md) for storage, permissions and provider data use. Before sharing diagnostics from an older version, [check what the log can contain](PRIVACY.md#diagnostic-log).
 
 <p align="center">
   <img src="docs/screenshots/privacy_disclosure.png" alt="Microphone notice explaining when recording starts, where audio is sent and how queued recordings are retried" width="260">
