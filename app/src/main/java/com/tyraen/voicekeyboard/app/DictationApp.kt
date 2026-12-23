@@ -24,7 +24,7 @@ class DictationApp : Application() {
         ServiceLocator.initialize(this)
         ThemeManager.apply(this)
         FaultCapture.attach(this)
-        DiagnosticLog.init(this)
+        DiagnosticLog.init(filesDir)
         DiagnosticLog.record(
             "App",
             "Application started, v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), " +

@@ -370,15 +370,15 @@ class SetupActivity : AppCompatActivity() {
         }
 
         btnShareLogs.setOnClickListener {
-            if (DiagnosticLog.hasEntries(this)) {
-                shareText("Voice Keyboard logs", DiagnosticLog.readEntries(this))
+            if (DiagnosticLog.hasEntries()) {
+                shareText("Voice Keyboard logs", DiagnosticLog.readEntries())
             } else {
                 Toast.makeText(this, R.string.logs_none, Toast.LENGTH_SHORT).show()
             }
         }
 
         btnClearLogs.setOnClickListener {
-            DiagnosticLog.purge(this)
+            DiagnosticLog.purge()
             Toast.makeText(this, R.string.logs_cleared, Toast.LENGTH_SHORT).show()
         }
 

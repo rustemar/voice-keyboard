@@ -88,9 +88,14 @@ class SendRouteResolverTest {
         assertFalse(password.automatic)
     }
 
-    @Test fun `diagnostic MIME names contain only whitelisted literal image types`() {
-        assertEquals("image/*,image/png", SendRouteResolver.diagnosticMimeTypes(
-            arrayOf("text/private-editor-data", "image/png", "image/*", "image/png", "image/custom-private")
-        ))
+    @Test fun `send diagnostics omit the editor identity and all custom field details`() {
+        val custom = route(pkg = "private.host", action = EditorInfo.IME_ACTION_SEND, actionId = 42,
+            label = "Private label", mime = arrayOf("image/png", "text/private-editor-data"))
+        for (resolved in listOf(custom, route(), route(pkg = "com.openai.chatgpt"))) {
+            assertEquals("Send stage=prepare route=EDITOR_ACTION reason=option_off",
+                resolved.diagnostic("prepare", "option_off"))
+        }
+        assertEquals("Send stage=manual_dispatch route=CTRL_ENTER reason=accepted=true",
+            route(pkg = "private.host").diagnostic("manual_dispatch", "accepted=true"))
     }
 }

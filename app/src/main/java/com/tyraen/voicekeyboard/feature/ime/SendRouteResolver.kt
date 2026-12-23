@@ -6,7 +6,13 @@ import android.view.inputmethod.EditorInfo
 internal object SendRouteResolver {
     enum class Kind { DECLARED_SEND, TELEGRAM_COMPOSER_SEND, CHATGPT_COMPAT_TRIAL, LEGACY_CTRL_ENTER }
 
-    data class Route(val kind: Kind, val action: EditorField.Enter.Action?, val automatic: Boolean)
+    data class Route(val kind: Kind, val action: EditorField.Enter.Action?, val automatic: Boolean) {
+        /** The dispatch method is useful for debugging. The route kind itself can identify the app. */
+        fun diagnostic(stage: String, reason: String): String {
+            val method = if (action == null) "CTRL_ENTER" else "EDITOR_ACTION"
+            return "Send stage=$stage route=$method reason=$reason"
+        }
+    }
 
     private val telegramPackages = setOf("org.telegram.messenger", "org.telegram.messenger.web")
     private val telegramActions = setOf(
@@ -14,10 +20,6 @@ internal object SendRouteResolver {
         EditorInfo.IME_ACTION_NEXT, EditorInfo.IME_ACTION_DONE
     )
     private val imageMimeTypes = setOf("image/gif", "image/*", "image/jpg", "image/png", "image/webp")
-
-    /** Only known, literal MIME names may appear in diagnostic logs. */
-    fun diagnosticMimeTypes(contentMimeTypes: Array<String>): String =
-        contentMimeTypes.filter { it in imageMimeTypes }.distinct().sorted().joinToString(",")
 
     fun resolve(
         packageName: String?, inputType: Int, imeOptions: Int,

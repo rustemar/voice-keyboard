@@ -8,7 +8,9 @@ import java.util.Locale
 
 object DiagnosticLog {
 
-    private const val ENTRIES_FILE = "app_log.txt"
+    // Older builds could log free-form, multiline content. Never read or export that journal.
+    private const val LEGACY_FILE = "app_log.txt"
+    private const val ENTRIES_FILE = "app_log_v2.txt"
     private const val CAPACITY = 500
     private const val TRIM_CHECK_EVERY = 50
 
@@ -17,8 +19,9 @@ object DiagnosticLog {
     private val lock = Any()
     private var writesSinceTrim = 0
 
-    fun init(context: Context) {
-        target = File(context.filesDir, ENTRIES_FILE)
+    fun init(filesDir: File) = synchronized(lock) {
+        target = File(filesDir, ENTRIES_FILE)
+        writesSinceTrim = 0
     }
 
     fun record(tag: String, message: String) {
@@ -43,40 +46,47 @@ object DiagnosticLog {
         record(tag, "ERROR $detail")
     }
 
-    fun hasEntries(context: Context): Boolean = synchronized(lock) {
-        val file = File(context.filesDir, ENTRIES_FILE)
-        file.exists() && file.length() > 0L
+    fun hasEntries(): Boolean = synchronized(lock) {
+        (target?.length() ?: 0L) > 0L
     }
 
-    fun readEntries(context: Context): String {
-        val file = File(context.filesDir, ENTRIES_FILE)
-        return synchronized(lock) {
-            if (file.exists()) file.readText() else "(no logs)"
-        }
+    fun readEntries(): String = synchronized(lock) {
+        target?.takeIf { it.isFile }?.readText().orEmpty()
     }
 
-    fun purge(context: Context) {
+    fun purge() {
         synchronized(lock) {
-            File(context.filesDir, ENTRIES_FILE).delete()
+            val file = target ?: return
+            file.delete()
+            File(file.parentFile, LEGACY_FILE).delete()
+            writesSinceTrim = 0
         }
     }
 
     fun exportToFile(context: Context): File? {
         return try {
-            val dir = File(context.getExternalFilesDir(null), "logs")
-            dir.mkdirs()
-            val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-            val dest = File(dir, "voicekeyboard_log_$stamp.txt")
-            dest.writeText(readEntries(context))
-            dest
+            exportToFile(context.getExternalFilesDir(null) ?: return null)
         } catch (_: Exception) {
             null
         }
     }
 
+    internal fun exportToFile(externalFilesDir: File): File? {
+        val entries = readEntries()
+        if (entries.isEmpty()) return null
+        val dir = File(externalFilesDir, "logs")
+        dir.mkdirs()
+        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val dest = File(dir, "voicekeyboard_log_$stamp.txt")
+        dest.writeText(entries)
+        return dest
+    }
+
     private fun enforce(file: File) {
         try {
             val lines = file.readLines()
+            // Once the new journal fills the buffer, all earlier entries have aged out.
+            if (lines.size >= CAPACITY) File(file.parentFile, LEGACY_FILE).delete()
             if (lines.size > CAPACITY) {
                 file.writeText(lines.takeLast(CAPACITY).joinToString("\n") + "\n")
             }

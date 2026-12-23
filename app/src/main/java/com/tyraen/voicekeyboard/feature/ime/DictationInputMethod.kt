@@ -380,12 +380,7 @@ class DictationInputMethod : InputMethodService() {
     )
 
     private fun logSendRoute(stage: String, reason: String, route: SendRouteResolver.Route = sendRouteFor(currentInputEditorInfo)) {
-        val info = currentInputEditorInfo
-        val mimeTypes = if (info == null) emptyArray() else EditorInfoCompat.getContentMimeTypes(info)
-        DiagnosticLog.record(TAG, "Send stage=$stage route=${route.kind} reason=$reason " +
-            "package=${info?.packageName} inputType=${info?.inputType} imeOptions=${info?.imeOptions} " +
-            "actionId=${info?.actionId} labelPresent=${info?.actionLabel != null} " +
-            "imageMimeTypes=[${SendRouteResolver.diagnosticMimeTypes(mimeTypes)}]")
+        DiagnosticLog.record(TAG, route.diagnostic(stage, reason))
     }
 
     private fun invalidateAutoSend(reason: String = "user_or_runtime_action") {
@@ -526,6 +521,7 @@ class DictationInputMethod : InputMethodService() {
             orchestrator.viewVisible = false
             orchestrator.gracefulShutdown()
         }
+        DiagnosticLog.record(TAG, "onWindowHidden")
     }
 
     /**
