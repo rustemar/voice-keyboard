@@ -1,0 +1,1 @@
+You can turn off “Review dictation in terminal apps” in Advanced settings to dictate a single line in Termux and switch back to your previous keyboard automatically. Review stays on by default. Terminal mode always asks for confirmation. Line breaks, control characters and automatic sending stay blocked in supported terminals.

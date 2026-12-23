@@ -1,5 +1,4 @@
-v1.20.5 — Starting dictation from SwiftKey
+v1.20.6 — Optional dictation review in Termux
 
-- Fixed a startup error that plbonneville tracked down in #24. When a keyboard asks to split speech at pauses, the dictation window now returns one transcript. Your choice about using a provider for offline requests still applies.
-- SwiftKey can still leave the field empty after dictation on Android 17. If that happens, switch to Voice Keyboard from the Android keyboard list. Enable Auto-start recording and Return to previous keyboard after dictation to switch back automatically.
-- Requests for external audio are rejected before recording. The window now explains when a request is unsupported so you can skip troubleshooting your provider settings.
+- As suggested by tarasglek in #25, you can now turn off “Review dictation in terminal apps” in Advanced settings. Ordinary single-line dictation goes straight into Termux and other supported terminals. If you enabled automatic return to your previous keyboard, it works again after insertion.
+- Review stays on by default. Terminal mode always requires confirmation. The keyboard still blocks line breaks and control characters and never auto-sends dictation in recognized terminals.
