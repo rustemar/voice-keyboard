@@ -2,7 +2,7 @@
 
 **Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). It transcribes speech using a service you choose or a compatible server you run.
 
-_Last updated: 2026‑12‑23_
+_Last updated: 2026‑12‑24_
 
 ## TL;DR
 
@@ -133,7 +133,7 @@ The diagnostic log stays on your device unless you choose to share it. Entries c
 
 **Versions through 1.20.6.** From 1.15.0 through 1.20.6, the app can log the receiving app’s package name and text field settings, even with automatic sending off. Logs carried over from before 1.11.0 can contain snippets of dictation. Versions before 1.13.0 could log exception messages. To collect fresh diagnostics, clear the log first, reproduce the problem and review the saved copy before sharing it.
 
-**Unreleased changes on the main branch.** The app starts a separate log after upgrading from 1.20.6 or earlier. New send events omit app names, package names and field settings. Save and Share use only the new log. The old private log is removed when you clear the log or when a scheduled trim finds at least 500 lines in the new one. New entries exclude audio, dictated or selected text, API keys, provider response bodies and exception messages.
+**Starting with version 1.20.7.** The app starts a separate log after upgrading from 1.20.6 or earlier. New send events omit app names, package names and field settings. Save and Share use only the new log. The old private log is removed when you clear the log or when a scheduled trim finds at least 500 lines in the new one. New entries exclude audio, dictated or selected text, API keys, provider response bodies and exception messages.
 
 ### Crash reports
 

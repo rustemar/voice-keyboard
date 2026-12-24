@@ -1,4 +1,5 @@
-v1.20.6 — Optional dictation review in Termux
+v1.20.7 — More private diagnostic logs
 
-- As suggested by tarasglek in #25, you can now turn off “Review dictation in terminal apps” in Advanced settings. Ordinary single-line dictation goes straight into Termux and other supported terminals. If you enabled automatic return to your previous keyboard, it works again after insertion.
-- Review stays on by default. Terminal mode always requires confirmation. The keyboard still blocks line breaks and control characters and never auto-sends dictation in recognized terminals.
+- Voice Keyboard no longer records app names, package names or text field settings in diagnostic logs.
+- After you update, only new log entries are included when you save or share the log. Tapping Clear removes both the old and new logs from the app. Copies you already saved or shared stay unchanged.
+- The updated privacy policy explains who receives your recordings, when the keyboard retries in the background and how to cancel a recording before sending it.
