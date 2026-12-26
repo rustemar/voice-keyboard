@@ -1,1 +1,1 @@
-Speech-to-text keyboard that uses your own Whisper API key
+Speech-to-text (ASR) keyboard for Whisper, Gemini or your own server

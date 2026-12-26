@@ -1,6 +1,6 @@
 # Voice Keyboard
 
-Dictate messages, notes and searches in Android apps. Tap the microphone or hold it while speaking, then review the text right where you were typing. Voice Keyboard is open source, runs on **Android 7.0+** and has no ads or analytics.
+Voice Keyboard uses automatic speech recognition (ASR) so you can dictate messages, notes and searches in Android apps. Tap the microphone or hold it while speaking, then review the text right where you were typing. The keyboard is open source, runs on **Android 7.0+** and has no ads or analytics.
 
 [**Download the latest APK**](https://github.com/rustemar/voice-keyboard/releases/latest/download/VoiceKeyboard.apk) · [Release notes](https://github.com/rustemar/voice-keyboard/releases/latest) · [F-Droid](https://f-droid.org/packages/com.tyraen.voicekeyboard/) · [Website](https://voice.rustemar.dev/) · [FAQ](https://voice.rustemar.dev/#faq)
 
