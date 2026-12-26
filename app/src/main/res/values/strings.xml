@@ -107,6 +107,14 @@
     <string name="pp_endpoint">API Endpoint</string>
     <string name="pp_endpoint_hint">Leave empty for default, or paste your provider\'s URL (e.g. https://openrouter.ai/api/v1; the rest of the path is added automatically)</string>
     <string name="endpoint_unencrypted_warning">Not encrypted (http): everything sent to this address, your API key included, can be intercepted on the way. Use it only for your own server on a network you trust.</string>
+    <string name="private_ca_title">Private certificate authority</string>
+    <string name="private_ca_choose">Choose a private CA (optional)</string>
+    <string name="private_ca_selected">Private CA · %1$s</string>
+    <string name="private_ca_empty">No usable user CA certificates found. If your server uses a private CA, install its CA certificate in Android settings.</string>
+    <string name="private_ca_confirm">Check the fingerprint. This profile will trust only this CA to verify the server at\n%1$s</string>
+    <string name="private_ca_trust">Trust this CA</string>
+    <string name="private_ca_reset">Use system CAs</string>
+    <string name="private_ca_invalid">Invalid private CA for this server</string>
     <string name="pp_model">Model</string>
     <string name="pp_model_hint">Leave empty for default. Gateways like OpenRouter need the vendor prefix, e.g. openai/gpt-4o-mini</string>
     <string name="pp_saved">Settings saved.</string>

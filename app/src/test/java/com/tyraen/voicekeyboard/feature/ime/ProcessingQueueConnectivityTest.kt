@@ -1,9 +1,11 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+import com.tyraen.voicekeyboard.core.config.EndpointProfile
 import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.network.EndpointConnectivityPolicy
+import com.tyraen.voicekeyboard.core.network.PrivateCa
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import com.tyraen.voicekeyboard.feature.vocabulary.TextDictionary
@@ -244,5 +246,74 @@ class ProcessingQueueConnectivityTest {
         assertTrue(f.saved.isEmpty())
         assertTrue(f.store.recordings.value.isEmpty())
         assertFalse(item.audioFile.exists())
+    }
+
+    @Test fun `retries preserve private CA identity and refuse changed trust even on the same host`() = runTest {
+        val f = Fixture(this)
+        val route = "https://127.0.0.1:8000/v1"
+        val choice = PrivateCa("https://127.0.0.1:8000", "a".repeat(64))
+        val keep = queueTestProfile("key", "keep", route).copy(privateCa = choice)
+        val changed = keep.copy(id = "changed")
+        val removed = keep.copy(id = "removed")
+        val system = keep.copy(id = "system", privateCa = null)
+        for (profile in listOf(keep, changed, removed, system)) {
+            val item = f.item(profile.id, route)
+            val snapshot = item.copy(endpointProfileId = profile.id,
+                transcriptionConfig = item.transcriptionConfig.copy(privateCa = profile.privateCa))
+            f.store.park(snapshot, item.audioFile, ParkedRecording.State.WAITING_NETWORK, 1)
+        }
+        val restarted = Fixture(this, f.dir)
+        restarted.profiles = EndpointProfiles(listOf(keep,
+            changed.copy(privateCa = choice.copy(sha256 = "b".repeat(64))),
+            removed.copy(privateCa = null), system.copy(privateCa = choice)), changed.id)
+        restarted.queue.bootstrap()
+        runCurrent()
+        assertEquals(listOf("keep"), restarted.saved)
+        assertEquals(choice, restarted.configs.single().privateCa)
+        val pending = restarted.store.recordings.value
+        assertEquals(setOf("removed", "changed", "system"), pending.map { it.endpointProfileId }.toSet())
+        assertTrue(pending.all { it.state == ParkedRecording.State.NEEDS_ATTENTION && File(it.audioPath).isFile })
+    }
+
+    @Test fun `private uploads recheck the original profile and key even when another profile is active`() = runTest {
+        val route = "https://home.test/v1"
+        val choice = PrivateCa("https://home.test:443", "c".repeat(64))
+        val profile = queueTestProfile("key", "local", route).copy(privateCa = choice)
+        val active = profile.copy(id = "another")
+        val config = TranscriptionConfig("key", "https://HOME.TEST:443/v1", "model", "", "", privateCa = choice)
+        suspend fun permits(vararg entries: EndpointProfile) =
+            config.trustStillCurrent(profile.id) { EndpointProfiles(entries.toList() + active, active.id) }
+        assertTrue(permits(profile))
+        assertFalse(permits())
+        assertFalse(permits(profile.copy(apiKey = "")))
+        assertFalse(permits(profile.copy(endpoint = "$route/other")))
+        assertFalse(permits(profile.copy(authMode = SpeechAuthMode.NONE)))
+        assertFalse(permits(profile.copy(privateCa = null)))
+    }
+
+    @Test fun `a queued system trust capture cannot bypass a newly selected CA`() = runTest {
+        val f = Fixture(this)
+        val route = "https://localhost:8000/v1"
+        val profile = queueTestProfile("key", "local", route).copy(
+            privateCa = PrivateCa("https://localhost:8000", "a".repeat(64)))
+        f.profiles = EndpointProfiles(listOf(profile), profile.id)
+        f.queue.enqueue(f.item("changed", route))
+        runCurrent()
+        assertTrue(f.requested.isEmpty())
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, f.store.recordings.value.single().state)
+    }
+
+    @Test fun `a queued capture cannot reuse a private CA after its profile revokes trust`() = runTest {
+        val f = Fixture(this)
+        val route = "https://localhost:8000/v1"
+        val profile = queueTestProfile("key", "local", route)
+        f.profiles = EndpointProfiles(listOf(profile), profile.id)
+        val item = f.item("revoked", route)
+        f.queue.enqueue(item.copy(transcriptionConfig = item.transcriptionConfig.copy(
+            privateCa = PrivateCa("https://localhost:8000", "a".repeat(64))
+        )))
+        runCurrent()
+        assertTrue(f.requested.isEmpty())
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, f.store.recordings.value.single().state)
     }
 }

@@ -90,6 +90,14 @@
     <string name="pp_endpoint">Адрас API</string>
     <string name="pp_endpoint_hint">Пакіньце пустым для значэння па змаўчанні або ўставце адрас вашага правайдара (напрыклад, https://openrouter.ai/api/v1; астатняя частка шляху дадасца аўтаматычна)</string>
     <string name="endpoint_unencrypted_warning">Без шыфравання (http): усё, што ідзе на гэты адрас, разам з API-ключом, можна перахапіць па дарозе. Выкарыстоўвайце толькі для свайго сервера ў сетцы, якой давяраеце.</string>
+    <string name="private_ca_title">Прыватны цэнтр сертыфікацыі</string>
+    <string name="private_ca_choose">Выбраць прыватны цэнтр сертыфікацыі (неабавязкова)</string>
+    <string name="private_ca_selected">Прыватны цэнтр сертыфікацыі · %1$s</string>
+    <string name="private_ca_empty">Няма прыдатных карыстальніцкіх сертыфікатаў. Калі ваш сервер выкарыстоўвае прыватны цэнтр сертыфікацыі, усталюйце сертыфікат гэтага цэнтра ў наладах Android.</string>
+    <string name="private_ca_confirm">Зверце адбітак. У гэтым профілі толькі выбраны цэнтр зможа пацвярджаць сапраўднасць сервера\n%1$s</string>
+    <string name="private_ca_trust">Давяраць</string>
+    <string name="private_ca_reset">Вярнуць сістэмныя сертыфікаты</string>
+    <string name="private_ca_invalid">Несапраўдны сертыфікат цэнтра для гэтага сервера</string>
     <string name="pp_model">Мадэль</string>
     <string name="pp_model_hint">Пакіньце пустым для значэння па змаўчанні. Шлюзам накшталт OpenRouter патрэбны прэфікс вендара, напрыклад openai/gpt-4o-mini</string>
     <string name="pp_saved">Налады захаваны.</string>

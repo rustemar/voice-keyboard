@@ -90,6 +90,14 @@
     <string name="pp_endpoint">API uç noktası</string>
     <string name="pp_endpoint_hint">Varsayılan için boş bırakın veya sağlayıcınızın URL\'sini yapıştırın (örn. https://openrouter.ai/api/v1; yolun geri kalanı otomatik eklenir)</string>
     <string name="endpoint_unencrypted_warning">Şifresiz (http): Bu adrese gönderilen her şey, API anahtarınız dahil, yolda ele geçirilebilir. Yalnızca güvendiğiniz bir ağdaki kendi sunucunuz için kullanın.</string>
+    <string name="private_ca_title">Özel sertifika yetkilisi</string>
+    <string name="private_ca_choose">Özel sertifika yetkilisi seçin (isteğe bağlı)</string>
+    <string name="private_ca_selected">Özel sertifika yetkilisi · %1$s</string>
+    <string name="private_ca_empty">Kullanıcının yüklediği uygun bir sertifika yetkilisi sertifikası bulunamadı. Sunucunuz özel bir sertifika yetkilisi kullanıyorsa bu yetkilinin sertifikasını Android ayarlarından yükleyin.</string>
+    <string name="private_ca_confirm">Parmak izini kontrol edin. Bu profilde aşağıdaki sunucunun kimliğini doğrulamak için yalnızca bu yetkiliye güvenilecek.\n%1$s</string>
+    <string name="private_ca_trust">Bu yetkiliye güven</string>
+    <string name="private_ca_reset">Sistem yetkililerini kullan</string>
+    <string name="private_ca_invalid">Özel sertifika yetkilisi bu sunucu için geçersiz</string>
     <string name="pp_model">Model</string>
     <string name="pp_model_hint">Varsayılan için boş bırakın. OpenRouter gibi ağ geçitleri sağlayıcı ön eki gerektirir, örn. openai/gpt-4o-mini</string>
     <string name="pp_saved">Ayarlar kaydedildi.</string>

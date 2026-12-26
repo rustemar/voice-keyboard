@@ -90,6 +90,14 @@
     <string name="pp_endpoint">Τελικό σημείο API</string>
     <string name="pp_endpoint_hint">Αφήστε κενό για προεπιλογή ή επικολλήστε το URL του παρόχου σας (π.χ. https://openrouter.ai/api/v1· το υπόλοιπο της διαδρομής προστίθεται αυτόματα)</string>
     <string name="endpoint_unencrypted_warning">Χωρίς κρυπτογράφηση (http): ό,τι στέλνεται σε αυτή τη διεύθυνση, μαζί με το κλειδί API σας, μπορεί να υποκλαπεί στη διαδρομή. Χρησιμοποιήστε το μόνο για δικό σας διακομιστή σε δίκτυο που εμπιστεύεστε.</string>
+    <string name="private_ca_title">Ιδιωτική αρχή πιστοποίησης</string>
+    <string name="private_ca_choose">Επιλογή ιδιωτικής αρχής πιστοποίησης (προαιρετικό)</string>
+    <string name="private_ca_selected">Ιδιωτική αρχή πιστοποίησης · %1$s</string>
+    <string name="private_ca_empty">Δεν βρέθηκαν κατάλληλα πιστοποιητικά αρχών πιστοποίησης που εγκατέστησε ο χρήστης. Αν ο διακομιστής σας χρησιμοποιεί ιδιωτική αρχή πιστοποίησης, εγκαταστήστε το πιστοποιητικό της στις ρυθμίσεις του Android.</string>
+    <string name="private_ca_confirm">Ελέγξτε το αποτύπωμα. Σε αυτό το προφίλ, μόνο η επιλεγμένη αρχή θα μπορεί να επαληθεύει την ταυτότητα του διακομιστή\n%1$s</string>
+    <string name="private_ca_trust">Εμπιστοσύνη</string>
+    <string name="private_ca_reset">Χρήση αρχών του συστήματος</string>
+    <string name="private_ca_invalid">Μη έγκυρη ιδιωτική αρχή πιστοποίησης για αυτόν τον διακομιστή</string>
     <string name="pp_model">Μοντέλο</string>
     <string name="pp_model_hint">Αφήστε κενό για προεπιλογή. Πύλες όπως το OpenRouter απαιτούν το πρόθεμα του προμηθευτή, π.χ. openai/gpt-4o-mini</string>
     <string name="pp_saved">Οι ρυθμίσεις αποθηκεύτηκαν.</string>

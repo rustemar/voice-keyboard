@@ -3,6 +3,7 @@ package com.tyraen.voicekeyboard.feature.transcription
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
 import com.tyraen.voicekeyboard.core.network.awaitResponse
+import com.tyraen.voicekeyboard.core.network.newSpeechCall
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -120,7 +121,7 @@ class ChatCompletionsSpeechClient(private val http: OkHttpClient) : SpeechToText
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
 
-        return http.newCall(request).awaitResponse { response ->
+        return http.newSpeechCall(request, config.privateCa).awaitResponse { response ->
             val text = response.body?.string().orEmpty()
             if (!response.isSuccessful) throw IOException("API error ${response.code}: ${text.take(500)}")
             responseText(text)

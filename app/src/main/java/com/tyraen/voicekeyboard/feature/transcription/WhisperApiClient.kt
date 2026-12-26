@@ -3,6 +3,7 @@ package com.tyraen.voicekeyboard.feature.transcription
 import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
 import com.tyraen.voicekeyboard.core.network.awaitResponse
+import com.tyraen.voicekeyboard.core.network.newSpeechCall
 import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingResponseParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +33,7 @@ class WhisperApiClient(private val http: OkHttpClient) : SpeechToTextClient {
             try {
                 val request = transcriptionRequest(tempFile, config, fileName = "test.wav")
 
-                http.newCall(request).awaitResponse { response ->
+                http.newSpeechCall(request, config.privateCa).awaitResponse { response ->
                     val responseBody = response.body?.string()?.trim() ?: ""
 
                     // The provider's own message tells a retired or mistyped model apart from a
@@ -76,7 +77,7 @@ class WhisperApiClient(private val http: OkHttpClient) : SpeechToTextClient {
         try {
             val request = transcriptionRequest(audioFile, config)
 
-            http.newCall(request).awaitResponse { response ->
+            http.newSpeechCall(request, config.privateCa).awaitResponse { response ->
                 val responseBody = response.body?.string()?.trim() ?: ""
 
                 if (response.isSuccessful) {

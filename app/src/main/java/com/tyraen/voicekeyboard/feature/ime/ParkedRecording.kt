@@ -2,8 +2,9 @@ package com.tyraen.voicekeyboard.feature.ime
 
 import com.tyraen.voicekeyboard.core.config.EndpointProfile
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
-import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
+import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
+import com.tyraen.voicekeyboard.core.network.PrivateCa
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONObject
@@ -42,7 +43,8 @@ data class ParkedRecording(
     val replacementRules: String = "",
     val endpointProfileId: String = EndpointProfile.DEFAULT_ID,
     val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY,
-    val quietRecording: Boolean = false
+    val quietRecording: Boolean = false,
+    val privateCa: PrivateCa? = null
 ) {
     enum class State {
         /** The live queue owns the first attempt. On startup the previous owner is gone. */
@@ -99,6 +101,7 @@ data class ParkedRecording(
         o.put("replacementRules", replacementRules)
         o.put("endpointProfileId", endpointProfileId)
         o.put("authMode", authMode.name)
+        o.put("privateCa", privateCa?.toJson())
         o.put("endpoint", endpoint)
         o.put("model", model)
         o.put("language", language)
@@ -136,6 +139,7 @@ data class ParkedRecording(
         val profile = profiles.profiles.singleOrNull { it.id == endpointProfileId } ?: return null
         val destination = endpoint.toHttpUrlOrNull() ?: return null
         if (profile.endpoint.toHttpUrlOrNull() != destination || profile.authMode != authMode) return null
+        if (profile.privateCa != privateCa || privateCa?.matches(endpoint) == false) return null
         if (!authMode.isConfigured(endpoint, profile.apiKey)) return null
         return if (authMode == SpeechAuthMode.NONE) "" else profile.apiKey
     }
@@ -154,6 +158,7 @@ data class ParkedRecording(
         val config = TranscriptionConfig(
             apiKey = apiKey,
             authMode = authMode,
+            privateCa = privateCa,
             endpoint = endpoint,
             model = model,
             language = language,
@@ -238,6 +243,7 @@ data class ParkedRecording(
                 postProcessingVocabulary = o.optString("postProcessingVocabulary"),
                 replacementRules = o.optString("replacementRules"),
                 authMode = SpeechAuthMode.fromStorage(o.optString("authMode")),
+                privateCa = PrivateCa.readFrom(o),
                 endpointProfileId = if (o.has("endpointProfileId")) o.optString("endpointProfileId", "")
                     else EndpointProfile.DEFAULT_ID,
                 endpoint = o.optString("endpoint"),
@@ -298,6 +304,7 @@ data class ParkedRecording(
                 replacementRules = item.replacementRules,
                 endpointProfileId = item.endpointProfileId,
                 authMode = c.authMode,
+                privateCa = c.privateCa,
                 endpoint = c.endpoint,
                 model = c.model,
                 language = c.language,

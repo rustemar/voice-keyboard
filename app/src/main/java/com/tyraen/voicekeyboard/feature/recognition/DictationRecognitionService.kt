@@ -154,6 +154,9 @@ class DictationRecognitionService : RecognitionService() {
                         }
                     },
                     speechClient = ServiceLocator.speechToTextClient,
+                    trustStillCurrent = { config ->
+                        config.trustStillCurrent(prefs.endpointProfileId, ServiceLocator.preferenceStore::loadEndpointProfiles)
+                    },
                     scope = scope,
                     elapsedRealtime = SystemClock::elapsedRealtime,
                     callbacks = object : RecognitionSession.Callbacks {
@@ -174,7 +177,10 @@ class DictationRecognitionService : RecognitionService() {
                     }
                 )
                 request.session = session
-                session.start(TranscriptionConfig(prefs.apiKey, prefs.endpoint, prefs.model, language, "", authMode = prefs.authMode))
+                session.start(TranscriptionConfig(
+                    prefs.apiKey, prefs.endpoint, prefs.model, language, "",
+                    authMode = prefs.authMode, privateCa = prefs.privateCa
+                ))
             } catch (_: TimeoutCancellationException) {
                 fail(request, SpeechRecognizer.ERROR_CLIENT)
             } catch (_: CancellationException) {

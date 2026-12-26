@@ -36,6 +36,7 @@ import com.tyraen.voicekeyboard.core.config.UserPreferences
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
+import com.tyraen.voicekeyboard.core.network.PrivateCa
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.logging.FaultCapture
 import com.tyraen.voicekeyboard.core.ui.ApiKeyField
@@ -161,6 +162,7 @@ class SetupActivity : AppCompatActivity() {
     private val recognitionForm by lazy { ViewModelProvider(this)[RecognitionFormModel::class.java] }
     private var restoredProfileDialog: Bundle? = null
     private lateinit var profiles: EndpointProfileControls
+    private lateinit var privateCa: PrivateCaControls
     private var lastLoadedPreferences: UserPreferences? = null
     private var updatingProfile = false
     private var validationJob: Job? = null
@@ -181,6 +183,10 @@ class SetupActivity : AppCompatActivity() {
 
         bindViews()
         profiles = EndpointProfileControls(this, ::hasConnectionDraft, ::changeProfile)
+        privateCa = PrivateCaControls(this, scope) {
+            clearValidation()
+            refreshConnectionControls()
+        }
         setupThemeSpinner()
         setupLanguageSpinner()
         setupPresetSpinner()
@@ -593,6 +599,7 @@ class SetupActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 apiKeyField.clearIfChanged()
+                privateCa.endpointChanged(speechEndpoint())
                 txtEndpointWarning.isVisible = ApiEndpoint.isUnencrypted(s?.toString() ?: "")
                 if (txtEndpointWarning.isVisible) sections.setExpanded(R.id.btnRecognitionDetails, true)
                 refreshAuthControls()
@@ -667,7 +674,7 @@ class SetupActivity : AppCompatActivity() {
         val active = profiles.state?.active ?: return false
         return editApiKey.text.toString() != active.apiKey || editEndpoint.text.toString() != active.endpoint ||
             editModel.text.toString() != active.model || selectedAudioUploadFormat() != active.audioUploadFormat ||
-            selectedAuthMode() != active.authMode
+            selectedAuthMode() != active.authMode || privateCa.selected != active.privateCa
     }
 
     private fun connectionEditable() = preferencesLoaded && !updatingProfile && testPreferences == null
@@ -675,6 +682,7 @@ class SetupActivity : AppCompatActivity() {
     private fun refreshConnectionControls() {
         val editable = connectionEditable()
         profiles.setEnabled(editable)
+        privateCa.setEnabled(editable)
         refreshAuthControls()
         editEndpoint.isEnabled = editable
         editModel.isEnabled = editable
@@ -697,6 +705,7 @@ class SetupActivity : AppCompatActivity() {
         profiles.bind(saved)
         val active = saved.active
         editEndpoint.setText(active.endpoint)
+        privateCa.bind(speechEndpoint(), active.privateCa)
         apiKeyField.load(active.apiKey, speechEndpoint(active.endpoint))
         switchNoApiKey.isChecked = active.authMode == SpeechAuthMode.NONE && ApiEndpoint.supportsKeylessSpeech(active.endpoint)
         editModel.setText(active.model)
@@ -784,6 +793,8 @@ class SetupActivity : AppCompatActivity() {
             putString("authMode", selectedAuthMode().name)
             putString("apiKey", apiKeyField.valueFor())
             putString("endpoint", editEndpoint.text.toString())
+            putString("caOrigin", privateCa.selected?.origin)
+            putString("caSha256", privateCa.selected?.sha256)
             putString("model", editModel.text.toString())
             putString(AUDIO_UPLOAD_FORMAT_STATE, selectedAudioUploadFormat().storageValue)
         }
@@ -805,6 +816,9 @@ class SetupActivity : AppCompatActivity() {
         if (form.getString("profileId") == profiles.state?.activeId) {
             form.getString("endpoint")?.let { endpoint ->
                 editEndpoint.setText(endpoint)
+                val origin = form.getString("caOrigin")
+                val sha256 = form.getString("caSha256")
+                privateCa.bind(speechEndpoint(), if (origin != null && sha256 != null) PrivateCa(origin, sha256) else null)
                 apiKeyField.load(form.getString("apiKey").orEmpty(), speechEndpoint(endpoint))
             }
             form.getString("authMode")?.let {
@@ -842,7 +856,8 @@ class SetupActivity : AppCompatActivity() {
             }
             val current = checkNotNull(profiles.state)
             val savedProfile = current.active.copy(apiKey = prefs.apiKey, endpoint = prefs.endpoint,
-                model = prefs.model, audioUploadFormat = prefs.audioUploadFormat, authMode = prefs.authMode)
+                model = prefs.model, audioUploadFormat = prefs.audioUploadFormat, authMode = prefs.authMode,
+                privateCa = prefs.privateCa)
             bindProfiles(current.withProfile(savedProfile))
             lastLoadedPreferences = prefs
             validationJob = scope.launch { validateSavedConnection(prefs) }
@@ -853,7 +868,8 @@ class SetupActivity : AppCompatActivity() {
     private suspend fun validateSavedConnection(prefs: UserPreferences) {
         try {
             val result = speechClient.validateCredentials(
-                TranscriptionConfig(prefs.apiKey, prefs.endpoint, prefs.model, "", "", authMode = prefs.authMode),
+                TranscriptionConfig(prefs.apiKey, prefs.endpoint, prefs.model, "", "",
+                    authMode = prefs.authMode, privateCa = prefs.privateCa),
                 cacheDir
             )
 
@@ -969,6 +985,7 @@ class SetupActivity : AppCompatActivity() {
                 val config = TranscriptionConfig(
                     apiKey = prefs.apiKey,
                     authMode = prefs.authMode,
+                    privateCa = prefs.privateCa,
                     endpoint = prefs.endpoint,
                     model = prefs.model,
                     language = prefs.effectiveLanguage,
@@ -1020,6 +1037,7 @@ class SetupActivity : AppCompatActivity() {
         authMode = selectedAuthMode(),
         apiKey = apiKeyField.valueFor().trim(),
         endpoint = speechEndpoint(),
+        privateCa = privateCa.selected,
         model = editModel.text.toString().trim(),
         languages = TranscriptionLocale.formatCodes(
             TranscriptionLocale.parseCodes(editLanguage.text.toString())

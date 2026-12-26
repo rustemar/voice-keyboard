@@ -43,6 +43,7 @@ class RecognitionSessionTest {
         var microphoneHeld = false
         var aborts = 0
         var calls = 0
+        var trusted = true
         var transcribe: suspend () -> Result<String> = { Result.success(" recognized words ") }
         val capture = object : RecognitionSession.Capture {
             override fun start(onAmplitude: (Int) -> Unit): Boolean {
@@ -86,10 +87,21 @@ class RecognitionSessionTest {
                 override fun onResults(text: String) { events += "result:$text" }
                 override fun onError(error: RecognitionSession.Error) { errors += error; events += "error" }
             },
-            { test.testScheduler.currentTime }, limits
+            { test.testScheduler.currentTime }, { trusted }, limits
         )
         val config = TranscriptionConfig("test-key", "https://test.invalid/audio/transcriptions", "test-model", "ru", "")
         fun start() = session.start(config)
+    }
+
+    @Test fun `revoking trust during a system request discards the audio without uploading`() = runTest {
+        val f = Fixture(this)
+        assertTrue(f.start())
+        f.trusted = false
+        f.session.stop()
+        runCurrent()
+        assertTrue(f.requests.isEmpty())
+        assertFalse(f.file.exists())
+        assertEquals(listOf(RecognitionSession.Error.SERVER), f.errors)
     }
 
     @Test fun `explicit keyless own server accepts system recognition and a public API refuses it`() = runTest {

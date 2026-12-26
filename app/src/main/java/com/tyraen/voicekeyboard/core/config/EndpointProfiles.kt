@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.core.config
 
+import com.tyraen.voicekeyboard.core.network.PrivateCa
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -10,7 +11,8 @@ data class EndpointProfile(
     val endpoint: String,
     val model: String,
     val audioUploadFormat: AudioUploadFormat,
-    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY
+    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY,
+    val privateCa: PrivateCa? = null
 ) {
     companion object {
         const val DEFAULT_ID = "default"
@@ -36,6 +38,7 @@ data class EndpointProfiles(val profiles: List<EndpointProfile>, val activeId: S
                     .put("model", profile.model)
                     .put("audioUploadFormat", profile.audioUploadFormat.storageValue)
                     .put("authMode", profile.authMode.name)
+                    .put("privateCa", profile.privateCa?.toJson())
             )
         }
         return JSONObject().put("activeId", activeId).put("profiles", entries).toString()
@@ -54,7 +57,8 @@ data class EndpointProfiles(val profiles: List<EndpointProfile>, val activeId: S
                     endpoint = profile.getString("endpoint"),
                     model = profile.getString("model"),
                     audioUploadFormat = AudioUploadFormat.fromStorage(profile.optString("audioUploadFormat")),
-                    authMode = SpeechAuthMode.fromStorage(profile.optString("authMode"))
+                    authMode = SpeechAuthMode.fromStorage(profile.optString("authMode")),
+                    privateCa = PrivateCa.readFrom(profile)
                 )
             }
             return EndpointProfiles(profiles, root.getString("activeId"))
