@@ -90,6 +90,14 @@
     <string name="pp_endpoint">Punkt końcowy API</string>
     <string name="pp_endpoint_hint">Zostaw puste dla wartości domyślnej lub wklej adres URL swojego dostawcy (np. https://openrouter.ai/api/v1; reszta ścieżki zostanie dodana automatycznie)</string>
     <string name="endpoint_unencrypted_warning">Bez szyfrowania (http): wszystko, co trafia pod ten adres, łącznie z kluczem API, można po drodze przechwycić. Używaj go tylko z własnym serwerem w sieci, której ufasz.</string>
+    <string name="private_ca_title">Prywatny urząd certyfikacji</string>
+    <string name="private_ca_choose">Wybierz prywatny urząd certyfikacji (opcjonalnie)</string>
+    <string name="private_ca_selected">Prywatny urząd certyfikacji · %1$s</string>
+    <string name="private_ca_empty">Nie znaleziono odpowiednich certyfikatów CA zainstalowanych przez użytkownika. Jeśli serwer korzysta z prywatnego urzędu certyfikacji, zainstaluj jego certyfikat w ustawieniach Androida.</string>
+    <string name="private_ca_confirm">Sprawdź odcisk palca. W tym profilu tylko wybrany urząd będzie mógł potwierdzić tożsamość serwera\n%1$s</string>
+    <string name="private_ca_trust">Zaufaj</string>
+    <string name="private_ca_reset">Użyj systemowych urzędów</string>
+    <string name="private_ca_invalid">Nieprawidłowy prywatny urząd certyfikacji dla tego serwera</string>
     <string name="pp_model">Model</string>
     <string name="pp_model_hint">Zostaw puste dla wartości domyślnej. Bramki takie jak OpenRouter wymagają prefiksu dostawcy, np. openai/gpt-4o-mini</string>
     <string name="pp_saved">Ustawienia zapisane.</string>

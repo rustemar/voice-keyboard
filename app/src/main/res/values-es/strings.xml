@@ -90,6 +90,14 @@
     <string name="pp_endpoint">Endpoint de API</string>
     <string name="pp_endpoint_hint">Dejar vacío para el valor predeterminado o pegar la URL de su proveedor (p. ej. https://openrouter.ai/api/v1; el resto de la ruta se añade automáticamente)</string>
     <string name="endpoint_unencrypted_warning">Sin cifrar (http): todo lo que se envía a esta dirección, incluida tu clave API, puede interceptarse por el camino. Úsala solo para tu propio servidor en una red de confianza.</string>
+    <string name="private_ca_title">Autoridad de certificación privada</string>
+    <string name="private_ca_choose">Elegir una autoridad de certificación privada (opcional)</string>
+    <string name="private_ca_selected">CA privada · %1$s</string>
+    <string name="private_ca_empty">No se encontraron certificados de CA de usuario válidos. Si tu servidor usa una CA privada, instala su certificado en los ajustes de Android.</string>
+    <string name="private_ca_confirm">Comprueba la huella digital. Este perfil solo confiará en esta autoridad para verificar la identidad del servidor\n%1$s</string>
+    <string name="private_ca_trust">Confiar en esta CA</string>
+    <string name="private_ca_reset">Usar las CA del sistema</string>
+    <string name="private_ca_invalid">CA privada no válida para este servidor</string>
     <string name="pp_model">Modelo</string>
     <string name="pp_model_hint">Dejar vacío para el valor predeterminado. Las pasarelas como OpenRouter requieren el prefijo del proveedor, p. ej. openai/gpt-4o-mini</string>
     <string name="pp_saved">Ajustes guardados.</string>

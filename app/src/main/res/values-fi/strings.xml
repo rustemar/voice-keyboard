@@ -90,6 +90,14 @@
     <string name="pp_endpoint">API-päätepiste</string>
     <string name="pp_endpoint_hint">Jätä tyhjäksi oletusarvoa varten tai liitä palveluntarjoajasi URL-osoite (esim. https://openrouter.ai/api/v1; polun loppuosa lisätään automaattisesti)</string>
     <string name="endpoint_unencrypted_warning">Salaamaton (http): kaiken tähän osoitteeseen lähetetyn, myös API-avaimesi, voi siepata matkalla. Käytä vain omalle palvelimellesi verkossa, johon luotat.</string>
+    <string name="private_ca_title">Yksityinen varmentaja</string>
+    <string name="private_ca_choose">Valitse yksityinen varmentaja (valinnainen)</string>
+    <string name="private_ca_selected">Yksityinen varmentaja · %1$s</string>
+    <string name="private_ca_empty">Käyttäjän asentamia sopivia varmentajan varmenteita ei löytynyt. Jos palvelimesi käyttää yksityistä varmentajaa, asenna sen varmenne Androidin asetuksissa.</string>
+    <string name="private_ca_confirm">Tarkista sormenjälki. Tämä profiili luottaa vain tähän varmentajaan seuraavan palvelimen tunnistamisessa.\n%1$s</string>
+    <string name="private_ca_trust">Luota varmentajaan</string>
+    <string name="private_ca_reset">Käytä järjestelmän varmentajia</string>
+    <string name="private_ca_invalid">Yksityinen varmentaja ei kelpaa tälle palvelimelle</string>
     <string name="pp_model">Malli</string>
     <string name="pp_model_hint">Jätä tyhjäksi oletusarvoa varten. OpenRouterin kaltaiset välityspalvelut vaativat toimittajan etuliitteen, esim. openai/gpt-4o-mini</string>
     <string name="pp_saved">Asetukset tallennettu.</string>

@@ -90,6 +90,14 @@
     <string name="pp_endpoint">نقطة نهاية API</string>
     <string name="pp_endpoint_hint">اتركه فارغاً للقيمة الافتراضية أو الصق عنوان URL لمزودك (مثل https://openrouter.ai/api/v1؛ تتم إضافة بقية المسار تلقائياً)</string>
     <string name="endpoint_unencrypted_warning">غير مشفّر (http): كل ما يُرسَل إلى هذا العنوان، بما في ذلك مفتاح API، يمكن اعتراضه في الطريق. استخدمه فقط لخادمك الخاص على شبكة تثق بها.</string>
+    <string name="private_ca_title">مرجع تصديق خاص</string>
+    <string name="private_ca_choose">اختيار مرجع تصديق خاص (اختياري)</string>
+    <string name="private_ca_selected">مرجع تصديق خاص · \u200E%1$s</string>
+    <string name="private_ca_empty">لم يتم العثور على شهادات مرجع تصديق صالحة أضافها المستخدم. إذا كان خادمك يستخدم مرجع تصديق خاصًا، فثبّت شهادته في إعدادات Android.</string>
+    <string name="private_ca_confirm">تحقّق من البصمة. سيثق هذا الملف بهذا المرجع وحده للتحقّق من هوية الخادم\n\u200E%1$s</string>
+    <string name="private_ca_trust">الوثوق بهذا المرجع</string>
+    <string name="private_ca_reset">استخدام مراجع النظام</string>
+    <string name="private_ca_invalid">مرجع التصديق الخاص غير صالح لهذا الخادم</string>
     <string name="pp_model">النموذج</string>
     <string name="pp_model_hint">اتركه فارغاً للقيمة الافتراضية. تتطلب البوابات مثل OpenRouter بادئة المورّد، مثل openai/gpt-4o-mini</string>
     <string name="pp_saved">تم حفظ الإعدادات.</string>

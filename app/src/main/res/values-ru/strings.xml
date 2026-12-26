@@ -90,6 +90,14 @@
     <string name="pp_endpoint">Адрес API</string>
     <string name="pp_endpoint_hint">Оставьте пустым для значения по умолчанию или вставьте адрес вашего провайдера (например, https://openrouter.ai/api/v1; остальная часть пути добавится автоматически)</string>
     <string name="endpoint_unencrypted_warning">Без шифрования (http): всё, что уходит на этот адрес, включая API-ключ, можно перехватить по пути. Используйте только для своего сервера в сети, которой доверяете.</string>
+    <string name="private_ca_title">Частный центр сертификации</string>
+    <string name="private_ca_choose">Выбрать частный центр сертификации (необязательно)</string>
+    <string name="private_ca_selected">Частный центр сертификации · %1$s</string>
+    <string name="private_ca_empty">Нет подходящих пользовательских сертификатов. Если у вашего сервера частный центр сертификации, установите сертификат этого центра в настройках Android.</string>
+    <string name="private_ca_confirm">Сверьте отпечаток. В этом профиле только выбранный центр сможет подтверждать подлинность сервера\n%1$s</string>
+    <string name="private_ca_trust">Доверять</string>
+    <string name="private_ca_reset">Вернуть системные сертификаты</string>
+    <string name="private_ca_invalid">Недействительный сертификат центра для этого сервера</string>
     <string name="pp_model">Модель</string>
     <string name="pp_model_hint">Оставьте пустым для значения по умолчанию. Шлюзам вроде OpenRouter нужен префикс вендора, например openai/gpt-4o-mini</string>
     <string name="pp_saved">Настройки сохранены.</string>

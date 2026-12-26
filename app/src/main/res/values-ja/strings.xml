@@ -90,6 +90,14 @@
     <string name="pp_endpoint">APIエンドポイント</string>
     <string name="pp_endpoint_hint">デフォルトを使用する場合は空欄。またはプロバイダーの URL を貼り付けてください（例: https://openrouter.ai/api/v1。残りのパスは自動で追加されます）</string>
     <string name="endpoint_unencrypted_warning">暗号化なし（http）：このアドレスに送るものは API キーも含めて途中で傍受される可能性があります。信頼できるネットワーク上の自分のサーバーにだけ使ってください。</string>
+    <string name="private_ca_title">プライベート認証局</string>
+    <string name="private_ca_choose">プライベート認証局を選択（任意）</string>
+    <string name="private_ca_selected">プライベート認証局 · %1$s</string>
+    <string name="private_ca_empty">ユーザーがインストールした有効な認証局の証明書が見つかりません。サーバーがプライベート認証局を使用している場合は、Android の設定でその認証局の証明書をインストールしてください。</string>
+    <string name="private_ca_confirm">フィンガープリントを確認してください。このプロファイルでは、次のサーバーの認証にこの認証局のみを信頼します。\n%1$s</string>
+    <string name="private_ca_trust">この認証局を信頼</string>
+    <string name="private_ca_reset">システムの認証局を使用</string>
+    <string name="private_ca_invalid">このサーバーには無効なプライベート認証局です</string>
     <string name="pp_model">モデル</string>
     <string name="pp_model_hint">デフォルトを使用する場合は空欄。OpenRouter などのゲートウェイにはベンダー接頭辞が必要です（例: openai/gpt-4o-mini）</string>
     <string name="pp_saved">設定を保存しました。</string>

@@ -90,6 +90,14 @@
     <string name="pp_endpoint">API端点</string>
     <string name="pp_endpoint_hint">留空使用默认值，或粘贴您的提供商 URL（例如 https://openrouter.ai/api/v1，路径的其余部分会自动补全）</string>
     <string name="endpoint_unencrypted_warning">未加密（http）：发送到此地址的所有内容（包括 API 密钥）都可能在传输途中被截获。仅用于可信网络中自己的服务器。</string>
+    <string name="private_ca_title">私有证书颁发机构</string>
+    <string name="private_ca_choose">选择私有证书颁发机构（可选）</string>
+    <string name="private_ca_selected">私有 CA · %1$s</string>
+    <string name="private_ca_empty">未找到用户安装的有效 CA 证书。如果你的服务器使用私有 CA，请在 Android 设置中安装该 CA 的证书。</string>
+    <string name="private_ca_confirm">请核对指纹。此配置仅信任该 CA 来验证以下服务器的身份。\n%1$s</string>
+    <string name="private_ca_trust">信任此 CA</string>
+    <string name="private_ca_reset">使用系统 CA</string>
+    <string name="private_ca_invalid">此私有 CA 对该服务器无效</string>
     <string name="pp_model">模型</string>
     <string name="pp_model_hint">留空使用默认值。OpenRouter 等网关需要供应商前缀，例如 openai/gpt-4o-mini</string>
     <string name="pp_saved">设置已保存。</string>
