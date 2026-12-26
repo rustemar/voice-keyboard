@@ -585,6 +585,7 @@ class InputOrchestrator(
         val config = TranscriptionConfig(
             apiKey = prefs.apiKey,
             authMode = prefs.authMode,
+            privateCa = prefs.privateCa,
             endpoint = prefs.endpoint,
             model = prefs.model,
             language = language,

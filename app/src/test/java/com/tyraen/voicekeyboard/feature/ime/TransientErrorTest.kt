@@ -50,4 +50,12 @@ class TransientErrorTest {
         assertFalse(ProcessingQueue.isTransientError(null))
         assertTrue(transient(null))
     }
+
+    @Test fun `certificate and hostname errors require attention but transport errors still retry`() {
+        val invalid = java.security.cert.CertificateException("network CA missing")
+        assertFalse(ProcessingQueue.isTransientError(invalid))
+        assertFalse(ProcessingQueue.isTransientError(javax.net.ssl.SSLPeerUnverifiedException("wrong host")))
+        assertFalse(ProcessingQueue.isTransientError(javax.net.ssl.SSLHandshakeException("chain").initCause(invalid)))
+        assertTrue(ProcessingQueue.isTransientError(javax.net.ssl.SSLHandshakeException("connection reset")))
+    }
 }

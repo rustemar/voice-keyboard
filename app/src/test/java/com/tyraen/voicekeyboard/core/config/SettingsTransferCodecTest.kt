@@ -1,6 +1,7 @@
 package com.tyraen.voicekeyboard.core.config
 
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.network.PrivateCa
 import com.tyraen.voicekeyboard.feature.setup.TransferSelection
 import com.tyraen.voicekeyboard.feature.vocabulary.TextReplacementRules.Rule
 import org.json.JSONObject
@@ -255,5 +256,25 @@ class SettingsTransferCodecTest {
         }
         assertThrows(IllegalArgumentException::class.java) { SettingsTransferCodec.decode(byteArrayOf(0xc0.toByte())) }
         assertThrows(IllegalArgumentException::class.java) { SettingsTransferCodec.decode(ByteArray(SettingsTransferCodec.MAX_BYTES + 1)) }
+    }
+
+    @Test fun `neither transfer format carries or accepts local certificate trust`() {
+        val ca = PrivateCa("https://speech.test:443", "c".repeat(64))
+        val profile = profiles.first().newProfile().copy(endpoint = "https://speech.test/v1", privateCa = ca)
+        for (source in listOf(all, withKeys)) {
+            val group = source.connections!!
+            val local = TransferProfile.from(profile, group.includesApiKeys)
+            val encoded = encode(source.copy(connections = group.copy(profiles = listOf(local, group.profiles.last()))))
+            assertFalse(encoded.decodeToString().contains(ca.sha256))
+            val imported = SettingsTransferCodec.decode(encoded).connections!!.profiles.first().newProfile()
+            assertNull(imported.privateCa)
+            assertNotEquals(profile.id, imported.id)
+
+            val forged = JSONObject(encoded.decodeToString())
+            forged.getJSONObject("connections").getJSONArray("profiles").getJSONObject(0).put("privateCa", ca.toJson())
+            assertThrows(IllegalArgumentException::class.java) {
+                SettingsTransferCodec.decode(forged.toString().encodeToByteArray())
+            }
+        }
     }
 }

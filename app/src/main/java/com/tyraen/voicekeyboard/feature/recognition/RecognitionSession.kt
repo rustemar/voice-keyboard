@@ -27,6 +27,7 @@ internal class RecognitionSession(
     private val scope: CoroutineScope,
     private val callbacks: Callbacks,
     private val elapsedRealtime: () -> Long,
+    private val trustStillCurrent: suspend (TranscriptionConfig) -> Boolean,
     private val limits: Limits = Limits()
 ) {
     interface Capture {
@@ -161,6 +162,10 @@ internal class RecognitionSession(
                 val result = withTimeout(limits.maximumRequestMs) {
                     val file = audio.result.await()
                     if (file == null || !file.isFile || file.length() == 0L) return@withTimeout null
+                    if (!trustStillCurrent(requestConfig)) {
+                        return@withTimeout Result.failure(IllegalStateException("Speech server trust changed"))
+                    }
+                    currentCoroutineContext().ensureActive()
                     speechClient.transcribe(file, requestConfig)
                 }
                 if (result == null) {

@@ -2,6 +2,7 @@ package com.tyraen.voicekeyboard.core.config
 
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
+import com.tyraen.voicekeyboard.core.network.PrivateCa
 
 data class UserPreferences(
     val apiKey: String,
@@ -31,7 +32,8 @@ data class UserPreferences(
     val keepScreenOnWhileRecording: Boolean = true,
     val audioUploadFormat: AudioUploadFormat = AudioUploadFormat.AUTO,
     val endpointProfileId: String = EndpointProfile.DEFAULT_ID,
-    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY
+    val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY,
+    val privateCa: PrivateCa? = null
 ) {
     val speechAuthConfigured: Boolean get() = authMode.isConfigured(endpoint, apiKey)
     val languageCodes: List<String> get() = TranscriptionLocale.parseCodes(languages)

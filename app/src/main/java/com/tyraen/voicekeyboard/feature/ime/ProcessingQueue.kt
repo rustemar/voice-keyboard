@@ -140,7 +140,10 @@ class ProcessingQueue internal constructor(
                 null -> return false
                 // A policy refusal such as "CLEARTEXT communication ... not permitted by network
                 // security policy": it mentions the network but waiting never fixes it.
-                is java.net.UnknownServiceException -> return false
+                is java.net.UnknownServiceException,
+                is java.security.cert.CertificateException,
+                is javax.net.ssl.SSLPeerUnverifiedException -> return false
+                is javax.net.ssl.SSLHandshakeException -> return error.cause !is java.security.cert.CertificateException
                 is java.net.SocketTimeoutException,
                 is java.net.UnknownHostException,
                 is java.net.ConnectException,
@@ -507,7 +510,14 @@ class ProcessingQueue internal constructor(
         var lastError: Throwable? = null
         var permanent = false
         for (attempt in 1..IMMEDIATE_ATTEMPTS) {
-            val result = speechClient.transcribe(item.audioFile, item.transcriptionConfig)
+            val config = item.transcriptionConfig
+            val trusted = config.trustStillCurrent(item.endpointProfileId, loadEndpointProfiles)
+            checkActive(item)
+            if (!trusted) {
+                handleFailure(item, permanent = true)
+                return
+            }
+            val result = speechClient.transcribe(item.audioFile, config)
             checkActive(item)
             result.exceptionOrNull()?.let { if (it is CancellationException) throw it }
             if (result.isSuccess) {

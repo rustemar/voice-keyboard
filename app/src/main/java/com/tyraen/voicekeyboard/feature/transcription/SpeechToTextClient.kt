@@ -1,6 +1,9 @@
 package com.tyraen.voicekeyboard.feature.transcription
 
+import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
+import com.tyraen.voicekeyboard.core.network.PrivateCa
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.File
 
@@ -14,9 +17,20 @@ data class TranscriptionConfig(
     val recordingDurationMs: Long = 0L,
     val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY,
     /** Every complete frame of the recorded PCM had a low local speech probability. */
-    val quietRecording: Boolean = false
+    val quietRecording: Boolean = false,
+    val privateCa: PrivateCa? = null
 ) {
     val speechAuthConfigured: Boolean get() = authMode.isConfigured(endpoint, apiKey)
+
+    /** A capture may outlive a change of trust, including a switch away from system roots. */
+    internal suspend fun trustStillCurrent(profileId: String, load: suspend () -> EndpointProfiles): Boolean {
+        if (privateCa == null && PrivateCa.originOf(endpoint) == null) return true
+        val current = load().profiles.singleOrNull { it.id == profileId }
+        if (privateCa == null) return current?.privateCa == null
+        return current != null && current.privateCa == privateCa && privateCa.matches(endpoint) &&
+            current.endpoint.toHttpUrlOrNull() == endpoint.toHttpUrlOrNull() && current.authMode == authMode &&
+            (authMode == SpeechAuthMode.NONE || current.apiKey == apiKey)
+    }
 
     internal fun requestBuilder(): Request.Builder {
         require(speechAuthConfigured) { "Speech authentication is not configured" }

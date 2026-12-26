@@ -55,7 +55,11 @@ object ApiEndpoint {
         }
 
     fun complete(raw: String, defaultPath: String): String {
-        var url = raw.trim().trimEnd('/')
+        // Preserve an unfinished scheme as invalid input. Stripping its slashes would turn
+        // "https://" into a request to a server literally named "https".
+        val trimmed = raw.trim()
+        var url = trimmed.trimEnd('/')
+        if (url.equals("https:", ignoreCase = true) || url.equals("http:", ignoreCase = true)) return trimmed
         if (url.isEmpty()) return ""
         if (!url.contains("://")) url = "https://$url"
         if (url.contains('?') || url.contains('#')) return url

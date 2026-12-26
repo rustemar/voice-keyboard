@@ -210,6 +210,7 @@ class PreferenceStore(private val context: Context) {
             audioUploadFormat = profile.audioUploadFormat,
             endpointProfileId = profile.id,
             authMode = profile.authMode,
+            privateCa = profile.privateCa,
             languages = prefs[Keys.LANGUAGE] ?: defaultLang,
             activeLanguage = prefs[Keys.ACTIVE_LANGUAGE] ?: "",
             autoRecord = prefs[Keys.AUTO_RECORD] ?: false,
@@ -233,12 +234,14 @@ class PreferenceStore(private val context: Context) {
             val profiles = endpointProfiles(data)
             val profile = profiles.active
             check(profile.id == prefs.endpointProfileId) { "The active endpoint profile changed" }
+            require(prefs.privateCa?.matches(prefs.endpoint) != false)
             val editedProfile = profile.copy(
                 apiKey = prefs.apiKey,
                 endpoint = prefs.endpoint,
                 model = prefs.model,
                 audioUploadFormat = prefs.audioUploadFormat,
-                authMode = prefs.authMode
+                authMode = prefs.authMode,
+                privateCa = prefs.privateCa
             )
             writeEndpointProfiles(data, profiles.withProfile(editedProfile))
             data[Keys.LANGUAGE] = prefs.languages
