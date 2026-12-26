@@ -1,6 +1,6 @@
 Switch to Voice Keyboard, tap the microphone and dictate into any text field.
 
-For automatic speech recognition (ASR), use your own server or an API key from a provider such as Groq, Google Gemini or Mistral. Audio goes only to your configured endpoint. Compatible Chat Completions services also work; the model must accept your device's recording format.
+For automatic speech recognition (ASR), use your own server or a provider such as Groq, Google Gemini or Mistral. You can select a private CA for HTTPS and a backup profile if your server is unreachable. Chat Completions models must accept your recording format.
 
 <b>Voice input</b>
 Optional auto-stop after a pause (0.3–3 s), off by default. Local speech detection helps distinguish speech from background noise. Other voices, singing or difficult noise can still affect stopping.
@@ -17,6 +17,6 @@ Optional auto-stop after a pause (0.3–3 s), off by default. Local speech detec
 <ul><li>Return to your previous keyboard with one tap</li><li>Saved texts keep dictations that finish after leaving their original field. Insert, copy or delete them individually; background results do not replace your clipboard</li><li>Optional compact Terminal panel with full-size controls and instant expansion; off by default</li><li>Punctuation keys, accelerating backspace, send key, clipboard bar with sensitive previews hidden</li><li>The Enter key runs the field's own action: Search, Go, Send, Next or Done</li><li>The microphone is off in password fields</li><li>Spacing around dictated text follows the text already in the field</li><li>Light, dark and automatic themes; 17 interface languages</li></ul>
 
 <b>Privacy</b>
-<ul><li>No analytics, no advertising, no tracking, no account, no servers of our own</li><li>Android backup is disabled. You can export your dictionary and settings to an unencrypted JSON file. API keys are excluded unless you choose to include them for that export</li><li>Audio goes only to your configured speech provider</li></ul>
+<ul><li>No analytics, no advertising, no tracking, no account, no servers of our own</li><li>Android backup is disabled. You can export your dictionary and settings to an unencrypted JSON file. API keys are excluded unless you choose to include them for that export</li><li>Only speech providers you choose receive your audio</li></ul>
 
 The app can also look for new versions on GitHub: automatically only if you switch that on, or when you press "Check for updates". Updates obtained that way come straight from the developer and are not reviewed by F-Droid.
