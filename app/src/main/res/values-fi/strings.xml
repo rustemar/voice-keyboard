@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Puheentunnistusprofiili</string>
+    <string name="speech_route_primary">Ensisijainen</string>
+    <string name="speech_route_backup">Vara</string>
+    <string name="backup_profile_label">Automaattinen varaprofiili</string>
+    <string name="backup_profile_off">Pois käytöstä</string>
+    <string name="backup_profile_save_first">Tallenna ensin yhteysasetusten muutokset.</string>
+    <string name="backup_profile_confirm">Jos näppäimistö ei saa yhteyttä ensisijaiseen palvelimeen, se lähettää äänitteen ja tunnistusvihjeet automaattisesti varapalvelimeen. Palveluntarjoaja voi veloittaa tästä maksun.</string>
     <string name="endpoint_profile_default">Oletus</string>
     <string name="endpoint_profile_manage">Hallitse profiileja</string>
     <string name="endpoint_profile_new">Uusi profiili</string>

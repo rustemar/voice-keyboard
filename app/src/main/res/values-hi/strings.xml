@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">वाक् पहचान प्रोफ़ाइल</string>
+    <string name="speech_route_primary">मुख्य</string>
+    <string name="speech_route_backup">बैकअप</string>
+    <string name="backup_profile_label">अपने आप बैकअप प्रोफ़ाइल का इस्तेमाल</string>
+    <string name="backup_profile_off">बंद</string>
+    <string name="backup_profile_save_first">पहले कनेक्शन सेटिंग में किए गए बदलाव सहेजें।</string>
+    <string name="backup_profile_confirm">अगर कीबोर्ड मुख्य सर्वर से कनेक्ट नहीं हो पाता, तो वह रिकॉर्डिंग और वाक् पहचान के संकेत अपने आप बैकअप सर्वर को भेज देगा। प्रदाता इस सेवा के लिए शुल्क ले सकता है।</string>
     <string name="endpoint_profile_default">डिफ़ॉल्ट</string>
     <string name="endpoint_profile_manage">प्रोफ़ाइल प्रबंधित करें</string>
     <string name="endpoint_profile_new">नई प्रोफ़ाइल</string>

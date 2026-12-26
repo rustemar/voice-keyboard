@@ -5,6 +5,7 @@ import com.tyraen.voicekeyboard.core.config.EndpointProfile
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.config.PreferenceStore
+import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.network.ConnectivityMonitor
 import com.tyraen.voicekeyboard.feature.postprocessing.PromptParts
@@ -13,6 +14,7 @@ import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingClient
 import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingPrompts
 import com.tyraen.voicekeyboard.feature.postprocessing.RecentDictationContext
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
+import com.tyraen.voicekeyboard.feature.transcription.PrimaryUnavailableException
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import com.tyraen.voicekeyboard.feature.vocabulary.TextDictionary
 import kotlinx.coroutines.*
@@ -23,6 +25,8 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
+
+data class SpeechRoute(val isBackup: Boolean, val completed: Boolean = false)
 
 /**
  * Process-wide engine that turns recordings into inserted text: transcribe → post-process →
@@ -99,6 +103,7 @@ class ProcessingQueue internal constructor(
         ): Boolean = onTextReady(text, addTrailingSpace, editorSessionToken)
         fun onQueueCountChanged(count: Int)
         fun onProcessingPhaseChanged(phase: ProcessingPhase)
+        fun onSpeechRouteChanged(route: SpeechRoute?) {}
         fun onFailedCountChanged(count: Int)
         fun onError(message: String)
         fun onCancellableWorkChanged(available: Boolean) {}
@@ -138,6 +143,7 @@ class ProcessingQueue internal constructor(
         internal fun isTransientError(error: Throwable?): Boolean {
             when (error) {
                 null -> return false
+                is PrimaryUnavailableException -> return true
                 // A policy refusal such as "CLEARTEXT communication ... not permitted by network
                 // security policy": it mentions the network but waiting never fixes it.
                 is java.net.UnknownServiceException,
@@ -192,7 +198,11 @@ class ProcessingQueue internal constructor(
         val replacementRules: String = "",
         /** Retries never inherit one-shot automatic-send consent. */
         val isReplay: Boolean = false,
-        val endpointProfileId: String = EndpointProfile.DEFAULT_ID
+        val endpointProfileId: String = EndpointProfile.DEFAULT_ID,
+        /** Only a fresh capture can change providers. Never add a backup to old recordings. */
+        val backupProfile: EndpointProfile? = null,
+        /** A switched recording is bound to the backup on any further retries. */
+        val backupForId: String? = null
     )
 
     private val queue = ConcurrentLinkedQueue<QueueItem>()
@@ -203,6 +213,7 @@ class ProcessingQueue internal constructor(
     private var isProcessing = false
     private var activeItem: QueueItem? = null
     private var activePhase: ProcessingPhase? = null
+    private var activeRoute: SpeechRoute? = null
     private val cancelledWork = HashSet<String>()
     private val deliveredWork = HashSet<String>()
     /** A short, non-cancellable insertion/save transaction; a failed save is still retryable. */
@@ -275,6 +286,9 @@ class ProcessingQueue internal constructor(
         notifyListener("initial failed count", l) { it.onFailedCountChanged(failedCountCache) }
         activePhase?.let { phase ->
             notifyListener("initial processing phase", l) { it.onProcessingPhaseChanged(phase) }
+        }
+        activeRoute?.let { route ->
+            notifyListener("initial speech profile", l) { it.onSpeechRouteChanged(route) }
         }
         notifyListener("initial cancellable work", l) { it.onCancellableWorkChanged(hasCancellableWork) }
     }
@@ -405,6 +419,7 @@ class ProcessingQueue internal constructor(
     }
 
     private fun processNext() {
+        if (activeRoute != null) setRoute(null)
         val item = queue.poll() ?: run {
             isProcessing = false
             activeItem = null
@@ -465,8 +480,54 @@ class ProcessingQueue internal constructor(
         notifyListener("processing phase") { it.onProcessingPhaseChanged(phase) }
     }
 
+    private fun setRoute(route: SpeechRoute?) {
+        activeRoute = route?.takeUnless { it.completed }
+        notifyListener("speech profile") { it.onSpeechRouteChanged(route) }
+    }
+
+    /** Recheck a backup at the last suspension point, including on retries and after a process restart. */
+    private suspend fun QueueItem.canSendToProfile(): Boolean {
+        val config = transcriptionConfig
+        if (backupForId == null) return config.trustStillCurrent(endpointProfileId, loadEndpointProfiles)
+        val selected = loadEndpointProfiles().backupFor(backupForId) ?: return false
+        return selected.id == endpointProfileId && selected.endpoint == config.endpoint &&
+            selected.authMode == config.authMode && selected.privateCa == config.privateCa &&
+            (config.authMode == SpeechAuthMode.NONE || selected.apiKey == config.apiKey)
+    }
+
+    /** A backup uses its own dialect, model, key and CA. It cannot inherit the primary's trust or chain. */
+    private suspend fun selectBackup(item: QueueItem): QueueItem? {
+        val captured = item.backupProfile ?: return null
+        val profiles = loadEndpointProfiles()
+        val primary = profiles.profiles.singleOrNull { it.id == item.endpointProfileId } ?: return null
+        val selected = profiles.backupFor(primary.id) ?: return null
+        val config = item.transcriptionConfig
+        if (primary.endpoint != config.endpoint || primary.authMode != config.authMode ||
+            primary.privateCa != config.privateCa || selected.id != captured.id ||
+            selected.endpoint != captured.endpoint || selected.authMode != captured.authMode ||
+            selected.privateCa != captured.privateCa || !canAccessEndpoint(selected.endpoint)
+        ) return null
+        val target = item.copy(
+            backupProfile = null, backupForId = primary.id, endpointProfileId = selected.id,
+            transcriptionConfig = config.copy(
+                endpoint = selected.endpoint, model = captured.model, authMode = selected.authMode,
+                apiKey = if (selected.authMode == SpeechAuthMode.NONE) "" else selected.apiKey,
+                privateCa = selected.privateCa
+            )
+        )
+        checkActive(item)
+        store.setSpeechRoute(target)
+        return target
+    }
+
     private suspend fun processItem(item: QueueItem) {
         checkActive(item)
+        val maySwitch = !item.isReplay && item.backupProfile != null && item.backupForId == null
+        setRoute(when {
+            item.backupForId != null -> SpeechRoute(isBackup = true)
+            maySwitch -> SpeechRoute(isBackup = false)
+            else -> null
+        })
         setPhase(ProcessingPhase.TRANSCRIBING)
         DiagnosticLog.record(TAG, "Transcribing ${item.audioFile.name}")
 
@@ -499,7 +560,8 @@ class ProcessingQueue internal constructor(
 
         // Internet validation describes a public API, not a loopback/NAS provider. The same
         // endpoint-specific check is used for fresh captures and restored recordings.
-        if (!canAccessEndpoint(item.transcriptionConfig.endpoint)) {
+        val primaryReachable = canAccessEndpoint(item.transcriptionConfig.endpoint)
+        if (!primaryReachable && !maySwitch) {
             DiagnosticLog.record(TAG, "Provider network unavailable — parking ${item.audioFile.name} for later")
             handleFailure(item, permanent = false)
             return
@@ -509,24 +571,46 @@ class ProcessingQueue internal constructor(
         var rawText: String? = null
         var lastError: Throwable? = null
         var permanent = false
+        var target = item
         for (attempt in 1..IMMEDIATE_ATTEMPTS) {
-            val config = item.transcriptionConfig
-            val trusted = config.trustStillCurrent(item.endpointProfileId, loadEndpointProfiles)
+            val trusted = target.canSendToProfile()
             checkActive(item)
             if (!trusted) {
+                if (target !== item) store.setSpeechRoute(item)
                 handleFailure(item, permanent = true)
                 return
             }
-            val result = speechClient.transcribe(item.audioFile, config)
+            // Only the very first attempt may switch. A later connection failure cannot prove
+            // that an earlier upload, even one whose response timed out, never reached the server.
+            val first = maySwitch && attempt == 1
+            val config = target.transcriptionConfig.copy(allowFailover = first || target !== item)
+            val result = if (first && !primaryReachable) null else speechClient.transcribe(item.audioFile, config)
             checkActive(item)
-            result.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            val failure = result?.exceptionOrNull()
+            if (failure is CancellationException) throw failure
+            if (first && (result == null || failure is PrimaryUnavailableException)) {
+                pipelineSucceeded = false
+                invalidatePendingAutoSend("primary_unavailable")
+                target = selectBackup(item) ?: run {
+                    handleFailure(item, permanent = false)
+                    return
+                }
+                checkActive(item)
+                setRoute(SpeechRoute(isBackup = true))
+                continue
+            }
+            checkNotNull(result)
             if (result.isSuccess) {
                 rawText = result.getOrNull()
                 break
             }
             pipelineSucceeded = false
             invalidatePendingAutoSend("transcription_error")
-            lastError = result.exceptionOrNull()
+            if (target !== item && failure is PrimaryUnavailableException) {
+                // Neither server received the recording. Keep the primary for the normal retry loop.
+                store.setSpeechRoute(item)
+            }
+            lastError = failure
             if (!isTransientError(lastError)) {
                 permanent = true
                 DiagnosticLog.recordFailure(TAG, "Transcription failed (permanent)", lastError)
@@ -598,6 +682,7 @@ class ProcessingQueue internal constructor(
         try {
             val inserted = deliver(item, output, pipelineSucceeded)
             deliveredWork.add(item.workId)
+            activeRoute?.let { setRoute(it.copy(completed = true)) }
             if (remember) recentContext.remember(item.contextToken, output)
             // Insertion or durable save has succeeded. Finish releasing owned audio even if the
             // UI/process-wide scope is torn down while the parked store switches dispatchers.

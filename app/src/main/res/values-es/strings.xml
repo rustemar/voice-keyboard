@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Perfil de reconocimiento</string>
+    <string name="speech_route_primary">Principal</string>
+    <string name="speech_route_backup">Alternativo</string>
+    <string name="backup_profile_label">Perfil alternativo automático</string>
+    <string name="backup_profile_off">Desactivado</string>
+    <string name="backup_profile_save_first">Guarde primero los cambios de conexión.</string>
+    <string name="backup_profile_confirm">Si el teclado no consigue conectarse al servidor principal, enviará automáticamente la grabación y las pistas de reconocimiento al servidor alternativo. El proveedor puede cobrar por este servicio.</string>
     <string name="endpoint_profile_default">Predeterminado</string>
     <string name="endpoint_profile_manage">Gestionar perfiles</string>
     <string name="endpoint_profile_new">Nuevo perfil</string>

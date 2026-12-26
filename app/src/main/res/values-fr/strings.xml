@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Profil de reconnaissance vocale</string>
+    <string name="speech_route_primary">Principal</string>
+    <string name="speech_route_backup">Secours</string>
+    <string name="backup_profile_label">Profil de secours automatique</string>
+    <string name="backup_profile_off">Désactivé</string>
+    <string name="backup_profile_save_first">Enregistrez d’abord les modifications des paramètres de connexion.</string>
+    <string name="backup_profile_confirm">Si le clavier ne parvient pas à se connecter au serveur principal, il enverra automatiquement l’enregistrement et les indications de reconnaissance au serveur de secours. Le fournisseur peut facturer ce service.</string>
     <string name="endpoint_profile_default">Par défaut</string>
     <string name="endpoint_profile_manage">Gérer les profils</string>
     <string name="endpoint_profile_new">Nouveau profil</string>

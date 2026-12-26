@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Профиль распознавания</string>
+    <string name="speech_route_primary">Основной</string>
+    <string name="speech_route_backup">Резервный</string>
+    <string name="backup_profile_label">Автоматический резерв</string>
+    <string name="backup_profile_off">Выключен</string>
+    <string name="backup_profile_save_first">Сначала сохраните изменения настроек подключения.</string>
+    <string name="backup_profile_confirm">Если клавиатура не сможет подключиться к основному серверу, она автоматически отправит запись и подсказки для распознавания на резервный сервер. Провайдер может взимать плату за распознавание.</string>
     <string name="endpoint_profile_default">По умолчанию</string>
     <string name="endpoint_profile_manage">Управление профилями</string>
     <string name="endpoint_profile_new">Новый профиль</string>

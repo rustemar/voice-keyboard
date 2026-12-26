@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">音声認識プロファイル</string>
+    <string name="speech_route_primary">メイン</string>
+    <string name="speech_route_backup">予備</string>
+    <string name="backup_profile_label">予備プロファイルへの自動切り替え</string>
+    <string name="backup_profile_off">オフ</string>
+    <string name="backup_profile_save_first">先に接続設定の変更を保存してください。</string>
+    <string name="backup_profile_confirm">メインサーバーに接続できない場合、キーボードは録音と音声認識のヒントを予備サーバーに自動で送信します。サービス提供元から料金を請求される場合があります。</string>
     <string name="endpoint_profile_default">デフォルト</string>
     <string name="endpoint_profile_manage">プロファイルを管理</string>
     <string name="endpoint_profile_new">新規プロファイル</string>

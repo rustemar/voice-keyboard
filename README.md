@@ -126,7 +126,17 @@ Keyboard dictation can reach a server running on the phone without a network con
 
 Open **Manage profiles → New profile** next to **Recognition profile**. Name the profile, then configure and save its connection. Tap the profile name to switch. Each profile keeps its endpoint, model, key, authentication mode, CA selection and audio format. Dictation languages, the dictionary and text processing settings are shared.
 
-Switching profiles leaves queued recordings with their original endpoint and model. Retries use the original profile’s current key and require the same endpoint, authentication mode and CA selection. Finish pending recordings before changing the CA or deleting a profile.
+Switching the active profile does not redirect queued recordings. Retries use the current key for the profile assigned to the recording and require the same endpoint, authentication mode and CA selection. Finish pending recordings before changing the CA or deleting a profile.
+
+#### Automatic backup profile
+
+If you normally dictate through your own computer, you can have another provider take over when the computer is unreachable. Configure and save both profiles, select your usual one, then open **Automatic backup profile** and choose the other one. Check both destinations and tap **Turn on**. The backup provider can receive your audio and recognition hints automatically and may charge for them. Choose **Off** to disable this for the selected primary profile.
+
+- Each new keyboard dictation starts with the primary profile (green circle). If the keyboard cannot connect, it tries the backup (blue diamond). The status line shows which profile handled the recording. The connection check allows about three seconds for a direct connection.
+- A slow transcription, a rejected key, a certificate error or a server error keeps the recording with the same provider. Once an upload may have started, the keyboard never switches that recording to a different provider. If neither server can be reached, queued retries use the primary.
+- After a switch, the keyboard leaves sending the message to you even if you enabled automatic sending. Commands in terminals go to review.
+- The keyboard prepares one file for both profiles. If either needs WAV, both use WAV, which can increase data usage. Microphone tests and voice input requested by other apps use only the active profile.
+- Changing either server address, authentication mode or private CA clears the backup selection. After importing speech profiles, set up automatic backup again.
 
 ### Optional text provider
 

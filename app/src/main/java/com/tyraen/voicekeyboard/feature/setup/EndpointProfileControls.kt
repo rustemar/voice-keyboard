@@ -9,11 +9,17 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.config.EndpointProfile
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PreferenceStore
+import com.tyraen.voicekeyboard.core.network.ApiEndpoint
+import okhttp3.HttpUrl.Companion.toHttpUrl
+
+/** Only show the origin. A custom URL may contain credentials, including in its path or query. */
+internal fun EndpointProfile.displayOrigin(): String = endpoint.toHttpUrl().redact().removeSuffix("/...")
 
 /** The button shows the saved profile; opening or cancelling a dialog never changes the selection. */
 internal class EndpointProfileControls(
@@ -21,10 +27,12 @@ internal class EndpointProfileControls(
     private val hasConnectionDraft: () -> Boolean,
     private val change: (suspend (PreferenceStore) -> EndpointProfiles) -> Unit
 ) {
-    private enum class Action { CHOOSE, CREATE, RENAME, DELETE, DISCARD_CREATE, DISCARD_SELECT }
+    private enum class Action { CHOOSE, CREATE, RENAME, DELETE, DISCARD_CREATE, DISCARD_SELECT, BACKUP, CONFIRM_BACKUP }
 
     private val choose = activity.findViewById<Button>(R.id.btnEndpointProfile)
     private val manage = activity.findViewById<View>(R.id.btnManageEndpointProfiles)
+    private val backupRow = activity.findViewById<View>(R.id.backupProfileRow)
+    private val backupButton = activity.findViewById<Button>(R.id.btnBackupProfile)
     private var dialogState: Bundle? = null
     var state: EndpointProfiles? = null
         private set
@@ -32,16 +40,27 @@ internal class EndpointProfileControls(
     init {
         choose.setOnClickListener { show(Action.CHOOSE) }
         manage.setOnClickListener { manageProfiles() }
+        backupButton.setOnClickListener { show(Action.BACKUP) }
     }
 
     fun bind(value: EndpointProfiles) {
         state = value
-        choose.text = displayName(value.active)
+        val backup = value.backupFor(value.activeId)
+        choose.text = choiceName(value.active)
+        choose.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            if (backup == null) 0 else R.drawable.ic_speech_primary, 0, R.drawable.ic_section_expand, 0
+        )
+        backupRow.isVisible = value.active.configuredForFailover && backupChoices(value).isNotEmpty()
+        backupButton.text = backup?.let(::choiceName) ?: activity.getString(R.string.backup_profile_off)
+        backupButton.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            if (backup == null) 0 else R.drawable.ic_speech_backup, 0, R.drawable.ic_section_expand, 0
+        )
     }
 
     fun setEnabled(enabled: Boolean) {
         choose.isEnabled = enabled
         manage.isEnabled = enabled
+        backupButton.isEnabled = enabled
     }
 
     fun saveDialogState(): Bundle? = dialogState?.let { Bundle(it) }
@@ -54,6 +73,21 @@ internal class EndpointProfileControls(
 
     private fun displayName(profile: EndpointProfile): String =
         profile.name.ifBlank { activity.getString(R.string.endpoint_profile_default) }
+
+    private fun choiceName(profile: EndpointProfile): String {
+        val name = displayName(profile)
+        val all = checkNotNull(state).profiles
+        return if (all.any { it.id != profile.id && displayName(it) == name }) {
+            "${all.indexOf(profile) + 1} · $name"
+        } else name
+    }
+
+    private fun backupChoices(current: EndpointProfiles) = current.profiles.filter {
+        it.id != current.activeId && it.configuredForFailover
+    }
+
+    private fun backupDetails(profile: EndpointProfile): String =
+        "${choiceName(profile)}\n\u200E${profile.displayOrigin()}"
 
     private fun manageProfiles() {
         val current = state ?: return
@@ -100,11 +134,52 @@ internal class EndpointProfileControls(
             Action.CHOOSE -> {
                 val choices = current.profiles
                 builder.setTitle(R.string.endpoint_profile_label)
-                    .setSingleChoiceItems(choices.map(::displayName).toTypedArray(), choices.indexOf(active)) { dialog, index ->
+                    .setSingleChoiceItems(choices.map(::choiceName).toTypedArray(), choices.indexOf(active)) { dialog, index ->
                         dialog.dismiss()
                         val target = choices[index].id
                         if (stillActive() && target != active.id) createOrSelect(Action.DISCARD_SELECT, target, true)
                     }
+            }
+            Action.BACKUP -> {
+                val choices = backupChoices(current)
+                if (!active.configuredForFailover || choices.isEmpty()) return
+                val labels = listOf(activity.getString(R.string.backup_profile_off)) + choices.map(::backupDetails)
+                val selected = choices.indexOfFirst { it.id == active.backupProfileId } + 1
+                builder.setTitle(R.string.backup_profile_label)
+                    .setSingleChoiceItems(labels.toTypedArray(), selected) { dialog, index ->
+                        dialog.dismiss()
+                        if (!stillActive() || state != current || index == selected) return@setSingleChoiceItems
+                        if (index == 0) change { it.setBackupProfile(active, null) }
+                        else show(Action.CONFIRM_BACKUP, choices[index - 1].id)
+                    }
+            }
+            Action.CONFIRM_BACKUP -> {
+                val backup = backupChoices(current).singleOrNull { it.id == value } ?: return
+                if (!active.configuredForFailover) return
+                if (hasConnectionDraft()) {
+                    builder.setMessage(R.string.backup_profile_save_first)
+                        .setNegativeButton(android.R.string.ok, null)
+                } else {
+                    val message = buildString {
+                        appendLine(activity.getString(R.string.speech_route_primary))
+                        appendLine(backupDetails(active))
+                        appendLine()
+                        appendLine(activity.getString(R.string.speech_route_backup))
+                        appendLine(backupDetails(backup))
+                        appendLine()
+                        append(activity.getString(R.string.backup_profile_confirm))
+                        if (ApiEndpoint.isUnencrypted(backup.endpoint)) {
+                            append("\n\n").append(activity.getString(R.string.endpoint_unencrypted_warning))
+                        }
+                    }
+                    builder.setTitle(R.string.backup_profile_label)
+                        .setMessage(message)
+                        .setPositiveButton(R.string.update_consent_enable) { _, _ ->
+                            if (stillActive() && state == current && !hasConnectionDraft()) {
+                                change { it.setBackupProfile(active, backup) }
+                            }
+                        }
+                }
             }
             Action.CREATE, Action.RENAME -> {
                 val input = EditText(activity).apply {

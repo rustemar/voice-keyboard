@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Konuşma tanıma profili</string>
+    <string name="speech_route_primary">Birincil</string>
+    <string name="speech_route_backup">Yedek</string>
+    <string name="backup_profile_label">Otomatik yedek profil</string>
+    <string name="backup_profile_off">Kapalı</string>
+    <string name="backup_profile_save_first">Önce bağlantı ayarlarındaki değişiklikleri kaydedin.</string>
+    <string name="backup_profile_confirm">Klavye birincil sunucuya bağlanamazsa ses kaydını ve tanıma ipuçlarını otomatik olarak yedek sunucuya gönderir. Sağlayıcı bu hizmet için ücret alabilir.</string>
     <string name="endpoint_profile_default">Varsayılan</string>
     <string name="endpoint_profile_manage">Profilleri yönet</string>
     <string name="endpoint_profile_new">Yeni profil</string>

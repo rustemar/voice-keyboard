@@ -44,7 +44,9 @@ data class ParkedRecording(
     val endpointProfileId: String = EndpointProfile.DEFAULT_ID,
     val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY,
     val quietRecording: Boolean = false,
-    val privateCa: PrivateCa? = null
+    val privateCa: PrivateCa? = null,
+    /** Set only after switching. A retry must still be authorized by this primary profile. */
+    val backupForId: String? = null
 ) {
     enum class State {
         /** The live queue owns the first attempt. On startup the previous owner is gone. */
@@ -100,6 +102,7 @@ data class ParkedRecording(
         o.put("postProcessingVocabulary", postProcessingVocabulary)
         o.put("replacementRules", replacementRules)
         o.put("endpointProfileId", endpointProfileId)
+        o.put("backupForId", backupForId)
         o.put("authMode", authMode.name)
         o.put("privateCa", privateCa?.toJson())
         o.put("endpoint", endpoint)
@@ -136,6 +139,7 @@ data class ParkedRecording(
 
     /** Null parks a mismatched route; the empty string is an explicitly keyless credential. */
     internal fun speechKeyFrom(profiles: EndpointProfiles): String? {
+        if (backupForId != null && profiles.backupFor(backupForId)?.id != endpointProfileId) return null
         val profile = profiles.profiles.singleOrNull { it.id == endpointProfileId } ?: return null
         val destination = endpoint.toHttpUrlOrNull() ?: return null
         if (profile.endpoint.toHttpUrlOrNull() != destination || profile.authMode != authMode) return null
@@ -188,6 +192,7 @@ data class ParkedRecording(
             audioFile = File(audioPath),
             transcriptionConfig = config,
             endpointProfileId = endpointProfileId,
+            backupForId = backupForId,
             addTrailingSpace = addTrailingSpace,
             singleWordStripPunctuation = singleWordStripPunctuation,
             vocabulary = vocabulary,
@@ -246,6 +251,7 @@ data class ParkedRecording(
                 privateCa = PrivateCa.readFrom(o),
                 endpointProfileId = if (o.has("endpointProfileId")) o.optString("endpointProfileId", "")
                     else EndpointProfile.DEFAULT_ID,
+                backupForId = if (o.has("backupForId")) o.optString("backupForId", "") else null,
                 endpoint = o.optString("endpoint"),
                 model = o.optString("model"),
                 language = o.optString("language"),
@@ -303,6 +309,7 @@ data class ParkedRecording(
                 postProcessingVocabulary = item.postProcessingVocabulary,
                 replacementRules = item.replacementRules,
                 endpointProfileId = item.endpointProfileId,
+                backupForId = item.backupForId,
                 authMode = c.authMode,
                 privateCa = c.privateCa,
                 endpoint = c.endpoint,

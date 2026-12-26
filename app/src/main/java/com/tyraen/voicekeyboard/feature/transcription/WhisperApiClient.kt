@@ -77,7 +77,7 @@ class WhisperApiClient(private val http: OkHttpClient) : SpeechToTextClient {
         try {
             val request = transcriptionRequest(audioFile, config)
 
-            http.newSpeechCall(request, config.privateCa).awaitResponse { response ->
+            http.awaitTranscription(request, config) { response ->
                 val responseBody = response.body?.string()?.trim() ?: ""
 
                 if (response.isSuccessful) {

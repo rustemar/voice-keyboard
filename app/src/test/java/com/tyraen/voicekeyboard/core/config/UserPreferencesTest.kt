@@ -26,6 +26,27 @@ class UserPreferencesTest {
         assertEquals(AudioUploadFormat.WAV, proxy.copy(audioUploadFormat = AudioUploadFormat.WAV).effectiveAudioUploadFormat)
     }
 
+    @Test fun `keyboard preserves WAV for either recipient without changing other speech entry points`() {
+        val primary = prefs("ru", "ru").copy(endpoint = "https://home.test/stt")
+        val remote = EndpointProfile(
+            "backup", "Remote", "key", "https://remote.test/stt", "cloud", AudioUploadFormat.AUTO
+        )
+        val pair = primary.copy(backupProfile = remote)
+        assertEquals(AudioUploadFormat.AUTO, primary.keyboardAudioUploadFormat)
+        assertEquals(AudioUploadFormat.AUTO, pair.keyboardAudioUploadFormat)
+        assertEquals(AudioUploadFormat.WAV, pair.copy(audioUploadFormat = AudioUploadFormat.WAV).keyboardAudioUploadFormat)
+        assertEquals(AudioUploadFormat.WAV, pair.copy(endpoint = ProviderPresets.GEMINI_ENDPOINT).keyboardAudioUploadFormat)
+        for (backup in listOf(
+            remote.copy(endpoint = ProviderPresets.GEMINI_ENDPOINT),
+            remote.copy(audioUploadFormat = AudioUploadFormat.WAV)
+        )) {
+            val settings = primary.copy(backupProfile = backup)
+            assertEquals(AudioUploadFormat.WAV, settings.keyboardAudioUploadFormat)
+            assertEquals(AudioUploadFormat.AUTO, settings.effectiveAudioUploadFormat)
+            assertEquals(AudioUploadFormat.AUTO, settings.audioUploadFormat)
+        }
+    }
+
     @Test fun `the active language is used when it is still in the list`() {
         assertEquals("en", prefs("ru, en", "en").effectiveLanguage)
     }

@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Recognition profile</string>
+    <string name="speech_route_primary">Primary</string>
+    <string name="speech_route_backup">Backup</string>
+    <string name="backup_profile_label">Automatic backup profile</string>
+    <string name="backup_profile_off">Off</string>
+    <string name="backup_profile_save_first">Save your connection changes first.</string>
+    <string name="backup_profile_confirm">If the keyboard cannot connect to the primary server, it will automatically send the recording and recognition hints to the backup server. The provider may charge for this.</string>
     <string name="endpoint_profile_default">Default</string>
     <string name="endpoint_profile_manage">Manage profiles</string>
     <string name="endpoint_profile_new">New profile</string>

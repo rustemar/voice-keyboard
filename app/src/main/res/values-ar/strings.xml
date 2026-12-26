@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">ملف تعريف التعرّف على الكلام</string>
+    <string name="speech_route_primary">أساسي</string>
+    <string name="speech_route_backup">احتياطي</string>
+    <string name="backup_profile_label">التبديل التلقائي إلى ملف تعريف احتياطي</string>
+    <string name="backup_profile_off">متوقف</string>
+    <string name="backup_profile_save_first">احفظ تغييرات إعدادات الاتصال أولًا.</string>
+    <string name="backup_profile_confirm">إذا تعذّر على لوحة المفاتيح الاتصال بالخادم الأساسي، فسترسل التسجيل وتلميحات التعرّف على الكلام تلقائيًا إلى الخادم الاحتياطي. قد يفرض مقدّم الخدمة رسومًا على ذلك.</string>
     <string name="endpoint_profile_default">الافتراضي</string>
     <string name="endpoint_profile_manage">إدارة ملفات التعريف</string>
     <string name="endpoint_profile_new">ملف تعريف جديد</string>

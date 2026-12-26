@@ -41,6 +41,27 @@ class SettingsTransferCodecTest {
         postProcessing = postProcessing.copy(apiKey = TransferApiKey("pp-secret"))
     ))
 
+    @Test fun `a transfer can neither carry nor grant backup permission even with credentials`() {
+        val backup = profiles.first().newProfile()
+        val primary = profiles.last().newProfile().copy(backupProfileId = backup.id, apiKey = "speech-secret")
+        for (includeKeys in listOf(false, true)) {
+            val source = if (includeKeys) withKeys else all
+            val group = source.connections!!.copy(profiles = listOf(backup, primary).map {
+                TransferProfile.from(it, includeKeys)
+            })
+            val encoded = encode(source.copy(connections = group))
+            assertFalse(encoded.decodeToString().contains("backupProfileId"))
+            val reloaded = SettingsTransferCodec.decode(encoded).connections!!
+            assertTrue(reloaded.profiles.all { it.newProfile().backupProfileId == null })
+            val injected = JSONObject(encoded.decodeToString())
+            injected.getJSONObject("connections").getJSONArray("profiles")
+                .getJSONObject(1).put("backupProfileId", backup.id)
+            assertThrows(IllegalArgumentException::class.java) {
+                SettingsTransferCodec.decode(injected.toString().encodeToByteArray())
+            }
+        }
+    }
+
     @Test fun `only selected connections with explicit keys use version two`() {
         val bytes = encode(withKeys)
         val root = JSONObject(bytes.decodeToString())

@@ -6,7 +6,7 @@ _Last updated: 2026‑12‑26_
 
 ## TL;DR
 
-- Your [speech provider](#audio) receives the whole recording, including background sounds, and any recognition hints. The default is [GroqCloud](#groqcloud). Voice Keyboard sends requests directly to your configured endpoint.
+- Your [speech provider](#audio) receives the whole recording, including background sounds, and any recognition hints. The default is [GroqCloud](#groqcloud). You can explicitly allow an [automatic backup profile](#automatic-backup-profile) to receive new keyboard dictations when the primary server is unreachable.
 - The keyboard saves recordings privately on your device before sending them. Uploads and retries can continue after you close the keyboard. [Saved texts](#saved-dictations) stay on your device until you insert or delete them.
 - [Text editing](#transcribed-text) is off by default. When you use it, your text provider receives the transcript or the passage you select, editing instructions and applicable spelling references. [Recent dictations](#recent-dictation-context) require a separate opt-in.
 - No ads, tracking, analytics or telemetry. [Diagnostic logs](#diagnostic-log) stay on your device unless you share them.
@@ -26,11 +26,17 @@ The keyboard detects pauses and helps filter unwanted phrases during silence wit
 
 The separate microphone test in settings sends audio and any recognition hints only when you tap **Stop & Transcribe**. Cancelling, leaving the screen while recording or reaching the one-minute limit discards the unfinished test without sending it.
 
+#### Automatic backup profile
+
+This option is **off by default**. With two or more configured profiles, you can select a backup for a particular primary profile. When you confirm the choice, you allow the keyboard to send new recordings, language, prompt and recognition hints directly to that backup if it cannot connect to the primary. The backup provider’s charges and data policies apply. The keyboard uses the backup’s own authentication and certificate settings. This permission does not apply to recordings already waiting for retry, connection tests, microphone tests or voice input requested by other apps.
+
+The keyboard tries one backup only before an upload could have started. A slow response or failed certificate check cannot trigger a switch. Once either server may have received audio, all retries stay with that server. Choosing **Off** prevents further backup attempts, including retries waiting for that backup. It cannot recall data already sent. Importing speech profiles clears backup selections.
+
 #### Queued recordings and retries
 
 The keyboard records to the app’s private cache. Before the first transcription attempt, it saves the audio and retry settings in private app storage. Uploads can continue after you close the keyboard or resume after the app restarts. The app deletes queued audio after it inserts the result or saves it in **Saved texts**. A crash or a failure to prepare the recording can leave a temporary file in the private cache.
 
-- Temporary connection failures, timeouts, rate limits and server errors can trigger automatic retries. If the result cannot be saved, the same recording may be sent again. A rejected key requires your attention. Correct it in the original speech profile and tap **Resend**.
+- Temporary connection failures, timeouts, rate limits and server errors can trigger automatic retries. If the result cannot be saved, the same recording may be sent again. A rejected key requires your attention. Correct it in the affected speech profile and tap **Resend**.
 - Tap **×** to cancel the newest unfinished dictation. Earlier recordings continue. To delete recordings waiting for retry, hold **Resend** twice. This skips active retries. Neither action can recall data a provider has already received.
 - If more than 50 recordings are waiting after failures, the app can remove the oldest ones. A failed attempt counts even if the device was offline and no audio reached the provider.
 
@@ -109,7 +115,7 @@ The app stores API keys privately on your device in Android’s `DataStore`. It 
 
 When loading or editing a connection, the settings screen checks the key’s destination locally. Changing the host, port or HTTP/HTTPS scheme clears the key field. Opening settings alone does not send a key to a provider for validation. Speech and text requests do not follow redirects.
 
-Saved speech profiles keep their authentication settings in the same private settings store. Queued audio keeps the original transcription endpoint, model, authentication mode, CA selection and profile identifier. A retry requires the same endpoint, authentication mode and CA selection. If the profile uses key authentication, the retry reads its current API key.
+Saved speech profiles keep their authentication settings in the same private settings store. Queued audio keeps the assigned transcription endpoint, model, authentication mode, CA selection and profile identifier. On a switch to the backup the keyboard updates these details before uploading and retains the primary profile identifier to recheck your permission. A retry requires the same endpoint, authentication mode and CA selection. If the profile uses key authentication, the retry reads its current API key.
 
 Uninstalling the app deletes its private copy of the keys. It leaves any [exported files](#manual-export-and-import) in your storage.
 

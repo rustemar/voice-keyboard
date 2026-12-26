@@ -18,7 +18,9 @@ data class TranscriptionConfig(
     val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY,
     /** Every complete frame of the recorded PCM had a low local speech probability. */
     val quietRecording: Boolean = false,
-    val privateCa: PrivateCa? = null
+    val privateCa: PrivateCa? = null,
+    /** Report proven pre-upload connection failures to the queue for this attempt only. */
+    val allowFailover: Boolean = false
 ) {
     val speechAuthConfigured: Boolean get() = authMode.isConfigured(endpoint, apiKey)
 

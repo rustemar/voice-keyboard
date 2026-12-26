@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Spracherkennungsprofil</string>
+    <string name="speech_route_primary">Primär</string>
+    <string name="speech_route_backup">Ersatz</string>
+    <string name="backup_profile_label">Automatisches Ersatzprofil</string>
+    <string name="backup_profile_off">Aus</string>
+    <string name="backup_profile_save_first">Speichern Sie zuerst die geänderten Verbindungseinstellungen.</string>
+    <string name="backup_profile_confirm">Wenn die Tastatur keine Verbindung zum primären Server herstellen kann, sendet sie die Aufnahme und die Erkennungshinweise automatisch an den Ersatzserver. Der Anbieter kann dafür Gebühren erheben.</string>
     <string name="endpoint_profile_default">Standard</string>
     <string name="endpoint_profile_manage">Profile verwalten</string>
     <string name="endpoint_profile_new">Neues Profil</string>

@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Профіль распазнавання</string>
+    <string name="speech_route_primary">Асноўны</string>
+    <string name="speech_route_backup">Рэзервовы</string>
+    <string name="backup_profile_label">Аўтаматычны пераход на рэзервовы профіль</string>
+    <string name="backup_profile_off">Выключаны</string>
+    <string name="backup_profile_save_first">Спачатку захавайце змены налад злучэння.</string>
+    <string name="backup_profile_confirm">Калі клавіятура не зможа падключыцца да асноўнага сервера, яна аўтаматычна адправіць запіс і падказкі для распазнавання на рэзервовы сервер. Пастаўшчык паслугі можа браць за гэта плату.</string>
     <string name="endpoint_profile_default">Стандартны</string>
     <string name="endpoint_profile_manage">Кіраванне профілямі</string>
     <string name="endpoint_profile_new">Новы профіль</string>

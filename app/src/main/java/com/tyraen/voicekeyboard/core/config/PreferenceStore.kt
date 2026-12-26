@@ -113,13 +113,13 @@ class PreferenceStore(private val context: Context) {
 
     suspend fun load(): UserPreferences {
         val prefs = readEndpointSettings()
-        return userPreferences(prefs, endpointProfiles(prefs).active)
+        return userPreferences(prefs, endpointProfiles(prefs))
     }
 
     suspend fun loadForSetup(): Pair<UserPreferences, EndpointProfiles> {
         val prefs = readEndpointSettings()
         val profiles = endpointProfiles(prefs)
-        return userPreferences(prefs, profiles.active) to profiles
+        return userPreferences(prefs, profiles) to profiles
     }
 
     suspend fun loadEndpointProfiles(): EndpointProfiles = endpointProfiles(readEndpointSettings())
@@ -130,7 +130,7 @@ class PreferenceStore(private val context: Context) {
         transferLock.withLock {
             val prefs = context.store.data.first()
             val profiles = endpointProfiles(prefs)
-            val user = userPreferences(prefs, profiles.active)
+            val user = userPreferences(prefs, profiles)
             val advanced = AdvancedPreferences(context)
             val keyboard = TransferKeyboard(
                 theme = ThemeManager.current(context),
@@ -197,7 +197,8 @@ class PreferenceStore(private val context: Context) {
         return context.store.data.first()
     }
 
-    private fun userPreferences(prefs: Preferences, profile: EndpointProfile): UserPreferences {
+    private fun userPreferences(prefs: Preferences, profiles: EndpointProfiles): UserPreferences {
+        val profile = profiles.active
         val systemLang = Locale.getDefault().language
         val systemEntry = TranscriptionLocale.resolve(systemLang)
         val defaultLang = systemEntry?.code ?: context.getString(R.string.default_language)
@@ -211,6 +212,7 @@ class PreferenceStore(private val context: Context) {
             endpointProfileId = profile.id,
             authMode = profile.authMode,
             privateCa = profile.privateCa,
+            backupProfile = profiles.backupFor(profile.id),
             languages = prefs[Keys.LANGUAGE] ?: defaultLang,
             activeLanguage = prefs[Keys.ACTIVE_LANGUAGE] ?: "",
             autoRecord = prefs[Keys.AUTO_RECORD] ?: false,
@@ -279,12 +281,11 @@ class PreferenceStore(private val context: Context) {
             current.withProfile(profile.copy(name = profileName(name)))
         }
 
-    suspend fun deleteEndpointProfile(id: String): EndpointProfiles = editEndpointProfiles { current ->
-        val remaining = current.profiles.filterNot { it.id == id }
-        require(remaining.isNotEmpty())
-        val activeId = if (current.activeId == id) remaining.first().id else current.activeId
-        EndpointProfiles(remaining, activeId)
-    }
+    suspend fun deleteEndpointProfile(id: String): EndpointProfiles =
+        editEndpointProfiles { it.withoutProfile(id) }
+
+    suspend fun setBackupProfile(primary: EndpointProfile, backup: EndpointProfile?): EndpointProfiles =
+        editEndpointProfiles { it.withBackup(primary, backup) }
 
     private fun profileName(name: String): String = name.trim().also {
         require(it.isNotBlank() && it.length <= EndpointProfile.MAX_NAME_LENGTH)

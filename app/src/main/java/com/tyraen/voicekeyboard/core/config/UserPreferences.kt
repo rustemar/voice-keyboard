@@ -33,7 +33,8 @@ data class UserPreferences(
     val audioUploadFormat: AudioUploadFormat = AudioUploadFormat.AUTO,
     val endpointProfileId: String = EndpointProfile.DEFAULT_ID,
     val authMode: SpeechAuthMode = SpeechAuthMode.API_KEY,
-    val privateCa: PrivateCa? = null
+    val privateCa: PrivateCa? = null,
+    val backupProfile: EndpointProfile? = null
 ) {
     val speechAuthConfigured: Boolean get() = authMode.isConfigured(endpoint, apiKey)
     val languageCodes: List<String> get() = TranscriptionLocale.parseCodes(languages)
@@ -41,6 +42,12 @@ data class UserPreferences(
     /** Google's chat audio example uses WAV. Keep the saved format when switching providers. */
     val effectiveAudioUploadFormat: AudioUploadFormat
         get() = if (ApiEndpoint.isGemini(endpoint)) AudioUploadFormat.WAV else audioUploadFormat
+
+    /** The keyboard owns a single file across both attempts. Other speech entry points use only the primary. */
+    val keyboardAudioUploadFormat: AudioUploadFormat
+        get() = if (backupProfile != null &&
+            (backupProfile.audioUploadFormat == AudioUploadFormat.WAV || ApiEndpoint.isGemini(backupProfile.endpoint))
+        ) AudioUploadFormat.WAV else effectiveAudioUploadFormat
 
     /**
      * The code sent to Whisper. Falls back to the first configured language when the stored

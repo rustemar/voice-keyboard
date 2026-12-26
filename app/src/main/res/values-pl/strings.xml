@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Profil rozpoznawania mowy</string>
+    <string name="speech_route_primary">Główny</string>
+    <string name="speech_route_backup">Zapasowy</string>
+    <string name="backup_profile_label">Automatyczny profil zapasowy</string>
+    <string name="backup_profile_off">Wyłączony</string>
+    <string name="backup_profile_save_first">Najpierw zapisz zmiany ustawień połączenia.</string>
+    <string name="backup_profile_confirm">Jeśli klawiatura nie zdoła nawiązać połączenia z serwerem głównym, automatycznie wyśle nagranie i wskazówki do rozpoznawania mowy na serwer zapasowy. Dostawca może naliczyć opłatę za tę usługę.</string>
     <string name="endpoint_profile_default">Domyślny</string>
     <string name="endpoint_profile_manage">Zarządzaj profilami</string>
     <string name="endpoint_profile_new">Nowy profil</string>

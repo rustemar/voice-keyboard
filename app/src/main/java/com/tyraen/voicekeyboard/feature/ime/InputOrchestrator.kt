@@ -34,6 +34,7 @@ class InputOrchestrator(
     private val onAmplitude: (Int) -> Unit,
     private val onQueueCountChanged: (Int) -> Unit,
     private val onProcessingPhaseChanged: (ProcessingQueue.ProcessingPhase) -> Unit,
+    private val onSpeechRouteChanged: (SpeechRoute?) -> Unit = {},
     private val onFailedCountChanged: (Int) -> Unit = {},
     private val onPreferencesLoaded: () -> Unit = {},
     /** The user tapped the mic without RECORD_AUDIO; the host should start the permission flow. */
@@ -125,6 +126,8 @@ class InputOrchestrator(
         override fun onQueueCountChanged(count: Int) = this@InputOrchestrator.onQueueCountChanged(count)
         override fun onProcessingPhaseChanged(phase: ProcessingQueue.ProcessingPhase) =
             this@InputOrchestrator.onProcessingPhaseChanged(phase)
+        override fun onSpeechRouteChanged(route: SpeechRoute?) =
+            this@InputOrchestrator.onSpeechRouteChanged(route?.takeUnless { it.completed && !viewVisible })
         override fun onFailedCountChanged(count: Int) = this@InputOrchestrator.onFailedCountChanged(count)
         override fun onCancellableWorkChanged(available: Boolean) =
             this@InputOrchestrator.onCancellableWorkChanged(available)
@@ -521,7 +524,7 @@ class InputOrchestrator(
                 currentCoroutineContext().ensureActive()
                 val readySnapshot = snapshot ?: loadEnqueueSnapshotUntilAvailable()
                 currentCoroutineContext().ensureActive()
-                prepared = UploadAudioEncoder.prepare(file, readySnapshot.prefs.effectiveAudioUploadFormat)
+                prepared = UploadAudioEncoder.prepare(file, readySnapshot.prefs.keyboardAudioUploadFormat)
                 currentCoroutineContext().ensureActive()
                 val quietRecording = quietEvidence?.coversFinalizedPcm(file) == true
                 val upload = prepared.file
@@ -555,7 +558,8 @@ class InputOrchestrator(
             currentCoroutineContext().ensureActive()
             try {
                 return EnqueueSnapshot(
-                    preferenceStore.load(), preferenceStore.loadPostProcessing(),
+                    // This delayed read can observe opt-in granted after recording stopped.
+                    preferenceStore.load().copy(backupProfile = null), preferenceStore.loadPostProcessing(),
                     preferenceStore.loadToggleStates(), preferenceStore.loadVocabulary(),
                     preferenceStore.loadTextDictionary()
                 )
@@ -604,6 +608,7 @@ class InputOrchestrator(
             audioFile = file,
             transcriptionConfig = config,
             endpointProfileId = prefs.endpointProfileId,
+            backupProfile = prefs.backupProfile,
             addTrailingSpace = prefs.addTrailingSpace,
             singleWordStripPunctuation = prefs.singleWordStripPunctuation,
             vocabulary = snapshot.vocabulary,

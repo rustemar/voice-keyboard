@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">음성 인식 프로필</string>
+    <string name="speech_route_primary">기본</string>
+    <string name="speech_route_backup">예비</string>
+    <string name="backup_profile_label">예비 프로필로 자동 전환</string>
+    <string name="backup_profile_off">사용 안 함</string>
+    <string name="backup_profile_save_first">먼저 변경한 연결 설정을 저장하세요.</string>
+    <string name="backup_profile_confirm">키보드가 기본 서버에 연결할 수 없으면 녹음과 음성 인식 힌트를 예비 서버로 자동 전송합니다. 서비스 제공업체에서 요금을 부과할 수 있습니다.</string>
     <string name="endpoint_profile_default">기본값</string>
     <string name="endpoint_profile_manage">프로필 관리</string>
     <string name="endpoint_profile_new">새 프로필</string>

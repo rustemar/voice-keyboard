@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">语音识别配置</string>
+    <string name="speech_route_primary">主要</string>
+    <string name="speech_route_backup">备用</string>
+    <string name="backup_profile_label">自动切换到备用配置</string>
+    <string name="backup_profile_off">关闭</string>
+    <string name="backup_profile_save_first">请先保存连接设置的更改。</string>
+    <string name="backup_profile_confirm">如果键盘无法连接到主服务器，系统会自动将录音和识别提示发送到备用服务器。服务提供商可能会收费。</string>
     <string name="endpoint_profile_default">默认</string>
     <string name="endpoint_profile_manage">管理配置</string>
     <string name="endpoint_profile_new">新建配置</string>

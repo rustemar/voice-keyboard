@@ -168,6 +168,19 @@ class ParkedRecordingStore internal constructor(
         rec
     }
 
+    /** Commit the recipient before uploading. A crash must never send a backup's audio to the primary. */
+    internal suspend fun setSpeechRoute(item: ProcessingQueue.QueueItem) = withContext(dispatcher) {
+        val index = items.indexOfFirst { it.id == item.parkedId && it.workId == item.workId }
+        check(index >= 0 && item.workId !in cancelledWork && items[index].state == ParkedRecording.State.QUEUED)
+        val config = item.transcriptionConfig
+        val updated = items[index].copy(
+            endpointProfileId = item.endpointProfileId, backupForId = item.backupForId,
+            authMode = config.authMode, privateCa = config.privateCa, endpoint = config.endpoint, model = config.model
+        )
+        if (!writeSidecar(updated)) throw IOException("Could not save the selected speech profile")
+        items[index] = updated
+    }
+
     /** Record the outcome of a finished attempt on an already-parked item; releases the in-flight claim. */
     suspend fun update(id: String, state: ParkedRecording.State) = withContext(dispatcher) {
         loadIfNeeded()

@@ -116,6 +116,7 @@
                 android:minHeight="48dp"
                 android:enabled="false"
                 android:gravity="start|center_vertical"
+                android:drawablePadding="8dp"
                 android:text="@string/endpoint_profile_default"
                 android:textAllCaps="false"
                 android:textColor="@color/text_primary"
@@ -128,6 +129,35 @@
                 android:enabled="false"
                 android:contentDescription="@string/endpoint_profile_manage"
                 app:icon="@drawable/ic_correction_more" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/backupProfileRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/btnBackupProfile"
+                android:text="@string/backup_profile_label"
+                android:textColor="@color/key_text"
+                android:textSize="14sp" />
+            <Button
+                android:id="@+id/btnBackupProfile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:enabled="false"
+                android:gravity="start|center_vertical"
+                android:drawablePadding="8dp"
+                android:text="@string/backup_profile_off"
+                android:textAllCaps="false"
+                android:textColor="@color/text_primary"
+                android:backgroundTint="@color/key_bg"
+                android:drawableEnd="@drawable/ic_section_expand" />
         </LinearLayout>
 
         <!-- Provider preset: fills endpoint + model -->

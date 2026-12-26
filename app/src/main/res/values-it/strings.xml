@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Profilo di riconoscimento vocale</string>
+    <string name="speech_route_primary">Principale</string>
+    <string name="speech_route_backup">Riserva</string>
+    <string name="backup_profile_label">Profilo di riserva automatico</string>
+    <string name="backup_profile_off">Disattivato</string>
+    <string name="backup_profile_save_first">Salva prima le modifiche alle impostazioni di connessione.</string>
+    <string name="backup_profile_confirm">Se la tastiera non riesce a connettersi al server principale, invierà automaticamente la registrazione e i suggerimenti per il riconoscimento al server di riserva. Il fornitore potrebbe addebitarti il costo del servizio.</string>
     <string name="endpoint_profile_default">Predefinito</string>
     <string name="endpoint_profile_manage">Gestisci profili</string>
     <string name="endpoint_profile_new">Nuovo profilo</string>

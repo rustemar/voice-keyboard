@@ -1,7 +1,9 @@
 package com.tyraen.voicekeyboard.feature.ime
 
 import android.content.res.ColorStateList
-import android.text.TextPaint
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ImageSpan
 import android.view.View
 import androidx.annotation.StringRes
 import android.view.ViewGroup
@@ -18,7 +20,7 @@ import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 class InputPanelController(rootView: View) {
 
     /** What a transient notice is for, so a check can ask for its own notice and no other. */
-    enum class Notice { DISCARD_CONFIRM, PASSWORD_FIELD }
+    enum class Notice { DISCARD_CONFIRM, PASSWORD_FIELD, SPEECH_RESULT }
 
     private val statusText: TextView = rootView.findViewById(R.id.statusText)
     private val btnMic: ImageButton = rootView.findViewById(R.id.btnMic)
@@ -59,6 +61,7 @@ class InputPanelController(rootView: View) {
     private var currentQueueCount: Int = 0
     private var cancellableWork = false
     private var currentProcessingPhase: ProcessingQueue.ProcessingPhase = ProcessingQueue.ProcessingPhase.TRANSCRIBING
+    private val speechStatus = SpeechRouteStatus()
 
     init {
         ViewCompat.setAccessibilityDelegate(btnSilenceAutoStop, object : AccessibilityDelegateCompat() {
@@ -74,6 +77,7 @@ class InputPanelController(rootView: View) {
 
     fun transitionTo(phase: InputPhase) {
         currentPhase = phase
+        if (phase !is InputPhase.Ready) speechStatus.clearResult()
         when (phase) {
             is InputPhase.Ready -> {
                 applyMicAlpha()
@@ -120,9 +124,9 @@ class InputPanelController(rootView: View) {
         } else {
             queueBadge.visibility = View.GONE
         }
-        // If in Ready phase, update progress bar and status text
+        val result = speechStatus.onQueueCountChanged(count)
         if (currentPhase is InputPhase.Ready) {
-            applyQueueState()
+            applyQueueState(result)
         }
     }
 
@@ -143,19 +147,56 @@ class InputPanelController(rootView: View) {
         }
     }
 
-    private fun applyQueueState() {
+    fun updateSpeechRoute(route: SpeechRoute?) {
+        if (speechStatus.route == route) return
+        speechStatus.route = route?.takeUnless { it.completed && (currentPhase !is InputPhase.Ready || voiceBlocked) }
+        // A successful delivery precedes the final queue count. Wait for it before showing a result.
+        if (route?.completed != true && currentPhase is InputPhase.Ready &&
+            currentQueueCount > 0 && noticeReset == null
+        ) applyQueueState()
+    }
+
+    fun clearSpeechResult() {
+        speechStatus.clearResult()
+        if (noticeShowing(Notice.SPEECH_RESULT)) {
+            clearNotice()
+            if (currentPhase is InputPhase.Ready) applyQueueState()
+        }
+    }
+
+    private fun applyQueueState(result: SpeechRoute? = null) {
+        progressBar.visibility = if (currentQueueCount > 0) View.VISIBLE else View.GONE
+        // A route change must not interrupt a confirmation or a password hint.
+        if ((speechStatus.route != null || result != null) && noticeReset != null &&
+            noticeKind != Notice.SPEECH_RESULT
+        ) return
+        if (currentQueueCount == 0 && !voiceBlocked && noticeShowing(Notice.SPEECH_RESULT)) return
         clearNotice()
         if (currentQueueCount > 0) {
-            when (currentProcessingPhase) {
-                ProcessingQueue.ProcessingPhase.TRANSCRIBING ->
-                    statusText.setText(R.string.status_transcribing)
-                ProcessingQueue.ProcessingPhase.POST_PROCESSING ->
-                    statusText.setText(R.string.status_postprocessing)
-            }
-            progressBar.visibility = View.VISIBLE
+            val route = speechStatus.attempt(currentProcessingPhase, voiceBlocked)
+            if (route != null) statusText.text = routeText(route)
+            else statusText.setText(when (currentProcessingPhase) {
+                ProcessingQueue.ProcessingPhase.TRANSCRIBING -> R.string.status_transcribing
+                ProcessingQueue.ProcessingPhase.POST_PROCESSING -> R.string.status_postprocessing
+            })
+        } else if (result != null && !voiceBlocked && statusText.isShown) {
+            showNotice(routeText(result), durationMs = 1800L, kind = Notice.SPEECH_RESULT)
         } else {
             statusText.setText(if (voiceBlocked) R.string.status_password_field else R.string.status_idle)
-            progressBar.visibility = View.GONE
+        }
+    }
+
+    /** Keep the icon next to its translated label even in the centred, compact and RTL layouts. */
+    private fun routeText(route: SpeechRoute): CharSequence {
+        val context = statusText.context
+        val label = context.getString(if (route.isBackup) R.string.speech_route_backup else R.string.speech_route_primary)
+        val text = if (route.completed) label else "$label · ${context.getString(R.string.status_transcribing)}"
+        val iconId = if (route.isBackup) R.drawable.ic_speech_backup else R.drawable.ic_speech_primary
+        val icon = ContextCompat.getDrawable(context, iconId) ?: return text
+        val size = (statusText.textSize * 0.9f).toInt()
+        icon.setBounds(0, 0, size, size)
+        return SpannableString(" \u00A0$text").apply {
+            setSpan(ImageSpan(icon, ImageSpan.ALIGN_BASELINE), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
 
@@ -167,9 +208,10 @@ class InputPanelController(rootView: View) {
         if (voiceBlocked == blocked) return
         voiceBlocked = blocked
         applyMicAlpha()
-        // The password hint must not outlive the password field; other notices run their course.
-        if (currentPhase is InputPhase.Ready && (noticeReset == null || noticeKind == Notice.PASSWORD_FIELD)) {
-            applyQueueState()
+        if (blocked) speechStatus.clearResult()
+        if (currentPhase is InputPhase.Ready) {
+            if (noticeKind == Notice.PASSWORD_FIELD || noticeKind == Notice.SPEECH_RESULT) clearNotice()
+            if (noticeReset == null) applyQueueState()
         }
     }
 
@@ -226,7 +268,7 @@ class InputPanelController(rootView: View) {
      * regular status after [durationMs], unless a recording started meanwhile. [kind] marks the
      * notices that something later asks about.
      */
-    fun showNotice(text: String, durationMs: Long = 4000L, kind: Notice? = null) {
+    fun showNotice(text: CharSequence, durationMs: Long = 4000L, kind: Notice? = null) {
         clearNotice()
         statusText.text = text
         val reset = Runnable {
@@ -363,5 +405,23 @@ class InputPanelController(rootView: View) {
         }
         btnPpTranslate.setTextColor(textColor)
         btnPpTranslate.compoundDrawableTintList = ColorStateList.valueOf(textColor)
+    }
+}
+
+/** Only the last successfully delivered item may briefly replace the idle hint. */
+internal class SpeechRouteStatus {
+    var route: SpeechRoute? = null
+
+    fun attempt(phase: ProcessingQueue.ProcessingPhase, voiceBlocked: Boolean): SpeechRoute? =
+        route?.takeIf { !it.completed && !voiceBlocked && phase == ProcessingQueue.ProcessingPhase.TRANSCRIBING }
+
+    fun onQueueCountChanged(count: Int): SpeechRoute? {
+        val current = route ?: return null
+        if (count == 0 || current.completed) route = null
+        return current.takeIf { count == 0 && it.completed }
+    }
+
+    fun clearResult() {
+        if (route?.completed == true) route = null
     }
 }

@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Perfil de reconhecimento de voz</string>
+    <string name="speech_route_primary">Principal</string>
+    <string name="speech_route_backup">Reserva</string>
+    <string name="backup_profile_label">Perfil de reserva automático</string>
+    <string name="backup_profile_off">Desativado</string>
+    <string name="backup_profile_save_first">Primeiro, salve as alterações nas configurações de conexão.</string>
+    <string name="backup_profile_confirm">Se o teclado não conseguir se conectar ao servidor principal, ele enviará automaticamente a gravação e as dicas de reconhecimento ao servidor de reserva. O provedor pode cobrar por esse serviço.</string>
     <string name="endpoint_profile_default">Padrão</string>
     <string name="endpoint_profile_manage">Gerenciar perfis</string>
     <string name="endpoint_profile_new">Novo perfil</string>

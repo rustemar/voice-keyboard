@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="endpoint_profile_label">Προφίλ αναγνώρισης</string>
+    <string name="speech_route_primary">Κύριο</string>
+    <string name="speech_route_backup">Εφεδρικό</string>
+    <string name="backup_profile_label">Αυτόματο εφεδρικό προφίλ</string>
+    <string name="backup_profile_off">Ανενεργό</string>
+    <string name="backup_profile_save_first">Αποθηκεύστε πρώτα τις αλλαγές στις ρυθμίσεις σύνδεσης.</string>
+    <string name="backup_profile_confirm">Αν το πληκτρολόγιο δεν καταφέρει να συνδεθεί στον κύριο διακομιστή, θα στείλει αυτόματα την ηχογράφηση και τις υποδείξεις αναγνώρισης στον εφεδρικό διακομιστή. Ο πάροχος ενδέχεται να σας χρεώσει για την υπηρεσία.</string>
     <string name="endpoint_profile_default">Προεπιλογή</string>
     <string name="endpoint_profile_manage">Διαχείριση προφίλ</string>
     <string name="endpoint_profile_new">Νέο προφίλ</string>

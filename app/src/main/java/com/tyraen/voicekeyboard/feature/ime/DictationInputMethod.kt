@@ -195,6 +195,7 @@ class DictationInputMethod : InputMethodService() {
                 if (count == 0) postReturnCheck()
             },
             onProcessingPhaseChanged = { phase -> panel.updateProcessingPhase(phase) },
+            onSpeechRouteChanged = panel::updateSpeechRoute,
             onFailedCountChanged = { count -> panel.updateFailedCount(count) },
             onCancellableWorkChanged = { available -> panel.updateCancellableWork(available) },
             onPreferencesLoaded = {
@@ -277,6 +278,7 @@ class DictationInputMethod : InputMethodService() {
             orchestrator.gracefulShutdown()
         }
         editorSessionToken = editorSessionSequence.incrementAndGet()
+        if (::panel.isInitialized) panel.clearSpeechResult()
         pendingTranscriptsPanel?.hide()
         if (quickCorrectionPanel?.isInstructionMode == true) quickCorrectionPanel?.hide()
         textActionsPanel?.onEditorChanged()
@@ -509,6 +511,7 @@ class DictationInputMethod : InputMethodService() {
         invalidateAutoSend()
         super.onWindowHidden()
         keyboardVisible = false
+        if (::panel.isInitialized) panel.clearSpeechResult()
         stopClipboardMonitor()
         lastDictationInserted = false
         mainHandler.removeCallbacks(returnCheck)
