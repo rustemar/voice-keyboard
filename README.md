@@ -114,15 +114,19 @@ Open **Connection and recognition details** and enter the **API Endpoint** and *
 - **Transcription API** — for servers such as Speaches or LocalAI, enter a base URL like `http://192.168.1.50:8000/v1`. Voice Keyboard appends `/audio/transcriptions`. For whisper.cpp, start its server with `--inference-path /v1/audio/transcriptions`.
 - **Chat Completions API** — for servers that accept OpenAI-style `input_audio` in chat messages, enter the full URL ending in `/chat/completions`. Voice Keyboard limits chat audio files to 25 MiB, including for Gemini.
 
+**Private HTTPS servers.** If your server uses a private certificate authority (CA), install its CA certificate in Android settings. Enter the custom HTTPS address and tap **Choose a private CA (optional)**. Compare the full SHA-256 fingerprint with a copy from your server administrator before you confirm. Only install a CA you trust. Other apps on the device may also use certificates installed in Android.
+
+The selected speech profile will trust only that CA for this host and port. The server certificate must still be valid for the name or IP address you enter. To go back to normal verification, tap the selected CA, choose **Use system CAs** and save. Changing the host, scheme or port clears the selection. After importing profiles, select the CA again on the receiving device.
+
 Enter your key and tap **Save and check key**. For a server without authentication, turn on **Use without an API key** and tap **Save and test connection**. This hides the key field and omits the authorization header. Turning it off restores any key saved in the profile.
 
 Keyboard dictation can reach a server running on the phone without a network connection. For a LAN or VPN server, use a local IP address or a hostname that resolves to one. Public endpoints require an internet connection validated by Android. Use HTTPS whenever possible. Plain HTTP exposes your audio and any API key to anyone who can intercept the connection.
 
 ### Saved speech profiles
 
-Open **Manage profiles → New profile** next to **Recognition profile**. Name the profile, then configure and save its connection. Tap the profile name to switch. Each profile keeps its endpoint, model, key, authentication mode and audio format. Dictation languages, the dictionary and text processing settings are shared.
+Open **Manage profiles → New profile** next to **Recognition profile**. Name the profile, then configure and save its connection. Tap the profile name to switch. Each profile keeps its endpoint, model, key, authentication mode, CA selection and audio format. Dictation languages, the dictionary and text processing settings are shared.
 
-Switching profiles leaves queued recordings with their original endpoint and model. Retries use the original profile’s current key and require the same endpoint and authentication mode. Finish pending recordings before deleting a profile.
+Switching profiles leaves queued recordings with their original endpoint and model. Retries use the original profile’s current key and require the same endpoint, authentication mode and CA selection. Finish pending recordings before changing the CA or deleting a profile.
 
 ### Optional text provider
 

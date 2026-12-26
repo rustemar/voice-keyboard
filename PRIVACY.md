@@ -2,7 +2,7 @@
 
 **Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). It transcribes speech using a service you choose or a compatible server you run.
 
-_Last updated: 2026‑12‑24_
+_Last updated: 2026‑12‑26_
 
 ## TL;DR
 
@@ -109,7 +109,7 @@ The app stores API keys privately on your device in Android’s `DataStore`. It 
 
 When loading or editing a connection, the settings screen checks the key’s destination locally. Changing the host, port or HTTP/HTTPS scheme clears the key field. Opening settings alone does not send a key to a provider for validation. Speech and text requests do not follow redirects.
 
-Saved speech profiles keep their authentication settings in the same private settings store. Queued audio keeps the original transcription endpoint, model, authentication mode, and a profile identifier. A retry uses that profile only if its endpoint and authentication mode still match the recording. If the profile uses key authentication, the retry reads its current API key.
+Saved speech profiles keep their authentication settings in the same private settings store. Queued audio keeps the original transcription endpoint, model, authentication mode, CA selection and profile identifier. A retry requires the same endpoint, authentication mode and CA selection. If the profile uses key authentication, the retry reads its current API key.
 
 Uninstalling the app deletes its private copy of the keys. It leaves any [exported files](#manual-export-and-import) in your storage.
 
@@ -119,7 +119,7 @@ Voice Keyboard stores speech profiles, dictation languages and text processing s
 
 ### Manual export and import
 
-**Export and import** writes the saved sections you choose to a readable, unencrypted JSON file through Android’s document picker. The dictionary can include names and replacement rules. Other sections can include keyboard preferences, speech profiles, server addresses and custom prompts. Keep secrets out of text fields and server addresses. The file excludes recordings, saved dictations, recent context, logs, crash reports, permission decisions, the terminal review setting and update consent.
+**Export and import** writes the saved sections you choose to a readable, unencrypted JSON file through Android’s document picker. The dictionary can include names and replacement rules. Other sections can include keyboard preferences, speech profiles, server addresses and custom prompts. Keep secrets out of text fields and server addresses. The file excludes recordings, saved dictations, recent context, logs, crash reports, permission decisions, private CA selections, the terminal review setting and update consent.
 
 **Include API keys** is off by default. With **Recognition and post-processing** selected, you can turn it on for one export. The file then includes keys for all speech profiles that use key authentication, including inactive profiles, and the saved post-processing key. Custom server addresses may also contain credentials. **Anyone with the file can read and use these keys.**
 
@@ -170,6 +170,8 @@ Selecting a preset fills in connection details locally. The keyboard connects to
 - **GitHub** for [optional update checks and downloads](#updates).
 
 Every built-in address uses HTTPS. If you configure a plain `http://` address, your audio, text and any API key sent there travel unencrypted. The settings screen warns about plain HTTP except for localhost and loopback IP addresses.
+
+For a custom HTTPS speech server, you can select one private certificate authority (CA) installed in Android. The app reads the certificates locally when you open the picker and checks the selected CA before each request. It stores the SHA-256 fingerprint and server address locally in the profile and with pending recordings. Only that CA can authenticate the chosen server in this profile. Removing it from Android blocks further requests using that selection. Built-in providers, text processing and GitHub updates keep Android’s normal system trust settings.
 
 You can inspect the app’s [source code](https://github.com/rustemar/voice-keyboard/tree/main/app/src/main).
 
