@@ -1,4 +1,4 @@
-Voice Keyboard 2.0.0-alpha.2
+Voice Keyboard 2.0.0-alpha.3
 Copyright (c) 2026 rustemar and contributors
 
 This preview combines Voice Keyboard with the TinyASR library.

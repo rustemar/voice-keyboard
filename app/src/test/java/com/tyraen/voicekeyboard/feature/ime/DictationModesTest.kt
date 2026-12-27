@@ -8,6 +8,14 @@ class DictationModesTest {
     private val phone = DictationModes(local = true, model = "GigaAM v4", server = "Groq", loading = false)
     private val remote = phone.copy(local = false)
 
+    @Test fun popupMarksOnlyAnAvailableActiveDestination() {
+        assertEquals(0, phone.selectedIndex)
+        assertEquals(1, remote.selectedIndex)
+        assertEquals(-1, phone.copy(model = null).selectedIndex)
+        assertEquals(-1, remote.copy(server = null).selectedIndex)
+        assertEquals(-1, remote.copy(loading = true).selectedIndex)
+    }
+
     @Test fun onlyTheOtherReadyDestinationSwitchesTheMode() {
         assertEquals(Action.SWITCH, phone.action(false, phone, recording = false))
         assertEquals(Action.SWITCH, remote.action(true, remote, recording = false))

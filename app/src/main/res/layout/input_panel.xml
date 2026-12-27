@@ -15,26 +15,6 @@
     <!-- InputMethodService uses the platform inflater, so these are native widgets. They need
          android:tint (supported since API 21); app:tint is ignored without AppCompat inflation. -->
 
-    <!-- A dedicated row keeps both destinations in view, even on a narrow phone with all
-         processing keys enabled. Server-only builds leave the row collapsed. -->
-    <LinearLayout
-        android:id="@+id/dictationModes"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingBottom="6dp"
-        android:divider="@drawable/keyboard_rail_gap"
-        android:showDividers="middle"
-        android:visibility="gone"
-        app:layout_constraintWidth_max="480dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <include android:id="@+id/btnModePhone" layout="@layout/keyboard_mode_key" />
-        <include android:id="@+id/btnModeServer" layout="@layout/keyboard_mode_key" />
-    </LinearLayout>
-
     <!-- Clipboard paste bar (like Google Keyboard) -->
     <LinearLayout
         android:id="@+id/clipboardBar"
@@ -48,7 +28,7 @@
         android:visibility="gone"
         android:clickable="true"
         android:focusable="true"
-        app:layout_constraintTop_toBottomOf="@id/dictationModes"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toEndOf="@id/btnPanelSize"
         app:layout_constraintEnd_toStartOf="@id/btnCutAll"
         android:layout_marginStart="6dp"
@@ -102,7 +82,7 @@
         android:src="@drawable/ic_keyboard_switch"
         android:contentDescription="@string/cd_previous_keyboard"
         android:scaleType="centerInside"
-        app:layout_constraintTop_toBottomOf="@id/dictationModes"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         android:tint="@color/status_text" />
 
@@ -118,7 +98,7 @@
         android:scaleType="centerInside"
         android:padding="10dp"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/dictationModes"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toEndOf="@id/btnPreviousKeyboard"
         android:tint="@color/status_text" />
 
@@ -196,7 +176,7 @@
         android:contentDescription="@string/cd_cut_all"
         android:scaleType="centerInside"
         android:padding="8dp"
-        app:layout_constraintTop_toBottomOf="@id/dictationModes"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toStartOf="@id/btnBackspace"
         android:layout_marginEnd="6dp"
         android:tint="@color/key_text" />
@@ -212,7 +192,7 @@
         android:contentDescription="@string/cd_backspace"
         android:scaleType="centerInside"
         android:padding="8dp"
-        app:layout_constraintTop_toBottomOf="@id/dictationModes"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:tint="@color/key_text" />
 
@@ -240,6 +220,20 @@
             android:scaleType="centerInside"
             android:padding="12dp"
             android:tint="@color/key_text" />
+
+        <!-- The idle panel already reserves this space next to the microphone. -->
+        <ImageButton
+            android:id="@+id/btnDictationMode"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:backgroundTint="@null"
+            android:background="@drawable/toggle_key_bg"
+            android:src="@drawable/ic_dictation_phone"
+            android:contentDescription="@string/guide_change"
+            android:scaleType="centerInside"
+            android:padding="12dp"
+            android:tint="@color/key_text"
+            android:visibility="gone" />
 
         <FrameLayout
             android:id="@+id/retryFrame"

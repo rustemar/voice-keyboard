@@ -1,4 +1,4 @@
-# Voice Keyboard 2.0.0-alpha.2
+# Voice Keyboard 2.0.0-alpha.3
 
 This optional Android 10+ ARM64 preview combines local dictation, speech servers
 and a letter keyboard with gesture typing. The [stable release](https://github.com/rustemar/voice-keyboard/releases/tag/v1.21.0)
@@ -10,9 +10,9 @@ remains available for Android 7.0 and later.
   in [GitHub Actions](https://github.com/rustemar/voice-keyboard/actions?query=branch%3Atest-builds%2Fkeyboard-2-preview).
   Download the **signed-preview** artifact while it is available and
   extract it. The workflow retains this bundle for seven days. It includes
-  `VoiceKeyboard-2.0.0-alpha.2.apk`, its SHA-256 checksum and the source archive.
-- The signed APK can update Voice Keyboard 1.21.0 or 2.0.0-alpha.1 in place
-  if the signing certificates match and your installer allows the same
+  `VoiceKeyboard-2.0.0-alpha.3.apk`, its SHA-256 checksum and the source archive.
+- The signed APK can update Voice Keyboard 1.21.0, 2.0.0-alpha.1 or 2.0.0-alpha.2
+  in place if the signing certificates match and your installer allows the same
   version code. Finish queued work and back up your settings first.
   Store any export securely. The separate Voice Keyboard Local app keeps its
   own settings and downloads.
@@ -22,21 +22,31 @@ remains available for Android 7.0 and later.
 - This preview omits the Android speech recognition service for other
   apps. Some settings are still in English.
 
+## What changed since alpha.2
+
+**One small icon shows the dictation mode.** Look below the timer on the
+voice keyboard or in the status row on the compact terminal panel. A phone
+means on-device dictation. A cloud means server dictation.
+
+Tap the icon to open a menu with **On this phone** and **On a server**.
+The menu marks the current mode. Tap the other option to switch or open
+setup if that mode is unavailable. The icon is disabled during recording.
+
 ## What changed since alpha.1
 
-**Switch dictation modes in one tap.** Once you have selected an installed
-model and verified your server profile, tap the mode you want on the keyboard
-or the main settings screen. Downloading a model or saving a server profile
-does not switch modes. The switch affects new recordings.
+**Switch modes in settings.** The main settings screen still has two labeled
+buttons. Once you have selected an installed model and verified your server
+profile, tap either button to choose a mode. Downloading a model or saving a
+server profile does not switch modes. The switch affects new recordings.
 Earlier server jobs can still upload or retry, and earlier on-device
 recordings stay local. See the [privacy policy](PRIVACY.md#queued-recordings-and-retries).
 
 **Check for updates manually.** Tap **Check for updates** on the main
 settings screen. The preview checks GitHub Releases only when you tap
 the button. It can offer newer 2.0.0 previews and stable versions from
-2.0.0 onward. Stable builds ignore previews. Builds distributed only
-through GitHub Actions do not appear in the update list. You choose whether to
-download an APK and confirm installation in Android.
+2.0.0 onward. Stable builds ignore previews. This alpha.3 build is available
+only through GitHub Actions, so it won't appear in the update list. You
+choose whether to download an APK and confirm installation in Android.
 
 ## What changed since 1.21.0
 

@@ -73,7 +73,7 @@ class DictationInputMethod : InputMethodService() {
     private lateinit var keystrokes: KeystrokeDispatcher
     private var pendingTranscriptsPanel: PendingTranscriptsPanel? = null
     private var quickCorrectionPanel: QuickCorrectionPanel? = null
-    private var languageMenu: ListPopupWindow? = null
+    private var choiceMenu: ListPopupWindow? = null
     private var languageNotice: Toast? = null
     private var textActionsPanel: SelectedTextActionsPanel? = null
     private var experimentsBar: View? = null
@@ -133,6 +133,7 @@ class DictationInputMethod : InputMethodService() {
     }
 
     private fun createInputView(): View {
+        choiceMenu?.dismiss()
         stopClipboardMonitor()
         invalidateAutoSend()
         quickCorrectionPanel?.destroy()
@@ -161,6 +162,7 @@ class DictationInputMethod : InputMethodService() {
         matchNavigationBarToPanel(themedContext)
 
         panel = InputPanelController(view)
+        panel.modeKey.setOnClickListener { showDictationMenu(it) }
         keystrokes = KeystrokeDispatcher { currentInputConnection }
 
         orchestrator = InputOrchestrator(
@@ -192,6 +194,7 @@ class DictationInputMethod : InputMethodService() {
             },
             onPhaseChanged = { phase ->
                 view.keepScreenOn = orchestrator.shouldKeepScreenOn
+                if (phase is InputPhase.Capturing) choiceMenu?.dismiss()
                 panel.transitionTo(phase)
                 quickCorrectionPanel?.showRecording(phase is InputPhase.Capturing)
                 if (orchestrator.isLocalEnabled()) {
@@ -300,7 +303,7 @@ class DictationInputMethod : InputMethodService() {
         clipboardInputViewStarted = false
         stopClipboardMonitor()
         invalidateAutoSend()
-        languageMenu?.dismiss()
+        choiceMenu?.dismiss()
         if (::orchestrator.isInitialized) orchestrator.releaseMicrophone(longPress = true)
         quickCorrectionPanel?.stopRepeatingKeys()
         // Even restartInput can represent another DOM field in a browser. Treat replacement
@@ -342,7 +345,7 @@ class DictationInputMethod : InputMethodService() {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
-        languageMenu?.dismiss()
+        choiceMenu?.dismiss()
         clipboardInputViewStarted = false
         stopClipboardMonitor()
         // Android finishes the input view before hiding it and cancelling its pointer stream.
@@ -554,13 +557,14 @@ class DictationInputMethod : InputMethodService() {
                 orchestrator.reloadAndAutoStart(allowAutoStart = !skipAutoStart)
             }
             panel.setCaptureLoading(orchestrator.isCaptureLoading())
-            refreshModeKeys()
+            refreshModeKey()
         }
         setupClipboardMonitor()
         refreshExperimentalControls()
     }
 
     override fun onWindowHidden() {
+        choiceMenu?.dismiss()
         languageNotice?.cancel()
         languageNotice = null
         invalidateAutoSend()
@@ -607,18 +611,29 @@ class DictationInputMethod : InputMethodService() {
         startActivity(SetupActivity.modeSetup(this, local))
     }
 
-    private fun refreshModeKeys() {
+    private fun refreshModeKey() {
+        panel.renderDictationMode(orchestrator.dictationModes())
+    }
+
+    private fun showDictationMenu(key: View) {
         val owner = orchestrator
-        panel.renderDictationModes(owner.dictationModes()) { local, shown ->
-            // A delayed long press belongs to the letters panel, which covers these keys.
-            if (!keyboardVisible || owner !== orchestrator || quickCorrectionPanel?.visible == true)
-                return@renderDictationModes
+        val shown = owner.dictationModes() ?: return
+        fun canChoose() = keyboardVisible && key.isShown && key.isEnabled && owner === orchestrator &&
+            !isVoiceBlocked() && quickCorrectionPanel?.visible != true
+        if (!canChoose() || shown.loading) return
+        suspendAutomaticReturn()
+        val setup = getString(R.string.mode_setup)
+        val options = listOf(
+            getString(R.string.guide_device) + " · " + (shown.model ?: setup),
+            getString(R.string.guide_remote) + " · " + (shown.server ?: setup)
+        )
+        showChoiceMenu(key, options, shown.selectedIndex) { index ->
+            if (!canChoose()) return@showChoiceMenu
+            val local = index == 0
             when (owner.selectDictationMode(local, shown)) {
-                DictationModes.Action.IGNORE -> refreshModeKeys()
+                DictationModes.Action.IGNORE -> refreshModeKey()
                 DictationModes.Action.SETUP -> openModeSetup(local)
                 DictationModes.Action.SWITCH -> {
-                    suspendAutomaticReturn()
-                    languageMenu?.dismiss()
                     panel.clearSpeechResult()
                     panel.setLocalMode(owner.isLocalEnabled())
                     panel.setCaptureLoading(owner.isCaptureLoading())
@@ -911,7 +926,7 @@ class DictationInputMethod : InputMethodService() {
     /** The key only earns its space when there is something to switch between. */
     private fun refreshLanguageKey() {
         if (!::panel.isInitialized) return
-        refreshModeKeys()
+        refreshModeKey()
         val local = orchestrator.isLocalEnabled()
         val pairs = if (local) orchestrator.localShortcuts() else emptyList()
         val active = pairs.firstOrNull { it.active }?.takeIf { pairs.size > 1 }
@@ -981,18 +996,7 @@ class DictationInputMethod : InputMethodService() {
             if (codes.size < 2) return@setOnLongClickListener true
             val labels = if (local) pairs.map { it.label() } else codes.map(TranscriptionLocale::longLabel)
             val selected = if (local) pairs.indexOfFirst { it.active } else codes.indexOf(owner.getActiveLanguage())
-            languageMenu?.dismiss()
-            val menu = ListPopupWindow(key.context)
-            languageMenu = menu
-            menu.anchorView = key
-            menu.isModal = true
-            // A focusable popup owned by an IME must not request its own keyboard.
-            menu.inputMethodMode = ListPopupWindow.INPUT_METHOD_NOT_NEEDED
-            menu.width = minOf(key.rootView.width, (340 * key.resources.displayMetrics.density).toInt())
-            menu.setBackgroundDrawable(ContextCompat.getDrawable(key.context, R.drawable.bg_settings_options))
-            menu.setAdapter(ArrayAdapter(key.context, R.layout.settings_choice_option, labels))
-            menu.setOnItemClickListener { _, _, index, _ ->
-                menu.dismiss()
+            showChoiceMenu(key, labels, selected) { index ->
                 if (keyboardVisible && owner === orchestrator && owner.isLocalEnabled() == local) {
                     if (local) choose(pairs[index])
                     else if (codes[index] in owner.getLanguageCodes()) {
@@ -1000,13 +1004,31 @@ class DictationInputMethod : InputMethodService() {
                     }
                 }
             }
-            menu.setOnDismissListener { if (languageMenu === menu) languageMenu = null }
-            menu.show()
-            menu.listView?.apply {
-                choiceMode = ListView.CHOICE_MODE_SINGLE
-                if (selected >= 0) setItemChecked(selected, true)
-            }
             true
+        }
+    }
+
+    private fun showChoiceMenu(key: View, labels: List<String>, selected: Int, choose: (Int) -> Unit) {
+        choiceMenu?.dismiss()
+        val menu = ListPopupWindow(key.context)
+        choiceMenu = menu
+        menu.anchorView = key
+        menu.isModal = true
+        // A focusable popup owned by an IME must not request its own keyboard.
+        menu.inputMethodMode = ListPopupWindow.INPUT_METHOD_NOT_NEEDED
+        menu.width = minOf(key.rootView.width, (340 * key.resources.displayMetrics.density).toInt())
+        menu.setBackgroundDrawable(ContextCompat.getDrawable(key.context, R.drawable.bg_settings_options))
+        menu.setAdapter(ArrayAdapter(key.context, R.layout.settings_choice_option, labels))
+        menu.setOnItemClickListener { _, _, index, _ ->
+            if (choiceMenu !== menu) return@setOnItemClickListener
+            menu.dismiss()
+            if (index in labels.indices) choose(index)
+        }
+        menu.setOnDismissListener { if (choiceMenu === menu) choiceMenu = null }
+        menu.show()
+        menu.listView?.apply {
+            choiceMode = ListView.CHOICE_MODE_SINGLE
+            if (selected in labels.indices) setItemChecked(selected, true)
         }
     }
 

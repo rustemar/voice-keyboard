@@ -1,8 +1,8 @@
 # Voice Keyboard
 
-> **2.0.0-alpha.2 preview branch** · [Get the signed APK and source from GitHub Actions](PREVIEW.md#before-you-install) · [Build from source](tools/local-asr/README.md)
+> **2.0.0-alpha.3 preview branch** · [Get the signed APK and source from GitHub Actions](PREVIEW.md#before-you-install) · [Build from source](tools/local-asr/README.md)
 >
-> [New in alpha.2](PREVIEW.md#what-changed-since-alpha1) · Switch between configured on-device and server dictation in one tap on the keyboard or in settings. Check for published updates manually from the main settings screen.
+> [New in alpha.3](PREVIEW.md#what-changed-since-alpha2) · Tap the phone or cloud icon on the voice keyboard, then choose where to transcribe your next recording. The main settings screen still offers one-tap switching and manual update checks.
 >
 > The combined APK with TinyASR uses [GPLv3](COPYING) and requires Android 10+ on ARM64. [Returning to 1.21.0](PREVIEW.md#returning-to-1210) restores server-only dictation. The guide below describes stable 1.21.0.
 

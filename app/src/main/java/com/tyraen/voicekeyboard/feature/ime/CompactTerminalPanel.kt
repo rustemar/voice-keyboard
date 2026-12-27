@@ -30,7 +30,7 @@ class CompactTerminalPanel(private val fullPanel: ConstraintLayout) {
     private val sideRail: LinearLayout = find(R.id.keyboardSideRail)
     private val enter: ImageButton = find(R.id.btnEnter)
     private val sizeToggle: ImageButton = find(R.id.btnPanelSize)
-    private val modeRow: View = find(R.id.dictationModes)
+    private val modeKey: View = find(R.id.btnDictationMode)
     private val status: TextView = find(R.id.statusText)
     private val retry: FrameLayout = find(R.id.retryFrame)
     private val saved: FrameLayout = find(R.id.pendingTextsFrame)
@@ -38,7 +38,7 @@ class CompactTerminalPanel(private val fullPanel: ConstraintLayout) {
     private val queueBadge: TextView = find(R.id.queueBadge)
     private val badgeTranslationX = queueBadge.translationX
     private val badgeTranslationY = queueBadge.translationY
-    private val moved = listOf(modeRow, previous, mic, cancel, backspace, enter, sizeToggle, status, retry, saved, experiments)
+    private val moved = listOf(modeKey, previous, mic, cancel, backspace, enter, sizeToggle, status, retry, saved, experiments)
     private data class Slot(val view: View, val parent: ViewGroup, val index: Int, val params: ViewGroup.LayoutParams)
     private data class Style(
         val view: View, val params: ViewGroup.LayoutParams,
@@ -193,8 +193,6 @@ class CompactTerminalPanel(private val fullPanel: ConstraintLayout) {
 
     private fun enterCompact() {
         moved.forEach(::detach)
-        compactPanel.addView(modeRow, 0,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         status.setPadding(0, 0, 0, 0)
         status.gravity = Gravity.CENTER
         // The full panel's shortcuts form a vertical rail; compact mode shares one status row.
@@ -202,6 +200,7 @@ class CompactTerminalPanel(private val fullPanel: ConstraintLayout) {
         statusRow.addView(saved, LinearLayout.LayoutParams(dp(48), dp(48)))
         statusRow.addView(experiments, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)))
         statusRow.addView(status, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        statusRow.addView(modeKey, LinearLayout.LayoutParams(dp(48), dp(48)))
         statusRow.addView(retry, LinearLayout.LayoutParams(dp(48), dp(48)))
         // Reserve its place even when the controller hides cancel: recording and stop must
         // remain under the same finger instead of moving with queue-state changes.

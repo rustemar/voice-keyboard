@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). You can dictate using a service you choose or a compatible server you run. The **2.0.0-alpha.2 preview** also supports [on-device dictation](#on-device-dictation).
+**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). You can dictate using a service you choose or a compatible server you run. The **2.0.0-alpha.3 preview** also supports [on-device dictation](#on-device-dictation).
 
 _Last updated 2026‑12‑27_
 
@@ -32,7 +32,9 @@ The separate server microphone test in settings sends audio and any recognition 
 
 On a fresh preview installation, choose a model under **On this phone** to dictate offline. If you install the preview over version 1.21.0 with a configured active server, the keyboard continues to use that server until you switch modes. Returning to 1.21.0 restores server-only dictation. Check your saved server and auto-start settings before recording.
 
-Once you select an installed model and verify your server profile, you can switch modes in one tap on the keyboard or the main settings screen. Switching to a server allows the keyboard to send new recordings to the active server or its [backup](#automatic-backup-profile) if you enabled one. Your saved text processing settings apply again. Downloading a model or saving a server profile does not switch modes. [Earlier recordings](#queued-recordings-and-retries) keep their original destinations.
+Before recording, tap the phone or cloud icon on the voice keyboard to see the current mode and choose **On this phone** or **On a server**. Opening the menu leaves the current mode unchanged. Once you select an installed model and verify your server profile, you can also switch modes in one tap on the main settings screen.
+
+Switching to a server allows the keyboard to send new recordings to the active server or its [backup](#automatic-backup-profile) if you enabled one. Your saved text processing settings apply again. Downloading a model or saving a server profile does not switch modes. [Earlier recordings](#queued-recordings-and-retries) keep their original destinations.
 
 The keyboard chooses the destination before opening the microphone. For on-device dictation, it uses the selected model and language, applies local replacement rules and inserts the result or keeps it in [Saved texts](#saved-dictations). GigaAM v4 can start transcribing while you record. The keyboard sends neither audio nor transcripts from these dictations to speech or text providers. This also applies to Telegram TinyASR, which runs on the phone without a Telegram account. Remote text editing and selected-text actions are unavailable in this mode. The app where you insert text can still receive and send it.
 
@@ -171,7 +173,7 @@ The pending crash file is deleted whether you choose to save it or not.
 
 ## Permissions
 
-The preview omits the Android speech service and `QUERY_ALL_PACKAGES`. Version 2.0.0-alpha.1 also omitted the updater and `REQUEST_INSTALL_PACKAGES`. Version 2.0.0-alpha.2 includes this permission for [manual updates](#updates).
+The preview omits the Android speech service and `QUERY_ALL_PACKAGES`. Version 2.0.0-alpha.1 also omitted the updater and `REQUEST_INSTALL_PACKAGES`. Versions 2.0.0-alpha.2 and 2.0.0-alpha.3 include this permission for [manual updates](#updates).
 
 | Permission | Purpose |
 |---|---|
@@ -208,7 +210,7 @@ You can inspect the [shared source code](app/src/main) and the [preview’s mode
 
 ## Updates
 
-**Preview 2.0.0-alpha.2** checks for updates only when you tap **Check for updates** on the main settings screen, even if you enabled automatic checks in an earlier stable version. A manual check leaves that preference unchanged. The app looks on GitHub Releases for newer 2.0.0 previews and stable versions from 2.0.0 onward. Builds distributed only through GitHub Actions do not appear in the update list.
+**Previews 2.0.0-alpha.2 and 2.0.0-alpha.3** check for updates only when you tap **Check for updates** on the main settings screen, even if you enabled automatic checks in an earlier stable version. A manual check leaves that preference unchanged. The app looks on GitHub Releases for newer 2.0.0 previews and stable versions from 2.0.0 onward. Builds distributed only through GitHub Actions do not appear in the update list.
 
 **Stable builds** ignore previews. Automatic checks are **off by default**. After you acknowledge the microphone notice, the app asks once whether it may check GitHub when you open settings. You can change your choice under **Check GitHub for updates**. The **Check for updates** button works either way.
 

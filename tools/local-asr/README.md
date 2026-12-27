@@ -1,4 +1,4 @@
-# Voice Keyboard 2.0.0-alpha.2 · On-device dictation
+# Voice Keyboard 2.0.0-alpha.3 · On-device dictation
 
 The `localPreview` variant combines offline dictation, speech servers,
 optional server-side text editing and [gesture typing](../glide/README.md).
@@ -11,8 +11,9 @@ on the main settings screen checks GitHub Releases manually for newer
 `com.tyraen.voicekeyboard` package and version code 92 as 1.21.0.
 Installing it over a matching signed copy keeps your data and preserves
 a configured active server. To set up offline dictation, choose **On this
-phone** and finish setup. Once you have a selected model and a verified
-server, switch modes in one tap on the keyboard or in settings.
+phone** and finish setup. On the voice keyboard, tap the phone or cloud
+icon and choose a mode. Once you have a selected model and a verified
+server, you can also switch modes in one tap on the main settings screen.
 Downloading a model alone leaves server mode active if you were using a server.
 
 New on-device recordings stay local, including when a model fails.
