@@ -622,10 +622,10 @@ class DictationInputMethod : InputMethodService() {
             !isVoiceBlocked() && quickCorrectionPanel?.visible != true
         if (!canChoose() || shown.loading) return
         suspendAutomaticReturn()
-        val setup = getString(R.string.mode_setup)
+        val setup = key.context.getString(R.string.mode_setup)
         val options = listOf(
-            getString(R.string.guide_device) + " · " + (shown.model ?: setup),
-            getString(R.string.guide_remote) + " · " + (shown.server ?: setup)
+            key.context.getString(R.string.guide_device) + " · " + (shown.model ?: setup),
+            key.context.getString(R.string.guide_remote) + " · " + (shown.server ?: setup)
         )
         showChoiceMenu(key, options, shown.selectedIndex) { index ->
             if (!canChoose()) return@showChoiceMenu
@@ -634,6 +634,7 @@ class DictationInputMethod : InputMethodService() {
                 DictationModes.Action.IGNORE -> refreshModeKey()
                 DictationModes.Action.SETUP -> openModeSetup(local)
                 DictationModes.Action.SWITCH -> {
+                    suspendAutomaticReturn()
                     panel.clearSpeechResult()
                     panel.setLocalMode(owner.isLocalEnabled())
                     panel.setCaptureLoading(owner.isCaptureLoading())
@@ -665,7 +666,8 @@ class DictationInputMethod : InputMethodService() {
     }
 
     private fun returnToPreviousKeyboardIfDone() {
-        if (!::orchestrator.isInitialized) return
+        // A queued dictation may finish after the user opened the chooser.
+        if (!::orchestrator.isInitialized || choiceMenu?.isShowing == true) return
         if (quickCorrectionPanel?.visible == true || textActionsPanel?.isVisible == true) return
         val parked = ServiceLocator.parkedRecordingStore
         val handBack = ReturnToPreviousKeyboard.shouldReturnToPreviousKeyboard(
