@@ -62,7 +62,7 @@ work=build/local-asr/ort-source
 prepare_args=()
 runtime_args=()
 if [[ -d native-sources/archives ]]; then
-    prepare_args=(-PspeechRuntimeToolsDir=native-sources)
+    prepare_args=("-PspeechRuntimeToolsDir=$PWD/native-sources")
     runtime_args=(--tools-dir native-sources)
 fi
 ./gradlew prepareSpeechRuntime -PspeechRuntimeWorkDir="$work" "${prepare_args[@]}"
