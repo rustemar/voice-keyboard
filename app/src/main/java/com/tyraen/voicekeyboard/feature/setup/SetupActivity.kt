@@ -62,12 +62,19 @@ internal class RecognitionFormModel : ViewModel() {
 class SetupActivity : AppCompatActivity() {
 
     companion object {
+        private const val EXTRA_SETUP_LOCAL = "setup_local_mode"
+
+        /** A shortcut may open a setup page, but cannot select a destination or start recording. */
+        internal fun modeSetup(context: Context, local: Boolean) =
+            Intent(context, SetupActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .putExtra(EXTRA_SETUP_LOCAL, local)
+
         private const val PROFILE_DIALOG_STATE = "profile_dialog"
         private const val AUDIO_UPLOAD_FORMAT_STATE = "audioUploadFormat"
         private const val COLOR_OK = "#4CAF50"
         private const val COLOR_ERROR = "#EF4444"
         private const val COLOR_WARN = "#FBBF24"
-        private const val PRIVACY_URL = "https://github.com/rustemar/voice-keyboard/blob/main/PRIVACY.md"
 
         // A tap already admitted here must survive closing or recreating this activity. Keep all
         // keyboard-option writes, including Apply, ordered so an older form cannot undo a new tap.
@@ -205,6 +212,7 @@ class SetupActivity : AppCompatActivity() {
             guide = SetupGuide(this, header, savedInstanceState, sections, ServiceLocator.onDeviceSpeech,
                 requestMic = ::requestGuideMic,
                 canContinue = ::guideCanContinue,
+                readProfiles = { preferenceStore.loadEndpointProfiles() },
                 leaveTest = { capture?.let(::cancelTestRecording) },
                 chooseServer = ::prepareServer,
                 hasDraft = ::hasGuideDraft,
@@ -226,10 +234,20 @@ class SetupActivity : AppCompatActivity() {
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
             }
         }
+        if (savedInstanceState == null) readSetupShortcut(intent)
         loadCurrentPreferences()
         if (guide == null) showMicDisclosureIfNeeded()
         checkPendingCrashReport()
         if (guide == null) resolveUpdateConsent()
+    }
+
+    private var stopObservingMode: (() -> Unit)? = null
+
+    override fun onStart() {
+        super.onStart()
+        if (guide != null) {
+            stopObservingMode = ServiceLocator.onDeviceSpeech?.observeMode { guide?.refreshMode() }
+        }
     }
 
     override fun onResume() {
@@ -253,9 +271,18 @@ class SetupActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
     }
 
+    private var setupShortcut: Boolean? = null
+
+    private fun readSetupShortcut(source: Intent?) {
+        setupShortcut = source?.takeIf { it.hasExtra(EXTRA_SETUP_LOCAL) }
+            ?.getBooleanExtra(EXTRA_SETUP_LOCAL, false)
+        source?.removeExtra(EXTRA_SETUP_LOCAL)
+    }
+
     /** singleTop: the cog re-enters this instance, so pick up what the keyboard changed meanwhile. */
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
+        readSetupShortcut(intent)
         if (preferencesLoaded) restoredRecognitionForm = captureRecognitionForm(onlyEdits = true)
         if (testPreferences != null) reloadAfterTest = true else loadCurrentPreferences()
     }
@@ -269,6 +296,8 @@ class SetupActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        stopObservingMode?.invoke()
+        stopObservingMode = null
         capture?.let(::cancelTestRecording)
         super.onStop()
     }
@@ -438,7 +467,7 @@ class SetupActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.logs_cleared, Toast.LENGTH_SHORT).show()
         }
 
-        btnCheckUpdate.setOnClickListener { checkForUpdates(showUpToDate = true) }
+        btnCheckUpdate.setOnClickListener { checkForUpdates(manual = true) }
 
         // Not gated on isPressed: that is false for TalkBack, Switch Access and a hardware
         // keyboard, which silently dropped the change and left no way to revoke consent.
@@ -861,6 +890,10 @@ class SetupActivity : AppCompatActivity() {
             editPrompt.isEnabled = true
             profiles.restoreDialog(restoredProfileDialog)
             restoredProfileDialog = null
+            setupShortcut?.let { local ->
+                setupShortcut = null
+                guide?.openModeSetup(local)
+            }
             if (guide?.isServer != true &&
                 ProviderPresets.indexOf(ProviderPresets.speechToText, editEndpoint.text.toString()) < 0) {
                 sections.setExpanded(R.id.btnRecognitionDetails, true)
@@ -1422,7 +1455,7 @@ class SetupActivity : AppCompatActivity() {
             // Same neutral button as the microphone disclosure: the decision is only informed if
             // the policy is reachable from the dialog that asks for it.
             .setNeutralButton(R.string.mic_disclosure_privacy) { _, _ ->
-                LinkOpener.open(this, PRIVACY_URL)
+                LinkOpener.open(this, MicPermission.privacyUrl)
                 showUpdateConsentDialog()
             }
             .setPositiveButton(R.string.update_consent_enable) { _, _ ->
@@ -1442,10 +1475,13 @@ class SetupActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun checkForUpdates(showUpToDate: Boolean = false) {
-        if (guide != null) return
-        scope.launch {
-            releaseChecker.checkForUpdate(this@SetupActivity, showUpToDate)
+    private var checkingUpdates: Job? = null
+
+    private fun checkForUpdates(manual: Boolean = false) {
+        if (guide != null && (!manual || BuildConfig.BUILD_TYPE != "localPreview")) return
+        if (guide != null && checkingUpdates?.isActive == true) return
+        checkingUpdates = scope.launch {
+            releaseChecker.checkForUpdate(this@SetupActivity, manual)
         }
     }
 
@@ -1473,7 +1509,7 @@ class SetupActivity : AppCompatActivity() {
                 }
             }
             .setNeutralButton(R.string.mic_disclosure_privacy) { _, _ ->
-                LinkOpener.open(this, PRIVACY_URL)
+                LinkOpener.open(this, MicPermission.privacyUrl)
                 showMicDisclosure()
             }
             .show()

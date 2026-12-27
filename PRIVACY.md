@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). You can dictate using a service you choose or a compatible server you run. The **2.0.0-alpha.1 preview** also supports [on-device dictation](#on-device-dictation).
+**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). You can dictate using a service you choose or a compatible server you run. The **2.0.0-alpha.2 preview** also supports [on-device dictation](#on-device-dictation).
 
 _Last updated 2026‑12‑27_
 
@@ -31,6 +31,8 @@ The separate server microphone test in settings sends audio and any recognition 
 #### On-device dictation
 
 On a fresh preview installation, choose a model under **On this phone** to dictate offline. If you install the preview over version 1.21.0 with a configured active server, the keyboard continues to use that server until you switch modes. Returning to 1.21.0 restores server-only dictation. Check your saved server and auto-start settings before recording.
+
+Once you select an installed model and verify your server profile, you can switch modes in one tap on the keyboard or the main settings screen. Switching to a server allows the keyboard to send new recordings to the active server or its [backup](#automatic-backup-profile) if you enabled one. Your saved text processing settings apply again. Downloading a model or saving a server profile does not switch modes. [Earlier recordings](#queued-recordings-and-retries) keep their original destinations.
 
 The keyboard chooses the destination before opening the microphone. For on-device dictation, it uses the selected model and language, applies local replacement rules and inserts the result or keeps it in [Saved texts](#saved-dictations). GigaAM v4 can start transcribing while you record. The keyboard sends neither audio nor transcripts from these dictations to speech or text providers. This also applies to Telegram TinyASR, which runs on the phone without a Telegram account. Remote text editing and selected-text actions are unavailable in this mode. The app where you insert text can still receive and send it.
 
@@ -139,7 +141,7 @@ Uninstalling the app deletes its private copy of the keys. It leaves any [export
 
 ### Settings
 
-Voice Keyboard stores speech profiles, dictation languages and text processing settings locally in Android’s `DataStore`. It keeps your theme, interface language and advanced options in private `SharedPreferences`. Both are excluded from cloud backup and device transfer.
+Voice Keyboard stores speech profiles, dictation languages and text processing settings locally in Android’s `DataStore`. It keeps your theme, interface language, advanced options and the preview’s dictation mode in private `SharedPreferences`. Both are excluded from cloud backup and device transfer.
 
 ### Manual export and import
 
@@ -150,6 +152,8 @@ Voice Keyboard stores speech profiles, dictation languages and text processing s
 Voice Keyboard does not upload the file. For an export with keys, the app requests local storage from Android. Your storage provider or a synced folder may still copy the file off your device. Choose a private location, transfer the file securely and delete copies you no longer need.
 
 Importing only the dictionary or keyboard leaves existing keys in place. Importing **Recognition and post-processing** replaces all profiles and text provider settings. It restores keys from the file if included and clears the previous keys otherwise. Check the listed servers before confirming. Future dictations can send audio, text and credentials to those servers.
+
+In the preview, the export excludes the dictation mode, on-device speech models and model choices. Importing profiles leaves the selected mode unchanged. Check each imported connection before using it for dictation.
 
 ### Diagnostic log
 
@@ -167,7 +171,7 @@ The pending crash file is deleted whether you choose to save it or not.
 
 ## Permissions
 
-The preview omits `QUERY_ALL_PACKAGES` and `REQUEST_INSTALL_PACKAGES`. It includes neither the Android speech service nor the in-app updater.
+The preview omits the Android speech service and `QUERY_ALL_PACKAGES`. Version 2.0.0-alpha.1 also omitted the updater and `REQUEST_INSTALL_PACKAGES`. Version 2.0.0-alpha.2 includes this permission for [manual updates](#updates).
 
 | Permission | Purpose |
 |---|---|
@@ -175,7 +179,7 @@ The preview omits `QUERY_ALL_PACKAGES` and `REQUEST_INSTALL_PACKAGES`. It includ
 | `QUERY_ALL_PACKAGES` | To let Android’s speech-service permission checks verify microphone grants for any requesting app. The app does not enumerate, store or transmit your installed-app list. |
 | `INTERNET` | To contact your chosen providers for connection tests, transcription and optional text editing. The preview also uses it for model downloads. Builds with the updater use it for optional GitHub updates. |
 | `ACCESS_NETWORK_STATE` | To check connectivity before sending queued recordings and retry when the network changes. |
-| `REQUEST_INSTALL_PACKAGES` | To let you install a newer version directly from inside the app. The app looks for one only if you switch the GitHub update check on (it is off by default) or press “Check for updates” yourself; it then offers to download and install a newer APK signed with the same key. You can also obtain updates entirely outside the app (e.g. via Obtainium, F‑Droid, or by downloading the APK from GitHub manually). |
+| `REQUEST_INSTALL_PACKAGES` | To open the Android installer for a verified update you choose to download. You decide whether to allow installation from this source and whether to install the APK. |
 
 The app requests no access to contacts, SMS, location, photos or device identifiers. Import and export use Android’s document picker for the file you choose.
 
@@ -204,13 +208,15 @@ You can inspect the [shared source code](app/src/main) and the [preview’s mode
 
 ## Updates
 
-The preview has no built-in update checks or APK downloads. The following settings apply to builds with the updater.
+**Preview 2.0.0-alpha.2** checks for updates only when you tap **Check for updates** on the main settings screen, even if you enabled automatic checks in an earlier stable version. A manual check leaves that preference unchanged. The app looks on GitHub Releases for newer 2.0.0 previews and stable versions from 2.0.0 onward. Builds distributed only through GitHub Actions do not appear in the update list.
 
-The update check is **off by default**. The app asks once — on a launch after you have acknowledged the microphone notice — whether it may check GitHub for new versions, explaining that updates obtained this way come straight from the developer and are not reviewed by the app store you installed from; declining is remembered and the switch stays in settings under "Check GitHub for updates".
+**Stable builds** ignore previews. Automatic checks are **off by default**. After you acknowledge the microphone notice, the app asks once whether it may check GitHub when you open settings. You can change your choice under **Check GitHub for updates**. The **Check for updates** button works either way.
 
-While it is off, the app never contacts GitHub on its own. While it is on, it polls `https://api.github.com/repos/rustemar/voice-keyboard/releases?per_page=100` when you open the setup screen. The "Check for updates" button works either way, because pressing it is itself a deliberate request. If a newer release exists you are shown the changelog, told where the file comes from, and offered the choice to download the APK.
+Each check requests `https://api.github.com/repos/rustemar/voice-keyboard/releases?per_page=100`. If an update is available, the app shows the release notes and explains that GitHub downloads come directly from the developer and bypass app store review. You decide whether to download the APK.
 
-Cancelling or losing the connection may leave a partial APK in the app’s private cache. A new tap on **Update** can request just the missing bytes from GitHub or reuse a complete cached file. Android can clear this cache. Downloading a different release clears the old update files. Each installation attempt checks the full file against the size and SHA-256 published by GitHub, then checks the package name, expected version, increasing version code and current signing certificates against the installed app. Only a verified APK is shared with the Android installer.
+Cancelling or losing the connection may leave a partial APK in the app’s private cache. A new tap on **Update** can request just the missing bytes from GitHub or reuse a complete cached file. Android can clear this cache. Downloading a different release clears the old update files.
+
+Before opening the Android installer, the app checks the full file against the size and SHA-256 published by GitHub. It verifies the package name, expected newer version and current signing certificates. A newer preview in the same series may keep the same Android version code. Stable updates always require a higher code. Only a verified APK is shared with the Android installer.
 
 GitHub's privacy policy applies to those requests: <https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement>.
 

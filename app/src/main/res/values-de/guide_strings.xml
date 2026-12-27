@@ -46,4 +46,8 @@
     <string name="guide_remove_key">Gespeicherten API-Schlüssel entfernen? Für dieses Profil wird dann ein neuer Schlüssel benötigt.</string>
     <string name="guide_key_removed">Schlüssel entfernt. Gib einen API-Schlüssel ein, um das Profil zu verwenden.</string>
     <string name="guide_check_failed">Profil gespeichert. Verbindungstest fehlgeschlagen. %1$s</string>
+    <string name="mode_setup">Einrichten</string>
+    <string name="mode_local_hint">Neue Aufnahmen werden auf diesem Telefon verarbeitet.</string>
+    <string name="mode_remote_hint">Neue Aufnahmen gehen an %1$s.</string>
+    <string name="preview_update_hint">Nur manuell auf GitHub prüfen, auch auf Vorabversionen.</string>
 </resources>

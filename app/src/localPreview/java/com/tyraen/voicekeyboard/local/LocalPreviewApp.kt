@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.local
 
+import android.content.SharedPreferences
 import android.os.SystemClock
 import androidx.core.app.LocaleManagerCompat
 import com.tyraen.voicekeyboard.R
@@ -24,6 +25,14 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech {
     override var localEnabled: Boolean
         get() = options.getBoolean("localEnabled", true)
         set(value) { options.edit().putBoolean("localEnabled", value).apply() }
+
+    override fun observeMode(onChange: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "localEnabled") onChange()
+        }
+        options.registerOnSharedPreferenceChangeListener(listener)
+        return { options.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     override val localModelTitle: String?
         get() = LocalModels.selected(this)?.takeIf { LocalModels.installed(this, it) }?.title

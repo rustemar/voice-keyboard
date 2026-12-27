@@ -9,6 +9,9 @@ interface OnDeviceSpeech : SpeechToTextClient {
     var localEnabled: Boolean
     val localModelTitle: String?
 
+    /** Keep visible settings and keyboard windows in sync. The caller owns the subscription. */
+    fun observeMode(onChange: () -> Unit): () -> Unit = {}
+
     /** Display language of a saved choice can differ from the engine language ("auto"). */
     data class Shortcut(val code: String, val model: String, val title: String, val active: Boolean)
 

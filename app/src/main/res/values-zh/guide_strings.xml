@@ -47,4 +47,8 @@
     <string name="guide_remove_key">删除已保存的 API 密钥？再次使用此配置时需要输入密钥。</string>
     <string name="guide_key_removed">密钥已删除。请输入 API 密钥以使用此配置。</string>
     <string name="guide_check_failed">配置已保存。连接检查失败。%1$s</string>
+    <string name="mode_setup">设置</string>
+    <string name="mode_local_hint">新录音在本机上处理。</string>
+    <string name="mode_remote_hint">新录音将发送至 %1$s。</string>
+    <string name="preview_update_hint">仅手动在 GitHub 上检查更新，包括预发布版本。</string>
 </resources>

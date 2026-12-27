@@ -23,6 +23,10 @@ class InputPanelController(rootView: View) {
     enum class Notice { DISCARD_CONFIRM, PASSWORD_FIELD, SPEECH_RESULT }
 
     private val statusText: TextView = rootView.findViewById(R.id.statusText)
+    private val modeRow: View = rootView.findViewById(R.id.dictationModes)
+    private val modePhone: View = rootView.findViewById(R.id.btnModePhone)
+    private val modeServer: View = rootView.findViewById(R.id.btnModeServer)
+    private var modes: DictationModes? = null
     private val btnMic: ImageButton = rootView.findViewById(R.id.btnMic)
     private val btnCancel: ImageButton = rootView.findViewById(R.id.btnCancel)
     private val progressBar: ProgressBar = rootView.findViewById(R.id.progressBar)
@@ -79,6 +83,7 @@ class InputPanelController(rootView: View) {
 
     fun transitionTo(phase: InputPhase) {
         currentPhase = phase
+        updateModeAvailability()
         if (phase !is InputPhase.Ready) speechStatus.clearResult()
         when (phase) {
             is InputPhase.Ready -> {
@@ -173,6 +178,53 @@ class InputPanelController(rootView: View) {
         if (currentPhase is InputPhase.Ready && currentQueueCount == 0 && noticeReset == null) {
             applyQueueState()
         }
+    }
+
+    internal fun renderDictationModes(options: DictationModes?, choose: (Boolean, DictationModes) -> Unit) {
+        if (modes == options) return
+        modes = options
+        modeRow.visibility = if (options == null) View.GONE else View.VISIBLE
+        if (options == null) return
+
+        fun bind(key: View, local: Boolean, titleId: Int, label: String?) {
+            val context = key.context
+            val selected = label != null && local == options.local
+            val title = context.getString(titleId)
+            val detail = label ?: if (options.loading && !local) "…" else context.getString(R.string.mode_setup)
+            val color = ContextCompat.getColor(context, if (selected) R.color.white else R.color.key_text)
+            key.isSelected = selected
+            key.setBackgroundResource(if (selected) R.drawable.toggle_key_bg_active else R.drawable.toggle_key_bg)
+            key.findViewById<TextView>(R.id.modeTitle).apply {
+                text = if (selected) "✓ $title" else title
+                setTextColor(color)
+            }
+            key.findViewById<TextView>(R.id.modeDestination).apply {
+                text = detail
+                setTextColor(color)
+            }
+            key.contentDescription = "$title · $detail"
+            ViewCompat.setTooltipText(key, key.contentDescription)
+            ViewCompat.setAccessibilityDelegate(key, object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = RadioButton::class.java.name
+                    info.isCheckable = true
+                    info.isChecked = host.isSelected
+                }
+            })
+            key.setOnClickListener { choose(local, options) }
+        }
+
+        bind(modePhone, true, R.string.guide_device, options.model)
+        bind(modeServer, false, R.string.guide_remote, options.server)
+        updateModeAvailability()
+    }
+
+    private fun updateModeAvailability() {
+        val options = modes ?: return
+        val enabled = !options.loading && currentPhase !is InputPhase.Capturing
+        modePhone.isEnabled = enabled
+        modeServer.isEnabled = enabled
     }
 
     private fun applyQueueState(result: SpeechRoute? = null) {

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:background="@drawable/toggle_key_bg"
+    android:clickable="true"
+    android:focusable="true"
+    android:minHeight="48dp"
+    android:padding="4dp">
+
+    <TextView
+        android:id="@+id/modeTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/modeDestination"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="middle"
+        android:textSize="12sp" />
+</LinearLayout>

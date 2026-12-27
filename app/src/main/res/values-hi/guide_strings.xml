@@ -47,4 +47,8 @@
     <string name="guide_remove_key">सेव की गई API कुंजी हटाएँ? इस प्रोफ़ाइल को फिर से इस्तेमाल करने के लिए कुंजी की ज़रूरत होगी।</string>
     <string name="guide_key_removed">कुंजी हटा दी गई है। प्रोफ़ाइल इस्तेमाल करने के लिए API कुंजी डालें।</string>
     <string name="guide_check_failed">प्रोफ़ाइल सेव हो गई। कनेक्शन की जाँच विफल रही। %1$s</string>
+    <string name="mode_setup">सेट अप करें</string>
+    <string name="mode_local_hint">नई रिकॉर्डिंग इसी फ़ोन पर प्रोसेस होती हैं।</string>
+    <string name="mode_remote_hint">नई रिकॉर्डिंग %1$s पर भेजी जाती हैं।</string>
+    <string name="preview_update_hint">टेस्ट वर्शन सहित अपडेट के लिए GitHub पर केवल मैन्युअल जाँच करें।</string>
 </resources>

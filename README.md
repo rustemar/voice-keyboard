@@ -1,12 +1,14 @@
 # Voice Keyboard
 
-> **2.0.0-alpha.1 preview branch** · [Install, test and return to 1.21.0](PREVIEW.md) · [Build from source](tools/local-asr/README.md)
+> **2.0.0-alpha.2 preview branch** · [Get the signed APK and source from GitHub Actions](PREVIEW.md#before-you-install) · [Build from source](tools/local-asr/README.md)
 >
-> The combined APK with TinyASR uses [GPLv3](COPYING) and requires Android 10+ on ARM64. The guide below describes stable 1.21.0.
+> [New in alpha.2](PREVIEW.md#what-changed-since-alpha1) · Switch between configured on-device and server dictation in one tap on the keyboard or in settings. Check for published updates manually from the main settings screen.
+>
+> The combined APK with TinyASR uses [GPLv3](COPYING) and requires Android 10+ on ARM64. [Returning to 1.21.0](PREVIEW.md#returning-to-1210) restores server-only dictation. The guide below describes stable 1.21.0.
 
 Voice Keyboard uses automatic speech recognition (ASR) so you can dictate messages, notes and searches in Android apps. Tap the microphone or hold it while speaking, then review the text right where you were typing. The keyboard is open source, runs on **Android 7.0+** and has no ads or analytics.
 
-[**Download the latest APK**](https://github.com/rustemar/voice-keyboard/releases/latest/download/VoiceKeyboard.apk) · [Release notes](https://github.com/rustemar/voice-keyboard/releases/latest) · [F-Droid](https://f-droid.org/packages/com.tyraen.voicekeyboard/) · [Website](https://voice.rustemar.dev/) · [FAQ](https://voice.rustemar.dev/#faq)
+[**Download the latest stable APK**](https://github.com/rustemar/voice-keyboard/releases/latest/download/VoiceKeyboard.apk) · [Release notes](https://github.com/rustemar/voice-keyboard/releases/latest) · [F-Droid](https://f-droid.org/packages/com.tyraen.voicekeyboard/) · [Website](https://voice.rustemar.dev/) · [FAQ](https://voice.rustemar.dev/#faq)
 
 Choose **Google Gemini**, **Groq** (the default), **OpenAI**, **Mistral** or **OpenRouter** with your own API key, or connect [your own speech server](#your-own-server). Text editing is optional. For example, you can dictate with Groq and translate with Gemini, or use Gemini for both.
 

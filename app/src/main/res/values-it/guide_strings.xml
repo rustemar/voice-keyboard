@@ -46,4 +46,8 @@
     <string name="guide_remove_key">Rimuovere la chiave API salvata? Per usare di nuovo il profilo servirà una chiave.</string>
     <string name="guide_key_removed">Chiave rimossa. Inserisci una chiave API per usare il profilo.</string>
     <string name="guide_check_failed">Profilo salvato. Verifica della connessione non riuscita. %1$s</string>
+    <string name="mode_setup">Configura</string>
+    <string name="mode_local_hint">Le nuove registrazioni vengono elaborate sul telefono.</string>
+    <string name="mode_remote_hint">Le nuove registrazioni vengono inviate a %1$s.</string>
+    <string name="preview_update_hint">Verifica manuale su GitHub, incluse le versioni di prova.</string>
 </resources>

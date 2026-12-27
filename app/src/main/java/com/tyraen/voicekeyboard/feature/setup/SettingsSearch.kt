@@ -29,6 +29,7 @@ internal data class SettingLink(
 
 internal fun settingLinks(mode: GuideMode, available: (Int) -> Boolean): List<SettingLink> = buildList {
     if (mode.hasDeviceEngine) add(SettingLink(R.string.guide_models, R.string.settings_language, GuidePage.HOME))
+    if (mode.hasDeviceEngine) add(SettingLink(R.string.update_check, R.string.settings_title, GuidePage.HOME, R.id.btnCheckUpdate))
     val profiles = if (mode.hasDeviceEngine) R.string.guide_remote_profiles else R.string.guide_profiles
     fun profile(label: Int, field: Int, details: Boolean = false) {
         add(SettingLink(label, profiles, GuidePage.PROFILES, field, if (details) R.id.btnRecognitionDetails else 0))

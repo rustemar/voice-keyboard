@@ -19,6 +19,13 @@ object MicPermission {
     internal val requiresDisclosure: Boolean
         get() = com.tyraen.voicekeyboard.BuildConfig.BUILD_TYPE in setOf("setupPreview", "localPreview")
 
+    internal val privacyUrl: String
+        get() {
+            val branch = if (com.tyraen.voicekeyboard.BuildConfig.BUILD_TYPE == "localPreview")
+                "test-builds/keyboard-2-preview" else "main"
+            return "https://github.com/rustemar/voice-keyboard/blob/$branch/PRIVACY.md"
+        }
+
     const val REQUEST_CODE = 100
 
     fun isGranted(context: Context): Boolean =

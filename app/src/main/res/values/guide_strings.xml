@@ -46,4 +46,8 @@
     <string name="guide_remove_key">Remove the saved API key? This profile will need a key before it can be used again.</string>
     <string name="guide_key_removed">API key removed. Enter a key to use this profile.</string>
     <string name="guide_check_failed">Profile saved. Connection check failed. %1$s</string>
+    <string name="mode_setup">Set up</string>
+    <string name="mode_local_hint">New dictations stay on this phone.</string>
+    <string name="mode_remote_hint">New dictations go to %1$s.</string>
+    <string name="preview_update_hint">Check manually on GitHub, including prereleases.</string>
 </resources>

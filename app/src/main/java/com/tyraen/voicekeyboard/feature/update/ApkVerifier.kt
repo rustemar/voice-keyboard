@@ -14,7 +14,7 @@ internal object ApkVerifier {
     /** Run on the download worker. Android verifies the archive when collecting its signers. */
     @Suppress("DEPRECATION")
     @SuppressLint("PackageManagerGetSignatures") // API 24–27 only. Compare every signer below.
-    fun isTrustedUpdate(context: Context, apk: File, expectedVersion: String): Boolean {
+    fun isTrustedUpdate(context: Context, apk: File, expectedVersion: String, channel: UpdateChannel): Boolean {
         return try {
             if (!apk.isFile || apk.length() == 0L) return false
             val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -25,7 +25,7 @@ internal object ApkVerifier {
             val pm = context.packageManager
             val installed = pm.getPackageInfo(context.packageName, flags)
             val candidate = pm.getPackageArchiveInfo(apk.absolutePath, flags) ?: return false
-            matches(installed.identity(), candidate.identity(), expectedVersion)
+            matches(installed.identity(), candidate.identity(), expectedVersion, channel)
         } catch (_: Exception) {
             // A failed lookup or an unreadable archive must never reach the installer.
             false
@@ -53,10 +53,19 @@ internal object ApkVerifier {
         val certificates: List<ByteString>
     )
 
-    internal fun matches(installed: Identity, candidate: Identity, expectedVersion: String): Boolean {
+    internal fun matches(
+        installed: Identity, candidate: Identity, expectedVersion: String,
+        channel: UpdateChannel = UpdateChannel.STABLE
+    ): Boolean {
         if (installed.packageName.isBlank() || candidate.packageName != installed.packageName) return false
-        if (expectedVersion.isBlank() || candidate.versionName != expectedVersion) return false
-        if (installed.versionCode < 0 || candidate.versionCode <= installed.versionCode) return false
+        if (candidate.versionName != expectedVersion) return false
+        val current = ReleaseVersion.installed(installed.versionName ?: return false) ?: return false
+        val offered = ReleaseVersion.parse(expectedVersion) ?: return false
+        if (!channel.accepts(current, offered)) return false
+        if (installed.versionCode < 0 || candidate.versionCode < installed.versionCode) return false
+        // Only a strictly newer preview in the installed series may reuse its version code.
+        // Stable releases always require an increase, including the transition out of preview.
+        if (candidate.versionCode == installed.versionCode && !offered.isPreview) return false
 
         // Compare the complete public certificate bytes by value. Signer order may vary.
         val trusted = installed.certificates.toSet()

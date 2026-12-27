@@ -209,7 +209,7 @@ androidComponents {
     // Limit this experiment only. Existing release and debug builds still support API 24.
     beforeVariants(selector().withBuildType("localPreview")) { it.minSdk = 29 }
     onVariants(selector().withBuildType("localPreview")) { variant ->
-        variant.outputs.forEach { it.versionName.set("2.0.0-alpha.1") }
+        variant.outputs.forEach { it.versionName.set("2.0.0-alpha.2") }
         // Keep dependency strings only for the 17 interface languages supported by this preview.
         variant.androidResources.aaptAdditionalParameters.addAll("-c", "ar,be,de,el,en,es,fi,fr,hi,it,ja,ko,pl,pt,ru,tr,zh")
         // Keep DEX compressed in the standalone API 29+ preview as well.

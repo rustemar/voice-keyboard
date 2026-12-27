@@ -10,6 +10,7 @@ import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.AudioUploadFormat
 import com.tyraen.voicekeyboard.core.config.ConnectionChecks
+import com.tyraen.voicekeyboard.core.config.DictationMode
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.config.PreferenceStore
 import com.tyraen.voicekeyboard.core.config.SilenceAutoStopSettings
@@ -37,6 +38,13 @@ internal class CaptureDestination private constructor(
     private val provider: UserPreferences?
 ) {
     companion object {
+        /** UI labels can be identical even when the recipient or its backup has changed. */
+        fun sameServer(before: UserPreferences, now: UserPreferences): Boolean =
+            before.endpointProfileId == now.endpointProfileId && before.endpoint == now.endpoint &&
+                before.apiKey == now.apiKey && before.model == now.model && before.authMode == now.authMode &&
+                before.privateCa == now.privateCa && before.audioUploadFormat == now.audioUploadFormat &&
+                before.backupProfile == now.backupProfile
+
         fun pin(
             device: OnDeviceSpeech?, loaded: UserPreferences?, combined: Boolean = device != null
         ): CaptureDestination? {
@@ -135,6 +143,9 @@ class InputOrchestrator(
     private val connectionChecks by lazy { ConnectionChecks(context) }
     private val onDevice = ServiceLocator.onDeviceSpeech
     private val combined = BuildConfig.BUILD_TYPE == "localPreview" || onDevice != null
+    private var checkingServer = false
+    private var writingMode = false
+    private var refreshModeAfterStop = false
     private var captureDestination: CaptureDestination? = null
     private var earlyRecognition: OnDeviceSpeech.Early? = null
     private var localLimit: Job? = null
@@ -147,6 +158,23 @@ class InputOrchestrator(
 
     /** Whether the input view is currently shown. Set by the host from its window callbacks. */
     var viewVisible: Boolean = false
+
+    private val stopObservingMode = onDevice?.observeMode {
+        if (!writingMode && viewVisible) {
+            microphoneRevision++
+            invalidateAutoSend()
+            // Settings can be open in another window. Keep the recording's route, language
+            // and processing controls together until its snapshot has been handed off.
+            if (currentPhase is InputPhase.Capturing) refreshModeAfterStop = true
+            else refreshExternalMode()
+        }
+    }
+
+    private fun refreshExternalMode() {
+        if (!viewVisible) return
+        loadPreferences()
+        if (reloadsInFlight != 0) onPreferencesLoaded()
+    }
 
     // Forwards the shared queue's callbacks to this view's UI. Bound on creation, unbound on
     // destroy so a torn-down panel stops receiving updates (the next panel rebinds instantly).
@@ -241,7 +269,7 @@ class InputOrchestrator(
         }
     }
 
-    fun reloadAndAutoStart() {
+    fun reloadAndAutoStart(allowAutoStart: Boolean = true) {
         val revision = microphoneRevision
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             loadPreferencesInternal()
@@ -266,7 +294,7 @@ class InputOrchestrator(
             // The load suspends. If the panel was hidden in the meantime, starting now would
             // record with no window on screen until the next show/hide. Without permission the
             // idle panel is also better than an error on every appearance; the mic tap asks.
-            if (preferences?.autoRecord == true && viewVisible && revision == microphoneRevision &&
+            if (allowAutoStart && preferences?.autoRecord == true && viewVisible && revision == microphoneRevision &&
                 currentPhase is InputPhase.Ready && hasMicPermission() && voiceAllowed()
             ) {
                 beginCapture(userInitiated = false)
@@ -282,7 +310,7 @@ class InputOrchestrator(
             val silenceRevision = silenceToggleRevision
             silenceToggleSave?.join()
             if (!disclosureReady) disclosureReady = preferenceStore.isMicDisclosureAccepted()
-            val loaded = preferenceStore.load()
+            val loaded = withCheckedBackup(preferenceStore.load())
             // A tap while the asynchronous load is suspended takes precedence over its snapshot.
             preferences = if (silenceRevision == silenceToggleRevision) loaded
                 else loaded.copy(silenceAutoStopEnabled = silenceAutoStopEnabled)
@@ -305,11 +333,98 @@ class InputOrchestrator(
             else "Preferences loaded, apiKey=${if (preferences?.apiKey.isNullOrBlank()) "EMPTY" else "SET"}, pp=${ppPreferences?.enabled}")
     }
 
-    fun isLocalEnabled() = onDevice?.localEnabled ?: combined
+    fun isLocalEnabled() = captureDestination?.let { it.local != null } ?: onDevice?.localEnabled ?: combined
+
+    /** A backup still being tested cannot silently become available after we showed the primary. */
+    private fun withCheckedBackup(prefs: UserPreferences): UserPreferences =
+        if (combined && prefs.backupProfile?.let { connectionChecks.needsCheck(it.id) } == true)
+            prefs.copy(backupProfile = null) else prefs
+
+    private fun serverLabel(prefs: UserPreferences): String? {
+        if (!DictationMode.serverReady(prefs, connectionChecks)) return null
+        val primary = DictationMode.serverLabel(prefs.endpoint)
+        val backup = prefs.backupProfile?.takeUnless { connectionChecks.needsCheck(it.id) } ?: return primary
+        return context.getString(R.string.guide_backup, primary, DictationMode.serverLabel(backup.endpoint))
+    }
+
+    internal fun dictationModes(): DictationModes? {
+        val device = onDevice ?: return null
+        val loaded = preferences?.takeIf { reloadsInFlight == 0 && !checkingServer }
+        return DictationModes(
+            local = isLocalEnabled(),
+            model = device.localModelTitle,
+            server = loaded?.let(::serverLabel),
+            loading = loaded == null
+        )
+    }
+
+    /** The mode applies to future mic presses. Every prior recording owns its pinned route. */
+    internal fun selectDictationMode(wantLocal: Boolean, shown: DictationModes): DictationModes.Action {
+        val device = onDevice ?: return DictationModes.Action.IGNORE
+        if (!viewVisible) return DictationModes.Action.IGNORE
+        val modes = dictationModes() ?: return DictationModes.Action.IGNORE
+        val action = modes.action(wantLocal, shown, capture.isActive || currentPhase is InputPhase.Capturing)
+        if (action == DictationModes.Action.IGNORE) return action
+        microphoneRevision++
+        if (action == DictationModes.Action.SWITCH) {
+            if (wantLocal) {
+                if (device.selectedRoute() == null) return DictationModes.Action.SETUP
+                ppPreferences = null
+                applyMode(device, true)
+            } else {
+                checkServerAndSwitch(device, checkNotNull(preferences), shown)
+            }
+        }
+        return action
+    }
+
+    private fun applyMode(device: OnDeviceSpeech, local: Boolean) {
+        writingMode = true
+        try {
+            device.localEnabled = local
+        } finally {
+            writingMode = false
+        }
+        if (currentPhase is InputPhase.Failed) moveTo(InputPhase.Ready)
+    }
+
+    private fun checkServerAndSwitch(device: OnDeviceSpeech, before: UserPreferences, shown: DictationModes) {
+        val revision = microphoneRevision
+        checkingServer = true
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                val processing = preferenceStore.loadPostProcessing()
+                val savedToggles = preferenceStore.loadToggleStates()
+                // Read endpoints last, including any write already admitted by another window.
+                // No suspension between validating both profiles and committing the choice.
+                val latest = withCheckedBackup(preferenceStore.load())
+                if (revision == microphoneRevision && reloadsInFlight == 0 && viewVisible &&
+                    device.localEnabled && currentPhase !is InputPhase.Capturing && !capture.isActive
+                ) {
+                    if (CaptureDestination.sameServer(before, latest) && serverLabel(latest) == shown.server) {
+                        ppPreferences = processing
+                        toggles = savedToggles
+                        applyMode(device, false)
+                    } else {
+                        // Show the new destination and wait for an explicit tap on it.
+                        loadPreferencesInternal()
+                    }
+                }
+            } catch (error: java.io.IOException) {
+                DiagnosticLog.record(TAG, "Server settings unavailable: ${error.javaClass.simpleName}")
+            } finally {
+                checkingServer = false
+            }
+            onPreferencesLoaded()
+        }
+    }
 
     /** Do not offer a provider tap until its destination is known. A running capture can always stop. */
-    fun isCaptureLoading(): Boolean = combined && reloadsInFlight > 0 &&
-        (!isLocalEnabled() || !disclosureReady)
+    fun isCaptureLoading(): Boolean = checkingServer || (combined && reloadsInFlight > 0 &&
+        (!isLocalEnabled() || !disclosureReady))
+
+    /** A long press scheduled on letters cannot authorize a different destination later. */
+    internal fun pendingMicrophoneStart(): Long? = microphoneRevision.takeUnless { isCaptureLoading() }
 
     private fun missingRecognitionMessage() =
         if (isLocalEnabled()) R.string.local_missing_model else R.string.error_api_key_missing
@@ -466,14 +581,13 @@ class InputOrchestrator(
         var loaded = preferences?.takeIf { reloadsInFlight == 0 }
         if (combined && !isLocalEnabled() && loaded != null) {
             // Saving a provider precedes its test. Never record for a pending or rejected profile.
-            if (connectionChecks.needsCheck(loaded.endpointProfileId)) {
-                moveTo(InputPhase.Failed(R.string.guide_save))
+            if (!DictationMode.serverReady(loaded, connectionChecks)) {
+                moveTo(InputPhase.Failed(if (loaded.speechAuthConfigured) R.string.guide_save
+                    else R.string.error_api_key_missing))
                 if (userInitiated) onApiKeyNeeded()
                 return
             }
-            if (loaded.backupProfile?.let { connectionChecks.needsCheck(it.id) } == true) {
-                loaded = loaded.copy(backupProfile = null)
-            }
+            loaded = withCheckedBackup(loaded)
         }
         val destination = CaptureDestination.pin(onDevice, loaded, combined)
         if (destination == null && !isLocalEnabled()) return // The provider is still loading.
@@ -811,6 +925,7 @@ class InputOrchestrator(
     }
 
     fun destroy() {
+        stopObservingMode?.invoke()
         abandonEarlyRecognition()
         invalidateAutoSend()
         speechEndpointer = null
@@ -830,5 +945,9 @@ class InputOrchestrator(
     private fun moveTo(phase: InputPhase) {
         currentPhase = phase
         onPhaseChanged(phase)
+        if (refreshModeAfterStop && phase !is InputPhase.Capturing) {
+            refreshModeAfterStop = false
+            refreshExternalMode()
+        }
     }
 }

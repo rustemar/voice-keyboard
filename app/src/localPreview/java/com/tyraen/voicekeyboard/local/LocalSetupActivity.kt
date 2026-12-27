@@ -462,7 +462,7 @@ class LocalSetupActivity : AppCompatActivity() {
 
     private fun showLicenses() {
         val entries = listOf(
-            "Voice Keyboard 2.0.0-alpha.1 · GPLv3" to "third_party/preview.txt",
+            "Voice Keyboard ${BuildConfig.VERSION_NAME} · GPLv3" to "third_party/preview.txt",
             "GNU GPLv3" to "third_party/tinyasr-LICENSE.txt",
             "Voice Keyboard · MIT (source)" to "third_party/voice-keyboard-MIT.txt",
             "Android · Kotlin · JNI" to "third_party/dependencies.txt",

@@ -46,4 +46,8 @@
     <string name="guide_remove_key">Supprimer la clé API enregistrée ? Une clé sera nécessaire pour réutiliser ce profil.</string>
     <string name="guide_key_removed">Clé supprimée. Saisissez une clé API pour utiliser ce profil.</string>
     <string name="guide_check_failed">Profil enregistré. Échec de la vérification de la connexion. %1$s</string>
+    <string name="mode_setup">Configurer</string>
+    <string name="mode_local_hint">Les nouveaux enregistrements sont traités sur ce téléphone.</string>
+    <string name="mode_remote_hint">Les nouveaux enregistrements sont envoyés à %1$s.</string>
+    <string name="preview_update_hint">Vérification manuelle sur GitHub, versions de test incluses.</string>
 </resources>

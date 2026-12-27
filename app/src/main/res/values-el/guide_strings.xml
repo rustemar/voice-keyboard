@@ -46,4 +46,8 @@
     <string name="guide_remove_key">Να διαγραφεί το αποθηκευμένο κλειδί API; Για να χρησιμοποιήσετε ξανά το προφίλ θα χρειαστείτε κλειδί.</string>
     <string name="guide_key_removed">Το κλειδί διαγράφηκε. Εισαγάγετε κλειδί API για να χρησιμοποιήσετε το προφίλ.</string>
     <string name="guide_check_failed">Το προφίλ αποθηκεύτηκε. Ο έλεγχος σύνδεσης απέτυχε. %1$s</string>
+    <string name="mode_setup">Ρύθμιση</string>
+    <string name="mode_local_hint">Οι νέες εγγραφές αναγνωρίζονται στο τηλέφωνο.</string>
+    <string name="mode_remote_hint">Οι νέες εγγραφές αποστέλλονται στο %1$s.</string>
+    <string name="preview_update_hint">Μόνο μη αυτόματος έλεγχος στο GitHub, μαζί με δοκιμαστικές εκδόσεις.</string>
 </resources>

@@ -46,4 +46,8 @@
     <string name="guide_remove_key">Usunąć zapisany klucz API? Aby ponownie użyć tego profilu, trzeba będzie podać klucz.</string>
     <string name="guide_key_removed">Klucz usunięty. Wpisz klucz API, aby użyć tego profilu.</string>
     <string name="guide_check_failed">Zapisano profil. Nie udało się sprawdzić połączenia. %1$s</string>
+    <string name="mode_setup">Skonfiguruj</string>
+    <string name="mode_local_hint">Nowe nagrania są przetwarzane na telefonie.</string>
+    <string name="mode_remote_hint">Nowe nagrania są wysyłane do %1$s.</string>
+    <string name="preview_update_hint">Tylko ręczne sprawdzanie w GitHub, także wersji testowych.</string>
 </resources>

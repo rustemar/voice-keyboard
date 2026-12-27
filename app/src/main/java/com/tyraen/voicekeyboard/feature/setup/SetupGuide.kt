@@ -24,6 +24,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.tyraen.voicekeyboard.core.config.DictationMode
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.config.ConnectionChecks
 import com.tyraen.voicekeyboard.core.config.EndpointProfile
@@ -83,6 +87,7 @@ internal class SetupGuide(
     private val device: OnDeviceSpeech?,
     private val requestMic: () -> Unit,
     private val canContinue: () -> Boolean,
+    private val readProfiles: suspend () -> EndpointProfiles,
     private val leaveTest: () -> Unit,
     private val chooseServer: () -> Unit,
     private val hasDraft: () -> Boolean,
@@ -95,6 +100,7 @@ internal class SetupGuide(
     private val support by lazy { LocalSpeechSupport.current(host) }
     private val scroll = host.findViewById<ScrollView>(R.id.setupScroll)
     private val heading = host.findViewById<LinearLayout>(R.id.setupHeading)
+    private val updateButton = host.findViewById<Button>(R.id.btnCheckUpdate)
     private val footer = host.findViewById<LinearLayout>(R.id.setupFooter)
     private val finishArea = host.findViewById<LinearLayout>(R.id.setupFinishArea)
     private var page: GuidePage? = null
@@ -409,21 +415,84 @@ internal class SetupGuide(
         localSettings.launch(intent)
     }
 
+    fun openModeSetup(local: Boolean) {
+        if (device == null || !editingAllowed()) return
+        if (local) {
+            // Do not discard an open profile form when returning from the model picker.
+            openLocal(wizard = true)
+        } else if (!editing) {
+            navigate(GuidePage.PROFILES)
+        }
+    }
+
+    /** Recheck a displayed destination before making it the default for new recordings. */
+    private fun modePicker(profiles: EndpointProfiles, mode: GuideMode, model: String?) {
+        val engine = device ?: return
+        val backup = profiles.checkedBackup(::needsCheck)
+        val server = if (mode.serverReady) DictationMode.serverLabel(profiles.active.endpoint) else null
+        val row = LinearLayout(host)
+        fun option(local: Boolean, title: Int, detail: String?) {
+            val selected = detail != null && local == mode.onDevice
+            val name = (if (selected) "✓ " else "") + label(title)
+            val button = row.item(name, detail ?: label(R.string.mode_setup), primary = selected) {
+                if (page != GuidePage.HOME || !editingAllowed() || selected) return@item
+                if (detail == null) return@item openModeSetup(local)
+                if (local) {
+                    if (engine.selectedRoute() == null) return@item openModeSetup(true)
+                    engine.localEnabled = true
+                    show(GuidePage.HOME, restoring = true)
+                } else if (!canContinue()) {
+                    openModeSetup(false)
+                } else {
+                    host.lifecycleScope.launch {
+                        val current = readProfiles()
+                        if (!row.isAttachedToWindow || !host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
+                            page != GuidePage.HOME || !engine.localEnabled) return@launch
+                        if (current != profiles || current.checkedBackup(::needsCheck) != backup || !canContinue()) {
+                            openModeSetup(false)
+                            return@launch
+                        }
+                        engine.localEnabled = false
+                        show(GuidePage.HOME, restoring = true)
+                    }
+                }
+            }
+            button.isSelected = selected
+            button.setPaddingRelative(dp(6), dp(12), dp(6), dp(12))
+            button.layoutParams = LinearLayout.LayoutParams(0, -1, 1f).apply {
+                if (local) marginEnd = dp(8)
+            }
+        }
+        option(true, R.string.guide_device, model)
+        option(false, R.string.guide_remote, server)
+        heading.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        val hint = when {
+            mode.onDevice && model != null -> label(R.string.mode_local_hint)
+            mode.useSavedServer -> {
+                val origin = profiles.active.displayOrigin()
+                val recipient = backup?.let { host.getString(R.string.guide_backup, origin, it.displayOrigin()) } ?: origin
+                host.getString(R.string.mode_remote_hint, recipient)
+            }
+            else -> label(R.string.guide_not_configured)
+        }
+        heading.caption(hint).apply { gravity = Gravity.CENTER }
+    }
+
     private fun home(profiles: EndpointProfiles, mode: GuideMode) {
         heading.homeTitle(mode)
         val active = profiles.active
-        val localModel = if (mode.onDevice) device?.localModelTitle else null
-        val status = when {
-            localModel != null -> listOf(label(R.string.guide_device), localModel)
-            mode.useSavedServer -> listOf(label(R.string.guide_remote), active.displayOrigin(), active.model)
-            else -> listOf(label(R.string.guide_not_configured))
-        }
-        heading.caption(status.filter { it.isNotBlank() }.joinToString(" · "))
+        val localModel = device?.localModelTitle
         if (mode.hasDeviceEngine) {
+            modePicker(profiles, mode, localModel)
             val hint = if (mode.onDevice && localModel == null) label(R.string.guide_choose_model) else null
             heading.item(label(R.string.guide_models), hint, icon = R.drawable.ic_guide_languages) {
                 openLocal(wizard = false)
             }
+        } else {
+            heading.caption(if (mode.useSavedServer)
+                listOf(label(R.string.guide_remote), active.displayOrigin(), active.model)
+                    .filter { it.isNotBlank() }.joinToString(" · ")
+            else label(R.string.guide_not_configured))
         }
         fun display(profile: EndpointProfile) = profile.name.ifBlank { label(R.string.endpoint_profile_default) }
         val route = when {
@@ -450,9 +519,19 @@ internal class SetupGuide(
                 navigate(GuidePage.MORE, test = true)
             }
         }
-        val configured = localModel != null || mode.useSavedServer
-        heading.item(label(R.string.guide_open), if (configured) label(R.string.guide_change) else null,
+        val configured = (mode.onDevice && localModel != null) || mode.useSavedServer
+        heading.item(label(R.string.guide_open), if (configured && !mode.hasDeviceEngine) label(R.string.guide_change) else null,
             icon = R.drawable.ic_retry, primary = !configured) { navigate(GuidePage.START) }
+        if (mode.hasDeviceEngine) {
+            // Reuse the manual action. The automatic-check switch stays out of the preview.
+            (updateButton.parent as? LinearLayout)?.removeView(updateButton)
+            footer.addView(updateButton, LinearLayout.LayoutParams(-1, -2))
+            footer.caption(label(R.string.preview_update_hint)).apply {
+                gravity = Gravity.CENTER
+                textSize = 13f
+                setTextColor(color(R.color.status_text))
+            }
+        }
         val license = if (mode.hasDeviceEngine) " · GPLv3" else ""
         footer.caption(label(R.string.app_name) + " · " + com.tyraen.voicekeyboard.BuildConfig.VERSION_NAME + license).apply {
             gravity = Gravity.CENTER
@@ -511,6 +590,7 @@ internal class SetupGuide(
     private fun openSetting(link: SettingLink) {
         if (page != GuidePage.HOME) return
         when (link.target) {
+            R.id.btnCheckUpdate -> scroll.smoothScrollTo(0, scroll.getChildAt(0).height)
             R.id.btnVocabulary, R.id.btnPostProcessing, R.id.btnTransferSettings, R.id.btnAdvancedSettings ->
                 host.findViewById<View>(link.target).performClick()
             else -> if (link.page == GuidePage.HOME) openLocal(wizard = false) else {

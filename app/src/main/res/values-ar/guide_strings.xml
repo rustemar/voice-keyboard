@@ -47,4 +47,8 @@
     <string name="guide_remove_key">هل تريد حذف مفتاح API المحفوظ؟ يلزم مفتاح لاستخدام هذا الملف مجددًا.</string>
     <string name="guide_key_removed">تم حذف المفتاح. أدخل مفتاح API لاستخدام هذا الملف.</string>
     <string name="guide_check_failed">تم حفظ الملف. فشل اختبار الاتصال. %1$s</string>
+    <string name="mode_setup">إعداد</string>
+    <string name="mode_local_hint">تتم معالجة التسجيلات الجديدة على هذا الهاتف.</string>
+    <string name="mode_remote_hint">تُرسل التسجيلات الجديدة إلى %1$s.</string>
+    <string name="preview_update_hint">التحقق يدويًا فقط على GitHub، بما في ذلك الإصدارات التجريبية.</string>
 </resources>

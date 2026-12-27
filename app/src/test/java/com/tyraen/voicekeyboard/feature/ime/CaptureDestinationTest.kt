@@ -10,6 +10,7 @@ import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -42,6 +43,23 @@ class CaptureDestinationTest {
         )
     )
     private val postProcessing = PostProcessingPreferences(enabled = true, apiKey = "pp-key")
+
+    @Test fun serverSwitchRevalidatesBothDestinationsEvenWhenTheLabelsMatch() {
+        val backup = checkNotNull(server.backupProfile)
+        for (changed in listOf(
+            server.copy(endpointProfileId = "other"),
+            server.copy(endpoint = server.endpoint + "/different-path"),
+            server.copy(apiKey = "different-key"),
+            server.copy(model = "other-model"),
+            server.copy(authMode = SpeechAuthMode.NONE),
+            server.copy(backupProfile = null),
+            server.copy(backupProfile = backup.copy(id = "changed-backup")),
+            server.copy(backupProfile = backup.copy(endpoint = backup.endpoint + "/different-path"))
+        )) {
+            assertFalse(CaptureDestination.sameServer(server, changed))
+        }
+        assertTrue(CaptureDestination.sameServer(server, server.copy(autoRecord = true)))
+    }
 
     @Test fun absentModuleDoesNotEnableServerInCombinedKeyboard() {
         assertNull(CaptureDestination.pin(null, server, combined = true))

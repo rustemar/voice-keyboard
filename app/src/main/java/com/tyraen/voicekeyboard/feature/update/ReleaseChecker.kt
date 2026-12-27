@@ -14,6 +14,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.ui.LinkOpener
@@ -40,6 +41,7 @@ class ReleaseChecker(client: OkHttpClient) {
         private val RELEASE_HEADING = Regex("^v\\d+(\\.\\d+)+ — .*")
     }
 
+    private val channel = UpdateChannel.forBuild(BuildConfig.BUILD_TYPE)
     private val http = client.newBuilder().followRedirects(false).build()
     private val downloader = ApkDownload(http)
     private val downloadScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -63,7 +65,9 @@ class ReleaseChecker(client: OkHttpClient) {
         downloadOwner = null
     }
 
-    suspend fun checkForUpdate(context: Context, showUpToDate: Boolean = false) {
+    suspend fun checkForUpdate(context: Context, manual: Boolean = false) {
+        // Enforce the preview policy before reading the release feed, even after an upgrade.
+        if (!channel.allowsCheck(manual)) return
         val currentVersion = getCurrentVersion(context) ?: return
         val releases = try {
             fetchNewerReleases(currentVersion)
@@ -71,7 +75,7 @@ class ReleaseChecker(client: OkHttpClient) {
             throw cancelled
         } catch (e: Exception) {
             DiagnosticLog.recordFailure("ReleaseChecker", "Failed to check for updates", e)
-            if (showUpToDate) withContext(Dispatchers.Main) {
+            if (manual) withContext(Dispatchers.Main) {
                 val message = if (e is InvalidUpdate || e is IllegalArgumentException || e is org.json.JSONException)
                     R.string.update_verification_failed else R.string.update_check_failed
                 Toast.makeText(context, message, Toast.LENGTH_LONG).show()
@@ -82,7 +86,7 @@ class ReleaseChecker(client: OkHttpClient) {
         withContext(Dispatchers.Main) {
             if (releases.isNotEmpty()) {
                 presentUpdateDialog(context, releases)
-            } else if (showUpToDate) {
+            } else if (manual) {
                 Toast.makeText(context, R.string.update_no_updates, Toast.LENGTH_SHORT).show()
             }
         }
@@ -100,23 +104,30 @@ class ReleaseChecker(client: OkHttpClient) {
                 val source = response.body?.source() ?: throw InvalidUpdate()
                 // Bound the decoded catalog as well as the downloaded application.
                 if (source.request(2L * 1024 * 1024 + 1)) throw InvalidUpdate()
-                parseReleases(JSONArray(source.readUtf8()), currentVersion)
+                parseReleases(JSONArray(source.readUtf8()), currentVersion, channel)
             }
         }
 
-    internal fun parseReleases(array: JSONArray, currentVersion: String): List<ReleaseDetails> {
-        val newer = mutableListOf<Pair<String, JSONObject>>()
+    internal fun parseReleases(
+        array: JSONArray, currentVersion: String, channel: UpdateChannel = UpdateChannel.STABLE
+    ): List<ReleaseDetails> {
+        val installed = ReleaseVersion.installed(currentVersion) ?: return emptyList()
+        val newer = mutableListOf<Pair<ReleaseVersion, JSONObject>>()
         for (index in 0 until array.length()) {
             val json = array.getJSONObject(index)
-            if (json.opt("draft") != false || json.opt("prerelease") != false) continue
-            val tag = json.getString("tag_name")
-            val version = tag.removePrefix("v")
-            if (!tag.startsWith("v") || !VERSION.matches(version) || !isVersionNewer(version, currentVersion)) continue
-
+            if (json.opt("draft") != false) continue
+            val tag = json.optString("tag_name")
+            val name = when (json.opt("prerelease")) {
+                false -> tag.removePrefix("v")
+                true -> tag.removePrefix("preview-")
+                else -> continue
+            }
+            val version = ReleaseVersion.parse(name) ?: continue
+            if (tag != version.tag || !channel.accepts(installed, version)) continue
             newer.add(version to json)
         }
         // Historical releases only contribute notes. Their assets may predate GitHub digests.
-        newer.sortWith { a, b -> compareVersions(b.first, a.first) }
+        newer.sortByDescending { it.first }
         return newer.mapIndexed { index, (version, json) ->
             val asset = if (index == 0) UpdateAsset.fromRelease(json, version) else null
             ReleaseDetails(version, asset, ownNotes(json.optString("body")))
@@ -131,8 +142,6 @@ class ReleaseChecker(client: OkHttpClient) {
         }
     }
 
-    internal fun isVersionNewer(remote: String, local: String): Boolean = compareVersions(remote, local) > 0
-
     /**
      * Only the release's own notes. Bodies published before v1.9.2 carried every older section too
      * ("v1.9.0 — …" headings further down), and the dialog joins the notes of every newer release,
@@ -144,21 +153,6 @@ class ReleaseChecker(client: OkHttpClient) {
             .joinToString("\n")
             .trim()
 
-    /**
-     * Numeric comparison of dotted versions, so 1.10.0 sorts above 1.9.3 (a string sort would not).
-     * A suffix after '-' is ignored: "1.7.2-rc1" and a fork's "1.9.1-jf.6" count as 1.7.2 and 1.9.1.
-     */
-    internal fun compareVersions(a: String, b: String): Int {
-        fun parts(v: String) = v.substringBefore('-').split(".").map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
-        val ap = parts(a)
-        val bp = parts(b)
-        for (i in 0 until maxOf(ap.size, bp.size)) {
-            val cmp = ap.getOrElse(i) { 0 }.compareTo(bp.getOrElse(i) { 0 })
-            if (cmp != 0) return cmp
-        }
-        return 0
-    }
-
     private fun presentUpdateDialog(context: Context, releases: List<ReleaseDetails>) {
         val latest = releases.first()
 
@@ -169,7 +163,7 @@ class ReleaseChecker(client: OkHttpClient) {
             append("\n\n")
             append(context.getString(R.string.update_source_disclosure))
             for (release in releases) {
-                append("\n\n--- v${release.version} ---\n")
+                append("\n\n--- ${release.tag} ---\n")
                 if (release.changeNotes.isNotBlank()) {
                     append(release.changeNotes)
                 }
@@ -275,7 +269,7 @@ class ReleaseChecker(client: OkHttpClient) {
             val file = try {
                 withContext(Dispatchers.IO) {
                     downloader.download(context.cacheDir, asset, { apk ->
-                        ApkVerifier.isTrustedUpdate(context, apk, asset.version)
+                        ApkVerifier.isTrustedUpdate(context, apk, asset.version, channel)
                     }) { percent ->
                         activity.runOnUiThread {
                             if (downloadDialog === dialog && !activity.isFinishing && !activity.isDestroyed) {

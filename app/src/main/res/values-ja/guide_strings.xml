@@ -47,4 +47,8 @@
     <string name="guide_remove_key">保存した API キーを削除しますか？このプロファイルを再び使うにはキーが必要です。</string>
     <string name="guide_key_removed">キーを削除しました。このプロファイルを使うには API キーを入力してください。</string>
     <string name="guide_check_failed">プロファイルを保存しました。接続を確認できませんでした。%1$s</string>
+    <string name="mode_setup">設定する</string>
+    <string name="mode_local_hint">新しい録音はこの端末で処理されます。</string>
+    <string name="mode_remote_hint">新しい録音は %1$s に送信されます。</string>
+    <string name="preview_update_hint">テスト版を含め、手動でのみ GitHub で確認します。</string>
 </resources>

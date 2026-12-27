@@ -46,4 +46,8 @@
     <string name="guide_remove_key">Remover a chave de API salva? Você precisará de uma chave para usar este perfil novamente.</string>
     <string name="guide_key_removed">Chave removida. Insira uma chave de API para usar o perfil.</string>
     <string name="guide_check_failed">Perfil salvo. Não foi possível verificar a conexão. %1$s</string>
+    <string name="mode_setup">Configurar</string>
+    <string name="mode_local_hint">As novas gravações são processadas neste telefone.</string>
+    <string name="mode_remote_hint">As novas gravações são enviadas para %1$s.</string>
+    <string name="preview_update_hint">Verificação manual no GitHub, incluindo versões de teste.</string>
 </resources>

@@ -13,46 +13,47 @@ import org.junit.Test
 class ReleaseCheckerTest {
 
     private val checker = ReleaseChecker(OkHttpClient())
+    private fun version(name: String) = requireNotNull(ReleaseVersion.installed(name))
 
     @Test fun `newer patch version is detected`() {
-        assertTrue(checker.isVersionNewer("1.7.3", "1.7.2"))
+        assertTrue(version("1.7.3") > version("1.7.2"))
     }
 
     @Test fun `newer minor version is detected`() {
-        assertTrue(checker.isVersionNewer("1.8.0", "1.7.9"))
+        assertTrue(version("1.8.0") > version("1.7.9"))
     }
 
     @Test fun `newer major version is detected`() {
-        assertTrue(checker.isVersionNewer("2.0.0", "1.99.99"))
+        assertTrue(version("2.0.0") > version("1.99.99"))
     }
 
     @Test fun `same version is not newer`() {
-        assertFalse(checker.isVersionNewer("1.7.2", "1.7.2"))
+        assertFalse(version("1.7.2") > version("1.7.2"))
     }
 
     @Test fun `older version is not newer`() {
-        assertFalse(checker.isVersionNewer("1.7.1", "1.7.2"))
-        assertFalse(checker.isVersionNewer("1.6.99", "1.7.0"))
+        assertFalse(version("1.7.1") > version("1.7.2"))
+        assertFalse(version("1.6.99") > version("1.7.0"))
     }
 
     @Test fun `versions of different lengths compare correctly`() {
-        assertTrue(checker.isVersionNewer("1.7.2.1", "1.7.2"))
-        assertFalse(checker.isVersionNewer("1.7", "1.7.0"))
-        assertFalse(checker.isVersionNewer("1.7.0", "1.7"))
+        assertTrue(version("1.7.2.1") > version("1.7.2"))
+        assertFalse(version("1.7") > version("1.7.0"))
+        assertFalse(version("1.7.0") > version("1.7"))
     }
 
     @Test fun `non-numeric segments are ignored without crash`() {
         // "1.7.2-rc1" → the suffix after '-' is dropped, treated as 1.7.2
-        assertFalse(checker.isVersionNewer("1.7.2-rc1", "1.7.2"))
+        assertFalse(version("1.7.2-rc1") > version("1.7.2"))
     }
 
     @Test fun `double-digit parts compare as numbers, not text`() {
-        assertTrue(checker.isVersionNewer("1.10.0", "1.9.3"))
-        assertTrue(checker.compareVersions("1.9.10", "1.9.2") > 0)
+        assertTrue(version("1.10.0") > version("1.9.3"))
+        assertTrue(version("1.9.10") > version("1.9.2"))
     }
 
     @Test fun `newer releases sort newest first`() {
-        val sorted = listOf("1.9.3", "1.10.0", "1.9.10").sortedWith { a, b -> checker.compareVersions(b, a) }
+        val sorted = listOf("1.9.3", "1.10.0", "1.9.10").sortedByDescending(::version)
         assertEquals(listOf("1.10.0", "1.9.10", "1.9.3"), sorted)
     }
 
@@ -72,8 +73,8 @@ class ReleaseCheckerTest {
     }
 
     @Test fun `a fork's build suffix does not shift the version`() {
-        assertFalse(checker.isVersionNewer("1.9.1-jf.6", "1.9.1"))
-        assertTrue(checker.isVersionNewer("1.9.2", "1.9.1-jf.6"))
+        assertFalse(version("1.9.1-jf.6") > version("1.9.1"))
+        assertTrue(version("1.9.2") > version("1.9.1-jf.6"))
     }
 
     private val digest = "f1".repeat(32)
@@ -86,6 +87,85 @@ class ReleaseCheckerTest {
             .put("browser_download_url", "$RELEASES/download/v$version/VoiceKeyboard.apk")))
 
     private fun JSONObject.apk() = getJSONArray("assets").getJSONObject(0)
+
+    private fun preview(version: String = "2.0.0-alpha.3") = release(version).apply {
+        put("tag_name", "preview-$version")
+        put("prerelease", true)
+        val name = "VoiceKeyboard-$version.apk"
+        apk().put("name", name).put("browser_download_url", "$RELEASES/download/preview-$version/$name")
+    }
+
+    private fun previews(entries: JSONArray, current: String = "2.0.0-alpha.2") =
+        checker.parseReleases(entries, current, UpdateChannel.PREVIEW)
+
+    @Test fun `only manual localPreview checks include public previews`() {
+        val channel = UpdateChannel.forBuild("localPreview")
+        assertFalse(channel.allowsCheck(manual = false))
+        assertTrue(channel.allowsCheck(manual = true))
+        val entries = JSONArray().put(preview()).put(release("1.22.0"))
+        assertEquals("2.0.0-alpha.3", checker.parseReleases(entries, "2.0.0-alpha.2", channel).single().version)
+        for (type in listOf("release", "debug", "setupPreview", "audioTest", "noiseLocal")) {
+            val stable = UpdateChannel.forBuild(type)
+            assertTrue(stable.allowsCheck(manual = false))
+            assertTrue(stable.allowsCheck(manual = true))
+            assertEquals("1.22.0", checker.parseReleases(entries, "1.21.0", stable).single().version)
+        }
+    }
+
+    @Test fun `preview revisions sort numerically with the exact current series APK`() {
+        val results = previews(JSONArray().put(preview("2.0.0-alpha.10"))
+            .put(preview("2.0.0-alpha.1")).put(preview("2.0.0-alpha.2")).put(preview()))
+        assertEquals(listOf("2.0.0-alpha.10", "2.0.0-alpha.3"), results.map { it.version })
+        assertNull(results.last().asset)
+        val latest = results.first()
+        assertEquals("$RELEASES/tag/preview-2.0.0-alpha.10", latest.pageUrl)
+        assertEquals("$RELEASES/download/preview-2.0.0-alpha.10/VoiceKeyboard-2.0.0-alpha.10.apk",
+            latest.asset!!.url)
+        assertEquals(digest, latest.asset.sha256)
+    }
+
+    @Test fun `preview progresses through beta and rc to the final release and later stable versions`() {
+        val entries = JSONArray().put(preview("2.0.0-beta.1")).put(preview("2.0.0-rc.2"))
+            .put(preview("2.0.0-alpha.90")).put(release("2.0.0")).put(release("1.22.0"))
+        val results = previews(entries)
+        assertEquals(listOf("2.0.0", "2.0.0-rc.2", "2.0.0-beta.1", "2.0.0-alpha.90"),
+            results.map { it.version })
+        assertEquals("$RELEASES/download/v2.0.0/VoiceKeyboard.apk", results.first().asset!!.url)
+        assertEquals("2.0.1", previews(entries.put(release("2.0.1")), "2.0.0-rc.3").first().version)
+    }
+
+    @Test fun `drafts inconsistent tags malformed previews and other series are ignored`() {
+        val entries = JSONArray().put(preview().put("draft", true)).put(preview().put("draft", "false"))
+            .put(preview().put("prerelease", false)).put(preview().put("prerelease", "true"))
+            .put(preview().put("tag_name", "v2.0.0-alpha.3"))
+            .put(preview().put("tag_name", "audio-test-20261023.1"))
+            .put(release("2.0.0").put("prerelease", true)).put(release("2.0.0-alpha.3"))
+        for (v in listOf("2.1.0-alpha.1", "2.0.1-alpha.3", "2.0.0-dev.4", "2.0.0-alpha.03",
+            "2.0.0-alpha.3/other", "2.0.0-alpha.3333333333", "2.0.0-alpha.3+fork", "2.0.0-rc1")) {
+            entries.put(preview(v))
+        }
+        assertTrue(previews(entries).isEmpty())
+        assertTrue(previews(JSONArray().put(preview()), "1.21.0").isEmpty())
+        assertTrue(previews(JSONArray().put(preview()), "2.0.0-test.2").isEmpty())
+    }
+
+    @Test fun `preview APK requires the exact published asset and digest`() {
+        val wrongName = preview().also { it.apk().put("name", "VoiceKeyboard.apk") }
+        val onlyPage = previews(JSONArray().put(wrongName)).single()
+        assertNull(onlyPage.asset)
+        assertEquals("$RELEASES/tag/preview-2.0.0-alpha.3", onlyPage.pageUrl)
+        for ((key, value) in listOf(
+            "digest" to "sha256:abc", "state" to "open", "size" to 0,
+            "browser_download_url" to "$RELEASES/download/preview-2.0.0-alpha.2/VoiceKeyboard-2.0.0-alpha.3.apk",
+            "browser_download_url" to "https://example.org/VoiceKeyboard-2.0.0-alpha.3.apk"
+        )) {
+            val entry = preview().also { it.apk().put(key, value) }
+            assertThrows(IllegalArgumentException::class.java) { previews(JSONArray().put(entry)) }
+        }
+        val duplicate = preview()
+        duplicate.getJSONArray("assets").put(preview().apk())
+        assertThrows(IllegalArgumentException::class.java) { previews(JSONArray().put(duplicate)) }
+    }
 
     @Test fun `only the latest stable release supplies the exact production APK`() {
         val old = release("1.20.1").also { it.apk().remove("digest") }

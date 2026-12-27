@@ -1,4 +1,4 @@
-Voice Keyboard 2.0.0-alpha.1
+Voice Keyboard 2.0.0-alpha.2
 Copyright (c) 2026 rustemar and contributors
 
 This preview combines Voice Keyboard with the TinyASR library.
@@ -9,9 +9,11 @@ by the Free Software Foundation. See the GPLv3 entry in this list.
 The program is distributed WITHOUT ANY WARRANTY, including the implied
 warranties of MERCHANTABILITY and FITNESS FOR A PARTICULAR PURPOSE.
 
-The source archive, build instructions and changes from version 1.21.0
-are available alongside the APK at
-https://github.com/rustemar/voice-keyboard/releases/tag/preview-2.0.0-alpha.1
+The signed-preview artifact includes source.tar.gz and PREVIEW.md
+alongside the APK. See tools/local-asr/README.md in the source archive
+for build instructions. Find the matching Signed keyboard preview run
+on the test-builds/keyboard-2-preview branch in GitHub Actions.
+https://github.com/rustemar/voice-keyboard/actions?query=branch%3Atest-builds%2Fkeyboard-2-preview
 
 The original Voice Keyboard code remains available separately under
 the MIT License. TinyASR uses GPL version 3 or later. Each third-party

@@ -46,4 +46,8 @@
     <string name="guide_remove_key">Kayıtlı API anahtarı silinsin mi? Bu profili yeniden kullanmak için bir anahtar gerekir.</string>
     <string name="guide_key_removed">Anahtar silindi. Profili kullanmak için API anahtarı girin.</string>
     <string name="guide_check_failed">Profil kaydedildi. Bağlantı denetimi başarısız oldu. %1$s</string>
+    <string name="mode_setup">Ayarla</string>
+    <string name="mode_local_hint">Yeni kayıtlar bu telefonda işlenir.</string>
+    <string name="mode_remote_hint">Yeni kayıtlar %1$s adresine gönderilir.</string>
+    <string name="preview_update_hint">Test sürümleri dahil yalnızca elle GitHub üzerinden kontrol edilir.</string>
 </resources>

@@ -9,6 +9,9 @@ permissions:
 
 jobs:
   runtime:
+    permissions:
+      contents: read
+      actions: read
     if: github.repository == 'rustemar/voice-keyboard' && github.ref == 'refs/heads/test-builds/keyboard-2-preview'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -20,7 +23,26 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
+      - name: Reuse the verified alpha.1 runtime if its inputs match
+        id: reuse
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -eu
+          # Missing or expired artifacts fall back to the full build below.
+          if [[ $(git rev-parse HEAD:tools/onnxruntime) == dfeb7936f61580e425cf66bcde0c466bacfdb612 &&
+                $(git rev-parse HEAD:tools/local-asr/gigaam) == 32cba8fe47bbf7b2ceb37a072e28a47ed6081daa &&
+                $(git rev-parse HEAD:app/src/main/assets/silero_vad.ort) == 7aeae5f109ac8e28460441c9720b69d55934e66d ]] &&
+             gh run download 52146890941 -n runtime -D "$RUNNER_TEMP/previous" &&
+             echo "c5bd89dd9ac814fa49973aeb6a8760d7c5c3b1d899bf0b8c14b1e80d0a09792f  $RUNNER_TEMP/previous/onnxruntime-arm64.aar" | sha256sum -c
+          then
+            mkdir -p build/local-asr
+            cp "$RUNNER_TEMP/previous/onnxruntime-arm64.aar" build/local-asr/
+            echo "verified=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build ARM64 ONNX Runtime from pinned sources
+        if: steps.reuse.outputs.verified != 'true'
         shell: bash
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865"
@@ -102,7 +124,8 @@ jobs:
         run: |
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/aapt" dump badging VoiceKeyboard.apk > badging.txt
-          grep -F "package: name='com.tyraen.voicekeyboard' versionCode='92' versionName='2.0.0-alpha.1'" badging.txt
+          grep -F "package: name='com.tyraen.voicekeyboard' versionCode='92' versionName='2.0.0-alpha.2'" badging.txt
+          grep -F "uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'" badging.txt
           grep -Fx "sdkVersion:'29'" badging.txt
           grep -Fx "native-code: 'arm64-v8a'" badging.txt
           ! grep -q '^application-debuggable' badging.txt || exit 1
@@ -127,18 +150,18 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$ks" --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
             --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false \
-            --out VoiceKeyboard-2.0.0-alpha.1.apk VoiceKeyboard.apk
+            --out VoiceKeyboard-2.0.0-alpha.2.apk VoiceKeyboard.apk
       - name: Check the stable signing certificate
         shell: bash
         run: |
-          apk=VoiceKeyboard-2.0.0-alpha.1.apk
+          apk=VoiceKeyboard-2.0.0-alpha.2.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | grep -Fx 'Signer #1 certificate SHA-256 digest: 59799188ebba74894b1b41928a3a8456221461d12f80899784dba7579ba7a988'
           sha256sum "$apk" > "$apk.sha256"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signed-preview
           path: |
-            VoiceKeyboard-2.0.0-alpha.1.apk*
+            VoiceKeyboard-2.0.0-alpha.2.apk*
             COPYING
             PREVIEW.md
             source.tar.gz

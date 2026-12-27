@@ -31,6 +31,46 @@ class ApkVerifierTest {
         assertFalse(ApkVerifier.matches(installed.copy(versionCode = major), candidate, "1.1"))
     }
 
+    private val preview = installed.copy(versionName = "2.0.0-alpha.2", versionCode = 92L)
+
+    @Test fun `equal codes require a strictly newer preview in the installed series`() {
+        for (version in listOf("2.0.0-alpha.3", "2.0.0-alpha.10", "2.0.0-beta.1", "2.0.0-rc.1")) {
+            val next = preview.copy(versionName = version)
+            assertTrue(ApkVerifier.matches(preview, next, version, UpdateChannel.PREVIEW))
+            assertFalse(ApkVerifier.matches(preview, next, version, UpdateChannel.STABLE))
+            assertFalse(ApkVerifier.matches(preview, next.copy(versionCode = 91L), version, UpdateChannel.PREVIEW))
+            assertFalse(ApkVerifier.matches(preview.copy(versionName = "1.21.0"), next, version, UpdateChannel.PREVIEW))
+        }
+    }
+
+    @Test fun `higher codes cannot override a downgrade or change preview series`() {
+        for (version in listOf("1.21.0", "2.0.0-alpha.1", "2.0.0-alpha.2", "2.0.1-alpha.1", "2.0.0-dev.9")) {
+            for (code in listOf(92L, 93L)) {
+                val next = preview.copy(versionName = version, versionCode = code)
+                assertFalse(ApkVerifier.matches(preview, next, version, UpdateChannel.PREVIEW))
+            }
+        }
+        val higherCode = installed.copy(versionCode = 15L)
+        assertFalse(ApkVerifier.matches(candidate, higherCode, "1.0"))
+    }
+
+    @Test fun `switching to stable requires a higher code even after an rc`() {
+        val rc = preview.copy(versionName = "2.0.0-rc.5")
+        val stable = preview.copy(versionName = "2.0.0")
+        assertFalse(ApkVerifier.matches(rc, stable, "2.0.0", UpdateChannel.PREVIEW))
+        assertTrue(ApkVerifier.matches(rc, stable.copy(versionCode = 93L), "2.0.0", UpdateChannel.PREVIEW))
+    }
+
+    @Test fun `equal code preview still requires the installed package and exact signers and version`() {
+        val version = "2.0.0-alpha.3"
+        val next = preview.copy(versionName = version)
+        for (invalid in listOf(next.copy(packageName = "example.other"), next.copy(versionName = "2.0.0-alpha.4"),
+            next.copy(certificates = listOf(second)), next.copy(certificates = emptyList()),
+            next.copy(certificates = listOf(first, second)))) {
+            assertFalse(ApkVerifier.matches(preview, invalid, version, UpdateChannel.PREVIEW))
+        }
+    }
+
     @Test fun `missing or empty certificates fail closed even if both sides agree`() {
         for (invalid in listOf(emptyList(), listOf("".encodeUtf8()))) {
             val unsigned = candidate.copy(certificates = invalid)

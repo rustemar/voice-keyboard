@@ -46,4 +46,8 @@
     <string name="guide_remove_key">Poistetaanko tallennettu API-avain? Tarvitset avaimen käyttääksesi profiilia uudelleen.</string>
     <string name="guide_key_removed">Avain poistettu. Anna API-avain, jos haluat käyttää profiilia.</string>
     <string name="guide_check_failed">Profiili tallennettu. Yhteyden tarkistus epäonnistui. %1$s</string>
+    <string name="mode_setup">Määritä</string>
+    <string name="mode_local_hint">Uudet tallenteet käsitellään puhelimessa.</string>
+    <string name="mode_remote_hint">Uudet tallenteet lähetetään osoitteeseen %1$s.</string>
+    <string name="preview_update_hint">Tarkista GitHubista vain käsin, myös ennakkoversiot.</string>
 </resources>

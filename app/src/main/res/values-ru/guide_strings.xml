@@ -39,11 +39,15 @@
     <string name="guide_choose_model">Выберите модель</string>
     <string name="guide_remote">На сервере</string>
     <string name="guide_remote_profiles">Серверы и резерв</string>
-    <string name="guide_profile_hint">Сохраните и проверьте подключение. До завершения настройки диктовка останется на телефоне.</string>
+    <string name="guide_profile_hint">Сохраните и проверьте подключение. Чтобы отправлять записи, выберите «На сервере» на главном экране или завершите настройку здесь.</string>
     <string name="guide_activate_server">Продолжить настройку сервера</string>
     <string name="guide_destination">После завершения настройки новые записи будут отправляться на %1$s.</string>
     <string name="guide_complete">Настройка завершена</string>
     <string name="guide_remove_key">Удалить сохранённый API-ключ? Чтобы снова пользоваться этим профилем, понадобится ключ.</string>
     <string name="guide_key_removed">Ключ удалён. Чтобы использовать профиль, введите API-ключ.</string>
     <string name="guide_check_failed">Профиль сохранён. Проверить подключение не удалось. %1$s</string>
+    <string name="mode_setup">Настроить</string>
+    <string name="mode_local_hint">Новые записи распознаются на телефоне.</string>
+    <string name="mode_remote_hint">Новые записи отправляются на %1$s.</string>
+    <string name="preview_update_hint">Только вручную. Включает тестовые версии с GitHub.</string>
 </resources>

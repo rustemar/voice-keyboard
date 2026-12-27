@@ -93,6 +93,7 @@ class DictationInputMethod : InputMethodService() {
     private var clipboardListener: ClipboardManager.OnPrimaryClipChangedListener? = null
     private var clipboardInputViewStarted = false
     private var keyboardVisible = false
+    private var returningFromModeSetup = false
     private var hidingWindow = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private var lastDictationInserted = false
@@ -215,12 +216,16 @@ class DictationInputMethod : InputMethodService() {
                 panel.setLocalMode(orchestrator.isLocalEnabled())
                 panel.setCaptureLoading(orchestrator.isCaptureLoading())
                 refreshPostProcessingUI()
+                refreshExperimentalControls()
                 refreshLanguageKey()
             },
             onPermissionNeeded = { requestMicPermission() },
             voiceAllowed = { !isVoiceBlocked() },
             onVoiceBlocked = { panel.showPasswordFieldNotice() },
-            onApiKeyNeeded = { openSettings() },
+            onApiKeyNeeded = {
+                if (ServiceLocator.onDeviceSpeech != null) openModeSetup(orchestrator.isLocalEnabled())
+                else openSettings()
+            },
             onRecordingHaptic = {
                 // This view owns the capture. A rebuilt/detached view must not vibrate a newer one.
                 if (view.isAttachedToWindow) {
@@ -534,6 +539,8 @@ class DictationInputMethod : InputMethodService() {
 
         if (::orchestrator.isInitialized) {
             orchestrator.viewVisible = true
+            val skipAutoStart = returningFromModeSetup
+            returningFromModeSetup = false
             panel.setLocalMode(orchestrator.isLocalEnabled())
             if (orchestrator.isLocalEnabled()) {
                 refreshPostProcessingUI()
@@ -544,9 +551,10 @@ class DictationInputMethod : InputMethodService() {
                 orchestrator.loadPreferences()
                 quickCorrectionPanel?.show()
             } else {
-                orchestrator.reloadAndAutoStart()
+                orchestrator.reloadAndAutoStart(allowAutoStart = !skipAutoStart)
             }
             panel.setCaptureLoading(orchestrator.isCaptureLoading())
+            refreshModeKeys()
         }
         setupClipboardMonitor()
         refreshExperimentalControls()
@@ -591,6 +599,35 @@ class DictationInputMethod : InputMethodService() {
         startActivity(Intent(this, SetupActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         })
+    }
+
+    private fun openModeSetup(local: Boolean) {
+        suspendAutomaticReturn()
+        returningFromModeSetup = true
+        startActivity(SetupActivity.modeSetup(this, local))
+    }
+
+    private fun refreshModeKeys() {
+        val owner = orchestrator
+        panel.renderDictationModes(owner.dictationModes()) { local, shown ->
+            // A delayed long press belongs to the letters panel, which covers these keys.
+            if (!keyboardVisible || owner !== orchestrator || quickCorrectionPanel?.visible == true)
+                return@renderDictationModes
+            when (owner.selectDictationMode(local, shown)) {
+                DictationModes.Action.IGNORE -> refreshModeKeys()
+                DictationModes.Action.SETUP -> openModeSetup(local)
+                DictationModes.Action.SWITCH -> {
+                    suspendAutomaticReturn()
+                    languageMenu?.dismiss()
+                    panel.clearSpeechResult()
+                    panel.setLocalMode(owner.isLocalEnabled())
+                    panel.setCaptureLoading(owner.isCaptureLoading())
+                    refreshPostProcessingUI()
+                    refreshExperimentalControls()
+                    refreshLanguageKey()
+                }
+            }
+        }
     }
 
     /**
@@ -874,6 +911,7 @@ class DictationInputMethod : InputMethodService() {
     /** The key only earns its space when there is something to switch between. */
     private fun refreshLanguageKey() {
         if (!::panel.isInitialized) return
+        refreshModeKeys()
         val local = orchestrator.isLocalEnabled()
         val pairs = if (local) orchestrator.localShortcuts() else emptyList()
         val active = pairs.firstOrNull { it.active }?.takeIf { pairs.size > 1 }
@@ -1058,13 +1096,15 @@ class DictationInputMethod : InputMethodService() {
         var editor: Long? = null
         var announcingTouch = false
         var heldOnLetters = false
+        var startRevision: Long? = null
 
         fun sameEditor() = keyboardVisible && owner === orchestrator && button.isShown &&
             editor != null && editor == editorSessionToken && clipboardInputViewStarted
         val startHeld = Runnable {
             if (pointer == MotionEvent.INVALID_POINTER_ID || letters == null) return@Runnable
             heldOnLetters = true
-            if (!sameEditor() || letters.isInstructionMode || !letters.visible ||
+            if (startRevision == null || startRevision != owner.pendingMicrophoneStart() ||
+                !sameEditor() || letters.isInstructionMode || !letters.visible ||
                 owner.currentPhase is InputPhase.Capturing) return@Runnable
             if (isVoiceBlocked()) {
                 Toast.makeText(this, R.string.status_password_field, Toast.LENGTH_SHORT).show()
@@ -1110,7 +1150,10 @@ class DictationInputMethod : InputMethodService() {
                     button.isPressed = true
                     invalidateAutoSend()
                     if (letters == null) owner.pressMicrophone()
-                    else button.postDelayed(startHeld, ViewConfiguration.getLongPressTimeout().toLong())
+                    else {
+                        startRevision = owner.pendingMicrophoneStart()
+                        button.postDelayed(startHeld, ViewConfiguration.getLongPressTimeout().toLong())
+                    }
                 }
                 MotionEvent.ACTION_MOVE -> if (!inside(event, event.findPointerIndex(pointer))) cancelTouch()
                 MotionEvent.ACTION_CANCEL -> cancelTouch()

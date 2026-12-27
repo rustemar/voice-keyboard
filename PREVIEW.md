@@ -1,4 +1,4 @@
-# Voice Keyboard 2.0.0-alpha.1
+# Voice Keyboard 2.0.0-alpha.2
 
 This optional Android 10+ ARM64 preview combines local dictation, speech servers
 and a letter keyboard with gesture typing. The [stable release](https://github.com/rustemar/voice-keyboard/releases/tag/v1.21.0)
@@ -6,16 +6,37 @@ remains available for Android 7.0 and later.
 
 ## Before you install
 
-- The signed APK updates Voice Keyboard 1.21.0 in place if its signing
-  certificate matches. Finish queued work and back up your settings first.
+- Open the **Signed keyboard preview** run for `test-builds/keyboard-2-preview`
+  in [GitHub Actions](https://github.com/rustemar/voice-keyboard/actions?query=branch%3Atest-builds%2Fkeyboard-2-preview).
+  Download the **signed-preview** artifact while it is available and
+  extract it. The workflow retains this bundle for seven days. It includes
+  `VoiceKeyboard-2.0.0-alpha.2.apk`, its SHA-256 checksum and the source archive.
+- The signed APK can update Voice Keyboard 1.21.0 or 2.0.0-alpha.1 in place
+  if the signing certificates match and your installer allows the same
+  version code. Finish queued work and back up your settings first.
   Store any export securely. The separate Voice Keyboard Local app keeps its
   own settings and downloads.
-- A configured server stays active on upgrade. To switch, run the setup
-  wizard, choose **On this phone**, select a model and finish setup.
-  Check the mode at the top of settings before dictating. Previous server
-  jobs can still use the network. See the [privacy policy](PRIVACY.md).
-- This preview omits automatic APK updates and the Android speech recognition
-  service for other apps. Some settings are still in English.
+- Upgrading from 1.21.0 keeps a configured active server selected. Check
+  the mode at the top of settings before dictating. To set up offline
+  dictation, choose **On this phone** in the wizard and select a model.
+- This preview omits the Android speech recognition service for other
+  apps. Some settings are still in English.
+
+## What changed since alpha.1
+
+**Switch dictation modes in one tap.** Once you have selected an installed
+model and verified your server profile, tap the mode you want on the keyboard
+or the main settings screen. Downloading a model or saving a server profile
+does not switch modes. The switch affects new recordings.
+Earlier server jobs can still upload or retry, and earlier on-device
+recordings stay local. See the [privacy policy](PRIVACY.md#queued-recordings-and-retries).
+
+**Check for updates manually.** Tap **Check for updates** on the main
+settings screen. The preview checks GitHub Releases only when you tap
+the button. It can offer newer 2.0.0 previews and stable versions from
+2.0.0 onward. Stable builds ignore previews. Builds distributed only
+through GitHub Actions do not appear in the update list. You choose whether to
+download an APK and confirm installation in Android.
 
 ## What changed since 1.21.0
 
@@ -63,10 +84,10 @@ and [gesture dictionaries](app/src/glidePreview/assets/glide/NOTICE.txt) retain
 their licenses and credits. The APK contains the engines. Users can obtain
 speech packs separately from their publishers.
 
-Get **VoiceKeyboard-2.0.0-alpha.1-source.zip** alongside the APK on the
-[preview release page](https://github.com/rustemar/voice-keyboard/releases/tag/preview-2.0.0-alpha.1).
-It includes application and native sources, pinned inputs, notices and
-[build instructions](tools/local-asr/README.md). The source revision and build
-workflow also appear in the Git tag. To install your own build, sign the
+The **signed-preview** artifact includes `source.tar.gz` alongside the APK.
+It contains application and native sources, notices and
+[build instructions](tools/local-asr/README.md). The
+[build workflow](.github/workflows/keyboard-preview.yml) records the source
+revision in each run. To install your own build, sign the
 unsigned APK with your own Android key and use a test device or emulator
 without a differently signed Voice Keyboard installation.

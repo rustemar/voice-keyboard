@@ -1,16 +1,19 @@
-# Voice Keyboard 2.0.0-alpha.1 · On-device dictation
+# Voice Keyboard 2.0.0-alpha.2 · On-device dictation
 
 The `localPreview` variant combines offline dictation, speech servers,
 optional server-side text editing and [gesture typing](../glide/README.md).
 The preview APK requires Android 10 (API 29) or later and 64-bit ARM. It
-omits the Android recognition service for other apps and the in-app updater.
+omits the Android recognition service for other apps. **Check for updates**
+on the main settings screen checks GitHub Releases manually for newer
+2.0.0 previews and stable versions from 2.0.0 onward.
 
 **Check the dictation mode before recording.** The preview uses the same
 `com.tyraen.voicekeyboard` package and version code 92 as 1.21.0.
 Installing it over a matching signed copy keeps your data and preserves
-a configured active server. To use offline dictation, choose **On this
-phone** and finish setup. Downloading a model alone leaves server mode
-active if you were using a server.
+a configured active server. To set up offline dictation, choose **On this
+phone** and finish setup. Once you have a selected model and a verified
+server, switch modes in one tap on the keyboard or in settings.
+Downloading a model alone leaves server mode active if you were using a server.
 
 New on-device recordings stay local, including when a model fails.
 Earlier server recordings can still upload or retry after a mode change.
@@ -20,13 +23,14 @@ and [privacy policy](../../PRIVACY.md#on-device-dictation).
 
 ## Building locally
 
-Start from the `preview-2.0.0-alpha.1` tag or extract
-`VoiceKeyboard-2.0.0-alpha.1-source.zip`. Run the commands from the
-directory containing `gradlew`. The release archive supplies the
-whisper.cpp archive in `build/local-asr/`, the TinyASR source tree in
-`build/local-asr/tinyasr/source/` and additional ONNX Runtime archives in
-`native-sources/archives/`. A Git checkout downloads missing inputs.
-Gradle, Maven, Rust and Android tools may still need network access.
+Extract `source.tar.gz` from the [signed-preview artifact](../../PREVIEW.md#before-you-install)
+or check out the commit shown in the matching GitHub Actions run on
+`test-builds/keyboard-2-preview`. Run the commands from the directory
+containing `gradlew`. The source archive includes the whisper.cpp archive
+in `build/local-asr/` and the TinyASR source tree in
+`build/local-asr/tinyasr/source/`. The build downloads missing inputs,
+including pinned ONNX Runtime sources for the reduced runtime. Gradle,
+Maven, Rust and Android tools may still need network access.
 
 Use Linux x86-64, Bash, JDK 17, Android SDK Platform 34, Build Tools
 34.0.0 and NDK 29.0.14206865. Set `ANDROID_HOME` to the SDK root.

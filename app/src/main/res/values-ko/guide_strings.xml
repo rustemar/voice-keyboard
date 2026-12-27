@@ -47,4 +47,8 @@
     <string name="guide_remove_key">저장된 API 키를 삭제할까요? 이 프로필을 다시 사용하려면 키가 필요합니다.</string>
     <string name="guide_key_removed">키를 삭제했습니다. 이 프로필을 사용하려면 API 키를 입력하세요.</string>
     <string name="guide_check_failed">프로필을 저장했습니다. 연결 확인에 실패했습니다. %1$s</string>
+    <string name="mode_setup">설정</string>
+    <string name="mode_local_hint">새 녹음은 이 휴대전화에서 처리됩니다.</string>
+    <string name="mode_remote_hint">새 녹음은 %1$s(으)로 전송됩니다.</string>
+    <string name="preview_update_hint">테스트 버전을 포함해 GitHub에서 수동으로만 확인합니다.</string>
 </resources>
