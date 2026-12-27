@@ -1,0 +1,10 @@
+<resources>
+    <item type="id" name="dictationLanguageAdd" />
+    <string name="dictation_code_example" translatable="false">en, uk, yue</string>
+    <string name="dictation_add">+ Add language</string>
+    <string name="dictation_remove">Remove %1$s</string>
+    <string name="dictation_code">Language code</string>
+    <string name="dictation_auto">The language is detected automatically.</string>
+    <string name="dictation_switch_hint">Add several languages to switch between them on the keyboard. Remove all for automatic detection.</string>
+    <string name="dictation_optional">Dictation Languages (optional)</string>
+</resources>

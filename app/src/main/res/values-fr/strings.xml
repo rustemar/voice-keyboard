@@ -4,6 +4,9 @@
     <string name="speech_route_primary">Principal</string>
     <string name="speech_route_backup">Secours</string>
     <string name="backup_profile_label">Profil de secours automatique</string>
+    <string name="backup_profile_for">Profil de secours de « %1$s »</string>
+    <string name="backup_profile_setup">Enregistrez les paramètres de connexion dans deux profils. Sélectionnez à nouveau le profil principal et choisissez l’autre comme profil de secours automatique.</string>
+    <string name="endpoint_profile_select">Choisir un profil</string>
     <string name="backup_profile_off">Désactivé</string>
     <string name="backup_profile_save_first">Enregistrez d’abord les modifications des paramètres de connexion.</string>
     <string name="backup_profile_confirm">Si le clavier ne parvient pas à se connecter au serveur principal, il enverra automatiquement l’enregistrement et les indications de reconnaissance au serveur de secours. Le fournisseur peut facturer ce service.</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">Impossible de lire le fichier. Essayez de le sélectionner à nouveau.</string>
     <string name="transfer_save_error">Impossible d’enregistrer les paramètres importés.</string>
     <string name="recognition_apps">Saisie vocale pour les autres applications</string>
-    <string name="recognition_apps_hint">Autoriser les applications à utiliser votre service vocal enregistré. Une connexion réseau au service vocal est requise. Sans post-traitement ni contexte récent.</string>
-    <string name="recognition_offline_allow">Utiliser le service vocal même pour les demandes hors ligne</string>
-    <string name="recognition_offline_allow_hint">Dans la fenêtre de dictée, envoyer l’audio au service vocal enregistré sans redemander confirmation, même si une autre application demande une reconnaissance hors ligne. Le service de reconnaissance vocale refuse toujours les demandes hors ligne reçues directement.</string>
-    <string name="recognition_offline_prompt">L’application qui a ouvert cette fenêtre a demandé une reconnaissance hors ligne. Pour transcrire l’audio, Voice Keyboard doit l’envoyer au service vocal que vous avez choisi. Si vous acceptez, l’application à l’origine de la demande recevra le texte.</string>
-    <string name="recognition_offline_once">Utiliser le service une fois</string>
+    <string name="recognition_apps_allow">Autoriser les applications à lancer la dictée</string>
+    <string name="recognition_apps_hint">Pour une recherche vocale, par exemple, Voice Keyboard envoie votre enregistrement au service vocal choisi via le réseau. L’application reçoit le texte. Vous pouvez dicter depuis le clavier même si cette option est désactivée.</string>
+    <string name="recognition_offline_allow">Envoyer sans confirmation pour les demandes hors ligne</string>
+    <string name="recognition_offline_allow_hint">Si une application demande une reconnaissance hors ligne, la fenêtre de dictée demande normalement votre accord avant l’envoi. Activez cette option pour autoriser l’envoi via le réseau pour toutes les applications qui ouvrent cette fenêtre. Les demandes hors ligne sans fenêtre sont toujours refusées.</string>
+    <string name="recognition_offline_prompt">L’application a demandé une reconnaissance hors ligne. Autoriser Voice Keyboard à enregistrer votre voix et à envoyer l’enregistrement au service choisi via le réseau ? L’application recevra le texte.</string>
+    <string name="recognition_offline_once">Autoriser l’enregistrement et l’envoi une fois</string>
     <string name="recognition_select">Paramètres de saisie vocale Android</string>
-    <string name="recognition_select_hint">Choisissez Voice Keyboard si Android permet de sélectionner le service de reconnaissance vocale. Les applications compatibles peuvent aussi ouvrir sa fenêtre de dictée sans changer le service par défaut. Les applications avec leur propre reconnaissance peuvent ignorer ce choix.</string>
+    <string name="recognition_select_hint">Si Android permet de choisir un service de saisie vocale, sélectionnez Voice Keyboard. Certaines applications ouvrent directement la fenêtre de dictée, d’autres utilisent leur propre reconnaissance vocale.</string>
     <string name="recognition_disabled">La saisie vocale pour les applications est désactivée. Activez-la dans les paramètres avancés.</string>
     <string name="recognition_start">Commencer la dictée</string>
     <string name="recognition_unsupported">Voice Keyboard ne prend pas en charge cette demande de saisie vocale. Pour dicter, sélectionnez Voice Keyboard dans la liste des claviers.</string>
     <string name="recognition_failed">Échec de la reconnaissance. Vérifiez les paramètres de votre service vocal.</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">Vérifier la dictée dans les applications de terminal</string>
-    <string name="terminal_review_dictation_hint">Si vous désactivez cette option, le texte dicté sur une seule ligne est inséré directement. L’application peut réagir aussitôt. En mode Terminal, la vérification reste obligatoire.</string>
+    <string name="terminal_review_dictation">Confirmer avant d’insérer le texte</string>
+    <string name="terminal_review_dictation_hint">Dans Termux et les autres terminaux compatibles, vous pouvez relire la dictée. Sans confirmation, une ligne peut être insérée immédiatement et déclencher une action même sans appuyer sur Entrée.</string>
     <string name="terminal_compact_show">Clavier compact pour terminal</string>
-    <string name="terminal_compact_hint">Utiliser un panneau réduit lorsque le mode Terminal est actif dans le post-traitement. Le bouton d’agrandissement affiche toutes les touches.</string>
+    <string name="terminal_compact_hint">En mode Terminal du post-traitement, agrandissez le panneau réduit pour afficher toutes les touches. Les commandes générées dans ce mode nécessitent toujours une confirmation.</string>
     <string name="terminal_compact_expand">Afficher le clavier complet</string>
     <string name="recognition_setup">Instructions de configuration</string>
     <string name="saved_texts_title">Textes enregistrés</string>

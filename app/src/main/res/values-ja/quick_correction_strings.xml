@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">簡単な修正用キーボード · ベータ</string>
-    <string name="qc_beta_hint">フランス語、ドイツ語、ヒンディー語など14言語の基本配列を任意で使えます。予測、スワイプ入力、中国語・日本語・韓国語の変換には対応していません。</string>
+    <string name="qc_beta_title">簡単な修正用キーボード</string>
+    <string name="qc_beta_hint">音声入力パネルにボタンを追加します。キーボードを切り替えずに単語を入力、修正できます。</string>
     <string name="qc_open">修正用キーボードを開く</string>
     <string name="qc_return_to_voice">音声パネルに戻る</string>
     <string name="qc_choose_layout">配列を選択。現在：%1$s</string>

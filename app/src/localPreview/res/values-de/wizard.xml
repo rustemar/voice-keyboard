@@ -1,0 +1,18 @@
+<resources>
+    <string name="wizard_model">@string/guide_choose_model</string>
+    <string name="wizard_more">Weitere Modelle · %1$d</string>
+    <string name="wizard_selected">Ausgewählt · %1$s</string>
+    <string name="wizard_download">Herunterladen · %1$d MB</string>
+    <string name="wizard_access">@string/guide_input</string>
+    <string name="wizard_ready">Bereit zum Diktieren</string>
+    <string name="wizard_local">Zum Diktieren ist Mikrofonzugriff erforderlich. Das Telefon verarbeitet die Sprache. Aufnahmen in der Warteschlange bleiben bis zur Verarbeitung oder Löschung hier.</string>
+    <string name="wizard_select">Voice Keyboard auswählen</string>
+    <string name="wizard_keyboard_selected">Voice Keyboard ausgewählt</string>
+    <string name="wizard_keyboard_hint">Aktivieren Sie Voice Keyboard in der Tastaturliste und kehren Sie hierher zurück.</string>
+    <string name="wizard_finish_hint">Ihre Modellauswahl wird beim Abschluss der Einrichtung übernommen.</string>
+    <string name="wizard_skip_test">Geschwindigkeitstest überspringen</string>
+    <string name="wizard_modern_speed">Geschwindigkeit testen · %1$d</string>
+    <string name="wizard_speed">Geschwindigkeit auf diesem Gerät · %1$.1f×</string>
+    <string name="wizard_manage">Modelle verwalten</string>
+    <string name="wizard_remote">Diktate gehen an einen Server. Für lokale Erkennung wählen Sie im Einrichtungsassistenten „Auf diesem Smartphone“.</string>
+</resources>

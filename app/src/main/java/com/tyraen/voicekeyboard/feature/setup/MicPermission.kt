@@ -16,6 +16,9 @@ import com.tyraen.voicekeyboard.core.config.PreferenceStore
 /** The one place that knows how to obtain RECORD_AUDIO, shared by the setup screen and the keyboard. */
 object MicPermission {
 
+    internal val requiresDisclosure: Boolean
+        get() = com.tyraen.voicekeyboard.BuildConfig.BUILD_TYPE in setOf("setupPreview", "localPreview")
+
     const val REQUEST_CODE = 100
 
     fun isGranted(context: Context): Boolean =
@@ -29,6 +32,12 @@ object MicPermission {
      */
     suspend fun requestOrOpenSettings(activity: Activity, store: PreferenceStore): Boolean {
         if (isGranted(activity)) return false
+        if (MicPermission.requiresDisclosure &&
+            activity !is MicrophonePermissionActivity && !store.isMicDisclosureAccepted()
+        ) {
+            activity.startActivity(Intent(activity, MicrophonePermissionActivity::class.java))
+            return true
+        }
         val deniedForever = store.isMicPermissionDeniedForever()
         val canPrompt = !deniedForever ||
             ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO)

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">Adres serwera (wymagany)</string>
+    <string name="server_invalid_address">Sprawdź adres serwera.</string>
+    <string name="server_provider_address">Ten adres należy do dostawcy. Wróć i wybierz „%1$s”.</string>
+    <string name="server_model_required">Model (wymagany)</string>
+    <string name="server_key_required">Klucz API (wymagany)</string>
+    <string name="server_key_conditional">Klucz API (jeśli wymaga go serwer)</string>
+    <string name="server_key_guidance">Jeśli serwer nie wymaga klucza API, wpisz adres i włącz opcję „%1$s”.</string>
+    <string name="server_key_choice">Wpisz klucz API lub włącz opcję „%1$s”.</string>
+    <string name="server_optional_details">Format audio i prompt (opcjonalne)</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

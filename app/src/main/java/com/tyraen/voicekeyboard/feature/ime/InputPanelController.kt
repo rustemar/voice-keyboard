@@ -49,6 +49,8 @@ class InputPanelController(rootView: View) {
     private val languageSpacer: View = rootView.findViewById(R.id.languageSpacer)
     private val btnEnter: ImageButton = rootView.findViewById(R.id.btnEnter)
     private var voiceBlocked = false
+    private var localMode = false
+    private var captureLoading = false
 
     val animator = InputPanelAnimator(
         wave1 = rootView.findViewById(R.id.ripple1),
@@ -164,6 +166,15 @@ class InputPanelController(rootView: View) {
         }
     }
 
+    /** The idle hint describes the next dictation. Queued work has its own destination. */
+    fun setLocalMode(enabled: Boolean) {
+        if (localMode == enabled) return
+        localMode = enabled
+        if (currentPhase is InputPhase.Ready && currentQueueCount == 0 && noticeReset == null) {
+            applyQueueState()
+        }
+    }
+
     private fun applyQueueState(result: SpeechRoute? = null) {
         progressBar.visibility = if (currentQueueCount > 0) View.VISIBLE else View.GONE
         // A route change must not interrupt a confirmation or a password hint.
@@ -182,7 +193,11 @@ class InputPanelController(rootView: View) {
         } else if (result != null && !voiceBlocked && statusText.isShown) {
             showNotice(routeText(result), durationMs = 1800L, kind = Notice.SPEECH_RESULT)
         } else {
-            statusText.setText(if (voiceBlocked) R.string.status_password_field else R.string.status_idle)
+            statusText.setText(when {
+                voiceBlocked -> R.string.status_password_field
+                localMode -> R.string.local_idle
+                else -> R.string.status_idle
+            })
         }
     }
 
@@ -215,8 +230,15 @@ class InputPanelController(rootView: View) {
         }
     }
 
+    fun setCaptureLoading(loading: Boolean) {
+        captureLoading = loading
+        applyMicAlpha()
+    }
+
     private fun applyMicAlpha() {
-        btnMic.alpha = if (voiceBlocked && currentPhase !is InputPhase.Capturing) 0.4f else 1f
+        val capturing = currentPhase is InputPhase.Capturing
+        btnMic.isEnabled = !captureLoading || capturing
+        btnMic.alpha = if ((voiceBlocked || captureLoading) && !capturing) 0.4f else 1f
     }
 
     /**

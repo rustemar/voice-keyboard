@@ -4,6 +4,9 @@
     <string name="speech_route_primary">Principal</string>
     <string name="speech_route_backup">Reserva</string>
     <string name="backup_profile_label">Perfil de reserva automático</string>
+    <string name="backup_profile_for">Reserva de “%1$s”</string>
+    <string name="backup_profile_setup">Salve as configurações de conexão em dois perfis. Selecione novamente o perfil principal e escolha o outro como perfil de reserva automático.</string>
+    <string name="endpoint_profile_select">Escolher perfil</string>
     <string name="backup_profile_off">Desativado</string>
     <string name="backup_profile_save_first">Primeiro, salve as alterações nas configurações de conexão.</string>
     <string name="backup_profile_confirm">Se o teclado não conseguir se conectar ao servidor principal, ele enviará automaticamente a gravação e as dicas de reconhecimento ao servidor de reserva. O provedor pode cobrar por esse serviço.</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">Não foi possível ler o arquivo. Tente selecioná-lo novamente.</string>
     <string name="transfer_save_error">Não foi possível salvar as configurações importadas.</string>
     <string name="recognition_apps">Entrada de voz para outros aplicativos</string>
-    <string name="recognition_apps_hint">Permitir que aplicativos usem seu provedor de voz salvo. Requer conexão de rede com o provedor de voz. Sem pós-processamento nem contexto recente.</string>
-    <string name="recognition_offline_allow">Usar o provedor de voz também nas solicitações offline</string>
-    <string name="recognition_offline_allow_hint">Na janela de ditado, enviar o áudio ao provedor de voz salvo sem pedir confirmação a cada vez, mesmo que outro aplicativo solicite reconhecimento offline. O serviço de reconhecimento de voz continua recusando as solicitações offline que recebe diretamente.</string>
-    <string name="recognition_offline_prompt">O aplicativo que abriu esta janela solicitou reconhecimento offline. Para transcrever o áudio, o Voice Keyboard precisa enviá-lo ao provedor de voz que você escolheu. Se você aceitar, o aplicativo que fez a solicitação receberá o texto.</string>
-    <string name="recognition_offline_once">Usar o provedor uma vez</string>
+    <string name="recognition_apps_allow">Permitir que os aplicativos iniciem o ditado</string>
+    <string name="recognition_apps_hint">Em uma pesquisa por voz, por exemplo, o Voice Keyboard envia a gravação pela rede ao serviço de voz escolhido. O aplicativo recebe o texto. Você pode ditar pelo teclado mesmo com esta opção desativada.</string>
+    <string name="recognition_offline_allow">Enviar sem confirmação nos pedidos de reconhecimento offline</string>
+    <string name="recognition_offline_allow_hint">Se um aplicativo solicitar reconhecimento offline, a janela de ditado normalmente pede permissão antes de enviar o áudio. Ative para permitir o envio pela rede em todos os aplicativos que abrirem a janela. Pedidos offline sem a janela são sempre recusados.</string>
+    <string name="recognition_offline_prompt">O aplicativo solicitou reconhecimento offline. Permitir que o Voice Keyboard grave sua voz e envie o áudio pela rede ao serviço escolhido? O aplicativo receberá o texto.</string>
+    <string name="recognition_offline_once">Permitir gravar e enviar uma vez</string>
     <string name="recognition_select">Configurações de entrada de voz do Android</string>
-    <string name="recognition_select_hint">Escolha Voice Keyboard se o Android permitir selecionar o serviço de reconhecimento de voz. Apps compatíveis também podem abrir a janela de ditado sem mudar o serviço padrão. Apps com reconhecimento próprio podem ignorar essa escolha.</string>
+    <string name="recognition_select_hint">Se o Android permitir escolher um serviço de entrada de voz, selecione Voice Keyboard. Alguns aplicativos abrem a janela de ditado diretamente, outros usam o próprio reconhecimento de voz.</string>
     <string name="recognition_disabled">A entrada de voz para aplicativos está desativada. Ative nas configurações avançadas.</string>
     <string name="recognition_start">Iniciar ditado</string>
     <string name="recognition_unsupported">O Voice Keyboard não aceita esta solicitação de entrada de voz. Para ditar, selecione Voice Keyboard na lista de teclados.</string>
     <string name="recognition_failed">Falha no reconhecimento. Verifique as configurações do provedor de voz.</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">Revisar o ditado em aplicativos de terminal</string>
-    <string name="terminal_review_dictation_hint">Se você desativar esta opção, o ditado de uma única linha será inserido diretamente. O aplicativo pode reagir na hora. O modo Terminal continua exigindo revisão.</string>
+    <string name="terminal_review_dictation">Confirmar antes de inserir texto</string>
+    <string name="terminal_review_dictation_hint">No Termux e em outros terminais compatíveis, é possível revisar o ditado antes de inserir o texto. Sem confirmação, uma linha pode ser inserida de imediato e acionar uma função mesmo sem pressionar Enter.</string>
     <string name="terminal_compact_show">Teclado compacto para terminal</string>
-    <string name="terminal_compact_hint">Usar um painel menor quando o modo Terminal estiver ativo no pós-processamento. O botão de expandir mostra todas as teclas.</string>
+    <string name="terminal_compact_hint">No modo Terminal do pós-processamento, expanda o painel compacto para ver todas as teclas. Os comandos gerados nesse modo sempre exigem confirmação.</string>
     <string name="terminal_compact_expand">Mostrar teclado completo</string>
     <string name="recognition_setup">Instruções de configuração</string>
     <string name="saved_texts_title">Textos guardados</string>

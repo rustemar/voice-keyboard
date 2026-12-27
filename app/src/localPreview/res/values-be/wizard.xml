@@ -1,0 +1,18 @@
+<resources>
+    <string name="wizard_model">@string/guide_choose_model</string>
+    <string name="wizard_more">Іншыя мадэлі · %1$d</string>
+    <string name="wizard_selected">Выбрана · %1$s</string>
+    <string name="wizard_download">Спампаваць · %1$d МБ</string>
+    <string name="wizard_access">@string/guide_input</string>
+    <string name="wizard_ready">Усё гатова да дыктоўкі</string>
+    <string name="wizard_local">Мікрафон патрэбны для дыктоўкі. Маўленне апрацоўваецца на тэлефоне. Запісы ў чарзе захоўваюцца тут да апрацоўкі або выдалення.</string>
+    <string name="wizard_select">Выбраць Voice Keyboard</string>
+    <string name="wizard_keyboard_selected">Выбрана Voice Keyboard</string>
+    <string name="wizard_keyboard_hint">Уключыце Voice Keyboard у спісе клавіятур і вярніцеся сюды.</string>
+    <string name="wizard_finish_hint">Выбар мадэлі ўступіць у сілу пасля завяршэння наладкі.</string>
+    <string name="wizard_skip_test">Прапусціць праверку</string>
+    <string name="wizard_modern_speed">Праверыць хуткасць · %1$d</string>
+    <string name="wizard_speed">Хуткасць на тэлефоне · %1$.1f×</string>
+    <string name="wizard_manage">Кіраванне мадэлямі</string>
+    <string name="wizard_remote">Для дыктоўкі выбраны сервер. Каб перайсці да лакальнага распазнавання, выберыце «На гэтым тэлефоне» у майстры наладкі.</string>
+</resources>

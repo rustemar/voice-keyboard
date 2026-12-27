@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">Раскладка для быстрых правок · Бета</string>
-    <string name="qc_beta_hint">Необязательные базовые раскладки на 14 языках, включая французский, немецкий и хинди. Без подсказок, свайп-ввода и преобразования ввода для китайского, японского и корейского.</string>
+    <string name="qc_beta_title">Буквы для быстрых правок</string>
+    <string name="qc_beta_hint">На голосовой панели появится кнопка с изображением клавиатуры. Нажмите её, чтобы дописать или исправить слово вручную.</string>
     <string name="qc_open">Открыть раскладку для правок</string>
     <string name="qc_return_to_voice">Вернуться к голосовой панели</string>
     <string name="qc_choose_layout">Выбрать раскладку. Сейчас: %1$s</string>

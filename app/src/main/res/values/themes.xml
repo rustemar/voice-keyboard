@@ -8,14 +8,28 @@
         <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/light_system_bars</item>
         <item name="android:windowBackground">@color/keyboard_bg</item>
         <item name="materialButtonStyle">@style/Widget.VoiceKeyboard.ActionButton</item>
-        <item name="android:switchStyle">@style/Widget.VoiceKeyboard.Switch</item>
+        <item name="materialSwitchStyle">@style/Widget.VoiceKeyboard.Switch</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.VoiceKeyboard.Dialog</item>
     </style>
 
-    <style name="Widget.VoiceKeyboard.Switch" parent="@android:style/Widget.Material.CompoundButton.Switch">
+    <style name="Widget.VoiceKeyboard.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
         <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="switchPadding">12dp</item>
         <item name="android:breakStrategy">balanced</item>
         <item name="android:hyphenationFrequency">normal</item>
+    </style>
+
+    <style name="Widget.VoiceKeyboard.Choice" parent="Widget.AppCompat.Spinner">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:background">@drawable/bg_settings_choice</item>
+        <item name="android:spinnerMode">dropdown</item>
+        <item name="android:dropDownWidth">match_parent</item>
+        <item name="android:popupBackground">@drawable/bg_settings_options</item>
     </style>
 
     <style name="Widget.VoiceKeyboard.ActionButton" parent="Widget.Material3.Button">

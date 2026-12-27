@@ -1,0 +1,3 @@
+<resources>
+    <string name="mic_disclosure_body">O microfone é usado para ditar e testar. Com o início automático, a gravação pode começar ao abrir o teclado.\n\nNo telefone, a fala é reconhecida offline. No modo servidor, o áudio e as dicas vão para o servidor escolhido e, se necessário, para o reserva ativado. O processamento opcional de texto envia o texto para outro serviço.\n\nAs gravações ficam no armazenamento privado até serem processadas ou apagadas. Novas tentativas em segundo plano mantêm o destino original.</string>
+</resources>

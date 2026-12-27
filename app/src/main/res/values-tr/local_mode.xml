@@ -1,0 +1,12 @@
+<resources>
+    <string name="local_missing_model">Telefonda dikte için bir model seçin</string>
+    <string name="local_idle">Çevrimdışı · Mikrofona dokunun</string>
+    <string name="typing_glide">Kaydırarak yaz</string>
+    <string name="typing_letters">Önce harf tuşlarını göster</string>
+    <string name="typing_letters_help">Bu seçenek kapalıyken klavye açıldığında önce dikte paneli görünür.</string>
+    <string name="typing_glide_help">Parmağınızı sözcüğün harfleri üzerinde kaydırın. Düzeni değiştirmek için dil tuşunu basılı tutun. ↝ desteklenen dilleri gösterir.</string>
+    <string name="qc_hold_mic">Dikte panelini açmak için mikrofona dokunun. Konuşurken basılı tutun, bitirince bırakın.</string>
+    <string name="typing_voice_language_help">Dikte dilini değiştirmek için mikrofonun yanındaki koda dokunun. Kayıtlı dil ve model eşleşmelerinden birini seçmek için kodu basılı tutun.</string>
+    <string name="typing_capitalize">Cümlelere büyük harfle başla</string>
+    <string name="typing_capitalize_help">Dokunarak veya kaydırarak yazarken çalışır. Harf boyutunu geçici olarak değiştirmek için Shift tuşuna dokunun.</string>
+</resources>

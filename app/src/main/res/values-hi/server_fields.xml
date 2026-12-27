@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">सर्वर का पता (ज़रूरी)</string>
+    <string name="server_invalid_address">सर्वर का पता जाँचें।</string>
+    <string name="server_provider_address">यह पता एक सेवा प्रदाता का है। वापस जाएँ और “%1$s” चुनें।</string>
+    <string name="server_model_required">मॉडल (ज़रूरी)</string>
+    <string name="server_key_required">API कुंजी (ज़रूरी)</string>
+    <string name="server_key_conditional">API कुंजी (अगर सर्वर को चाहिए)</string>
+    <string name="server_key_guidance">अगर आपके सर्वर को API कुंजी की ज़रूरत नहीं है, तो पता डालें और “%1$s” चालू करें।</string>
+    <string name="server_key_choice">API कुंजी डालें या “%1$s” चालू करें।</string>
+    <string name="server_optional_details">ऑडियो फ़ॉर्मैट और प्रॉम्प्ट (वैकल्पिक)</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

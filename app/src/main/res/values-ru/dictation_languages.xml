@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ Добавить язык</string>
+    <string name="dictation_remove">Убрать язык «%1$s»</string>
+    <string name="dictation_code">Код языка</string>
+    <string name="dictation_auto">Язык определяется автоматически.</string>
+    <string name="dictation_switch_hint">Добавьте несколько языков, чтобы переключаться между ними на клавиатуре. Для автоопределения уберите все языки.</string>
+    <string name="dictation_optional">Языки диктовки (необязательно)</string>
+</resources>

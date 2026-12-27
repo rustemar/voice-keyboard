@@ -1,0 +1,171 @@
+package com.tyraen.voicekeyboard.local
+
+import android.os.SystemClock
+import androidx.core.app.LocaleManagerCompat
+import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.app.DictationApp
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
+import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
+import com.tyraen.voicekeyboard.local.LocalModels.Model
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** Model downloads and the local speech engine are independent of provider credentials. */
+class LocalPreviewApp : DictationApp(), OnDeviceSpeech {
+    override val settingsActivity get() = LocalSetupActivity::class.java
+    val options by lazy { getSharedPreferences("local_dictation", MODE_PRIVATE) }
+
+    // A prior Local installation must keep processing dictation on the device after upgrade.
+    override var localEnabled: Boolean
+        get() = options.getBoolean("localEnabled", true)
+        set(value) { options.edit().putBoolean("localEnabled", value).apply() }
+
+    override val localModelTitle: String?
+        get() = LocalModels.selected(this)?.takeIf { LocalModels.installed(this, it) }?.title
+
+    private val earlyScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    internal val liveProgress = MutableStateFlow<Int?>(null)
+    internal var earlyGiga: Boolean
+        get() = options.getBoolean("earlyGiga", true)
+        set(value) { options.edit().putBoolean("earlyGiga", value).apply() }
+
+    override fun beginEarly(route: OnDeviceSpeech.Route): OnDeviceSpeech.Early? {
+        SpeechBenchmark.interruptForDictation()
+        val model = LocalModels.all.find { it.id == route.model } ?: return null
+        if (model.engine != Engine.GIGA) return null
+        return GigaCapture(
+            earlyScope, earlyGiga, SystemClock::elapsedRealtime,
+            display = { liveProgress.value = it },
+            recognize = { file, offset, available -> LocalRecognition.next(this, model, file, offset, available) },
+            finish = { file, config, capture ->
+                recognizeFile(file, config, capture.takeIf { config.model == route.model && config.language == route.language })
+            }
+        )
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        TinyAsrEngine.initialize(applicationContext)
+    }
+
+    private fun languageKey(model: Model) = when {
+        model.id == "tinyasr" -> "tinyLanguage"
+        model.engine == Engine.WHISPER -> "language"
+        else -> "language.${model.id}"
+    }
+
+    // Android 13+ can change the per-app locale after the base application
+    // context has been attached. Explicit dictation choices still take priority.
+    private fun defaultLanguage(): String =
+        LocaleManagerCompat.getApplicationLocales(this)[0]?.language
+            ?: resources.configuration.locales[0].language
+
+    fun preferredLanguage(): String {
+        val device = defaultLanguage()
+        val selected = LocalModels.selected(this)
+        val fallback = if (selected?.engine == Engine.TINY) language(selected) else device
+        return options.getString("preferredLanguage", null)?.takeIf { it in LanguagePlan.codes }
+            ?: fallback.takeIf { it in LanguagePlan.codes } ?: "en"
+    }
+
+    fun language(model: Model): String {
+        val device = defaultLanguage()
+        val saved = options.getString(languageKey(model), null)
+        if (model.engine == Engine.WHISPER) return saved ?: if (device == "ru") "ru" else "auto"
+        if (model.id == "tinyasr" && saved == "uk") return saved
+        return LanguagePlan.route(model, saved ?: options.getString("language", null)
+            ?.takeIf { it in LanguagePlan.languages(model) } ?: device)
+    }
+
+    val choiceRevision get() = options.getLong("choiceRevision", 0L)
+
+    /** Per-language choices and the active route only change through an explicit UI action. */
+    fun activate(model: Model, code: String): Boolean {
+        val auto = model.engine == Engine.WHISPER && code == "auto"
+        if (!LanguagePlan.supportsShortcut(model, code)) return false
+        if (!LocalModels.installed(this, model)) return false
+        val edit = options.edit().putString(languageKey(model), LanguagePlan.route(model, code))
+        // Older installs can have an active model but no per-language preference yet.
+        val old = LocalModels.selected(this)
+        if (old != null) {
+            val previous = LanguagePlan.activeCode(old, preferredLanguage(), language(old))
+            if (LanguagePlan.supportsShortcut(old, previous) && !options.contains("choice.$previous") &&
+                LocalModels.installed(this, old)) edit.putString("choice.$previous", old.id)
+        }
+        if (!auto) edit.putString("preferredLanguage", code)
+        if (!LocalModels.select(this, model)) return false
+        edit.putString("choice.$code", model.id).putLong("choiceRevision", choiceRevision + 1).apply()
+        return true
+    }
+
+    fun remembered(code: String): Model? {
+        val id = options.getString("choice.$code", null)
+        return LocalModels.all.find { it.id == id && LanguagePlan.supportsShortcut(it, code) && LocalModels.installed(this, it) }
+    }
+
+    override fun shortcuts(): List<OnDeviceSpeech.Shortcut> {
+        if (!localEnabled) return emptyList()
+        val model = LocalModels.selected(this)?.takeIf { LocalModels.installed(this, it) } ?: return emptyList()
+        return LanguagePlan.shortcuts(model, preferredLanguage(), language(model), ::remembered)
+    }
+
+    override fun useShortcut(shortcut: OnDeviceSpeech.Shortcut): Boolean {
+        // A popup can outlive a settings change or model deletion.
+        if (!localEnabled || shortcut.active) return false
+        val model = remembered(shortcut.code)?.takeIf { it.id == shortcut.model } ?: return false
+        return activate(model, shortcut.code)
+    }
+
+    override fun selectedRoute(): OnDeviceSpeech.Route? {
+        val model = LocalModels.selected(this) ?: return null
+        if (!LocalModels.installed(this, model)) return null
+        return OnDeviceSpeech.Route(model.id, language(model))
+    }
+
+    override suspend fun validateCredentials(config: TranscriptionConfig, cacheDir: File) =
+        Result.failure<String>(UnsupportedOperationException())
+
+    override suspend fun transcribe(audioFile: File, config: TranscriptionConfig): Result<String> =
+        recognizeFile(audioFile, config, null)
+
+    private suspend fun recognizeFile(
+        audioFile: File, config: TranscriptionConfig, capture: GigaCapture?
+    ): Result<String> {
+        SpeechBenchmark.interruptForDictation()
+        val model = LocalModels.all.find { it.id == config.model }
+        if (config.endpoint != OnDeviceSpeech.ENDPOINT || model == null ||
+            !LocalModels.installed(this, model)) return failed(R.string.local_missing)
+        return try {
+            val pieces = capture?.completed().orEmpty()
+            val result = LocalRecognition.run(this, model, audioFile, config.language,
+                config.recordingDurationMs, config.quietRecording, ready = pieces)
+            val latency = capture?.stoppedAt?.takeIf { it >= 0 }?.let { SystemClock.elapsedRealtime() - it } ?: -1L
+            options.edit().putString("lastModel", model.title)
+                .putLong("recording", config.recordingDurationMs)
+                .putLong("inference", result.elapsedMs)
+                .putLong("stopLatency", latency)
+                .putBoolean("earlyEnabled", capture?.enabled == true)
+                .putInt("readySamples", capture?.readySamples ?: 0)
+                .putString("result", if (result.text.isEmpty()) "empty" else "done").apply()
+            Result.success(result.text)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: LinkageError) {
+            failed(R.string.local_engine_error)
+        } catch (_: Exception) {
+            failed(R.string.local_engine_error)
+        }
+    }
+
+    private suspend fun failed(message: Int): Result<String> {
+        withContext(Dispatchers.Main) {
+            android.widget.Toast.makeText(this@LocalPreviewApp, message, android.widget.Toast.LENGTH_LONG).show()
+        }
+        return Result.failure(IllegalStateException("Local model unavailable"))
+    }
+}

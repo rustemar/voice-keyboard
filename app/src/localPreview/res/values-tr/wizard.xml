@@ -1,0 +1,18 @@
+<resources>
+    <string name="wizard_model">@string/guide_choose_model</string>
+    <string name="wizard_more">Diğer modeller · %1$d</string>
+    <string name="wizard_selected">Seçilen · %1$s</string>
+    <string name="wizard_download">İndir · %1$d MB</string>
+    <string name="wizard_access">@string/guide_input</string>
+    <string name="wizard_ready">Dikteye hazır</string>
+    <string name="wizard_local">Dikte için mikrofon erişimi gerekir. Konuşma telefonda işlenir. Sıradaki kayıtlar işlenene veya silinene kadar burada saklanır.</string>
+    <string name="wizard_select">Voice Keyboard’ı seç</string>
+    <string name="wizard_keyboard_selected">Voice Keyboard seçildi</string>
+    <string name="wizard_keyboard_hint">Klavye listesinde Voice Keyboard’ı etkinleştirip buraya dönün.</string>
+    <string name="wizard_finish_hint">Model seçiminiz kurulumu tamamladığınızda uygulanır.</string>
+    <string name="wizard_skip_test">Hız testini atla</string>
+    <string name="wizard_modern_speed">Hızı test et · %1$d</string>
+    <string name="wizard_speed">Bu telefondaki hız · %1$.1f×</string>
+    <string name="wizard_manage">Modelleri yönet</string>
+    <string name="wizard_remote">Dikte için sunucu kullanılıyor. Yerel bir modele geçmek için kurulum sihirbazında “Bu telefonda” seçeneğini seçin.</string>
+</resources>

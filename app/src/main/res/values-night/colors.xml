@@ -11,4 +11,5 @@
     <color name="warning_text">#FFFBBF24</color>
     <color name="control_key_stroke">#FF484852</color>
     <color name="control_key_ripple">#557C4DFF</color>
+    <color name="settings_accent">#B79AFF</color>
 </resources>

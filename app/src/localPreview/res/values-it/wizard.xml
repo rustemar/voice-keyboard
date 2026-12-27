@@ -1,0 +1,18 @@
+<resources>
+    <string name="wizard_model">@string/guide_choose_model</string>
+    <string name="wizard_more">Altri modelli · %1$d</string>
+    <string name="wizard_selected">Selezione · %1$s</string>
+    <string name="wizard_download">Scarica · %1$d MB</string>
+    <string name="wizard_access">@string/guide_input</string>
+    <string name="wizard_ready">Tutto pronto per dettare</string>
+    <string name="wizard_local">La dettatura richiede l’accesso al microfono. La voce viene elaborata sul telefono. Le registrazioni in coda restano qui fino all’elaborazione o all’eliminazione.</string>
+    <string name="wizard_select">Seleziona Voice Keyboard</string>
+    <string name="wizard_keyboard_selected">Voice Keyboard selezionata</string>
+    <string name="wizard_keyboard_hint">Attiva Voice Keyboard nell’elenco delle tastiere e torna qui.</string>
+    <string name="wizard_finish_hint">La scelta del modello avrà effetto al termine della configurazione.</string>
+    <string name="wizard_skip_test">Salta il test di velocità</string>
+    <string name="wizard_modern_speed">Verifica velocità · %1$d</string>
+    <string name="wizard_speed">Velocità sul telefono · %1$.1f×</string>
+    <string name="wizard_manage">Gestisci modelli</string>
+    <string name="wizard_remote">La dettatura usa un server. Per usare un modello locale, scegli «Su questo telefono» nella configurazione guidata.</string>
+</resources>

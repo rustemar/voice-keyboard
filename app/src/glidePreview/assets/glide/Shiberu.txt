@@ -1,0 +1,88 @@
+Shiberu Hindi Word Frequency List 2026
+======================================
+
+https://shiberu.app/hindi-frequency-list
+
+The 50,000 most frequent Hindi words (lemmas, dictionary forms), most
+frequent first, counted by Shiberu with its own analyzer.
+
+Files
+-----
+
+  hi-frequency-2026.tsv         UTF-8, tab-separated, one header row
+  hi-frequency-2026.tsv.gz      the same file, gzip-compressed
+  hi-frequency-2026-README.txt  this file
+  LICENSE-CC-BY-SA-4.0.txt      Creative Commons Attribution-ShareAlike 4.0 legal code
+
+Stable links to the newest version: https://shiberu.app/data/frequency/hi-frequency-latest.tsv
+and https://shiberu.app/data/frequency/hi-frequency-latest.tsv.gz
+
+Columns
+-------
+
+  rank         1 = most frequent
+  lemma        the word in its dictionary form
+  per_million  blended occurrences per million word tokens
+
+How it was made
+---------------
+
+Sources (share of the blend):
+
+  - FineWeb-2 (hin_Deva) (web pages, 15%): ODC-By 1.0; Common Crawl terms of use. https://huggingface.co/datasets/HuggingFaceFW/fineweb-2
+  - HPLT 2.0 (hin_Deva) (web pages, 15%): CC0 1.0 (packaging); the texts belong to their authors. https://huggingface.co/datasets/HPLT/HPLT2.0_cleaned
+  - Forums, Q&A and personal blogs (FineWeb-2, HPLT 2.0) (online comments, 17.5%): ODC-By 1.0 (FineWeb-2); CC0 1.0 (HPLT 2.0 packaging); Common Crawl terms of use. https://huggingface.co/datasets/HuggingFaceFW/fineweb-2
+  - OpenSubtitles v2024 (OPUS) (film and TV subtitles, 15%): OPUS: credit opensubtitles.org and cite Lison & Tiedemann 2016. https://opus.nlpl.eu/OpenSubtitles/corpus/version/OpenSubtitles
+  - YODAS YouTube captions (hi000) (transcribed speech and video captions, 20%): CC BY 3.0. https://huggingface.co/datasets/espnet/yodas
+  - Hindi Wikipedia (encyclopedia, 17.5%): CC BY-SA 4.0. https://hi.wikipedia.org/
+
+Every text was run through Shiberu's Hindi analyzer (a form table built
+from Wiktionary, CC BY-SA 4.0; the same rule the Shiberu Reader uses),
+so each key is a dictionary form as Shiberu shows it: लड़कों -> लड़का,
+गए -> जाना, हूँ -> होना, मेरी -> मेरा, किताबें -> किताब. Devanagari only;
+doubled words written with a hyphen stay whole (अलग-अलग).
+
+Each corpus gives a per-million rate for every lemma. The blend is a
+weighted median: a lemma's score is the highest rate that corpora holding
+at least half of the weight reach. The Hindi web is mostly news and open
+Hindi subtitles are few, so YouTube captions hold 20% of the weight: the
+informal side (forums and blogs + subtitles + captions) can carry a
+word, the written side (web + Wikipedia) needs one informal corpus with
+it, and no single corpus can lift its own oddities. A lemma must occur
+in at least two corpora and at least 3 times. A host holds at most 1.5%
+of a web corpus (forums 10%, blogs 2%) and a line repeated across pages
+is read once. per_million is the blended rate.
+
+Left out: Hindi written in Latin letters, Urdu-script and other
+non-Devanagari words, pages mostly in Marathi or Nepali, anything with a
+digit, lone letters other than न, व, ओ, ऐ, ए, आ, ई, stretched words
+(हाााा), text garbled by old fonts (most open Hindi subtitle files),
+hosts whose pages are machine-translated, and Wikimedia, dictionary,
+translator, betting and adult sites.
+
+Only counts are published: no text from any source is in these files.
+
+Licence
+-------
+
+CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); the legal code is in LICENSE-CC-BY-SA-4.0.txt.
+You may copy, share and adapt the list for any purpose, including
+commercially, as long as you give credit and share what you adapt from
+it (for example a list built from this one) under the same licence.
+Please credit it as:
+
+  Shiberu Hindi Word Frequency List 2026 by Shiberu (https://shiberu.app/hindi-frequency-list), licensed under CC BY-SA 4.0.
+
+Source credits (please keep them with redistributed copies):
+
+  - Contains information from FineWeb-2 (Hugging Face), made available under the Open Data Commons Attribution License (ODC-By) v1.0, built from Common Crawl.
+  - HPLT 2.0 cleaned web data (High Performance Language Technologies project), packaging released under CC0 1.0, built from the Internet Archive and Common Crawl.
+  - FineWeb-2 and HPLT 2.0 pages from Hindi forums, Q&A sites and personal blogs (see above).
+  - OpenSubtitles v2024 from OPUS, with the Hindi side of its English-Hindi pairs (http://www.opensubtitles.org/; P. Lison and J. Tiedemann, 2016, "OpenSubtitles2016: Extracting Large Parallel Corpora from Movie and TV Subtitles", LREC 2016).
+  - YODAS (ESPnet; X. Li et al., 2023, "YODAS: Youtube-Oriented Dataset for Audio and Speech"), the uploaders' own Hindi captions (hi000) of Creative Commons videos, CC BY 3.0.
+  - Hindi Wikipedia (Wikimedia dump 20231101.hi), CC BY-SA 4.0.
+
+The sources are credited as their licences and terms ask. The list holds
+statistics about the texts (which words occur and how often), not the texts.
+
+Questions and corrections: support@shiberu.app

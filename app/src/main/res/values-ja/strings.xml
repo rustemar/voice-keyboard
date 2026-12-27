@@ -4,6 +4,9 @@
     <string name="speech_route_primary">メイン</string>
     <string name="speech_route_backup">予備</string>
     <string name="backup_profile_label">予備プロファイルへの自動切り替え</string>
+    <string name="backup_profile_for">「%1$s」の予備プロファイル</string>
+    <string name="backup_profile_setup">2 つのプロファイルに接続設定を保存してください。次にメインのプロファイルをもう一度選択し、もう一方を自動切り替え先に設定してください。</string>
+    <string name="endpoint_profile_select">プロファイルを選択</string>
     <string name="backup_profile_off">オフ</string>
     <string name="backup_profile_save_first">先に接続設定の変更を保存してください。</string>
     <string name="backup_profile_confirm">メインサーバーに接続できない場合、キーボードは録音と音声認識のヒントを予備サーバーに自動で送信します。サービス提供元から料金を請求される場合があります。</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">ファイルを読み込めませんでした。もう一度ファイルを選んでください。</string>
     <string name="transfer_save_error">インポートした設定を保存できませんでした。</string>
     <string name="recognition_apps">他のアプリの音声入力</string>
-    <string name="recognition_apps_hint">保存した音声サービスを他のアプリで使用できます。音声サービスへのネットワーク接続が必要です。後処理や最近の文脈は使いません。</string>
-    <string name="recognition_offline_allow">オフライン認識のリクエストにも音声サービスを使う</string>
-    <string name="recognition_offline_allow_hint">他のアプリがオフライン認識を指定しても、音声入力ウィンドウでは毎回確認せずに、設定した音声サービスに音声を送信します。音声認識サービスへの直接のオフライン認識リクエストは引き続き拒否します。</string>
-    <string name="recognition_offline_prompt">このウィンドウを開いたアプリがオフライン認識を指定しています。Voice Keyboard で文字起こしをするには、設定した音声サービスに音声を送信する必要があります。同意すると、リクエスト元のアプリにテキストが渡されます。</string>
-    <string name="recognition_offline_once">今回だけサービスを使う</string>
+    <string name="recognition_apps_allow">他のアプリからの音声入力を許可</string>
+    <string name="recognition_apps_hint">音声検索などで、Voice Keyboard は録音をネットワーク経由で選択した音声認識サービスに送信し、テキストをアプリに返します。キーボードからの音声入力にはこの設定は不要です。</string>
+    <string name="recognition_offline_allow">オフライン指定でも確認せずに送信</string>
+    <string name="recognition_offline_allow_hint">アプリがオフライン認識を指定した場合、通常は音声入力画面で録音の送信を確認します。オンにすると、この画面を開くすべてのアプリでネットワーク経由の送信を許可します。画面を開かないオフライン要求は常に拒否します。</string>
+    <string name="recognition_offline_prompt">アプリがオフライン認識を指定しました。Voice Keyboard で音声を録音し、ネットワーク経由で選択したサービスに送信してもよろしいですか？ アプリにはテキストが渡されます。</string>
+    <string name="recognition_offline_once">今回だけ録音と送信を許可</string>
     <string name="recognition_select">Android の音声入力設定</string>
-    <string name="recognition_select_hint">Android で音声認識サービスを選択できる場合は、Voice Keyboard を選んでください。対応アプリは、既定のサービスを変更せずに音声入力ウィンドウを開くこともできます。独自の音声認識を使うアプリには、この選択が適用されない場合があります。</string>
+    <string name="recognition_select_hint">Android で音声入力サービスを選べる場合は Voice Keyboard を選択してください。音声入力画面を直接開くアプリや、独自の音声認識を使うアプリもあります。</string>
     <string name="recognition_disabled">他のアプリの音声入力は無効です。詳細設定で有効にしてください。</string>
     <string name="recognition_start">音声入力を開始</string>
     <string name="recognition_unsupported">Voice Keyboard はこの音声入力リクエストに対応していません。音声で入力するには、キーボードの一覧から Voice Keyboard を選択してください。</string>
     <string name="recognition_failed">認識に失敗しました。音声サービスの設定を確認してください。</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">ターミナルアプリで音声入力の内容を確認</string>
-    <string name="terminal_review_dictation_hint">オフにすると、1 行のテキストは確認なしで挿入されます。入力に応じてアプリがすぐに動作することがあります。ターミナルモードでは常に確認が必要です。</string>
+    <string name="terminal_review_dictation">テキストの挿入前に確認</string>
+    <string name="terminal_review_dictation_hint">Termux などの対応ターミナルでは、音声入力した内容を挿入前に確認できます。オフにすると 1 行のテキストがすぐに挿入され、Enter を押さなくても操作が実行されることがあります。</string>
     <string name="terminal_compact_show">ターミナル用コンパクトキーボード</string>
-    <string name="terminal_compact_hint">後処理でターミナルモードが有効な場合に、小さいパネルを使用します。展開ボタンですべてのキーを表示できます。</string>
+    <string name="terminal_compact_hint">後処理のターミナルモードで小さなパネルを使います。展開するとすべてのキーが表示されます。このモードで生成したコマンドは必ず確認が必要です。</string>
     <string name="terminal_compact_expand">フルキーボードを表示</string>
     <string name="recognition_setup">設定手順</string>
     <string name="saved_texts_title">保存したテキスト</string>

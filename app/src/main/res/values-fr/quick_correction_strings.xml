@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">Clavier pour corrections rapides · Bêta</string>
-    <string name="qc_beta_hint">Claviers simples facultatifs en 14 langues, dont le français, l’allemand et l’hindi. Sans suggestions, saisie gestuelle ni conversion pour le chinois, le japonais et le coréen.</string>
+    <string name="qc_beta_title">Clavier pour corrections rapides</string>
+    <string name="qc_beta_hint">Un bouton sur le panneau de dictée permet de saisir ou de corriger un mot sans changer de clavier.</string>
     <string name="qc_open">Ouvrir le clavier de correction</string>
     <string name="qc_return_to_voice">Revenir au panneau vocal</string>
     <string name="qc_choose_layout">Choisir une disposition. Actuelle : %1$s</string>

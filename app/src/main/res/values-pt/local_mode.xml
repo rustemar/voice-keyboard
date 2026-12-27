@@ -1,0 +1,12 @@
+<resources>
+    <string name="local_missing_model">Escolha um modelo para ditar no telefone</string>
+    <string name="local_idle">Offline · Toque no microfone</string>
+    <string name="typing_glide">Digitar deslizando</string>
+    <string name="typing_letters">Mostrar primeiro as teclas com letras</string>
+    <string name="typing_letters_help">Se desativar esta opção, o teclado abrirá com o painel de ditado.</string>
+    <string name="typing_glide_help">Deslize sobre as letras da palavra. Segure a tecla de idioma para mudar o layout. ↝ indica os idiomas compatíveis.</string>
+    <string name="qc_hold_mic">Toque no microfone para abrir o painel de ditado. Segure para ditar e solte para terminar.</string>
+    <string name="typing_voice_language_help">Toque no código ao lado do microfone para mudar o idioma do ditado. Segure para escolher uma combinação salva de idioma e modelo.</string>
+    <string name="typing_capitalize">Maiúscula no início da frase</string>
+    <string name="typing_capitalize_help">Funciona ao tocar e deslizar. Toque em Shift para mudar entre maiúsculas e minúsculas uma vez.</string>
+</resources>

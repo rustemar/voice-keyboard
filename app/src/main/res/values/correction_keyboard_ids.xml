@@ -5,4 +5,5 @@
     <item type="id" name="quickCorrectionBottomRow" />
     <item type="id" name="quickCorrectionKeys" />
     <item type="id" name="btnQuickCorrectionInlineBackspace" />
+    <item type="id" name="btnLetterDictationLanguage" />
 </resources>

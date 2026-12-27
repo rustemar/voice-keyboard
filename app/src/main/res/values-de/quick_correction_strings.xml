@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">Tastatur für schnelle Korrekturen · Beta</string>
-    <string name="qc_beta_hint">Optionale einfache Tastaturlayouts für 14 Sprachen, darunter Französisch, Deutsch und Hindi. Ohne Vorschläge, Wischeingabe oder Zeichenumwandlung für Chinesisch, Japanisch und Koreanisch.</string>
+    <string name="qc_beta_title">Tastatur für schnelle Korrekturen</string>
+    <string name="qc_beta_hint">Über die neue Tastaturtaste im Sprachfeld können Sie Wörter tippen oder korrigieren, ohne die Tastatur zu wechseln.</string>
     <string name="qc_open">Korrekturtastatur öffnen</string>
     <string name="qc_return_to_voice">Zur Spracheingabe zurückkehren</string>
     <string name="qc_choose_layout">Layout wählen. Aktuell: %1$s</string>

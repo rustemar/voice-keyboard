@@ -14,6 +14,7 @@ import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingClient
 import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingPrompts
 import com.tyraen.voicekeyboard.feature.postprocessing.RecentDictationContext
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.transcription.PrimaryUnavailableException
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import com.tyraen.voicekeyboard.feature.vocabulary.TextDictionary
@@ -63,7 +64,9 @@ class ProcessingQueue internal constructor(
     private val canAccessEndpoint: suspend (String) -> Boolean = { isOnline() },
     private val dictionaryDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
     private val checkpointEditorDelivery: suspend (PendingTranscript) -> Unit = {},
-    private val discardEditorCheckpoint: suspend (String) -> Unit = {}
+    private val discardEditorCheckpoint: suspend (String) -> Unit = {},
+    private val onDeviceSpeech: OnDeviceSpeech? = null,
+    private val needsConnectionCheck: (String) -> Boolean = { false }
 ) {
     constructor(
         speechClient: SpeechToTextClient,
@@ -71,7 +74,9 @@ class ProcessingQueue internal constructor(
         store: ParkedRecordingStore,
         connectivity: ConnectivityMonitor,
         preferenceStore: PreferenceStore,
-        pendingTranscriptStore: PendingTranscriptStore
+        pendingTranscriptStore: PendingTranscriptStore,
+        onDeviceSpeech: OnDeviceSpeech? = null,
+        needsConnectionCheck: (String) -> Boolean = { false }
     ) : this(
         speechClient,
         { prompt, prefs, model -> postProcessingClient.process(prompt, prefs, model) },
@@ -87,7 +92,9 @@ class ProcessingQueue internal constructor(
         connectivity::canAccessEndpoint,
         Dispatchers.Default,
         pendingTranscriptStore::checkpointEditorDelivery,
-        pendingTranscriptStore::discardEditorCheckpoint
+        pendingTranscriptStore::discardEditorCheckpoint,
+        onDeviceSpeech,
+        needsConnectionCheck
     )
 
     enum class ProcessingPhase { TRANSCRIBING, POST_PROCESSING }
@@ -199,11 +206,16 @@ class ProcessingQueue internal constructor(
         /** Retries never inherit one-shot automatic-send consent. */
         val isReplay: Boolean = false,
         val endpointProfileId: String = EndpointProfile.DEFAULT_ID,
+        /** Follows this capture through file admission only. Retries start from the full WAV. */
+        val earlyRecognition: OnDeviceSpeech.Early? = null,
         /** Only a fresh capture can change providers. Never add a backup to old recordings. */
         val backupProfile: EndpointProfile? = null,
         /** A switched recording is bound to the backup on any further retries. */
         val backupForId: String? = null
     )
+
+    // The preference for *new* recordings must never reroute captured audio, including retries.
+    private val QueueItem.isLocal get() = transcriptionConfig.endpoint == OnDeviceSpeech.ENDPOINT
 
     private val queue = ConcurrentLinkedQueue<QueueItem>()
     // Admission runs for every finished capture, even while the provider is busy with an older one.
@@ -350,6 +362,7 @@ class ProcessingQueue internal constructor(
     fun enqueue(item: QueueItem) {
         reservations.remove(item.workId)
         if (item.workId in cancelledWork) {
+            item.earlyRecognition?.cancel()
             item.audioFile.delete()
             pushCancellableWork()
             return
@@ -454,12 +467,13 @@ class ProcessingQueue internal constructor(
                 currentCoroutineContext().ensureActive()
                 DiagnosticLog.recordFailure(TAG, "Processing failed", e)
                 notifyListener("processing error") { it.onError(e.message ?: "Unknown error") }
-                handleFailure(ownedItem, permanent = false)
+                handleFailure(ownedItem, permanent = ownedItem.isLocal)
             }
         }
         processingJob = job
         // Completion also runs when cancel wins before the dispatched coroutine body starts.
         job.invokeOnCompletion { cause ->
+            item.earlyRecognition?.cancel()
             if (cause is CancellationException) cancelledWork.add(item.workId)
             scope.launch {
                 admissions.remove(item.workId)?.cancel()
@@ -504,6 +518,7 @@ class ProcessingQueue internal constructor(
         val config = item.transcriptionConfig
         if (primary.endpoint != config.endpoint || primary.authMode != config.authMode ||
             primary.privateCa != config.privateCa || selected.id != captured.id ||
+            selected.endpoint == OnDeviceSpeech.ENDPOINT || needsConnectionCheck(selected.id) ||
             selected.endpoint != captured.endpoint || selected.authMode != captured.authMode ||
             selected.privateCa != captured.privateCa || !canAccessEndpoint(selected.endpoint)
         ) return null
@@ -522,9 +537,9 @@ class ProcessingQueue internal constructor(
 
     private suspend fun processItem(item: QueueItem) {
         checkActive(item)
-        val maySwitch = !item.isReplay && item.backupProfile != null && item.backupForId == null
+        val maySwitch = !item.isLocal && !item.isReplay && item.backupProfile != null && item.backupForId == null
         setRoute(when {
-            item.backupForId != null -> SpeechRoute(isBackup = true)
+            !item.isLocal && item.backupForId != null -> SpeechRoute(isBackup = true)
             maySwitch -> SpeechRoute(isBackup = false)
             else -> null
         })
@@ -551,6 +566,30 @@ class ProcessingQueue internal constructor(
             return
         }
 
+        if (item.isLocal) transcribeLocally(item) else transcribeOnServer(item, maySwitch)
+    }
+
+    private suspend fun transcribeLocally(item: QueueItem) {
+        val client = onDeviceSpeech
+        if (client == null) {
+            handleFailure(item, permanent = true)
+            return
+        }
+        retryStorage("prepare local recognition") { store.guardLocalAttempt(checkNotNull(item.parkedId)) }
+        checkActive(item)
+        val config = item.transcriptionConfig.copy(apiKey = "", privateCa = null, allowFailover = false)
+        val early = item.earlyRecognition
+        val result = if (early != null && !item.isReplay) {
+            early.transcribe(item.audioFile, config)
+        } else {
+            client.transcribe(item.audioFile, config)
+        }
+        checkActive(item)
+        // The outer handler parks inference failures for manual retry, even for a timeout.
+        finishTranscription(item, result.getOrThrow(), firstAttemptSucceeded = true)
+    }
+
+    private suspend fun transcribeOnServer(item: QueueItem, maySwitch: Boolean) {
         // A bearer profile needs a key; an explicitly unauthenticated custom endpoint does not.
         if (!item.transcriptionConfig.speechAuthConfigured) {
             DiagnosticLog.record(TAG, "No API key — parking ${item.audioFile.name} for attention")
@@ -575,9 +614,11 @@ class ProcessingQueue internal constructor(
         for (attempt in 1..IMMEDIATE_ATTEMPTS) {
             val trusted = target.canSendToProfile()
             checkActive(item)
-            if (!trusted) {
+            // A save can start during the network or profile lookup, even on an immediate retry.
+            val pending = needsConnectionCheck(target.endpointProfileId)
+            if (!trusted || pending) {
                 if (target !== item) store.setSpeechRoute(item)
-                handleFailure(item, permanent = true)
+                handleFailure(item, permanent = !pending)
                 return
             }
             // Only the very first attempt may switch. A later connection failure cannot prove
@@ -630,6 +671,12 @@ class ProcessingQueue internal constructor(
             return
         }
 
+        finishTranscription(item, rawText, pipelineSucceeded)
+    }
+
+    private suspend fun finishTranscription(item: QueueItem, rawText: String, firstAttemptSucceeded: Boolean) {
+        val local = item.isLocal
+        var pipelineSucceeded = firstAttemptSucceeded
         if (rawText.isBlank()) {
             invalidatePendingAutoSend("empty_transcript")
             DiagnosticLog.record(TAG, "Transcription returned empty text, discarding")
@@ -647,12 +694,12 @@ class ProcessingQueue internal constructor(
         checkActive(item)
         val cleanedText = prepared.text
 
-        val hasPostProcessing = item.ppPreferences != null && item.ppPreferences.apiKey.isNotBlank() &&
+        val hasPostProcessing = !local && item.ppPreferences != null && item.ppPreferences.apiKey.isNotBlank() &&
             (item.ppFix || item.ppShorten || item.ppEmoji || item.ppRhyme || item.ppTranslate || item.ppTerminal)
         if (hasPostProcessing) {
             setPhase(ProcessingPhase.POST_PROCESSING)
         }
-        val processed = maybePostProcess(cleanedText, item, prepared.vocabulary) {
+        val processed = if (local) cleanedText else maybePostProcess(cleanedText, item, prepared.vocabulary) {
             pipelineSucceeded = false
             invalidatePendingAutoSend("post_processing_fallback")
         }
@@ -675,7 +722,7 @@ class ProcessingQueue internal constructor(
 
         // Resolve live consent before the delivery transaction. Cancellation wins before this
         // fence; once insertion/save starts it applies only to other unfinished dictations.
-        val remember = canUseContext(item)
+        val remember = !local && canUseContext(item)
         checkActive(item)
         committingWork.add(item.workId)
         pushCancellableWork()
@@ -789,42 +836,61 @@ class ProcessingQueue internal constructor(
         reconcileCompletedRecordings()
         val waiting = store.recordings.value.filter { it.state == ParkedRecording.State.WAITING_NETWORK }
         if (waiting.isEmpty()) return
-        // Read a single profile snapshot before claiming files. A temporary settings error can retry later.
-        val profiles: EndpointProfiles
-        val postProcessing: PostProcessingPreferences
-        try {
-            profiles = loadEndpointProfiles()
-            postProcessing = loadPostProcessing()
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            DiagnosticLog.recordFailure(TAG, "Waiting for settings to resume recordings", error)
-            return
-        }
-        val keys = waiting.associate { it.id to it.speechKeyFrom(profiles) }
-        val reachable = waiting.filter { keys[it.id] != null }.map { it.endpoint }.distinct()
-            .filter { canAccessEndpoint(it) }.toSet()
-        // Missing credentials need attention even offline. Keep valid but unreachable routes waiting.
-        val ids = waiting.filter { keys[it.id] == null || it.endpoint in reachable }.map { it.id }.toSet()
+        val (device, providers) = waiting.partition { it.endpoint == OnDeviceSpeech.ENDPOINT }
+        // Only provider recordings need account and network checks. Claim all eligible IDs in
+        // their original order, including device work if server settings could not be loaded.
+        val credentials = providerRetries(providers)
+        val ids = device.mapTo(mutableSetOf()) { it.id }
+        ids.addAll(credentials.keys)
         val claimed = store.claimWaiting(ids)
-        if (claimed.isEmpty()) return
-
         var enqueued = 0
         for (rec in claimed) {
             if (rec.workId in cancelledWork || rec.workId in deliveredWork) continue
-            val apiKey = keys[rec.id]
-            if (apiKey == null) {
-                retryStorage("save the retry state") { store.update(rec.id, ParkedRecording.State.NEEDS_ATTENTION) }
-                continue
+            val item = if (rec.endpoint == OnDeviceSpeech.ENDPOINT) {
+                rec.toQueueItem("", "").copy(ppPreferences = null, backupForId = null)
+            } else {
+                val keys = credentials[rec.id]
+                if (keys == null) {
+                    retryStorage("save the retry state") { store.update(rec.id, ParkedRecording.State.NEEDS_ATTENTION) }
+                    continue
+                }
+                rec.toQueueItem(keys.speech, keys.postProcessing)
             }
-            val ppApiKey = rec.postProcessingKeyFrom(postProcessing)
-            queue.add(rec.toQueueItem(apiKey, ppApiKey).copy(editorSessionToken = editorSessionTokens[rec.workId]))
+            queue.add(item.copy(editorSessionToken = editorSessionTokens[rec.workId]))
             enqueued++
         }
         if (enqueued > 0) {
             DiagnosticLog.record(TAG, "Re-queued $enqueued parked recording(s)")
             pushQueueCount()
             if (!isProcessing) processNext()
+        }
+    }
+
+    private data class RetryCredentials(val speech: String, val postProcessing: String)
+
+    /** Missing credentials claim an item for attention. Unreachable recipients remain unclaimed. */
+    private suspend fun providerRetries(waiting: List<ParkedRecording>): Map<String, RetryCredentials?> {
+        if (waiting.isEmpty()) return emptyMap()
+        val eligible: List<ParkedRecording>
+        val keys: Map<String, String?>
+        val postProcessing: PostProcessingPreferences
+        try {
+            val profiles = loadEndpointProfiles()
+            // Saving a connection precedes validation. Keep its audio unclaimed until it passes.
+            eligible = waiting.filterNot { needsConnectionCheck(it.endpointProfileId) }
+            if (eligible.isEmpty()) return emptyMap()
+            keys = eligible.associate { it.id to it.speechKeyFrom(profiles) }
+            postProcessing = loadPostProcessing()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            DiagnosticLog.recordFailure(TAG, "Waiting for settings to resume recordings", error)
+            return emptyMap()
+        }
+        val reachable = eligible.filter { keys[it.id] != null }.map { it.endpoint }.distinct()
+            .filter { canAccessEndpoint(it) }.toSet()
+        return eligible.filter { keys[it.id] == null || it.endpoint in reachable }.associate { rec ->
+            rec.id to keys[rec.id]?.let { RetryCredentials(it, rec.postProcessingKeyFrom(postProcessing)) }
         }
     }
 
@@ -1034,7 +1100,7 @@ class ProcessingQueue internal constructor(
         editorSessionTokens.remove(identity.workId)
         val reservation = reservations.remove(identity.workId)
         val removed = queue.filter { it.workId == identity.workId }
-        removed.forEach(queue::remove)
+        removed.forEach { it.earlyRecognition?.cancel(); queue.remove(it) }
         admissions.remove(identity.workId)?.cancel()
         if (activeItem?.workId == identity.workId) processingJob?.cancel()
         try {
@@ -1054,6 +1120,7 @@ class ProcessingQueue internal constructor(
     fun cancelPending() {
         val fresh = queue.filter { !it.isReplay }
         fresh.forEach {
+            it.earlyRecognition?.cancel()
             cancelledWork.add(it.workId)
             queue.remove(it)
             admissions.remove(it.workId)?.cancel()

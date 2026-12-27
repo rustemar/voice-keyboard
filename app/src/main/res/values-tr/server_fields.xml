@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">Sunucu adresi (zorunlu)</string>
+    <string name="server_invalid_address">Sunucu adresini kontrol edin.</string>
+    <string name="server_provider_address">Bu adres bir sağlayıcıya ait. Geri dönüp “%1$s” seçeneğini belirleyin.</string>
+    <string name="server_model_required">Model (zorunlu)</string>
+    <string name="server_key_required">API anahtarı (zorunlu)</string>
+    <string name="server_key_conditional">API anahtarı (sunucu gerektiriyorsa)</string>
+    <string name="server_key_guidance">Sunucunuz API anahtarı gerektirmiyorsa adresi girip “%1$s” seçeneğini etkinleştirin.</string>
+    <string name="server_key_choice">API anahtarı girin veya “%1$s” seçeneğini etkinleştirin.</string>
+    <string name="server_optional_details">Ses biçimi ve istem (isteğe bağlı)</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

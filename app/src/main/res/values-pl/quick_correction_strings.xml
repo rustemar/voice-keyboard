@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">Klawiatura do szybkich poprawek · Beta</string>
-    <string name="qc_beta_hint">Opcjonalne podstawowe układy w 14 językach, w tym francuskim, niemieckim i hindi. Bez podpowiedzi, pisania gestami i konwersji dla chińskiego, japońskiego i koreańskiego.</string>
+    <string name="qc_beta_title">Klawiatura do szybkich poprawek</string>
+    <string name="qc_beta_hint">Dodaje do panelu dyktowania przycisk umożliwiający wpisanie lub poprawienie słowa bez zmiany klawiatury.</string>
     <string name="qc_open">Otwórz klawiaturę poprawek</string>
     <string name="qc_return_to_voice">Wróć do panelu głosowego</string>
     <string name="qc_choose_layout">Wybierz układ. Obecny: %1$s</string>

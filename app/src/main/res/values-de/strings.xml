@@ -4,6 +4,9 @@
     <string name="speech_route_primary">Primär</string>
     <string name="speech_route_backup">Ersatz</string>
     <string name="backup_profile_label">Automatisches Ersatzprofil</string>
+    <string name="backup_profile_for">Ersatzprofil für „%1$s“</string>
+    <string name="backup_profile_setup">Speichern Sie die Verbindungseinstellungen in zwei Profilen. Wählen Sie dann erneut das Hauptprofil und legen Sie das andere als automatisches Ersatzprofil fest.</string>
+    <string name="endpoint_profile_select">Profil wählen</string>
     <string name="backup_profile_off">Aus</string>
     <string name="backup_profile_save_first">Speichern Sie zuerst die geänderten Verbindungseinstellungen.</string>
     <string name="backup_profile_confirm">Wenn die Tastatur keine Verbindung zum primären Server herstellen kann, sendet sie die Aufnahme und die Erkennungshinweise automatisch an den Ersatzserver. Der Anbieter kann dafür Gebühren erheben.</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">Die Datei konnte nicht gelesen werden. Wählen Sie sie erneut aus.</string>
     <string name="transfer_save_error">Die importierten Einstellungen konnten nicht gespeichert werden.</string>
     <string name="recognition_apps">Spracheingabe für andere Apps</string>
-    <string name="recognition_apps_hint">Apps dürfen Ihren gespeicherten Sprachanbieter verwenden. Eine Netzwerkverbindung zum Sprachanbieter ist erforderlich. Keine Nachbearbeitung und kein Verlaufskontext.</string>
-    <string name="recognition_offline_allow">Sprachanbieter auch bei Offline-Anfragen verwenden</string>
-    <string name="recognition_offline_allow_hint">Im Diktierfenster die Aufnahme ohne erneute Rückfrage an Ihren gespeicherten Sprachanbieter senden, auch wenn eine andere App eine Offline-Erkennung anfordert. Der Spracherkennungsdienst lehnt direkte Offline-Anfragen weiterhin ab.</string>
-    <string name="recognition_offline_prompt">Eine andere App hat eine Offline-Erkennung angefordert. Für die Erkennung muss Voice Keyboard die Aufnahme an Ihren gespeicherten Sprachanbieter senden. Wenn Sie zustimmen, erhält die anfragende App den Text.</string>
-    <string name="recognition_offline_once">Anbieter einmal verwenden</string>
+    <string name="recognition_apps_allow">Apps dürfen das Diktat starten</string>
+    <string name="recognition_apps_hint">Etwa bei einer Sprachsuche sendet Voice Keyboard Ihre Aufnahme über das Netzwerk an den gewählten Spracherkennungsdienst. Die App erhält den Text. Zum Diktieren über die Tastatur brauchen Sie diese Option nicht.</string>
+    <string name="recognition_offline_allow">Bei Offline-Anfragen ohne Bestätigung senden</string>
+    <string name="recognition_offline_allow_hint">Wenn eine App Offline-Erkennung anfordert, fragt das Diktierfenster normalerweise vor dem Senden der Aufnahme nach. Aktivieren Sie diese Option, um die Übertragung über das Netzwerk für alle Apps zu erlauben, die das Fenster öffnen. Direkte Offline-Anfragen ohne Fenster werden immer abgelehnt.</string>
+    <string name="recognition_offline_prompt">Die App hat eine Offline-Erkennung angefordert. Darf Voice Keyboard Ihre Sprache aufnehmen und die Aufnahme über das Netzwerk an den gewählten Dienst senden? Die App erhält den Text.</string>
+    <string name="recognition_offline_once">Einmal aufnehmen und senden</string>
     <string name="recognition_select">Android-Einstellungen für die Spracheingabe</string>
-    <string name="recognition_select_hint">Wähle Voice Keyboard, wenn Android eine Auswahl des Spracherkennungsdienstes anbietet. Kompatible Apps können auch das Diktierfenster öffnen, ohne den Standarddienst zu ändern. Apps mit eigener Spracherkennung können diese Auswahl ignorieren.</string>
+    <string name="recognition_select_hint">Wenn Android die Auswahl eines Spracheingabedienstes anbietet, wählen Sie Voice Keyboard. Einige Apps öffnen das Diktierfenster direkt, andere verwenden eine eigene Spracherkennung.</string>
     <string name="recognition_disabled">Spracheingabe für andere Apps ist aus. Aktivieren Sie sie in den erweiterten Einstellungen.</string>
     <string name="recognition_start">Diktat starten</string>
     <string name="recognition_unsupported">Voice Keyboard unterstützt diese Anfrage zur Spracheingabe nicht. Wechseln Sie zum Diktieren in der Tastaturliste zu Voice Keyboard.</string>
     <string name="recognition_failed">Erkennung fehlgeschlagen. Prüfen Sie die Einstellungen Ihres Sprachanbieters.</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">Diktat in Terminal-Apps prüfen</string>
-    <string name="terminal_review_dictation_hint">Ist die Prüfung aus, werden einzeilige Diktate direkt eingefügt. Programme können sofort darauf reagieren. Im Terminalmodus bleibt die Prüfung erforderlich.</string>
+    <string name="terminal_review_dictation">Einfügen bestätigen</string>
+    <string name="terminal_review_dictation_hint">In Termux und anderen unterstützten Terminals können Sie den Text vor dem Einfügen prüfen. Ohne Prüfung kann eine Zeile sofort eingefügt werden und auch ohne Eingabetaste eine Aktion auslösen.</string>
     <string name="terminal_compact_show">Kompakte Terminaltastatur</string>
-    <string name="terminal_compact_hint">Kleines Bedienfeld verwenden, wenn der Terminalmodus in der Nachbearbeitung aktiv ist. Die Schaltfläche zum Vergrößern zeigt alle Tasten.</string>
+    <string name="terminal_compact_hint">Im Terminalmodus der Nachbearbeitung lässt sich das kleinere Bedienfeld auf alle Tasten erweitern. Befehle aus diesem Modus müssen Sie immer bestätigen.</string>
     <string name="terminal_compact_expand">Vollständige Tastatur anzeigen</string>
     <string name="recognition_setup">Anleitung zur Einrichtung</string>
     <string name="saved_texts_title">Gespeicherte Texte</string>

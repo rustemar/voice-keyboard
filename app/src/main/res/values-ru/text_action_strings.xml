@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">Действия с текстом</string>
-    <string name="text_actions_beta_title">Действия с выделенным текстом · Бета</string>
-    <string name="text_actions_beta_hint">Переводите, исправляйте или переписывайте выделенный текст через сервис постобработки. Проверяйте результат перед применением.</string>
+    <string name="text_actions_beta_title">Действия с выделенным текстом</string>
+    <string name="text_actions_beta_hint">Для перевода или правки сервис постобработки получит по сети выделенный текст, инструкцию и подсказки из словаря. Перед заменой вы увидите результат.</string>
     <string name="text_actions_close">Закрыть действия с текстом</string>
     <string name="text_actions_instruction">Инструкция для обработки</string>
     <string name="text_actions_instruction_hint">Сделай сообщение официальнее.</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">Действия с текстом недоступны в этом поле.</string>
     <string name="text_actions_selection">Выделенный текст</string>
     <string name="text_actions_configure">Для действий с текстом включите и настройте постобработку.</string>
-    <string name="text_actions_provider_notice">После выбора действия сервису постобработки отправляется только выделенный текст.</string>
+    <string name="text_actions_provider_notice">Когда вы выберете действие, клавиатура отправит по сети в сервис постобработки выделенный текст, инструкцию и подсказки из словаря.</string>
     <string name="text_actions_fix">Исправить орфографию и грамматику</string>
     <string name="text_actions_translate">Перевести: %1$s</string>
     <string name="text_actions_custom">Своя инструкция</string>

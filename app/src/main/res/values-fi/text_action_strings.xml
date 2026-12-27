@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">Tekstitoiminnot</string>
-    <string name="text_actions_beta_title">Valitun tekstin toiminnot · Beeta</string>
-    <string name="text_actions_beta_hint">Käännä, korjaa tai muokkaa valittua tekstiä jälkikäsittelypalvelullasi. Tarkista tulos ennen käyttämistä.</string>
+    <string name="text_actions_beta_title">Valitun tekstin toiminnot</string>
+    <string name="text_actions_beta_hint">Kääntämistä tai korjaamista varten valinta, ohje ja sanakirjan vihjeet lähetetään verkon kautta jälkikäsittelypalveluun. Näet tuloksen ennen tekstin korvaamista.</string>
     <string name="text_actions_close">Sulje tekstitoiminnot</string>
     <string name="text_actions_instruction">Muokkausohje</string>
     <string name="text_actions_instruction_hint">Tee viestistä muodollisempi.</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">Tekstitoiminnot eivät ole käytettävissä tässä kentässä.</string>
     <string name="text_actions_selection">Valittu teksti</string>
     <string name="text_actions_configure">Ota jälkikäsittely käyttöön ja määritä sen asetukset.</string>
-    <string name="text_actions_provider_notice">Vain valittu teksti lähetetään määritettyyn jälkikäsittelypalveluun, kun valitset toiminnon.</string>
+    <string name="text_actions_provider_notice">Kun valitset toiminnon, valinta, ohje ja sanakirjan vihjeet lähetetään verkon kautta jälkikäsittelypalveluun.</string>
     <string name="text_actions_fix">Korjaa oikeinkirjoitus ja kielioppi</string>
     <string name="text_actions_translate">Käännä kielelle %1$s</string>
     <string name="text_actions_custom">Oma ohje</string>

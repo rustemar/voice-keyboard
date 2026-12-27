@@ -1,6 +1,32 @@
+import com.android.build.api.artifact.SingleArtifact
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+}
+
+// Share the ONNX reader between GigaAM and Silero for automatic pause detection.
+abstract class PreviewSpeechAssets : DefaultTask() {
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val merged: DirectoryProperty
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val silero: RegularFileProperty
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val packer: RegularFileProperty
+    @get:Inject abstract val runner: ExecOperations
+    @get:OutputDirectory abstract val result: DirectoryProperty
+    @get:Inject abstract val files: FileSystemOperations
+
+    @TaskAction fun assemble() {
+        files.sync {
+            from(merged) { exclude("silero_vad.ort", "glide/*.tsv") }
+            from(silero)
+            into(result)
+        }
+        runner.exec {
+            commandLine("python3", packer.get().asFile, merged.dir("glide").get().asFile, result.dir("glide").get().asFile)
+        }
+    }
 }
 
 val speechRuntimeTemplate = configurations.create("speechRuntimeTemplate") {
@@ -13,6 +39,13 @@ val speechRuntimeWorkDir = providers.gradleProperty("speechRuntimeWorkDir")
     .map { rootProject.file(it).absolutePath }
 val speechRuntimeOutput = rootProject.file("build/onnxruntime/onnxruntime-reduced.aar")
 val speechRuntimeToolsDir = providers.gradleProperty("speechRuntimeToolsDir")
+val localPreviewAbis = if (providers.gradleProperty("localPreviewArm64").orNull == "true")
+    setOf("arm64-v8a") else setOf("arm64-v8a", "x86_64")
+val localPreviewRuntime = providers.gradleProperty("localPreviewRuntimeAar").orNull?.let {
+    require(localPreviewAbis == setOf("arm64-v8a")) { "The preview runtime requires -PlocalPreviewArm64=true" }
+    require(!providers.gradleProperty("speechRuntimeAar").isPresent) { "Select one speech runtime" }
+    rootProject.file(it).also { aar -> require(aar.isFile) { "Missing preview AAR. See tools/local-asr/gigaam." } }
+}
 
 fun speechRuntimeArguments(command: String): List<String> = buildList {
     addAll(listOf("python3", rootProject.file("tools/onnxruntime/build.py").absolutePath,
@@ -64,6 +97,7 @@ android {
         targetSdk = 34
         versionCode = 92
         versionName = "1.21.0"
+        buildConfigField("boolean", "GLIDE_PREVIEW", "false")
     }
 
     signingConfigs {
@@ -123,6 +157,26 @@ android {
         signingConfig = signingConfigs.getByName("debug")
         matchingFallbacks += listOf("release")
     }
+    buildTypes.create("localPreview") {
+        initWith(buildTypes.getByName("release"))
+        // This preview keeps the stable package and version code. Equal codes
+        // allow a manual return to the original 1.21.0 APK. Sign separately with its key.
+        proguardFile("src/localPreview/recognition.pro")
+        buildConfigField("boolean", "GLIDE_PREVIEW", "true")
+        signingConfig = null
+        matchingFallbacks += listOf("release")
+        ndk.abiFilters += localPreviewAbis
+    }
+    sourceSets.getByName("localPreview").assets.srcDir("src/glidePreview/assets")
+    sourceSets.getByName("testLocalPreview").java.srcDir("src/testGlidePreview/java")
+    sourceSets.getByName("localPreview").jniLibs.srcDir(rootProject.file("build/local-asr/jniLibs"))
+    buildTypes.create("setupPreview") {
+        initWith(buildTypes.getByName("release"))
+        applicationIdSuffix = ".setuppreview"
+        versionNameSuffix = "-setup.1"
+        signingConfig = signingConfigs.getByName("debug")
+        matchingFallbacks += listOf("release")
+    }
     buildTypes.create("audioTest") {
         initWith(buildTypes.getByName("release"))
         applicationIdSuffix = ".audiotest"
@@ -151,10 +205,59 @@ android {
     }
 }
 
+androidComponents {
+    // Limit this experiment only. Existing release and debug builds still support API 24.
+    beforeVariants(selector().withBuildType("localPreview")) { it.minSdk = 29 }
+    onVariants(selector().withBuildType("localPreview")) { variant ->
+        variant.outputs.forEach { it.versionName.set("2.0.0-alpha.1") }
+        // Keep dependency strings only for the 17 interface languages supported by this preview.
+        variant.androidResources.aaptAdditionalParameters.addAll("-c", "ar,be,de,el,en,es,fi,fr,hi,it,ja,ko,pl,pt,ru,tr,zh")
+        // Keep DEX compressed in the standalone API 29+ preview as well.
+        variant.packaging.dex.useLegacyPackaging.set(true)
+        val previewAssets = tasks.register<PreviewSpeechAssets>("sharePreviewSilero") {
+            packer.set(rootProject.layout.projectDirectory.file("tools/glide/pack.py"))
+            silero.set(rootProject.layout.projectDirectory.file("tools/onnxruntime/models/silero_vad.onnx"))
+        }
+        variant.artifacts.use(previewAssets)
+            .wiredWithDirectories(PreviewSpeechAssets::merged, PreviewSpeechAssets::result)
+            .toTransform(SingleArtifact.ASSETS)
+        // AGP 8.2 can default the output to the parent of mergeLocalPreviewAssets.
+        // Sync must never remove its own inputs or let a subsequent merge package them twice.
+        previewAssets.configure { result.set(layout.buildDirectory.dir("generated/previewSpeechAssets")) }
+    }
+}
+
+// Build the preview engines as described in tools/local-asr/README.md. Never ship a keyboard
+// that would encounter a missing native library on the first dictation.
+tasks.matching { it.name == "mergeLocalPreviewJniLibFolders" }.configureEach {
+    val reducedRuntime = providers.gradleProperty("speechRuntimeAar").isPresent
+    inputs.property("reducedRuntime", reducedRuntime)
+    inputs.property("previewAbis", localPreviewAbis)
+    doFirst {
+        check(!reducedRuntime) {
+            "The Silero-only runtime cannot load GigaAM. Omit -PspeechRuntimeAar for localPreview."
+        }
+        for (abi in localPreviewAbis) {
+            val folder = rootProject.file("build/local-asr/jniLibs/$abi")
+            val libraries = folder.listFiles().orEmpty().filter { it.isFile && it.extension == "so" }
+            check(libraries.map { it.name }.toSet() == setOf("libvkwhisper.so", "libvktinyasr.so")) {
+                "Check the native libraries for $abi. See tools/local-asr/README.md."
+            }
+        }
+    }
+}
+
 dependencies {
     add(speechRuntimeTemplate.name, "com.microsoft.onnxruntime:onnxruntime-android:1.24.3@aar")
     val speechRuntimeAar = providers.gradleProperty("speechRuntimeAar").orNull
-    if (speechRuntimeAar != null) {
+    if (localPreviewRuntime != null) {
+        // Keep the experimental ARM64 AAR out of every other variant, even in a mixed invocation.
+        android.buildTypes.forEach { type ->
+            val runtime: Any = if (type.name == "localPreview") files(localPreviewRuntime)
+                else "com.microsoft.onnxruntime:onnxruntime-android:1.24.3"
+            add("${type.name}Implementation", runtime)
+        }
+    } else if (speechRuntimeAar != null) {
         implementation(files(rootProject.file(speechRuntimeAar)))
     } else {
         implementation("com.microsoft.onnxruntime:onnxruntime-android:1.24.3")
@@ -179,6 +282,12 @@ dependencies {
 
 // StringResourcesTest reads res/values*/strings.xml directly. Declare them as a test input, or an
 // edit to a translation alone leaves testDebugUnitTest UP-TO-DATE and the check never runs locally.
+tasks.withType<Test>().matching { it.name == "testLocalPreviewUnitTest" }.configureEach {
+    dependsOn("sharePreviewSilero")
+    inputs.dir(layout.buildDirectory.dir("generated/previewSpeechAssets/glide")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("src/glidePreview/assets/glide").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 tasks.withType<Test>().configureEach {
     inputs.dir("src/main/res").withPropertyName("resources").withPathSensitivity(PathSensitivity.RELATIVE)
 }

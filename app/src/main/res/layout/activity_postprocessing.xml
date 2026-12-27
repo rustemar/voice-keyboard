@@ -9,16 +9,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingStart="24dp" android:paddingEnd="24dp"
+        android:paddingTop="12dp" android:paddingBottom="24dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_settings_title"
-            android:textColor="@color/text_primary"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -29,27 +22,23 @@
             android:layout_marginBottom="24dp" />
 
         <!-- Enable post-processing -->
-        <Switch
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switchPpEnabled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/pp_enable"
             android:textColor="@color/key_text"
             android:textSize="16sp"
-            android:thumbTint="@color/switch_thumb_color"
-            android:trackTint="@color/switch_track_color"
             android:layout_marginBottom="24dp" />
 
         <!-- Use recent dictations as post-processing context -->
-        <Switch
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switchPpContextEnabled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/pp_context_enable"
             android:textColor="@color/key_text"
             android:textSize="14sp"
-            android:thumbTint="@color/switch_thumb_color"
-            android:trackTint="@color/switch_track_color"
             android:layout_marginBottom="8dp" />
 
         <TextView
@@ -57,7 +46,7 @@
             android:layout_height="wrap_content"
             android:text="@string/pp_context_hint"
             android:textColor="@color/status_text"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:layout_marginBottom="24dp" />
 
         <!-- Show terminal mode button -->
@@ -76,21 +65,20 @@
             android:layout_height="wrap_content"
             android:text="@string/pp_terminal_visible_hint"
             android:textColor="@color/status_text"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:layout_marginBottom="24dp" />
 
         <!-- Provider -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/spinnerProvider"
             android:text="@string/pp_api_format"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
         <Spinner
             android:id="@+id/spinnerProvider"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="@color/mic_idle"
+            style="@style/Widget.VoiceKeyboard.Choice"
             android:layout_marginBottom="16dp" />
 
         <TextView
@@ -98,7 +86,7 @@
             android:layout_height="wrap_content"
             android:text="@string/pp_api_format_hint"
             android:textColor="@color/status_text"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:layout_marginTop="-12dp"
             android:layout_marginBottom="16dp" />
 
@@ -106,10 +94,12 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/editPpApiKey"
             android:text="@string/pp_api_key"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
         <EditText
+            android:minHeight="48dp"
             android:id="@+id/editPpApiKey"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -122,20 +112,20 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/spinnerLlmPreset"
             android:text="@string/preset_label"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
         <Spinner
             android:id="@+id/spinnerLlmPreset"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="@color/mic_idle"
+            style="@style/Widget.VoiceKeyboard.Choice"
             android:layout_marginBottom="16dp" />
 
         <!-- Endpoint -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/editPpEndpoint"
             android:text="@string/pp_endpoint"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
@@ -144,9 +134,10 @@
             android:layout_height="wrap_content"
             android:text="@string/pp_endpoint_default_hint"
             android:textColor="@color/status_text"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:layout_marginBottom="4dp" />
         <EditText
+            android:minHeight="48dp"
             android:id="@+id/editPpEndpoint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -160,7 +151,7 @@
             android:layout_height="wrap_content"
             android:text="@string/endpoint_unencrypted_warning"
             android:textColor="@color/warning_text"
-            android:textSize="12sp"
+            android:textSize="14sp"
             android:layout_marginTop="-12dp"
             android:layout_marginBottom="16dp"
             android:visibility="gone" />
@@ -169,6 +160,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/editPpModel"
             android:text="@string/pp_model"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
@@ -177,9 +169,10 @@
             android:layout_height="wrap_content"
             android:text="@string/pp_model_default_hint"
             android:textColor="@color/status_text"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:layout_marginBottom="4dp" />
         <EditText
+            android:minHeight="48dp"
             android:id="@+id/editPpModel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -193,6 +186,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/editPpTemperature"
             android:text="@string/pp_temperature"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
@@ -201,9 +195,10 @@
             android:layout_height="wrap_content"
             android:text="@string/pp_temperature_hint"
             android:textColor="@color/status_text"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:layout_marginBottom="4dp" />
         <EditText
+            android:minHeight="48dp"
             android:id="@+id/editPpTemperature"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -233,20 +228,20 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/spinnerTranslateLang"
             android:text="@string/pp_translate_lang"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
         <Spinner
             android:id="@+id/spinnerTranslateLang"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="@color/mic_idle"
+            style="@style/Widget.VoiceKeyboard.Choice"
             android:layout_marginBottom="16dp" />
 
         <!-- Translate model -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/editTranslateModel"
             android:text="@string/pp_translate_model"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
@@ -255,9 +250,10 @@
             android:layout_height="wrap_content"
             android:text="@string/pp_translate_model_hint"
             android:textColor="@color/status_text"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:layout_marginBottom="4dp" />
         <EditText
+            android:minHeight="48dp"
             android:id="@+id/editTranslateModel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -296,10 +292,12 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/editPromptFix"
             android:text="@string/pp_prompt_fix_label"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
         <EditText
+            android:minHeight="48dp"
             android:id="@+id/editPromptFix"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -313,10 +311,12 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/editPromptShorten"
             android:text="@string/pp_prompt_shorten_label"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
         <EditText
+            android:minHeight="48dp"
             android:id="@+id/editPromptShorten"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -330,10 +330,12 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/editPromptEmoji"
             android:text="@string/pp_prompt_emoji_label"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
         <EditText
+            android:minHeight="48dp"
             android:id="@+id/editPromptEmoji"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -347,6 +349,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/editPromptSuffix"
             android:text="@string/pp_prompt_suffix_label"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
@@ -355,9 +358,10 @@
             android:layout_height="wrap_content"
             android:text="@string/pp_prompt_suffix_hint"
             android:textColor="@color/status_text"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:layout_marginBottom="4dp" />
         <EditText
+            android:minHeight="48dp"
             android:id="@+id/editPromptSuffix"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

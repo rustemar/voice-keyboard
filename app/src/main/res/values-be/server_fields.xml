@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">Адрас сервера (абавязкова)</string>
+    <string name="server_invalid_address">Праверце адрас сервера.</string>
+    <string name="server_provider_address">Гэта адрас правайдара. Вярніцеся на крок назад і выберыце «%1$s».</string>
+    <string name="server_model_required">Мадэль (абавязкова)</string>
+    <string name="server_key_required">API-ключ (абавязкова)</string>
+    <string name="server_key_conditional">API-ключ (калі патрабуе сервер)</string>
+    <string name="server_key_guidance">Калі сервер не патрабуе API-ключа, увядзіце адрас і ўключыце «%1$s».</string>
+    <string name="server_key_choice">Увядзіце API-ключ або ўключыце «%1$s».</string>
+    <string name="server_optional_details">Фармат аўдыя і промпт (неабавязкова)</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

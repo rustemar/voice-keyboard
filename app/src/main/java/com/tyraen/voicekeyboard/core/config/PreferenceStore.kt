@@ -1,6 +1,7 @@
 package com.tyraen.voicekeyboard.core.config
 
 import android.content.Context
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
@@ -10,6 +11,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
@@ -35,9 +37,38 @@ private val Context.store: DataStore<Preferences> by preferencesDataStore(
         val hasOtherSavedSettings =
             context.getSharedPreferences("theme_prefs", Context.MODE_PRIVATE).contains("app_theme") ||
                 context.getSharedPreferences("advanced_options", Context.MODE_PRIVATE).all.isNotEmpty()
-        listOf(RecordingFeedbackMigration { hasOtherSavedSettings }, MistralTranscribe3Migration)
+        buildList {
+            add(RecordingFeedbackMigration { hasOtherSavedSettings })
+            add(MistralTranscribe3Migration)
+            if (BuildConfig.BUILD_TYPE == "localPreview" && BuildConfig.APPLICATION_ID == "com.tyraen.voicekeyboard") {
+                val options = context.getSharedPreferences("local_dictation", Context.MODE_PRIVATE)
+                add(InitialDictationMode(
+                    hasChoice = { options.contains("localEnabled") },
+                    activeProfile = { PreferenceStore(context).endpointProfiles(it).active },
+                    save = { options.edit().putBoolean("localEnabled", it).apply() }
+                ))
+            }
+        }
     }
 )
+
+/** Read the existing profile before the IME or wizard can use a default route.
+ * Keep the stable preferences intact for a manual return to the stable APK. */
+internal class InitialDictationMode(
+    private val hasChoice: () -> Boolean,
+    private val activeProfile: (Preferences) -> EndpointProfile,
+    private val save: (Boolean) -> Unit
+) : DataMigration<Preferences> {
+    override suspend fun shouldMigrate(currentData: Preferences) = !hasChoice()
+
+    override suspend fun migrate(currentData: Preferences): Preferences {
+        val configured = activeProfile(currentData).configuredForFailover
+        if (!hasChoice()) save(!configured)
+        return currentData
+    }
+
+    override suspend fun cleanUp() = Unit
+}
 
 class PreferenceStore(private val context: Context) {
 
@@ -182,7 +213,11 @@ class PreferenceStore(private val context: Context) {
             // Complete the associated appearance writes once DataStore commits, even if the
             // importing activity is destroyed. Its replacement can then apply the new theme.
             withContext(Dispatchers.IO + NonCancellable) {
-                context.store.edit { writeTransfer(it, transfer) }
+                context.store.edit { data ->
+                    writeTransfer(data, transfer) { ids ->
+                        if (BuildConfig.BUILD_TYPE == "localPreview") ConnectionChecks(context).requireChecks(ids)
+                    }
+                }
                 transfer.keyboard?.let { keyboard ->
                     ThemeManager.store(context, keyboard.theme)
                     InterfaceLanguageManager.persist(context, keyboard.interfaceLanguage)
@@ -231,8 +266,8 @@ class PreferenceStore(private val context: Context) {
         )
     }
 
-    suspend fun save(prefs: UserPreferences) {
-        context.store.edit { data ->
+    internal suspend fun save(prefs: UserPreferences, requireCheck: Boolean): String? {
+        val write: (MutablePreferences) -> Unit = { data ->
             val profiles = endpointProfiles(data)
             val profile = profiles.active
             check(profile.id == prefs.endpointProfileId) { "The active endpoint profile changed" }
@@ -261,7 +296,19 @@ class PreferenceStore(private val context: Context) {
                 SilenceAutoStopSettings.normalizePauseMs(prefs.silenceAutoStopPauseMs)
             data[Keys.AUTO_SEND_AFTER_SILENCE_ENABLED] = prefs.autoSendAfterSilenceEnabled
         }
+        if (!requireCheck) {
+            context.store.edit { write(it) }
+            return null
+        }
+        return withContext(Dispatchers.IO + NonCancellable) {
+            ConnectionChecks(context).writes(context.store).save(prefs.endpointProfileId, write)
+        }
     }
+
+    internal suspend fun finishConnectionCheck(id: String, token: String, success: Boolean): Boolean =
+        withContext(Dispatchers.IO) {
+            ConnectionChecks(context).writes(context.store).finish(id, token, success)
+        }
 
     suspend fun selectEndpointProfile(id: String): EndpointProfiles = editEndpointProfiles { current ->
         require(current.profiles.any { it.id == id })
@@ -300,7 +347,7 @@ class PreferenceStore(private val context: Context) {
         audioUploadFormat = AudioUploadFormat.AUTO
     )
 
-    private fun endpointProfiles(data: Preferences): EndpointProfiles {
+    internal fun endpointProfiles(data: Preferences): EndpointProfiles {
         data[Keys.ENDPOINT_PROFILES]?.let { return EndpointProfiles.decode(it) }
         // Existing settings become the first profile after the normal DataStore migrations.
         val default = newEndpointProfile(EndpointProfile.DEFAULT_ID, "")
@@ -538,7 +585,11 @@ class PreferenceStore(private val context: Context) {
 
     internal companion object {
         /** All selected DataStore fields change in one edit, after the complete input passes validation. */
-        fun writeTransfer(data: MutablePreferences, transfer: SettingsTransfer) {
+        fun writeTransfer(
+            data: MutablePreferences,
+            transfer: SettingsTransfer,
+            beforeProfileImport: (List<String>) -> Unit = {}
+        ) {
             SettingsTransferCodec.validate(transfer)
             transfer.dictionary?.let {
                 data[Keys.VOCABULARY] = it.recognitionHints
@@ -560,6 +611,8 @@ class PreferenceStore(private val context: Context) {
             }
             transfer.connections?.let { connections ->
                 val profiles = connections.profiles.map { it.newProfile() }
+                // Fresh IDs carry no device-local approval, including inactive and keyless profiles.
+                beforeProfileImport(profiles.map { it.id })
                 writeEndpointProfiles(data, EndpointProfiles(profiles, profiles[connections.activeIndex].id))
                 data[Keys.LANGUAGE] = connections.languages
                 data[Keys.ACTIVE_LANGUAGE] = connections.activeLanguage
@@ -570,6 +623,7 @@ class PreferenceStore(private val context: Context) {
         }
 
         private fun writeEndpointProfiles(data: MutablePreferences, profiles: EndpointProfiles) {
+            ConnectionCheckWrites.retainProfiles(data, profiles.profiles.map { it.id }.toSet())
             data[Keys.ENDPOINT_PROFILES] = profiles.encode()
             // Save the registry and retire the old keys in the same transaction.
             data.remove(Keys.API_KEY)

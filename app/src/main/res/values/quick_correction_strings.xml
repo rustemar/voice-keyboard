@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">Keyboard for quick corrections · Beta</string>
-    <string name="qc_beta_hint">Optional basic layouts in 14 languages, including French, German and Hindi. No predictions, swipe typing or Chinese, Japanese and Korean conversion.</string>
+    <string name="qc_beta_title">Keyboard for quick corrections</string>
+    <string name="qc_beta_hint">Adds a keyboard button to the voice panel so you can type or fix a word without switching keyboards.</string>
     <string name="qc_open">Open correction keyboard</string>
     <string name="qc_return_to_voice">Return to voice panel</string>
     <string name="qc_choose_layout">Choose layout. Current: %1$s</string>

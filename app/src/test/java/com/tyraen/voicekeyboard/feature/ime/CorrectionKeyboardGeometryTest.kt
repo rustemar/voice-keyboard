@@ -6,6 +6,38 @@ import org.junit.Test
 import kotlin.math.abs
 
 class CorrectionKeyboardGeometryTest {
+    @Test fun `letter gutters go to the closest key without changing the slide geometry`() {
+        for (columns in listOf(10, 11)) for (gap in listOf(0, 3, 4, 9)) {
+            val row = CorrectionKeyboardGeometry.row(360, columns, List(columns) { 1f }, 2, gap)
+            val keys = row.keys
+            fun target(x: Float) = CorrectionKeyboardGeometry.gapTapX(keys, x, keys.indices)
+            keys.forEach { key ->
+                assertEquals(key.left.toFloat(), target(key.left.toFloat()), 0f)
+                assertEquals(key.right - .25f, target(key.right - .25f), 0f)
+            }
+            keys.zipWithNext().forEach { (left, right) ->
+                for (pixel in left.right until right.left) {
+                    val x = pixel + .5f
+                    val expected = if (x < (left.right + right.left) / 2f) left else right
+                    val hit = target(x)
+                    assertTrue(hit >= expected.left && hit < expected.right)
+                }
+            }
+            assertEquals(0f, target(0f), 0f)
+            assertEquals(359f, target(359f), 0f)
+        }
+    }
+
+    @Test fun `gaps next to shift and backspace never trigger commands`() {
+        val keys = CorrectionKeyboardGeometry.row(360, 11, List(11) { 1f }, 2, 4).keys
+        for (left in listOf(0, 9)) {
+            val x = keys[left].right + 1f
+            assertEquals(x, CorrectionKeyboardGeometry.gapTapX(keys, x, 1..9), 0f)
+        }
+        val x = keys[4].right + 2f
+        assertEquals(x, CorrectionKeyboardGeometry.gapTapX(keys, x, IntRange.EMPTY), 0f)
+    }
+
     @Test fun `shorter alphabet rows never stretch their letters`() {
         for (width in listOf(280, 320, 360, 411, 600, 900, 1280)) {
             for (layout in QuickCorrectionLayouts.all) {

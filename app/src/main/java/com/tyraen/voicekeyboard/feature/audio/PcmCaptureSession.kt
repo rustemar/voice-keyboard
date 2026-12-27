@@ -22,6 +22,19 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
+/** The writer enforces the model's sample limit even while the main thread is stalled. */
+internal class PcmCaptureLimit(maxDurationSeconds: Int?) {
+    init {
+        require(maxDurationSeconds == null || maxDurationSeconds > 0)
+    }
+
+    val maxDurationMs = maxDurationSeconds?.times(1_000L) ?: Long.MAX_VALUE
+    private val maxSamples = maxDurationSeconds?.toLong()?.times(PcmCaptureSession.SAMPLE_RATE) ?: Long.MAX_VALUE
+
+    fun nextReadSize(writtenSamples: Long, bufferSize: Int): Int =
+        (maxSamples - writtenSamples).coerceIn(0L, bufferSize.toLong()).toInt()
+}
+
 /** One microphone feeds a private WAV and, for keyboard dictation, a separately bounded detector. */
 internal class PcmCaptureSession private constructor(
     private val recorder: AudioRecord,
@@ -31,7 +44,9 @@ internal class PcmCaptureSession private constructor(
     onPcm: ((ShortArray, Int, Long) -> Unit)?,
     onClosed: () -> Unit,
     private val onUnexpectedStop: () -> Unit,
-    private val startedAtMs: Long
+    private var onWritten: ((File, Long) -> Unit)?,
+    private val startedAtMs: Long,
+    private val limit: PcmCaptureLimit
 ) {
     private val recorderLock = Any()
     private var microphoneStopped = false
@@ -51,7 +66,7 @@ internal class PcmCaptureSession private constructor(
     fun finish(): CaptureFinalization {
         requestStop()
         return CaptureFinalization(
-            (SystemClock.elapsedRealtime() - startedAtMs).coerceAtLeast(0), completion, ::cancel
+            (SystemClock.elapsedRealtime() - startedAtMs).coerceIn(0L, limit.maxDurationMs), completion, ::cancel
         )
     }
 
@@ -95,16 +110,22 @@ internal class PcmCaptureSession private constructor(
         val samples = ShortArray(512)
         var sampleCount = 0L
         var lastAmplitudeAt = startedAtMs - 150
-        var unexpectedStop = false
+        var notifyOwner = false
         try {
             while (!stopRequested.get()) {
+                val requested = limit.nextReadSize(sampleCount, samples.size)
+                if (requested == 0) {
+                    // Finish the WAV and ask the owner to enqueue it through its normal stop path.
+                    notifyOwner = true
+                    break
+                }
                 val read = synchronized(recorderLock) {
                     if (microphoneStopped) 0
-                    else recorder.read(samples, 0, samples.size, AudioRecord.READ_NON_BLOCKING)
+                    else recorder.read(samples, 0, requested, AudioRecord.READ_NON_BLOCKING)
                 }
                 if (read < 0) {
                     if (!stopRequested.get()) {
-                        unexpectedStop = true
+                        notifyOwner = true
                         DiagnosticLog.recordFailure("Capture", "PCM microphone read failed code=$read", IOException())
                     }
                     break
@@ -114,7 +135,7 @@ internal class PcmCaptureSession private constructor(
                         !microphoneStopped && recorder.recordingState != AudioRecord.RECORDSTATE_RECORDING
                     }
                     if (recorderStopped && !stopRequested.get() && !cancelled.get()) {
-                        unexpectedStop = true
+                        notifyOwner = true
                         DiagnosticLog.record("Capture", "PCM microphone stopped without a stop request")
                         break
                     }
@@ -124,6 +145,12 @@ internal class PcmCaptureSession private constructor(
                 // A last chunk already read before stop still belongs in the recording.
                 if (cancelled.get() || !spool.append(samples, read)) break
                 sampleCount += read
+                try {
+                    onWritten?.invoke(spool.file, sampleCount)
+                } catch (_: Exception) {
+                    // Optional recognition cannot interrupt the only copy of the recording.
+                    onWritten = null
+                }
                 val sampleAtMs = startedAtMs + sampleCount * 1_000 / SAMPLE_RATE
                 analysis?.offer(samples, read, sampleAtMs)
                 val now = SystemClock.elapsedRealtime()
@@ -147,7 +174,7 @@ internal class PcmCaptureSession private constructor(
             }
         } catch (error: Exception) {
             if (!stopRequested.get() && !cancelled.get()) {
-                unexpectedStop = true
+                notifyOwner = true
                 DiagnosticLog.recordFailure("Capture", "PCM capture stopped", error)
             }
         } finally {
@@ -180,7 +207,7 @@ internal class PcmCaptureSession private constructor(
             } else {
                 completion.complete(file)
             }
-            if (unexpectedStop && !cancelled.get()) {
+            if (notifyOwner && !cancelled.get()) {
                 mainHandler.post {
                     if (!cancelled.get()) {
                         try {
@@ -205,12 +232,15 @@ internal class PcmCaptureSession private constructor(
             onAmplitude: (Int) -> Unit,
             onPcm: ((ShortArray, Int, Long) -> Unit)?,
             onClosed: () -> Unit,
-            onUnexpectedStop: () -> Unit
+            onUnexpectedStop: () -> Unit,
+            onWritten: ((File, Long) -> Unit)? = null,
+            maxDurationSeconds: Int? = null
         ): PcmCaptureSession {
             var recorder: AudioRecord? = null
             var spool: PcmCaptureFile? = null
             var session: PcmCaptureSession? = null
             try {
+                val limit = PcmCaptureLimit(maxDurationSeconds)
                 if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) !=
                     PackageManager.PERMISSION_GRANTED
                 ) throw SecurityException("Microphone permission unavailable")
@@ -240,7 +270,7 @@ internal class PcmCaptureSession private constructor(
                 source.startRecording()
                 check(source.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "PCM microphone did not start" }
                 session = PcmCaptureSession(source, output, lease, onAmplitude, onPcm, onClosed, onUnexpectedStop,
-                    SystemClock.elapsedRealtime())
+                    onWritten, SystemClock.elapsedRealtime(), limit)
                 session.worker.start()
                 return session
             } catch (error: Exception) {

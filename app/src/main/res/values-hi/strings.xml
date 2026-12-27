@@ -4,6 +4,9 @@
     <string name="speech_route_primary">मुख्य</string>
     <string name="speech_route_backup">बैकअप</string>
     <string name="backup_profile_label">अपने आप बैकअप प्रोफ़ाइल का इस्तेमाल</string>
+    <string name="backup_profile_for">“%1$s” के लिए बैकअप</string>
+    <string name="backup_profile_setup">दो प्रोफ़ाइलों में कनेक्शन की सेटिंग सेव करें। फिर मुख्य प्रोफ़ाइल दोबारा चुनें और दूसरी प्रोफ़ाइल को अपने आप इस्तेमाल होने वाले बैकअप के रूप में सेट करें।</string>
+    <string name="endpoint_profile_select">प्रोफ़ाइल चुनें</string>
     <string name="backup_profile_off">बंद</string>
     <string name="backup_profile_save_first">पहले कनेक्शन सेटिंग में किए गए बदलाव सहेजें।</string>
     <string name="backup_profile_confirm">अगर कीबोर्ड मुख्य सर्वर से कनेक्ट नहीं हो पाता, तो वह रिकॉर्डिंग और वाक् पहचान के संकेत अपने आप बैकअप सर्वर को भेज देगा। प्रदाता इस सेवा के लिए शुल्क ले सकता है।</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">फ़ाइल पढ़ी नहीं जा सकी। इसे फिर से चुनकर देखें।</string>
     <string name="transfer_save_error">आयात की गई सेटिंग्स सहेजी नहीं जा सकीं।</string>
     <string name="recognition_apps">अन्य ऐप के लिए वॉइस इनपुट</string>
-    <string name="recognition_apps_hint">ऐप को आपके सहेजे गए वॉइस प्रदाता का उपयोग करने दें। वॉइस प्रदाता से नेटवर्क कनेक्शन आवश्यक है। पोस्ट-प्रोसेसिंग या हाल का संदर्भ नहीं भेजा जाता।</string>
-    <string name="recognition_offline_allow">ऑफ़लाइन अनुरोधों के लिए भी वॉइस प्रदाता का उपयोग करें</string>
-    <string name="recognition_offline_allow_hint">डिक्टेशन विंडो में हर बार अनुमति माँगे बिना ऑडियो अपने सहेजे गए वॉइस प्रदाता को भेजें, भले ही कोई दूसरा ऐप ऑफ़लाइन पहचान का अनुरोध करे। वाक् पहचान सेवा को सीधे भेजे गए ऑफ़लाइन अनुरोध अब भी अस्वीकार किए जाएँगे।</string>
-    <string name="recognition_offline_prompt">यह विंडो खोलने वाले ऐप ने ऑफ़लाइन वाक् पहचान का अनुरोध किया है। आवाज़ को टेक्स्ट में बदलने के लिए Voice Keyboard को रिकॉर्डिंग आपके चुने हुए वॉइस प्रदाता को भेजनी होगी। अगर आप सहमत हैं, तो अनुरोध करने वाले ऐप को टेक्स्ट मिलेगा।</string>
-    <string name="recognition_offline_once">प्रदाता का एक बार उपयोग करें</string>
+    <string name="recognition_apps_allow">ऐप्लिकेशन को डिक्टेशन शुरू करने दें</string>
+    <string name="recognition_apps_hint">उदाहरण के लिए, बोलकर खोजने पर Voice Keyboard रिकॉर्डिंग को नेटवर्क से आपकी चुनी हुई सेवा को भेजता है। ऐप्लिकेशन को टेक्स्ट मिलता है। कीबोर्ड से बोलकर टाइप करने के लिए इस सेटिंग की ज़रूरत नहीं है।</string>
+    <string name="recognition_offline_allow">ऑफ़लाइन अनुरोध पर बिना पुष्टि के भेजें</string>
+    <string name="recognition_offline_allow_hint">जब कोई ऐप्लिकेशन ऑफ़लाइन पहचान का अनुरोध करता है, तो डिक्टेशन विंडो आम तौर पर रिकॉर्डिंग भेजने से पहले अनुमति माँगती है। इस विंडो को खोलने वाले सभी ऐप्लिकेशन के लिए नेटवर्क से रिकॉर्डिंग भेजने की अनुमति देने के लिए इसे चालू करें। बिना विंडो के ऑफ़लाइन अनुरोध हमेशा अस्वीकार होते हैं।</string>
+    <string name="recognition_offline_prompt">ऐप्लिकेशन ने ऑफ़लाइन पहचान का अनुरोध किया है। क्या Voice Keyboard को आपकी आवाज़ रिकॉर्ड करके नेटवर्क से चुनी हुई सेवा को भेजने की अनुमति दें? ऐप्लिकेशन को टेक्स्ट मिलेगा।</string>
+    <string name="recognition_offline_once">एक बार रिकॉर्ड करने और भेजने दें</string>
     <string name="recognition_select">Android की वॉइस इनपुट सेटिंग</string>
-    <string name="recognition_select_hint">अगर Android में वाक् पहचान सेवा चुनने का विकल्प हो, तो Voice Keyboard चुनें। संगत ऐप डिफ़ॉल्ट सेवा बदले बिना इसकी डिक्टेशन विंडो भी खोल सकते हैं। अपनी पहचान प्रणाली वाले ऐप इस विकल्प को अनदेखा कर सकते हैं।</string>
+    <string name="recognition_select_hint">अगर Android में वॉइस इनपुट सेवा चुन सकते हैं, तो Voice Keyboard चुनें। कुछ ऐप्लिकेशन सीधे डिक्टेशन विंडो खोलते हैं और कुछ अपनी सेवा से आवाज़ पहचानते हैं।</string>
     <string name="recognition_disabled">ऐप के लिए वॉइस इनपुट बंद है। इसे उन्नत सेटिंग्स में चालू करें।</string>
     <string name="recognition_start">डिक्टेशन शुरू करें</string>
     <string name="recognition_unsupported">Voice Keyboard इस तरह के वॉइस इनपुट अनुरोध को स्वीकार नहीं कर सकता। बोलकर लिखने के लिए कीबोर्ड की सूची में Voice Keyboard चुनें।</string>
     <string name="recognition_failed">पहचान विफल रही। अपने वॉइस प्रदाता की सेटिंग्स जाँचें।</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">टर्मिनल ऐप्लिकेशन में बोले गए टेक्स्ट की जाँच करें</string>
-    <string name="terminal_review_dictation_hint">यह विकल्प बंद होने पर एक लाइन का टेक्स्ट सीधे डाल दिया जाता है। ऐप्लिकेशन उस पर तुरंत कार्रवाई कर सकता है। टर्मिनल मोड में जाँच हमेशा ज़रूरी है।</string>
+    <string name="terminal_review_dictation">टेक्स्ट डालने से पहले पुष्टि माँगें</string>
+    <string name="terminal_review_dictation_hint">Termux और अन्य समर्थित टर्मिनल में आप टेक्स्ट डालने से पहले उसे जाँच सकते हैं। पुष्टि बंद करने पर एक पंक्ति तुरंत डाली जा सकती है और Enter दबाए बिना भी कोई कार्रवाई हो सकती है।</string>
     <string name="terminal_compact_show">कॉम्पैक्ट टर्मिनल कीबोर्ड</string>
-    <string name="terminal_compact_hint">पोस्ट-प्रोसेसिंग में टर्मिनल मोड चालू होने पर छोटा पैनल दिखाएँ। सभी कुंजियों के लिए पैनल को बड़ा करें।</string>
+    <string name="terminal_compact_hint">पोस्ट-प्रोसेसिंग के टर्मिनल मोड में सभी कुंजियाँ देखने के लिए छोटा पैनल फैलाएँ। इस मोड में बने कमांड के लिए हमेशा पुष्टि ज़रूरी है।</string>
     <string name="terminal_compact_expand">पूरा कीबोर्ड दिखाएँ</string>
     <string name="recognition_setup">सेटअप के निर्देश</string>
     <string name="saved_texts_title">सहेजे गए टेक्स्ट</string>

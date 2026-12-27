@@ -2,6 +2,7 @@ package com.tyraen.voicekeyboard.core.config
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.tyraen.voicekeyboard.BuildConfig
 
 /** Independent opt-ins; installing an update never enables an integration or experiment. */
 class AdvancedPreferences(private val context: Context) {
@@ -32,8 +33,21 @@ class AdvancedPreferences(private val context: Context) {
         set(value) { preferences.edit().putBoolean(REVIEW_TERMINAL_DICTATION, value).apply() }
 
     var quickCorrectionEnabled: Boolean
-        get() = preferences.getBoolean(QUICK_CORRECTION_ENABLED, false)
+        get() = preferences.getBoolean(QUICK_CORRECTION_ENABLED, BuildConfig.GLIDE_PREVIEW)
         set(value) { preferences.edit().putBoolean(QUICK_CORRECTION_ENABLED, value).apply() }
+
+    // These local preview switches are separate from portable keyboard settings.
+    var gestureTyping: Boolean
+        get() = BuildConfig.GLIDE_PREVIEW && preferences.getBoolean("gesture_typing", true)
+        set(value) { preferences.edit().putBoolean("gesture_typing", value).apply() }
+
+    var capitalizeSentences: Boolean
+        get() = BuildConfig.GLIDE_PREVIEW && preferences.getBoolean("capitalize_sentences", true)
+        set(value) { preferences.edit().putBoolean("capitalize_sentences", value).apply() }
+
+    var lettersFirst: Boolean
+        get() = BuildConfig.GLIDE_PREVIEW && preferences.getBoolean("letters_first", false)
+        set(value) { preferences.edit().putBoolean("letters_first", value).apply() }
 
     var textActionsEnabled: Boolean
         get() = preferences.getBoolean(TEXT_ACTIONS_ENABLED, false)
@@ -43,7 +57,12 @@ class AdvancedPreferences(private val context: Context) {
 
     internal var quickCorrectionLayout: String
         get() = layoutPreferences.getString("layout", null).orEmpty()
-        set(value) { layoutPreferences.edit().putString("layout", value.ifEmpty { null }).apply() }
+        set(value) { layoutPreferences.edit().putString("layout", value.ifEmpty { null }).remove("glide_pinyin").apply() }
+
+    // A preview-only layout must not make settings exports unreadable in stable builds.
+    internal var glidePinyin: Boolean
+        get() = layoutPreferences.getBoolean("glide_pinyin", false)
+        set(value) { layoutPreferences.edit().putBoolean("glide_pinyin", value).apply() }
 
     internal fun importKeyboard(keyboard: TransferKeyboard) {
         // A missing layout lets the panel pick one from the interface language.

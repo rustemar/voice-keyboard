@@ -1,0 +1,12 @@
+<resources>
+    <string name="local_missing_model">Выберыце мадэль для дыктоўкі на тэлефоне</string>
+    <string name="local_idle">Афлайн · Націсніце мікрафон</string>
+    <string name="typing_glide">Увод слізганнем</string>
+    <string name="typing_letters">Спачатку паказваць клавішы з літарамі</string>
+    <string name="typing_letters_help">Калі выключыць, пры адкрыцці клавіятуры спачатку з’явіцца панэль дыктоўкі.</string>
+    <string name="typing_glide_help">Правядзіце па літарах слова. Утрымлівайце клавішу мовы, каб змяніць раскладку. Знак ↝ пазначае даступныя мовы.</string>
+    <string name="qc_hold_mic">Націсніце на мікрафон, каб адкрыць панэль дыктоўкі. Утрымлівайце, пакуль дыктуеце, і адпусціце, каб скончыць.</string>
+    <string name="typing_voice_language_help">Націсніце на код побач з мікрафонам, каб змяніць мову дыктоўкі. Утрымлівайце код, каб выбраць мову і мадэль са спіса.</string>
+    <string name="typing_capitalize">Вялікая літара ў пачатку сказа</string>
+    <string name="typing_capitalize_help">Дзейнічае пры націсканнях і правядзенні пальцам. Націсніце Shift, каб адзін раз змяніць рэгістр.</string>
+</resources>

@@ -16,6 +16,7 @@ import android.view.inputmethod.InputConnection
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -25,7 +26,13 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.feature.ime.glide.GlideLayouts
+import com.tyraen.voicekeyboard.feature.ime.glide.GlidePack
+import com.tyraen.voicekeyboard.feature.ime.glide.GlidePoint
+import com.tyraen.voicekeyboard.feature.ime.glide.GlideSurface
+import com.tyraen.voicekeyboard.feature.ime.glide.GlideTyping
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import kotlin.math.abs
@@ -35,6 +42,8 @@ import kotlin.math.min
 class QuickCorrectionPanel(
     private val root: FrameLayout,
     private val getInputConnection: () -> InputConnection?,
+    private val getInputType: () -> Int,
+    private val getImeOptions: () -> Int = { 0 },
     private val getDictationLanguages: () -> List<String>,
     private val isTerminalTarget: () -> Boolean,
     private val onEnter: () -> Unit,
@@ -46,12 +55,21 @@ class QuickCorrectionPanel(
     private val context = root.context
     private val keystrokes = KeystrokeDispatcher { connection() }
     private val preferences = AdvancedPreferences(context)
-    private fun savedLayout() = QuickCorrectionLayouts.initial(
-        preferences.quickCorrectionLayout, InterfaceLanguageManager.resolveActive(context)
-    )
+    private fun savedLayout(): QuickCorrectionLayout {
+        val ui = InterfaceLanguageManager.resolveActive(context)
+        if (!BuildConfig.GLIDE_PREVIEW) return QuickCorrectionLayouts.initial(preferences.quickCorrectionLayout, ui)
+        if (preferences.glidePinyin) return GlideLayouts.pinyin
+        return GlideLayouts.resolve(preferences.quickCorrectionLayout)
+            ?: GlideLayouts.resolve(if (GlideLayouts.supports(ui)) ui else "en")!!
+    }
     private var layout = savedLayout()
-    private var uppercase = false
-    private var capsLock = false
+    private var previousLayout: QuickCorrectionLayout? = null
+    private val shift = LetterShift()
+    private val uppercase get() = shift.uppercase
+    private val letterKeys = mutableListOf<Pair<Button, String>>()
+    private var shiftKey: ImageButton? = null
+    private var paintedShift: Int? = null
+    private val updateShift = Runnable { refreshShift() }
     private var symbols = false
     private var page = Page.KEYS
     private var destroyed = false
@@ -75,7 +93,40 @@ class QuickCorrectionPanel(
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
     }
-    private val body = LinearLayout(context).apply {
+    private val glide: GlideTyping? = if (BuildConfig.GLIDE_PREVIEW) GlideTyping(
+        openDictionary = { code -> GlidePack.read(context.assets.open("glide/$code.gld")) },
+        openPairs = { code -> GlidePack.read(context.assets.open("glide/$code-pairs.gld")) },
+        connection = ::connection,
+        getImeOptions = getImeOptions,
+        canReadContext = ::canReadContext,
+        allowed = ::canInsertGlide,
+        showChoices = ::showChoices,
+        unavailable = { onNotice(context.getString(R.string.qc_editor_unavailable)) }
+    ) else null
+    private val choices = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        visibility = View.GONE
+        layoutDirection = View.LAYOUT_DIRECTION_LTR
+    }
+    private val switchLanguage = KeyButton(14f)
+    val dictationKey: Button = KeyButton(14f).apply {
+        id = R.id.btnLetterDictationLanguage
+        visibility = View.GONE
+        setBackgroundResource(R.drawable.correction_control_key)
+    }
+    val microphone: View get() = close
+    private var voiceCode: String? = null
+    private var recording = false
+    private val recordingLabel = KeyButton(15f).apply {
+        setText(R.string.status_recording)
+        isClickable = false
+        isFocusable = false
+        visibility = View.GONE
+        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    }
+    private val body: LinearLayout = (if (glide != null) {
+        GlideSurface(context, ::strokeLayout, ::stroke)
+    } else LinearLayout(context)).apply {
         id = R.id.quickCorrectionKeys
         orientation = LinearLayout.VERTICAL
         // Physical key positions do not mirror when the interface language is right-to-left.
@@ -88,7 +139,25 @@ class QuickCorrectionPanel(
         overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
         addView(body, FrameLayout.LayoutParams(-1, -2))
     }
-    private val overlay = LinearLayout(context).apply {
+    private val overlay = object : LinearLayout(context) {
+        private var touching = false
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> touching = true
+                MotionEvent.ACTION_POINTER_DOWN -> if (close.isPressed) return true
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> touching = false
+            }
+            return super.dispatchTouchEvent(event)
+        }
+
+        fun endTouches() {
+            if (touching) {
+                val cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+                try { dispatchTouchEvent(cancel) } finally { cancel.recycle() }
+            }
+            cancelPendingInputEvents()
+        }
+    }.apply {
         id = R.id.quickCorrectionOverlay
         orientation = LinearLayout.VERTICAL
         setPadding(dp(4), dp(4), dp(4), dp(6))
@@ -105,6 +174,8 @@ class QuickCorrectionPanel(
         get() = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE ||
             context.resources.configuration.screenHeightDp in 1..449
     private val keyHeight: Int get() = dp(if (compactHeight) 42 else 48)
+    private val omitDigits get() = glide != null && (compactHeight || layout.code == "hi") && !isInstructionMode &&
+        !symbols && GlideLayouts.supports(layout.code)
     private val headerHeight: Int get() = dp(if (compactHeight) 42 else 48)
     private val rowGap: Int get() = dp(4)
 
@@ -117,9 +188,16 @@ class QuickCorrectionPanel(
             setPadding(dp(8), 0, dp(8), 0)
             setOnClickListener { if (page == Page.LAYOUTS) render() else showLayouts() }
         }
+        header.addView(recordingLabel, LinearLayout.LayoutParams(0, -1, 1f))
         header.addView(language, LinearLayout.LayoutParams(0, -1, 1f))
         configureHeaderIcon(more, R.id.btnQuickCorrectionCharacters, R.drawable.ic_correction_more,
             R.string.qc_more_characters) { if (page == Page.CHARACTERS) render() else showCharacters() }
+        if (glide != null) {
+            header.addView(choices, LinearLayout.LayoutParams(0, -1, 1f))
+            switchLanguage.setBackgroundResource(R.drawable.correction_control_key)
+            header.addView(switchLanguage, LinearLayout.LayoutParams(dp(48), -1).apply { marginStart = dp(4) })
+            header.addView(dictationKey, LinearLayout.LayoutParams(dp(48), -1).apply { marginStart = dp(8) })
+        }
         configureHeaderIcon(paste, R.id.btnQuickCorrectionPaste, R.drawable.ic_paste,
             android.R.string.paste) { keystrokes.pasteFromClipboard(context, !isInstructionMode && isTerminalTarget()) }
         configureHeaderIcon(close, R.id.btnQuickCorrectionClose, R.drawable.ic_close,
@@ -153,9 +231,185 @@ class QuickCorrectionPanel(
     fun toggle() { if (visible) hide() else show() }
 
     /** A held key belongs to the editor that received its initial touch. */
-    fun stopRepeatingKeys() { keystrokes.stopBackspaceRepeat(); dismissAlternatives() }
+    fun stopRepeatingKeys() {
+        overlay.endTouches()
+        keystrokes.stopBackspaceRepeat()
+        dismissAlternatives()
+        resetGlide()
+    }
 
-    private fun show() {
+    /** A transcript in the same editor must keep active touches and queued gestures. */
+    fun finishComposition(): Boolean = glide?.finishComposition() != false
+
+    fun resetGlide() {
+        (body as? GlideSurface)?.cancelStroke()
+        glide?.reset()
+    }
+
+    fun onSelection(start: Int, end: Int, from: Int, to: Int) {
+        glide?.selection(start, end, from, to)
+        if (visible && !isInstructionMode) scheduleShift()
+    }
+
+    /** Input may restart without dismissing this view, including on a password field. */
+    fun onEditorReady() {
+        shift.reset()
+        if (visible) refreshShift()
+    }
+
+    private fun canReadContext(): Boolean = visible && glide != null && !isInstructionMode &&
+        SentenceCapitalization.allowed(getInputType(), getImeOptions(), isTerminalTarget())
+
+    private fun autoCase() = layout.hasCase && layout.code != "zh" &&
+        canReadContext() && preferences.capitalizeSentences
+
+    private fun sentenceStart(): Boolean = try {
+        SentenceCapitalization.shouldCapitalize(
+            connection()?.getTextBeforeCursor(SentenceCapitalization.WINDOW, 0)
+        )
+    } catch (_: RuntimeException) {
+        false
+    }
+
+    private fun scheduleShift() {
+        if (glide == null || !visible || page != Page.KEYS || symbols || !shift.automatic) return
+        overlay.removeCallbacks(updateShift)
+        overlay.post(updateShift)
+    }
+
+    private fun refreshShift() {
+        if (!visible || page != Page.KEYS || symbols) return
+        if (shift.automatic) shift.sentenceStart = autoCase() && sentenceStart()
+        paintShift()
+    }
+
+    // Never rebuild the panel on a cursor callback: another finger may already be down.
+    private fun paintShift() {
+        val button = shiftKey ?: return
+        val icon = if (shift.locked) R.drawable.ic_correction_caps_lock else R.drawable.ic_correction_shift
+        if (button.isSelected == uppercase && paintedShift == icon) return
+        paintedShift = icon
+        button.setImageResource(icon)
+        button.isSelected = uppercase
+        button.imageTintList = ContextCompat.getColorStateList(context, if (uppercase) R.color.white else R.color.key_text)
+        for ((key, raw) in letterKeys) {
+            val label = QuickCorrectionLayouts.label(layout.letter(raw, uppercase))
+            if (key.text != label) key.text = label
+        }
+    }
+
+    private fun consumeShift() {
+        shift.consume()
+        if (page == Page.KEYS && !symbols) paintShift()
+    }
+
+    private fun canInsertGlide() = visible && !isInstructionMode && preferences.gestureTyping &&
+        GlideTyping.accepts(getInputType(), isTerminalTarget())
+
+    private fun canGlide() = page == Page.KEYS && !symbols &&
+        GlideLayouts.supports(layout.code) && canInsertGlide()
+
+    private fun strokeLayout(): QuickCorrectionLayout? = layout.takeIf {
+        canGlide() && alternativesPopup == null &&
+            !scroll.canScrollVertically(-1) && !scroll.canScrollVertically(1)
+    }
+
+    private fun stroke(points: List<GlidePoint>) {
+        if (!canGlide()) return
+        glide?.stroke(layout, points, shift.forcedUpper, shift.locked,
+            autoCase = shift.automatic && autoCase(), forceLower = shift.forcedLower)
+        consumeShift()
+    }
+
+    fun setDictationKey(code: String?, description: String) {
+        voiceCode = code
+        dictationKey.text = code?.uppercase()
+        dictationKey.contentDescription = description
+        updateDictationControls()
+    }
+
+    private fun updateDictationControls() {
+        val show = voiceCode != null && !isInstructionMode
+        dictationKey.visibility = if (show) View.VISIBLE else View.GONE
+        // Don't put two unrelated two-letter abbreviations next to one another.
+        if (show) {
+            switchLanguage.text = ""
+            switchLanguage.setBackgroundResource(R.drawable.layout_switch_key)
+        } else {
+            switchLanguage.text = nextLayout().code.uppercase()
+            switchLanguage.setBackgroundResource(R.drawable.correction_control_key)
+        }
+    }
+
+    private fun nextLayout() = previousLayout?.takeIf { it.code != layout.code }
+        ?: GlideLayouts.resolve(if (layout.code == "en") "ru" else "en")!!
+
+    private var transcribing = false
+
+    fun showQueue(count: Int) {
+        transcribing = count > 0
+        if (!recording && !isInstructionMode && BuildConfig.BUILD_TYPE == "localPreview") {
+            close.imageTintList = ContextCompat.getColorStateList(context,
+                if (transcribing) R.color.mic_transcribing else R.color.key_text)
+        }
+    }
+
+    fun showRecording(active: Boolean) {
+        if (recording == active || !visible || isInstructionMode || !BuildConfig.GLIDE_PREVIEW) return
+        recording = active
+        recordingLabel.visibility = if (active) View.VISIBLE else View.GONE
+        dictationKey.isEnabled = !active
+        close.setBackgroundResource(if (active) R.drawable.mic_button_recording else R.drawable.correction_control_key)
+        close.imageTintList = ContextCompat.getColorStateList(context, when {
+            active -> R.color.white
+            transcribing -> R.color.mic_transcribing
+            else -> R.color.key_text
+        })
+        if (active) {
+            language.visibility = View.GONE
+            more.visibility = View.GONE
+            choices.visibility = View.GONE
+        } else {
+            language.visibility = View.VISIBLE
+            more.visibility = if (!symbols && layout.extraCharacters.isNotEmpty()) View.VISIBLE else View.GONE
+        }
+    }
+
+    private fun showChoices(words: List<String>) {
+        choices.removeAllViews()
+        if (recording) return
+        choices.visibility = if (words.isEmpty()) View.GONE else View.VISIBLE
+        language.visibility = if (words.isEmpty()) View.VISIBLE else View.GONE
+        more.visibility = if (words.isEmpty() && !symbols && layout.extraCharacters.isNotEmpty())
+            View.VISIBLE else View.GONE
+        // Long alternatives should remain readable even when the language selector takes space.
+        val cell = (header.width - close.width - switchLanguage.width -
+            (if (voiceCode == null) 0 else dictationKey.width) - dp(22)) / 3
+        if (words.isEmpty()) return
+        val measure = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = dp(14).toFloat() }
+        if (layout.code == "zh" || words.any { measure.measureText(it) > cell }) {
+            val strip = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+            measure.textSize = dp(18).toFloat()
+            for ((index, word) in words.withIndex()) {
+                val button = keyButton(word, size = 18f, control = index == 0) { glide?.replace(word) }
+                if (index == 0) button.setTypeface(button.typeface, Typeface.BOLD)
+                strip.addView(button, LinearLayout.LayoutParams((dp(20) + measure.measureText(word).toInt()).coerceAtLeast(dp(54)), -1)
+                    .apply { marginEnd = dp(3) })
+            }
+            choices.addView(HorizontalScrollView(context).apply {
+                addView(strip, FrameLayout.LayoutParams(-2, -1))
+            }, LinearLayout.LayoutParams(-1, -1))
+            return
+        }
+        for (index in listOf(1, 0, 2)) {
+            val word = words.getOrNull(index) ?: continue
+            val button = keyButton(word, size = 16f, control = index == 0) { glide?.replace(word) }
+            if (index == 0) button.setTypeface(button.typeface, Typeface.BOLD)
+            choices.addView(button, LinearLayout.LayoutParams(0, -1, 1f).apply { marginEnd = dp(2) })
+        }
+    }
+
+    fun show() {
         if (destroyed || visible) return
         // The panel can outlive a settings import.
         layout = savedLayout()
@@ -167,8 +421,9 @@ class QuickCorrectionPanel(
             accessibilityState[child] = child.importantForAccessibility
             child.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
-        render()
         overlay.visibility = View.VISIBLE
+        shift.reset()
+        render()
         overlay.bringToFront()
         root.requestLayout()
         onShown(true)
@@ -195,14 +450,18 @@ class QuickCorrectionPanel(
             constrained = compactHeight,
             editorReserve = dp(96)
         )
-        val rows = if (symbols) QuickCorrectionLayouts.symbols.size else layout.rows.size + 1
+        val rows = when {
+            glide != null && page == Page.LAYOUTS -> GlideLayouts.count
+            symbols -> QuickCorrectionLayouts.symbols.size
+            else -> layout.rows.size + if (omitDigits) 0 else 1
+        }
         overlay.layoutParams = FrameLayout.LayoutParams(-1, CorrectionKeyboardGeometry.sheetHeight(
             header = headerHeight + rowGap,
             instruction = instructionHeight(),
             keyRows = rows,
             keyHeight = keyHeight,
             rowGap = rowGap,
-            padding = dp(10) + keyHeight,
+            padding = overlay.paddingTop + overlay.paddingBottom + keyHeight,
             available = available
         ))
         root.requestLayout()
@@ -241,6 +500,9 @@ class QuickCorrectionPanel(
     }
 
     fun hide() {
+        overlay.removeCallbacks(updateShift)
+        showRecording(false)
+        resetGlide()
         val wasVisible = visible
         keystrokes.stopBackspaceRepeat()
         dismissAlternatives()
@@ -268,17 +530,37 @@ class QuickCorrectionPanel(
     fun destroy() {
         hide()
         destroyed = true
+        glide?.destroy()
         root.removeView(overlay)
     }
 
     private fun render() {
+        letterKeys.clear()
+        shiftKey = null
+        paintedShift = null
         keystrokes.stopBackspaceRepeat()
         dismissAlternatives()
         page = Page.KEYS
+        if (glide != null) {
+            val next = nextLayout()
+            switchLanguage.setOnClickListener { selectLayout(next) }
+            switchLanguage.setOnLongClickListener { showLayouts(); true }
+            updateDictationControls()
+            switchLanguage.contentDescription = context.getString(R.string.qc_choose_layout, layout.nativeName)
+            switchLanguage.visibility = if (isInstructionMode) View.GONE else View.VISIBLE
+            close.setImageResource(if (isInstructionMode) R.drawable.ic_close else R.drawable.ic_mic)
+            if (visible && !symbols && !isInstructionMode && preferences.gestureTyping && GlideLayouts.supports(layout.code)) glide.prepare(layout)
+        }
         paste.visibility = if (instructionEditor != null) View.VISIBLE else View.GONE
         more.visibility = if (!symbols && layout.extraCharacters.isNotEmpty()) View.VISIBLE else View.GONE
-        close.contentDescription = context.getString(if (instructionEditor != null) R.string.qc_done else R.string.qc_return_to_voice)
-        ViewCompat.setTooltipText(close, close.contentDescription)
+        close.contentDescription = context.getString(when {
+            isInstructionMode -> R.string.qc_done
+            BuildConfig.BUILD_TYPE == "localPreview" -> R.string.qc_hold_mic
+            else -> R.string.qc_return_to_voice
+        })
+        // Long press belongs to recording. Accessibility still exposes the full description.
+        if (BuildConfig.BUILD_TYPE == "localPreview") ViewCompat.setTooltipText(close, null)
+        else ViewCompat.setTooltipText(close, close.contentDescription)
         language.text = layout.nativeName.substringBefore(" ·")
         language.contentDescription = context.getString(R.string.qc_choose_layout, layout.nativeName)
         body.removeAllViews()
@@ -292,19 +574,25 @@ class QuickCorrectionPanel(
                     rowId = if (index == 0) R.id.quickCorrectionNumberRow else R.id.quickCorrectionLetterRow)
             }
         } else {
-            val digits = "1234567890".map { it.toString() }
-            addBodyRow(digits.map { digit -> keyButton(digit, size = 19f, references = digits) { commit(digit) } },
-                10, rowId = R.id.quickCorrectionNumberRow)
+            if (!omitDigits) {
+                val digits = "1234567890".map { it.toString() }
+                addBodyRow(digits.map { digit -> keyButton(digit, size = 19f, references = digits) { commit(digit) } },
+                    10, rowId = R.id.quickCorrectionNumberRow)
+            }
             val flankFinalRow = layout.rows.size <= 3
             val columns = CorrectionKeyboardGeometry.columns(layout.rows, flankFinalRow)
-            val references = layout.rows.flatten().map { layout.letter(it, uppercase) }
+            val references = layout.rows.flatten().flatMap { listOf(it, layout.letter(it, true)) }
             layout.rows.forEachIndexed { index, letters ->
                 val keys = letters.map { value ->
                     val letter = layout.letter(value, uppercase)
-                    keyButton(QuickCorrectionLayouts.label(letter), references = references) { commit(letter) }.apply {
-                        val alternatives = QuickCorrectionAlternatives.forKey(this@QuickCorrectionPanel.layout, value, uppercase)
-                        if (alternatives.isNotEmpty()) {
-                            setOnLongClickListener { showAlternatives(this, alternatives); true }
+                    keyButton(QuickCorrectionLayouts.label(letter), references = references) { commit(value) }.apply {
+                        letterKeys.add(this to value)
+                        if (QuickCorrectionAlternatives.forKey(this@QuickCorrectionPanel.layout, value, false).isNotEmpty()) {
+                            setOnLongClickListener {
+                                showAlternatives(this, QuickCorrectionAlternatives.forKey(
+                                    this@QuickCorrectionPanel.layout, value, uppercase))
+                                true
+                            }
                             setOnTouchListener { view, event -> handleAlternativeTouch(view, event) }
                             ViewCompat.replaceAccessibilityAction(
                                 this, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
@@ -328,6 +616,7 @@ class QuickCorrectionPanel(
             }
         }
         renderFooter()
+        refreshShift()
         resize()
         scroll.scrollTo(0, 0)
     }
@@ -337,25 +626,22 @@ class QuickCorrectionPanel(
             symbols = false
             render()
         } else keyButton("?123", R.string.qc_symbols, size = 16f, control = true) {
+            glide?.leaveLayout()
             symbols = true
             render()
         }
         toggle.id = R.id.btnQuickCorrectionSymbols
+        fun nextSpaceLayout() = if (glide != null) GlideLayouts.nextForDictation(layout.code, getDictationLanguages())
+            else QuickCorrectionLayouts.nextForDictation(layout.code, getDictationLanguages())
         val space = keyButton(layout.nativeName.substringBefore(" ·"), R.string.qc_space, size = 14f) {
             commit(" ")
         }.apply {
             id = R.id.btnQuickCorrectionSpace
-            if (QuickCorrectionLayouts.nextForDictation(this@QuickCorrectionPanel.layout.code, getDictationLanguages()) != null) {
+            if (nextSpaceLayout() != null) {
                 contentDescription = context.getString(R.string.qc_space_switch_hint)
                 ViewCompat.setTooltipText(this, contentDescription)
                 setOnLongClickListener {
-                    QuickCorrectionLayouts.nextForDictation(this@QuickCorrectionPanel.layout.code, getDictationLanguages())?.let { next ->
-                        this@QuickCorrectionPanel.layout = next
-                        preferences.quickCorrectionLayout = next.code
-                        uppercase = false
-                        capsLock = false
-                        render()
-                    }
+                    nextSpaceLayout()?.let(::selectLayout)
                     true
                 }
             }
@@ -364,14 +650,30 @@ class QuickCorrectionPanel(
             if (instructionEditor != null) R.drawable.ic_action_done else R.drawable.ic_enter,
             if (instructionEditor != null) R.string.qc_done else R.string.qc_enter
         ) {
-            if (instructionEditor != null) finishEditing() else onEnter()
+            when {
+                instructionEditor != null -> finishEditing()
+                glide != null -> glide.tap(onEnter)
+                else -> onEnter()
+            }
         }.apply {
             id = R.id.btnQuickCorrectionEnter
             setBackgroundResource(R.drawable.correction_enter_key)
             imageTintList = ContextCompat.getColorStateList(context, R.color.white)
         }
-        val comma = keyButton(",", size = 20f) { commit(",") }
-        val period = keyButton(".", size = 20f) { commit(".") }
+        val commaText = when {
+            glide == null -> ","
+            layout.code == "zh" -> "，"
+            layout.code == "ar" -> "،"
+            else -> ","
+        }
+        val periodText = when {
+            glide == null -> "."
+            layout.code == "zh" -> "。"
+            layout.code == "hi" -> "।"
+            else -> "."
+        }
+        val comma = keyButton(commaText, size = 20f) { commit(commaText) }
+        val period = keyButton(periodText, size = 20f) { commit(periodText) }
         val needsBackspace = symbols || layout.rows.size > 3 || compactHeight
         val keys = if (needsBackspace) listOf(toggle, comma, space, period, backspaceButton(), enter)
             else listOf(toggle, comma, space, period, enter)
@@ -382,20 +684,19 @@ class QuickCorrectionPanel(
     }
 
     private fun shiftButton(): ImageButton = iconButton(
-        if (capsLock) R.drawable.ic_correction_caps_lock else R.drawable.ic_correction_shift,
+        if (shift.locked) R.drawable.ic_correction_caps_lock else R.drawable.ic_correction_shift,
         R.string.qc_shift
     ) {
-        uppercase = !uppercase
-        capsLock = false
-        render()
+        shift.tap()
+        paintShift()
     }.apply {
         id = R.id.btnQuickCorrectionShift
+        shiftKey = this
         isSelected = uppercase
         imageTintList = ContextCompat.getColorStateList(context, if (uppercase) R.color.white else R.color.key_text)
         setOnLongClickListener {
-            capsLock = !capsLock
-            uppercase = capsLock
-            render()
+            shift.hold()
+            paintShift()
             true
         }
     }
@@ -409,12 +710,12 @@ class QuickCorrectionPanel(
     }.apply {
         id = R.id.btnQuickCorrectionBackspace
         var handledTouch = false
-        setOnClickListener { if (!handledTouch) keystrokes.deleteBack() }
+        setOnClickListener { if (!handledTouch && !undoGlide()) keystrokes.deleteBack() }
         setOnTouchListener { view, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     view.isPressed = true
-                    keystrokes.startBackspaceRepeat()
+                    keystrokes.startBackspaceRepeat(deleteImmediately = !undoGlide())
                     true
                 }
                 MotionEvent.ACTION_UP -> {
@@ -518,23 +819,41 @@ class QuickCorrectionPanel(
         return false
     }
 
-    private fun showLayouts() {
+    private fun undoGlide() = glide?.undo() == true
+
+    private fun selectLayout(candidate: QuickCorrectionLayout) {
+        leaveKeys()
+        if (glide != null && candidate.code != layout.code) previousLayout = layout
+        layout = if (glide != null) GlideLayouts.resolve(candidate.code)!! else candidate
+        if (glide != null && candidate.code == "zh") preferences.glidePinyin = true
+        else preferences.quickCorrectionLayout = candidate.code
+        shift.reset()
+        symbols = false
+        render()
+    }
+
+    private fun leaveKeys() {
         keystrokes.stopBackspaceRepeat()
         dismissAlternatives()
+        (body as? GlideSurface)?.cancelStroke()
+        glide?.leaveLayout()
+    }
+
+    private fun showLayouts() {
+        leaveKeys()
         page = Page.LAYOUTS
         language.text = context.getString(R.string.qc_layouts)
         body.removeAllViews()
         footer.removeAllViews()
-        QuickCorrectionLayouts.orderedForDictation(getDictationLanguages()).forEach { candidate ->
-            val button = keyButton(candidate.nativeName, size = 16f) {
-                layout = candidate
-                preferences.quickCorrectionLayout = candidate.code
-                uppercase = false
-                capsLock = false
-                symbols = false
-                render()
+        val layouts = if (glide != null) GlideLayouts.ordered(getDictationLanguages())
+            else QuickCorrectionLayouts.orderedForDictation(getDictationLanguages())
+        layouts.forEach { candidate ->
+            val name = if (glide != null && preferences.gestureTyping && GlideLayouts.supports(candidate.code))
+                "${candidate.nativeName}  ↝" else candidate.nativeName
+            val button = keyButton(name, size = 16f) {
+                selectLayout(candidate)
             }
-            body.addView(button, LinearLayout.LayoutParams(-1, dp(50)).apply {
+            body.addView(button, LinearLayout.LayoutParams(-1, if (glide != null) keyHeight else dp(50)).apply {
                 marginStart = dp(2); marginEnd = dp(2); bottomMargin = rowGap
             })
         }
@@ -550,8 +869,7 @@ class QuickCorrectionPanel(
     }
 
     private fun showCharacters() {
-        keystrokes.stopBackspaceRepeat()
-        dismissAlternatives()
+        leaveKeys()
         page = Page.CHARACTERS
         body.removeAllViews()
         footer.removeAllViews()
@@ -577,12 +895,21 @@ class QuickCorrectionPanel(
     }
 
     private fun commit(value: String) {
-        val inserted = try { connection()?.commitText(value, 1) == true } catch (_: RuntimeException) { false }
-        if (!inserted) onNotice(context.getString(R.string.qc_editor_unavailable))
-        if (uppercase && !capsLock && !symbols) {
-            uppercase = false
-            if (page == Page.KEYS) render()
+        val keys = layout
+        val letter = !symbols && value.any { it.lowercaseChar() != it.uppercaseChar() }
+        val forced = letter && shift.forcedUpper
+        val automatic = letter && shift.automatic && autoCase()
+        val insert = { text: String ->
+            // Resolve automatic case in input order, including taps queued behind a cold gesture.
+            val upper = forced || (automatic && !text.startsWith(' ') && canReadContext() && sentenceStart())
+            val inserted = try {
+                connection()?.commitText(keys.letter(text, upper), 1) == true
+            } catch (_: RuntimeException) { false }
+            if (!inserted) onNotice(context.getString(R.string.qc_editor_unavailable))
+            if (!letter || !inserted) scheduleShift()
         }
+        if (glide == null) insert(value) else glide.tap(value, insert, spaceAfterGlide = canReadContext())
+        if (letter) consumeShift()
     }
 
     private fun keyButton(
@@ -659,7 +986,44 @@ class QuickCorrectionPanel(
         keys: List<View>, private val columns: Int, private val units: List<Float>, private val after: Int
     ) : ViewGroup(context) {
         private var bounds = emptyList<CorrectionKeyboardGeometry.KeyBounds>()
+        // Only body rows have a trailing gap. Exclude the footer and flanking action buttons.
+        private val letters = if (after > 0) {
+            keys.indexOfFirst { it is KeyButton }..keys.indexOfLast { it is KeyButton }
+        } else IntRange.EMPTY
         init { keys.forEach { addView(it) }; layoutDirection = View.LAYOUT_DIRECTION_LTR }
+
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            // Let Android own each pointer, long press and cancellation. The parent sees the
+            // original trace for swipe typing, even when the first contact falls in a gap.
+            if (bounds.isNotEmpty() && (event.actionMasked == MotionEvent.ACTION_DOWN ||
+                    event.actionMasked == MotionEvent.ACTION_POINTER_DOWN)) {
+                val x = event.getX(event.actionIndex)
+                val target = CorrectionKeyboardGeometry.gapTapX(bounds, x, letters)
+                if (target != x) {
+                    val press = pressAt(event, target)
+                    return try { super.dispatchTouchEvent(press) } finally { press.recycle() }
+                }
+            }
+            return super.dispatchTouchEvent(event)
+        }
+
+        private fun pressAt(event: MotionEvent, targetX: Float): MotionEvent {
+            if (event.pointerCount == 1) {
+                return MotionEvent.obtain(event).apply { offsetLocation(targetX - event.x, 0f) }
+            }
+            // offsetLocation alone would also move fingers already down on this row.
+            val properties = Array(event.pointerCount) { index ->
+                MotionEvent.PointerProperties().also { event.getPointerProperties(index, it) }
+            }
+            val points = Array(event.pointerCount) { index ->
+                MotionEvent.PointerCoords().also { event.getPointerCoords(index, it) }
+            }
+            points[event.actionIndex].x = targetX
+            return MotionEvent.obtain(event.downTime, event.eventTime, event.action, event.pointerCount,
+                properties, points, event.metaState, event.buttonState, event.xPrecision, event.yPrecision,
+                event.deviceId, event.edgeFlags, event.source, event.flags)
+        }
+
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val width = MeasureSpec.getSize(widthMeasureSpec)
             val height = MeasureSpec.getSize(heightMeasureSpec)

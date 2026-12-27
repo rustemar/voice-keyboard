@@ -120,6 +120,12 @@ class DictationRecognitionService : RecognitionService() {
         active = request
         val load = scope.launch(start = CoroutineStart.LAZY) {
             try {
+                if (com.tyraen.voicekeyboard.BuildConfig.BUILD_TYPE == "setupPreview" &&
+                    !ServiceLocator.preferenceStore.isMicDisclosureAccepted()
+                ) {
+                    if (active === request) fail(request, SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS)
+                    return@launch
+                }
                 val prefs = withTimeout(10_000) { ServiceLocator.preferenceStore.load() }
                 ensureActive()
                 if (active !== request) return@launch

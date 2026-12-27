@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">빠른 수정용 키보드 · 베타</string>
-    <string name="qc_beta_hint">프랑스어, 독일어, 힌디어 등 14개 언어의 기본 배열을 선택해 사용할 수 있습니다. 추천, 스와이프 입력, 중국어·일본어·한국어 입력 변환은 지원하지 않습니다.</string>
+    <string name="qc_beta_title">빠른 수정용 키보드</string>
+    <string name="qc_beta_hint">음성 입력 패널에 버튼을 추가해 키보드를 전환하지 않고 단어를 입력하거나 수정할 수 있습니다.</string>
     <string name="qc_open">수정 키보드 열기</string>
     <string name="qc_return_to_voice">음성 패널로 돌아가기</string>
     <string name="qc_choose_layout">배열 선택. 현재: %1$s</string>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="wizard_model">@string/guide_choose_model</string>
+    <string name="wizard_more">Mais modelos · %1$d</string>
+    <string name="wizard_selected">Selecionado · %1$s</string>
+    <string name="wizard_download">Baixar · %1$d MB</string>
+    <string name="wizard_access">@string/guide_input</string>
+    <string name="wizard_ready">Tudo pronto para ditar</string>
+    <string name="wizard_local">O ditado requer acesso ao microfone. O celular processa a voz. As gravações na fila ficam aqui até serem processadas ou excluídas.</string>
+    <string name="wizard_select">Selecionar Voice Keyboard</string>
+    <string name="wizard_keyboard_selected">Voice Keyboard selecionado</string>
+    <string name="wizard_keyboard_hint">Ative o Voice Keyboard na lista de teclados e volte aqui.</string>
+    <string name="wizard_finish_hint">A escolha do modelo será aplicada ao concluir a configuração.</string>
+    <string name="wizard_skip_test">Pular teste de velocidade</string>
+    <string name="wizard_modern_speed">Testar velocidade · %1$d</string>
+    <string name="wizard_speed">Velocidade neste celular · %1$.1f×</string>
+    <string name="wizard_manage">Gerenciar modelos</string>
+    <string name="wizard_remote">O ditado usa um servidor. Para usar um modelo local, escolha “Neste celular” no assistente de configuração.</string>
+</resources>

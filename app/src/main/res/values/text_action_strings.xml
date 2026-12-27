@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">Text actions</string>
-    <string name="text_actions_beta_title">Actions on selected text · Beta</string>
-    <string name="text_actions_beta_hint">Translate, correct or rewrite selected text with your post-processing provider. Review the result before applying it.</string>
+    <string name="text_actions_beta_title">Actions on selected text</string>
+    <string name="text_actions_beta_hint">Translate or correct selected text. Your text service receives the selection, instructions and dictionary hints over the network. You can review changes before applying them.</string>
     <string name="text_actions_close">Close text actions</string>
     <string name="text_actions_instruction">Editing instruction</string>
     <string name="text_actions_instruction_hint">Make this message more formal.</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">Text actions are unavailable in this field.</string>
     <string name="text_actions_selection">Selected text</string>
     <string name="text_actions_configure">Enable and configure post-processing to use text actions.</string>
-    <string name="text_actions_provider_notice">Only the selected text is sent to your configured post-processing provider when you choose an action.</string>
+    <string name="text_actions_provider_notice">When you choose an action, the app sends the selection, instructions and dictionary hints to your text service over the network.</string>
     <string name="text_actions_fix">Correct spelling and grammar</string>
     <string name="text_actions_translate">Translate into %1$s</string>
     <string name="text_actions_custom">Custom instruction</string>

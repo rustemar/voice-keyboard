@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">テキスト操作</string>
-    <string name="text_actions_beta_title">選択したテキストの操作 · ベータ</string>
-    <string name="text_actions_beta_hint">設定した後処理サービスで選択したテキストを翻訳・修正・書き換えます。適用前に結果を確認できます。</string>
+    <string name="text_actions_beta_title">選択したテキストの操作</string>
+    <string name="text_actions_beta_hint">翻訳や修正のため、選択したテキスト、指示、辞書のヒントをネットワーク経由で後処理サービスに送信します。置き換える前に結果を確認できます。</string>
     <string name="text_actions_close">テキスト操作を閉じる</string>
     <string name="text_actions_instruction">編集の指示</string>
     <string name="text_actions_instruction_hint">この文章を丁寧にして。</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">この入力欄ではテキスト操作を使えません。</string>
     <string name="text_actions_selection">選択したテキスト</string>
     <string name="text_actions_configure">テキスト操作を使うには後処理を有効にして設定してください。</string>
-    <string name="text_actions_provider_notice">操作を選ぶと、選択したテキストだけが設定済みの後処理サービスに送信されます。</string>
+    <string name="text_actions_provider_notice">操作を選ぶと、選択したテキスト、指示、辞書のヒントをネットワーク経由で後処理サービスに送信します。</string>
     <string name="text_actions_fix">誤字と文法を修正</string>
     <string name="text_actions_translate">%1$sに翻訳</string>
     <string name="text_actions_custom">カスタム指示</string>

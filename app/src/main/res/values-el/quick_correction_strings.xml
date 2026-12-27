@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">Πληκτρολόγιο γρήγορων διορθώσεων · Beta</string>
-    <string name="qc_beta_hint">Προαιρετικές βασικές διατάξεις σε 14 γλώσσες, όπως γαλλικά, γερμανικά και χίντι. Χωρίς προτάσεις, πληκτρολόγηση με σάρωση ή μετατροπή για κινεζικά, ιαπωνικά και κορεατικά.</string>
+    <string name="qc_beta_title">Πληκτρολόγιο γρήγορων διορθώσεων</string>
+    <string name="qc_beta_hint">Προσθέτει ένα κουμπί στον πίνακα υπαγόρευσης για να πληκτρολογείτε ή να διορθώνετε λέξεις χωρίς αλλαγή πληκτρολογίου.</string>
     <string name="qc_open">Άνοιγμα πληκτρολογίου διορθώσεων</string>
     <string name="qc_return_to_voice">Επιστροφή στο πλαίσιο φωνής</string>
     <string name="qc_choose_layout">Επιλογή διάταξης. Τρέχουσα: %1$s</string>

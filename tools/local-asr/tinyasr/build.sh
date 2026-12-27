@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Linux x86_64, Android API 29+, NDK r29, Python 3, Rust (tested with 1.101.0).
+# rustup target add aarch64-linux-android x86_64-linux-android
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$here/../../.." && pwd)"
+work="$root/build/local-asr/tinyasr"
+sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+if [[ -z "$sdk" && -f "$root/local.properties" ]]; then
+    sdk="$(sed -n 's/^sdk.dir=//p' "$root/local.properties")"
+fi
+tools="$sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin"
+python3 "$here/prepare.py"
+cmp "$work/source/LICENSE" "$root/app/src/localPreview/assets/third_party/tinyasr-LICENSE.txt"
+
+abis=(arm64-v8a)
+if [[ "${ARM64_ONLY:-false}" != true ]]; then abis+=(x86_64); fi
+for abi in "${abis[@]}"; do
+    case "$abi" in
+        x86_64) target=x86_64-linux-android ;;
+        arm64-v8a) target=aarch64-linux-android ;;
+    esac
+    CARGO_PROFILE_RELEASE_LTO=fat RUSTFLAGS="-C relocation-model=pic --remap-path-prefix=$work=." \
+        cargo build --manifest-path "$work/source/Cargo.toml" --target-dir "$work/target" \
+        --offline --release --features c-api --target "$target"
+    dest="$root/build/local-asr/jniLibs/$abi"
+    mkdir -p "$dest"
+    library="$work/target/$target/libvktinyasr.so"
+    "$tools/${target}29-clang++" -std=c++17 "-ffile-prefix-map=$root=." -Oz -fPIC -shared -static-libstdc++ \
+        -ffunction-sections -fdata-sections -fvisibility=hidden -fvisibility-inlines-hidden \
+        -Wl,-z,max-page-size=16384,--exclude-libs,ALL,--gc-sections,--icf=safe,--no-undefined,-soname,libvktinyasr.so \
+        -I"$work/source/include" "$here/bridge.cpp" "$work/target/$target/release/libtinyasr.a" \
+        -lz -llog -ldl -lm -o "$library"
+    "$tools/llvm-strip" --strip-unneeded "$library"
+    "$tools/llvm-readelf" -lW "$library" | awk '$1 == "LOAD" {count++; if ($NF != "0x4000") exit 1} END {if (!count) exit 1}'
+    symbols="$("$tools/llvm-nm" -D --defined-only "$library" | awk '{print $NF}')"
+    for method in Decode Cancel; do
+        grep -Fx "Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_native$method" <<< "$symbols"
+    done
+    cp "$library" "$dest/"
+    sha256sum "$dest/libvktinyasr.so"
+done

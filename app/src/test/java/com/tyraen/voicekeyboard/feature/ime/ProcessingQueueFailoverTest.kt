@@ -41,6 +41,7 @@ class ProcessingQueueFailoverTest {
         val routes = mutableListOf<SpeechRoute?>()
         val saved = mutableListOf<String>()
         val unreachable = mutableSetOf<String>()
+        val pendingChecks = mutableSetOf<String>()
         var reply: suspend (TranscriptionConfig) -> Result<String> = { Result.success("transcript") }
         val queue = ProcessingQueue(
             object : SpeechToTextClient {
@@ -53,7 +54,8 @@ class ProcessingQueueFailoverTest {
             },
             { _, _, _ -> error("unexpected post-processing") }, store, { true }, { profiles },
             { PostProcessingPreferences() }, { saved += it.text }, test.backgroundScope, { 0L },
-            canAccessEndpoint = { it !in unreachable }
+            canAccessEndpoint = { it !in unreachable },
+            needsConnectionCheck = pendingChecks::contains
         ).apply {
             bindListener(object : ProcessingQueue.Listener {
                 override fun onTextReady(text: String, addTrailingSpace: Boolean, editorSessionToken: Long) = false
@@ -162,6 +164,37 @@ class ProcessingQueueFailoverTest {
         }
     }
 
+    @Test fun `a pending backup key saved while connecting cannot receive a fresh recording`() = runTest {
+        val f = Fixture(this)
+        f.reply = {
+            f.profiles = EndpointProfiles(listOf(primary, backup.copy(apiKey = "unchecked")), backup.id)
+            f.pendingChecks += backup.id
+            unavailable()
+        }
+        f.queue.enqueue(f.item())
+        runCurrent()
+        assertEquals(primary.endpoint, f.requests.single().endpoint)
+        assertEquals(primary.id, f.store.recordings.value.single().endpointProfileId)
+        assertFalse(f.routes.any { it?.isBackup == true })
+    }
+
+    @Test fun `a save during backoff pauses the next upload until verification succeeds`() = runTest {
+        val f = Fixture(this)
+        f.reply = { Result.failure(SocketTimeoutException()) }
+        f.queue.enqueue(f.item())
+        runCurrent()
+        f.pendingChecks += primary.id
+        advanceTimeBy(1100)
+        assertEquals(primary.endpoint, f.requests.single().endpoint)
+        assertEquals(ParkedRecording.State.WAITING_NETWORK, f.store.recordings.value.single().state)
+        f.pendingChecks.clear()
+        f.reply = { Result.success("verified") }
+        f.queue.onNetworkAvailable()
+        runCurrent()
+        assertEquals(listOf(primary.endpoint, primary.endpoint), f.requests.map { it.endpoint })
+        assertEquals(listOf("verified"), f.saved)
+    }
+
     @Test fun `two refused servers leave one primary recording without a chain or a second backup charge`() = runTest {
         val f = Fixture(this)
         f.reply = { unavailable() }
@@ -220,7 +253,15 @@ class ProcessingQueueFailoverTest {
         assertEquals(primary.id, record.backupForId)
         val restart = Fixture(this, f.root)
         restart.profiles = EndpointProfiles(listOf(primary, backup.copy(apiKey = "rotated")), backup.id)
+        restart.pendingChecks += backup.id
         restart.queue.bootstrap()
+        runCurrent()
+        restart.queue.retryFailed()
+        runCurrent()
+        assertTrue(restart.requests.isEmpty())
+        assertEquals(backup.id, restart.store.recordings.value.single().endpointProfileId)
+        restart.pendingChecks.clear()
+        restart.queue.onNetworkAvailable()
         runCurrent()
         val resumed = restart.requests.single()
         assertEquals(backup.endpoint, resumed.endpoint)

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
+    <application android:name=".local.LocalPreviewApp"
+        tools:replace="android:name">
+        <activity android:name=".feature.recognition.RecognitionActivity" tools:node="remove" />
+        <service android:name=".feature.recognition.DictationRecognitionService" tools:node="remove" />
+        <activity android:name=".local.LocalSetupActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize" android:exported="false" />
+    </application>
+</manifest>

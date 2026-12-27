@@ -2,6 +2,7 @@ package com.tyraen.voicekeyboard.feature.ime
 
 import android.content.Context
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -168,11 +169,27 @@ class ParkedRecordingStore internal constructor(
         rec
     }
 
+    /**
+     * If native inference kills the process (e.g. low memory), don't reload the same large
+     * model on every app launch. Keep the live claim and badge state unchanged. A successful
+     * attempt deletes this sidecar and a handled error replaces it with the usual retry state.
+     */
+    internal suspend fun guardLocalAttempt(id: String) = withContext(dispatcher) {
+        val rec = items.find { it.id == id } ?: return@withContext
+        if (rec.workId in cancelledWork || rec.state == ParkedRecording.State.CANCELLED) return@withContext
+        check(rec.endpoint == OnDeviceSpeech.ENDPOINT)
+        if (!writeSidecar(rec.copy(state = ParkedRecording.State.NEEDS_ATTENTION, attemptCount = rec.attemptCount + 1))) {
+            throw IOException("Could not save local recognition state")
+        }
+    }
+
     /** Commit the recipient before uploading. A crash must never send a backup's audio to the primary. */
     internal suspend fun setSpeechRoute(item: ProcessingQueue.QueueItem) = withContext(dispatcher) {
         val index = items.indexOfFirst { it.id == item.parkedId && it.workId == item.workId }
         check(index >= 0 && item.workId !in cancelledWork && items[index].state == ParkedRecording.State.QUEUED)
         val config = item.transcriptionConfig
+        // Provider failover cannot reassign a recording made for local recognition.
+        check(items[index].endpoint != OnDeviceSpeech.ENDPOINT && config.endpoint != OnDeviceSpeech.ENDPOINT)
         val updated = items[index].copy(
             endpointProfileId = item.endpointProfileId, backupForId = item.backupForId,
             authMode = config.authMode, privateCa = config.privateCa, endpoint = config.endpoint, model = config.model

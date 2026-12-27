@@ -1,11 +1,14 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+import android.app.Activity
 import com.tyraen.voicekeyboard.core.config.EndpointProfile
 import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.network.EndpointConnectivityPolicy
 import com.tyraen.voicekeyboard.core.network.PrivateCa
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
+import com.tyraen.voicekeyboard.feature.transcription.PrimaryUnavailableException
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import com.tyraen.voicekeyboard.feature.vocabulary.TextDictionary
@@ -27,7 +30,9 @@ import java.net.InetAddress
 class ProcessingQueueConnectivityTest {
     @get:Rule val temporary = TemporaryFolder()
 
-    private inner class Fixture(val test: TestScope, val dir: File = temporary.newFolder()) {
+    private inner class Fixture(
+        val test: TestScope, val dir: File = temporary.newFolder(), onDevice: Boolean = false, combined: Boolean = false
+    ) {
         val store = ParkedRecordingStore(File(dir, "parked"), StandardTestDispatcher(test.testScheduler))
         var internet = false
         var link = true
@@ -36,25 +41,49 @@ class ProcessingQueueConnectivityTest {
         val requested = ArrayList<Pair<String, String>>()
         val configs = ArrayList<TranscriptionConfig>()
         val saved = ArrayList<String>()
+        val endpointChecks = ArrayList<String>()
+        val pendingChecks = mutableSetOf<String>()
+        var speechError: Throwable? = null
+        var profilesUnavailable = false
+        var selected = OnDeviceSpeech.Route("small", "ru")
         var profiles = EndpointProfiles(listOf(
             queueTestProfile("cloud-key", "cloud", "https://api.groq.com/openai/v1"),
             queueTestProfile("local-key", "local", "http://192.168.1.5:8000/v1"),
             queueTestProfile("phone-key", "phone", "http://127.0.0.1:8000/v1")
         ), "cloud")
+        private open inner class RecordingClient : SpeechToTextClient {
+            override suspend fun transcribe(audioFile: File, config: TranscriptionConfig): Result<String> {
+                assertEquals(config.endpoint == OnDeviceSpeech.ENDPOINT, this is OnDeviceSpeech)
+                val text = audioFile.readText()
+                requested += text to config.endpoint
+                configs += config
+                speechError?.let { return Result.failure(it) }
+                return Result.success(text)
+            }
+            override suspend fun validateCredentials(config: TranscriptionConfig, cacheDir: File) = Result.success("OK")
+        }
+
+        private inner class DeviceClient : RecordingClient(), OnDeviceSpeech {
+            override val settingsActivity get() = Activity::class.java
+            override var localEnabled = true
+            override val localModelTitle get() = selected.model
+            override fun selectedRoute() = selected
+        }
+
+        val device: OnDeviceSpeech? = if (onDevice || combined) DeviceClient() else null
         val queue = ProcessingQueue(
-            object : SpeechToTextClient {
-                override suspend fun transcribe(audioFile: File, config: TranscriptionConfig): Result<String> {
-                    val text = audioFile.readText()
-                    requested += text to config.endpoint
-                    configs += config
-                    return Result.success(text)
-                }
-                override suspend fun validateCredentials(config: TranscriptionConfig, cacheDir: File) = Result.success("OK")
+            RecordingClient(),
+            { _, _, _ -> throw AssertionError("Unexpected text provider request") },
+            store, { assertFalse(onDevice); internet }, {
+                assertFalse(onDevice)
+                if (profilesUnavailable) throw java.io.IOException("Profile storage unavailable")
+                profiles
             },
-            { _, _, _ -> error("Post-processing not enabled") },
-            store, { internet }, { profiles }, { PostProcessingPreferences() },
+            { assertFalse(onDevice); PostProcessingPreferences() },
             { saved += it.text }, test.backgroundScope, { 0L },
-            canAccessEndpoint = policy::canAccessEndpoint
+            canAccessEndpoint = { endpointChecks += it; policy.canAccessEndpoint(it) },
+            onDeviceSpeech = device,
+            needsConnectionCheck = { assertFalse(onDevice); it in pendingChecks }
         )
 
         fun item(name: String, endpoint: String) = ProcessingQueue.QueueItem(
@@ -66,6 +95,335 @@ class ProcessingQueueConnectivityTest {
             workId = name,
             endpointProfileId = profiles.profiles.firstOrNull { it.endpoint == endpoint }?.id ?: "missing"
         )
+
+        fun deviceItem(name: String = "word") = item(name, OnDeviceSpeech.ENDPOINT).copy(
+            transcriptionConfig = TranscriptionConfig("", OnDeviceSpeech.ENDPOINT, selected.model, selected.language, "")
+        )
+    }
+
+    private class EarlyResult : OnDeviceSpeech.Early {
+        val calls = mutableListOf<Pair<File, TranscriptionConfig>>()
+        val result = CompletableDeferred<Result<String>>()
+        var cancelled = false
+        override val decodedSamples = 16000
+        override fun progress(file: File, samples: Long) = Unit
+        override fun stop() = Unit
+        override fun cancel() { cancelled = true }
+        override suspend fun transcribe(file: File, config: TranscriptionConfig): Result<String> {
+            calls += file to config
+            return result.await()
+        }
+    }
+
+    private fun gigaAm(test: TestScope) = Fixture(test, onDevice = true).apply {
+        selected = OnDeviceSpeech.Route("gigaam-v4", "ru")
+        internet = true
+    }
+
+    @Test fun `early recognition finalizes guarded audio once through local corrections only`() = runTest {
+        val f = gigaAm(this)
+        val early = EarlyResult()
+        val item = f.deviceItem().copy(
+            earlyRecognition = early,
+            ppPreferences = PostProcessingPreferences(enabled = true, apiKey = "synthetic-pp-key"),
+            ppFix = true,
+            replacementRules = TextDictionary.encodeRules(listOf(TextReplacementRules.Rule("final", "corrected")))
+        )
+        f.queue.enqueue(item)
+        runCurrent()
+
+        // Read the durable guard as a fresh process would, while finalization is suspended.
+        val disk = Fixture(this, f.dir, onDevice = true).store
+        disk.ensureLoaded()
+        val parked = disk.recordings.value.single()
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, parked.state)
+        assertEquals(listOf(File(parked.audioPath) to item.transcriptionConfig), early.calls)
+        assertTrue(f.saved.isEmpty())
+
+        early.result.complete(Result.success("final"))
+        runCurrent()
+        assertEquals(1, early.calls.size)
+        assertEquals(listOf("corrected"), f.saved)
+        assertTrue(f.requested.isEmpty())
+        assertTrue(f.endpointChecks.isEmpty())
+        assertFalse(File(parked.audioPath).exists())
+    }
+
+    @Test fun `failed early recognition retries from full audio without reusing the handle`() = runTest {
+        val f = gigaAm(this)
+        val early = EarlyResult()
+        val item = f.deviceItem().copy(earlyRecognition = early)
+        early.result.complete(Result.failure(java.io.IOException("timeout")))
+        f.queue.enqueue(item)
+        runCurrent()
+        assertTrue(early.cancelled)
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, f.store.recordings.value.single().state)
+        assertTrue(f.saved.isEmpty())
+
+        f.queue.retryFailed()
+        runCurrent()
+        assertEquals(1, early.calls.size)
+        assertEquals(listOf(item.transcriptionConfig), f.configs)
+        assertEquals(listOf("word"), f.saved)
+        assertTrue(f.endpointChecks.isEmpty())
+    }
+
+    @Test fun `cancel releases both waiting and active early recognition and drops late results`() = runTest {
+        val f = gigaAm(this)
+        val active = EarlyResult()
+        val waiting = EarlyResult()
+        f.queue.enqueue(f.deviceItem("first").copy(earlyRecognition = active))
+        f.queue.enqueue(f.deviceItem("second").copy(earlyRecognition = waiting))
+        runCurrent()
+        assertEquals(1, active.calls.size)
+        assertTrue(f.queue.cancelLatest())
+        runCurrent()
+        assertTrue(waiting.cancelled)
+        assertTrue(waiting.calls.isEmpty())
+        assertFalse(active.cancelled)
+
+        assertTrue(f.queue.cancelLatest())
+        active.result.complete(Result.success("late"))
+        runCurrent()
+        assertTrue(active.cancelled)
+        assertTrue(f.saved.isEmpty())
+        assertTrue(f.requested.isEmpty())
+        assertTrue(f.endpointChecks.isEmpty())
+        assertTrue(File(f.dir, "parked").listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun `on-device recognition skips network checks and cloud text processing but keeps local corrections`() = runTest {
+        val f = Fixture(this, onDevice = true)
+        f.internet = true
+        val item = f.deviceItem().copy(
+            ppPreferences = PostProcessingPreferences(enabled = true, apiKey = "synthetic-pp-key", contextEnabled = true),
+            ppFix = true, contextToken = 1L,
+            replacementRules = TextDictionary.encodeRules(listOf(TextReplacementRules.Rule("word", "corrected")))
+        )
+        f.queue.enqueue(item)
+        runCurrent()
+
+        assertEquals(listOf(item.transcriptionConfig), f.configs)
+        assertEquals(listOf("corrected"), f.saved)
+        assertTrue(f.endpointChecks.isEmpty())
+        assertTrue(f.store.recordings.value.isEmpty())
+    }
+
+    @Test fun `offline restart uses the saved device model and language after a selection change`() = runTest {
+        val original = Fixture(this, onDevice = true)
+        val item = original.deviceItem()
+        val parked = checkNotNull(original.store.park(item, item.audioFile, ParkedRecording.State.QUEUED, 0))
+
+        val restarted = Fixture(this, original.dir, onDevice = true)
+        restarted.selected = OnDeviceSpeech.Route("base", "en")
+        restarted.link = false
+        restarted.queue.bootstrap()
+        runCurrent()
+
+        assertEquals(listOf(item.transcriptionConfig), restarted.configs)
+        assertEquals(listOf("word"), restarted.saved)
+        assertTrue(restarted.endpointChecks.isEmpty())
+        assertTrue(restarted.store.recordings.value.isEmpty())
+        assertFalse(File(parked.audioPath).exists())
+    }
+
+    @Test fun `process death during local inference does not repeatedly load a model on launch`() = runTest {
+        val original = Fixture(this, onDevice = true)
+        val item = original.deviceItem()
+        val parked = checkNotNull(original.store.park(item, item.audioFile, ParkedRecording.State.QUEUED, 0))
+        original.store.guardLocalAttempt(parked.id)
+        // The live queue still owns the item. The badge exposes retryable work only.
+        assertTrue(original.store.recordings.value.isEmpty())
+        assertEquals(0, original.store.count.value)
+
+        val restarted = Fixture(this, original.dir, onDevice = true)
+        restarted.queue.bootstrap()
+        runCurrent()
+        assertTrue(restarted.requested.isEmpty())
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, restarted.store.recordings.value.single().state)
+        restarted.queue.retryFailed()
+        runCurrent()
+        assertEquals(listOf(item.transcriptionConfig), restarted.configs)
+        assertEquals(listOf("word"), restarted.saved)
+    }
+
+    @Test fun `device model failure waits for manual retry without sending audio when connectivity returns`() = runTest {
+        val f = Fixture(this, onDevice = true)
+        val item = f.deviceItem()
+        // This would be a transient error for a remote endpoint.
+        f.speechError = java.io.IOException("Model load timeout")
+        f.queue.enqueue(item)
+        runCurrent()
+        val parked = f.store.recordings.value.single()
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, parked.state)
+        assertTrue(File(parked.audioPath).isFile)
+
+        f.internet = true
+        f.speechError = null
+        f.queue.onNetworkAvailable()
+        advanceTimeBy(10_000)
+        runCurrent()
+        assertEquals(listOf(item.transcriptionConfig), f.configs)
+        assertTrue(f.saved.isEmpty())
+
+        f.queue.retryFailed()
+        runCurrent()
+        assertEquals(listOf(item.transcriptionConfig, item.transcriptionConfig), f.configs)
+        assertEquals(listOf("word"), f.saved)
+        assertTrue(f.endpointChecks.isEmpty())
+        assertFalse(File(parked.audioPath).exists())
+    }
+
+    @Test fun `missing device module never sends local audio or runs a stale early handle`() = runTest {
+        val remote = Fixture(this)
+        remote.internet = true
+        // Supply credentials to ensure it is the endpoint, not a missing key, that blocks upload.
+        val early = EarlyResult()
+        remote.queue.enqueue(remote.item("device-recording", OnDeviceSpeech.ENDPOINT).copy(earlyRecognition = early))
+        runCurrent()
+        assertTrue(early.calls.isEmpty())
+        assertTrue(early.cancelled)
+        val restarted = Fixture(this, remote.dir)
+        restarted.internet = true
+        restarted.queue.retryFailed()
+        runCurrent()
+        for (f in listOf(remote, restarted)) {
+            assertTrue(f.configs.isEmpty())
+            assertTrue(f.endpointChecks.isEmpty())
+            assertTrue(f.saved.isEmpty())
+            val parked = f.store.recordings.value.single()
+            assertEquals(ParkedRecording.State.NEEDS_ATTENTION, parked.state)
+            assertTrue(File(parked.audioPath).isFile)
+        }
+    }
+
+    @Test fun `device failure with stale backup and post processing only retries the pinned local route`() = runTest {
+        val f = Fixture(this, onDevice = true)
+        val item = f.deviceItem().copy(
+            endpointProfileId = "cloud", backupProfile = f.profiles.profiles.last(),
+            ppPreferences = PostProcessingPreferences(enabled = true, apiKey = "pp-key"), ppFix = true
+        )
+        f.queue.enqueue(item)
+        checkNotNull(f.device).localEnabled = false
+        f.speechError = PrimaryUnavailableException(java.net.ConnectException())
+        runCurrent()
+        assertFalse(f.configs.single().allowFailover)
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, f.store.recordings.value.single().state)
+        f.internet = true
+        f.speechError = null
+        f.queue.onNetworkAvailable()
+        runCurrent()
+        assertEquals(1, f.configs.size)
+        f.queue.retryFailed()
+        runCurrent()
+        assertEquals(listOf(item.transcriptionConfig, item.transcriptionConfig), f.configs)
+        assertEquals(listOf("word"), f.saved)
+        assertTrue(f.endpointChecks.isEmpty())
+    }
+
+    @Test fun `mixed recovery uses each original route in order regardless of current mode`() = runTest {
+        val original = Fixture(this, combined = true)
+        val first = original.item("cloud", original.profiles.active.endpoint)
+        val second = original.deviceItem("device").copy(
+            ppPreferences = PostProcessingPreferences(enabled = true, apiKey = "pp-key"), ppFix = true
+        )
+        for (item in listOf(first, second)) {
+            original.store.park(item, item.audioFile, ParkedRecording.State.QUEUED, 0)
+        }
+
+        val f = Fixture(this, original.dir, combined = true)
+        f.selected = OnDeviceSpeech.Route("tinyasr", "en")
+        f.internet = true
+        f.queue.bootstrap()
+        runCurrent()
+        assertEquals(listOf("cloud", "device"), f.saved)
+        assertEquals(first.transcriptionConfig.copy(apiKey = "cloud-key"), f.configs.first())
+        assertEquals(second.transcriptionConfig, f.configs.last())
+        assertTrue(f.endpointChecks.all { it == first.transcriptionConfig.endpoint })
+        assertTrue(f.store.recordings.value.isEmpty())
+    }
+
+    @Test fun `pending primary key holds only its recordings until the original profile passes`() = runTest {
+        val f = Fixture(this, combined = true)
+        val original = f.profiles.active
+        val other = f.profiles.profiles.last()
+        val cloud = f.item("cloud", original.endpoint)
+        val device = f.deviceItem("device").copy(endpointProfileId = original.id)
+        val phone = f.item("phone", other.endpoint)
+        for (item in listOf(cloud, device, phone)) {
+            f.store.park(item, item.audioFile, ParkedRecording.State.WAITING_NETWORK, 1)
+        }
+        f.profiles = EndpointProfiles(listOf(original.copy(apiKey = "rotated"), other), other.id)
+        f.pendingChecks += original.id
+        f.internet = true
+        f.queue.bootstrap()
+        runCurrent()
+        f.queue.retryFailed()
+        runCurrent()
+        assertEquals(setOf("phone", "device"), f.saved.toSet())
+        assertFalse(original.endpoint in f.endpointChecks)
+        assertEquals("cloud", f.store.recordings.value.single().workId)
+
+        f.pendingChecks.clear()
+        f.queue.onNetworkAvailable()
+        runCurrent()
+        assertEquals("cloud" to original.endpoint, f.requested.last())
+        assertEquals("rotated", f.configs.last().apiKey)
+        assertTrue(f.store.recordings.value.isEmpty())
+    }
+
+    @Test fun `device work recovers with a provider selected even when server settings cannot load`() = runTest {
+        val f = Fixture(this, combined = true)
+        val cloud = f.item("cloud", f.profiles.active.endpoint)
+        val device = f.deviceItem("device")
+        for (item in listOf(cloud, device)) {
+            f.store.park(item, item.audioFile, ParkedRecording.State.WAITING_NETWORK, 1)
+        }
+        checkNotNull(f.device).localEnabled = false
+        f.profilesUnavailable = true
+        f.queue.bootstrap()
+        runCurrent()
+        assertEquals(listOf(device.transcriptionConfig), f.configs)
+        assertEquals("cloud", f.store.recordings.value.single().workId)
+        assertTrue(f.endpointChecks.isEmpty())
+
+        f.profilesUnavailable = false
+        f.internet = true
+        checkNotNull(f.device).localEnabled = true
+        f.queue.onNetworkAvailable()
+        runCurrent()
+        assertEquals(listOf("device", "cloud"), f.saved)
+        assertTrue(f.endpointChecks.all { it == cloud.transcriptionConfig.endpoint })
+    }
+
+    @Test fun `server failover stays available after switching new recordings to the device`() = runTest {
+        val f = Fixture(this, combined = true)
+        val backup = f.profiles.profiles.last()
+        val primary = f.profiles.active.copy(backupProfileId = backup.id)
+        f.profiles = EndpointProfiles(listOf(primary, backup), primary.id)
+        f.link = false
+        val item = f.item("provider", primary.endpoint).copy(backupProfile = backup)
+        f.queue.enqueue(item)
+        f.queue.enqueue(f.deviceItem("device"))
+        runCurrent()
+        assertEquals(listOf("provider" to backup.endpoint, "device" to OnDeviceSpeech.ENDPOINT), f.requested)
+        assertEquals(backup.apiKey, f.configs.first().apiKey)
+        assertTrue(f.configs.first().allowFailover)
+        assertFalse(f.configs.last().allowFailover)
+        assertEquals(listOf("provider", "device"), f.saved)
+    }
+
+    @Test fun `a local sidecar cannot be rewritten as a provider route`() = runTest {
+        val f = Fixture(this, combined = true)
+        val item = f.deviceItem()
+        val parked = checkNotNull(f.store.park(item, item.audioFile, ParkedRecording.State.QUEUED, 0))
+        val wrong = item.copy(parkedId = parked.id,
+            transcriptionConfig = item.transcriptionConfig.copy(endpoint = f.profiles.active.endpoint))
+        val error = runCatching { f.store.setSpeechRoute(wrong) }.exceptionOrNull()
+        assertTrue(error is IllegalStateException)
+        val recovered = Fixture(this, f.dir, combined = true)
+        recovered.store.ensureLoaded()
+        assertEquals(OnDeviceSpeech.ENDPOINT, recovered.store.recordings.value.single().endpoint)
     }
 
     @Test fun `keyless recordings recover with the original profile while auth changes park`() = runTest {

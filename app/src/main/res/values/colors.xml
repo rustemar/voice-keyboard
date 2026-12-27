@@ -24,4 +24,5 @@
     <!-- Below API 27 the navigation bar can't have dark buttons, so it stays black there;
          values-v27 matches it to the background. -->
     <color name="system_nav_bar">#FF000000</color>
+    <color name="settings_accent">#6034CC</color>
 </resources>

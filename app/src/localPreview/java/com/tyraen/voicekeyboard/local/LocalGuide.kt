@@ -1,0 +1,22 @@
+package com.tyraen.voicekeyboard.local
+
+import com.tyraen.voicekeyboard.local.LocalModels.Model
+
+/** SetupActivity owns step one. The candidate stays private to this flow until Finish. */
+internal data class LocalGuide(val language: String, val candidate: Model, val access: Boolean = false) {
+    val step get() = if (access) 3 else 2
+    fun previous(): LocalGuide? = if (access) copy(access = false) else null
+    fun canFinish(installed: Boolean, mic: Boolean, enabled: Boolean, disclosed: Boolean) =
+        access && installed && mic && enabled && disclosed
+
+    companion object {
+        fun initial(
+            language: String, preferred: Model?, savedModel: String? = null, access: Boolean = false
+        ): LocalGuide {
+            val choices = LanguagePlan.choices(language)
+            val restored = choices.find { it.id == savedModel }
+            val model = restored ?: preferred?.takeIf { it in choices } ?: choices.first()
+            return LocalGuide(language, model, access && restored != null)
+        }
+    }
+}

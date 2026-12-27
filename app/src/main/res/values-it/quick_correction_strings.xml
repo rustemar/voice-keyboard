@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">Tastiera per correzioni rapide · Beta</string>
-    <string name="qc_beta_hint">Layout di base facoltativi in 14 lingue, tra cui francese, tedesco e hindi. Senza suggerimenti, digitazione a scorrimento o conversione per cinese, giapponese e coreano.</string>
+    <string name="qc_beta_title">Tastiera per correzioni rapide</string>
+    <string name="qc_beta_hint">Un pulsante nel pannello di dettatura consente di scrivere o correggere una parola senza cambiare tastiera.</string>
     <string name="qc_open">Apri la tastiera di correzione</string>
     <string name="qc_return_to_voice">Torna al pannello vocale</string>
     <string name="qc_choose_layout">Scegli layout. Attuale: %1$s</string>

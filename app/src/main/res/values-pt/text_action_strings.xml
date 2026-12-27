@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">Ações de texto</string>
-    <string name="text_actions_beta_title">Ações no texto selecionado · Beta</string>
-    <string name="text_actions_beta_hint">Traduza, corrija ou reformule o texto selecionado com o serviço de pós-processamento. Reveja o resultado antes de o aplicar.</string>
+    <string name="text_actions_beta_title">Ações no texto selecionado</string>
+    <string name="text_actions_beta_hint">Para traduzir ou corrigir, o serviço de pós-processamento recebe pela rede a seleção, as instruções e as sugestões do dicionário. Confira o resultado antes de substituir o texto.</string>
     <string name="text_actions_close">Fechar ações de texto</string>
     <string name="text_actions_instruction">Instrução de edição</string>
     <string name="text_actions_instruction_hint">Torna a mensagem mais formal.</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">As ações de texto não estão disponíveis neste campo.</string>
     <string name="text_actions_selection">Texto selecionado</string>
     <string name="text_actions_configure">Ative e configure o pós-processamento para usar estas ações.</string>
-    <string name="text_actions_provider_notice">Apenas o texto selecionado é enviado ao serviço de pós-processamento configurado quando escolhe uma ação.</string>
+    <string name="text_actions_provider_notice">Ao escolher uma ação, a seleção, as instruções e as sugestões do dicionário são enviadas pela rede ao serviço de pós-processamento.</string>
     <string name="text_actions_fix">Corrigir ortografia e gramática</string>
     <string name="text_actions_translate">Traduzir para %1$s</string>
     <string name="text_actions_custom">Instrução personalizada</string>

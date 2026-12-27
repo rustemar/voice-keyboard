@@ -13,7 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class DictationApp : Application() {
+open class DictationApp : Application() {
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(InterfaceLanguageManager.applyTo(base))
@@ -33,6 +33,7 @@ class DictationApp : Application() {
 
         // Resume any recordings that failed to transcribe in a previous session, and keep retrying
         // them whenever validated internet becomes available. Registered exactly once, process-wide.
+        // The same queue can hold provider recordings made before a switch to local speech.
         ServiceLocator.connectivityMonitor.register {
             ServiceLocator.transcriptionQueue.onNetworkAvailable()
         }

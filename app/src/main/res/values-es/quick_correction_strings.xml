@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">Teclado para correcciones rápidas · Beta</string>
-    <string name="qc_beta_hint">Distribuciones básicas opcionales en 14 idiomas, incluidos francés, alemán e hindi. Sin sugerencias, escritura por deslizamiento ni conversión para chino, japonés y coreano.</string>
+    <string name="qc_beta_title">Teclado para correcciones rápidas</string>
+    <string name="qc_beta_hint">Añade un botón al panel de dictado para escribir o corregir una palabra sin cambiar de teclado.</string>
     <string name="qc_open">Abrir el teclado de corrección</string>
     <string name="qc_return_to_voice">Volver al panel de voz</string>
     <string name="qc_choose_layout">Elegir distribución. Actual: %1$s</string>

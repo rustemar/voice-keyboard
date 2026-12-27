@@ -1,5 +1,9 @@
 # Voice Keyboard
 
+> **2.0.0-alpha.1 preview branch** · [Install, test and return to 1.21.0](PREVIEW.md) · [Build from source](tools/local-asr/README.md)
+>
+> The combined APK with TinyASR uses [GPLv3](COPYING) and requires Android 10+ on ARM64. The guide below describes stable 1.21.0.
+
 Voice Keyboard uses automatic speech recognition (ASR) so you can dictate messages, notes and searches in Android apps. Tap the microphone or hold it while speaking, then review the text right where you were typing. The keyboard is open source, runs on **Android 7.0+** and has no ads or analytics.
 
 [**Download the latest APK**](https://github.com/rustemar/voice-keyboard/releases/latest/download/VoiceKeyboard.apk) · [Release notes](https://github.com/rustemar/voice-keyboard/releases/latest) · [F-Droid](https://f-droid.org/packages/com.tyraen.voicekeyboard/) · [Website](https://voice.rustemar.dev/) · [FAQ](https://voice.rustemar.dev/#faq)
@@ -197,14 +201,16 @@ Tap the keyboard icon in the top corner of Voice Keyboard to switch back manuall
 
 ### Voice input for other apps
 
-An app that uses Android’s speech APIs can request a transcript without opening the keyboard. Save your speech connection, turn on **Advanced settings → Voice input for other apps** and allow microphone access. Then follow the route your app uses.
+The Local preview omits this integration. The following instructions apply to builds that include the Android speech service.
+
+An app that uses Android’s speech APIs can request a transcript without opening the keyboard. Save your speech connection, turn on **Advanced settings → Voice input for other apps → Let apps start dictation** and allow microphone access. Then follow the route your app uses.
 
 - **System speech service** — tap **Android voice input settings** and select **Voice Keyboard** under **Speech → Voice input**. Some manufacturers hide this selector. On some older versions, choosing **None** as the default digital assistant reveals it. This changes your assistant choice.
 - **Dictation window** — choose **Voice Keyboard** when Android asks which app to open. This works without changing your assistant, default speech service or keyboard.
 
-If an app such as SwiftKey requests offline recognition, the dictation window asks before recording. Tap **Use provider once** to send this recording to your saved speech provider, or **Cancel** to leave without recording. The requesting app receives the transcript.
+If an app such as SwiftKey requests offline recognition, the dictation window asks before recording. Tap **Allow one recording and upload** to send this recording to your saved speech provider, or **Cancel** to leave without recording. The requesting app receives the transcript.
 
-To skip this prompt for all apps that open the window, turn on **Advanced settings → Use the speech provider for offline requests**. This option starts off and resets when you disable **Voice input for other apps**. Direct offline requests to the system speech service are still declined.
+To skip this prompt for all apps that open the window, turn on **Advanced settings → Skip confirmation for offline requests**. This option starts off and resets when you disable **Let apps start dictation**. Direct offline requests to the system speech service are still declined.
 
 The window returns one transcript even when a keyboard asks to split speech at pauses. The calling keyboard inserts the text.
 
@@ -264,4 +270,6 @@ The phrase filter draws on [Sacha Arbonel’s noise transcripts](https://hugging
 
 ## License
 
-[MIT](LICENSE)
+The original Voice Keyboard code is available under [MIT](LICENSE).
+The complete preview with TinyASR is distributed under [GPLv3](COPYING).
+See [licenses and source](PREVIEW.md#license-and-corresponding-source).

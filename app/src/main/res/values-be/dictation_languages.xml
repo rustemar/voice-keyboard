@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ Дадаць мову</string>
+    <string name="dictation_remove">Прыбраць мову «%1$s»</string>
+    <string name="dictation_code">Код мовы</string>
+    <string name="dictation_auto">Мова вызначаецца аўтаматычна.</string>
+    <string name="dictation_switch_hint">Дадайце некалькі моў, каб пераключацца паміж імі на клавіятуры. Для аўтавызначэння прыбярыце ўсе мовы.</string>
+    <string name="dictation_optional">Мовы дыктоўкі (неабавязкова)</string>
+</resources>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">Actions sur le texte</string>
-    <string name="text_actions_beta_title">Actions sur la sélection · Bêta</string>
-    <string name="text_actions_beta_hint">Traduisez, corrigez ou reformulez le texte sélectionné avec votre service de post-traitement. Vérifiez le résultat avant de l’appliquer.</string>
+    <string name="text_actions_beta_title">Actions sur la sélection</string>
+    <string name="text_actions_beta_hint">Pour traduire ou corriger, le service de post-traitement reçoit la sélection, la consigne et les indications du dictionnaire via le réseau. Vous voyez le résultat avant le remplacement.</string>
     <string name="text_actions_close">Fermer les actions sur le texte</string>
     <string name="text_actions_instruction">Consigne de modification</string>
     <string name="text_actions_instruction_hint">Rends ce message plus formel.</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">Les actions sur le texte ne sont pas disponibles dans ce champ.</string>
     <string name="text_actions_selection">Texte sélectionné</string>
     <string name="text_actions_configure">Activez et configurez le post-traitement pour utiliser ces actions.</string>
-    <string name="text_actions_provider_notice">Seul le texte sélectionné est envoyé au service de post-traitement configuré lorsque vous choisissez une action.</string>
+    <string name="text_actions_provider_notice">Lorsque vous choisissez une action, la sélection, la consigne et les indications du dictionnaire sont envoyées via le réseau au service de post-traitement.</string>
     <string name="text_actions_fix">Corriger l’orthographe et la grammaire</string>
     <string name="text_actions_translate">Traduire en %1$s</string>
     <string name="text_actions_custom">Consigne personnalisée</string>

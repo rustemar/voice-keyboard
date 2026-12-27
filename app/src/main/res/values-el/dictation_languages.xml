@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ Προσθήκη γλώσσας</string>
+    <string name="dictation_remove">Αφαίρεση γλώσσας %1$s</string>
+    <string name="dictation_code">Κωδικός γλώσσας</string>
+    <string name="dictation_auto">Η γλώσσα ανιχνεύεται αυτόματα.</string>
+    <string name="dictation_switch_hint">Προσθέστε πολλές γλώσσες για εναλλαγή από το πληκτρολόγιο. Αφαιρέστε όλες τις γλώσσες για αυτόματη ανίχνευση.</string>
+    <string name="dictation_optional">Γλώσσες υπαγόρευσης (προαιρετικά)</string>
+</resources>

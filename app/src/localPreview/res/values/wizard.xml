@@ -1,0 +1,18 @@
+<resources>
+    <string name="wizard_model">Choose a model</string>
+    <string name="wizard_more">More models · %1$d</string>
+    <string name="wizard_selected">Selected · %1$s</string>
+    <string name="wizard_download">Download · %1$d MB</string>
+    <string name="wizard_access">Enable voice typing</string>
+    <string name="wizard_ready">Ready to dictate</string>
+    <string name="wizard_local">Dictation needs microphone access. Speech is processed on your phone. Queued audio stays here until processed or deleted.</string>
+    <string name="wizard_select">Select Voice Keyboard</string>
+    <string name="wizard_keyboard_selected">Voice Keyboard selected</string>
+    <string name="wizard_keyboard_hint">Enable Voice Keyboard in the keyboard list and return here.</string>
+    <string name="wizard_finish_hint">Your model choice will apply when you finish setup.</string>
+    <string name="wizard_skip_test">Skip speed test</string>
+    <string name="wizard_modern_speed">Check speed · %1$d models</string>
+    <string name="wizard_speed">Speed on this phone · %1$.1f×</string>
+    <string name="wizard_manage">Manage models</string>
+    <string name="wizard_remote">Server dictation is active. To switch to a model on this phone, choose On this phone in the setup wizard.</string>
+</resources>

@@ -1,0 +1,3 @@
+<resources>
+    <string name="mic_disclosure_body">Le micro sert à la dictée et aux tests. Avec le démarrage automatique, ouvrir le clavier peut lancer un enregistrement.\n\nSur le téléphone, la reconnaissance se fait hors ligne. En mode serveur, le son et les indications sont envoyés au serveur choisi et éventuellement au serveur de secours activé. Le traitement de texte facultatif envoie le texte à un autre service.\n\nLes enregistrements restent dans le stockage privé de l’appli jusqu’au traitement ou à la suppression. Les nouvelles tentatives en arrière-plan gardent la destination initiale.</string>
+</resources>

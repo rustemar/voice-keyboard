@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">Metin işlemleri</string>
-    <string name="text_actions_beta_title">Seçili metin işlemleri · Beta</string>
-    <string name="text_actions_beta_hint">Seçili metni son işleme sağlayıcınızla çevirin, düzeltin veya yeniden yazın. Uygulamadan önce sonucu inceleyin.</string>
+    <string name="text_actions_beta_title">Seçili metin işlemleri</string>
+    <string name="text_actions_beta_hint">Çeviri veya düzeltme için seçili metin, talimat ve sözlük ipuçları ağ üzerinden son işleme hizmetine gönderilir. Metni değiştirmeden önce sonucu görebilirsiniz.</string>
     <string name="text_actions_close">Metin işlemlerini kapat</string>
     <string name="text_actions_instruction">Düzenleme talimatı</string>
     <string name="text_actions_instruction_hint">Bu mesajı daha resmî yaz.</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">Bu alanda metin işlemleri kullanılamıyor.</string>
     <string name="text_actions_selection">Seçili metin</string>
     <string name="text_actions_configure">Metin işlemleri için son işlemeyi etkinleştirip yapılandırın.</string>
-    <string name="text_actions_provider_notice">Bir işlem seçtiğinizde yalnızca seçili metin yapılandırılmış son işleme sağlayıcınıza gönderilir.</string>
+    <string name="text_actions_provider_notice">Bir işlem seçtiğinizde seçili metin, talimat ve sözlük ipuçları ağ üzerinden son işleme hizmetine gönderilir.</string>
     <string name="text_actions_fix">Yazım ve dil bilgisini düzelt</string>
     <string name="text_actions_translate">%1$s diline çevir</string>
     <string name="text_actions_custom">Özel talimat</string>

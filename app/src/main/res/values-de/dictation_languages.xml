@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ Sprache hinzufügen</string>
+    <string name="dictation_remove">%1$s entfernen</string>
+    <string name="dictation_code">Sprachcode</string>
+    <string name="dictation_auto">Die Sprache wird automatisch erkannt.</string>
+    <string name="dictation_switch_hint">Füge mehrere Sprachen hinzu, um auf der Tastatur zwischen ihnen zu wechseln. Entferne alle für die automatische Erkennung.</string>
+    <string name="dictation_optional">Diktatsprachen (optional)</string>
+</resources>

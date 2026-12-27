@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ भाषा जोड़ें</string>
+    <string name="dictation_remove">%1$s हटाएँ</string>
+    <string name="dictation_code">भाषा का कोड</string>
+    <string name="dictation_auto">भाषा का पता अपने आप लगता है।</string>
+    <string name="dictation_switch_hint">कीबोर्ड से भाषा बदलने के लिए कई भाषाएँ जोड़ें। भाषा का अपने आप पता लगाने के लिए सभी भाषाएँ हटाएँ।</string>
+    <string name="dictation_optional">डिक्टेशन भाषाएँ (वैकल्पिक)</string>
+</resources>

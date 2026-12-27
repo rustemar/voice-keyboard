@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.config.ConnectionChecks
 import com.tyraen.voicekeyboard.core.config.EndpointProfile
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PreferenceStore
@@ -21,6 +22,23 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 /** Only show the origin. A custom URL may contain credentials, including in its path or query. */
 internal fun EndpointProfile.displayOrigin(): String = endpoint.toHttpUrl().redact().removeSuffix("/...")
 
+/** Keep setup reachable before a second profile exists, without adding a field to first launch. */
+internal enum class BackupStep { SAVE_PRIMARY, ADD_PROFILE, SET_UP_PROFILE, CHOOSE_BACKUP }
+
+internal fun EndpointProfiles.checkedBackup(needsCheck: (String) -> Boolean) =
+    backupFor(activeId)?.takeUnless { needsCheck(it.id) }
+
+internal fun EndpointProfiles.backupChoices(needsCheck: (String) -> Boolean = { false }) = profiles.filter {
+    it.id != activeId && it.configuredForFailover && !needsCheck(it.id)
+}
+
+internal fun EndpointProfiles.backupStep(needsCheck: (String) -> Boolean = { false }) = when {
+    !active.configuredForFailover || needsCheck(activeId) -> BackupStep.SAVE_PRIMARY
+    profiles.size == 1 -> BackupStep.ADD_PROFILE
+    backupChoices(needsCheck).isEmpty() -> BackupStep.SET_UP_PROFILE
+    else -> BackupStep.CHOOSE_BACKUP
+}
+
 /** The button shows the saved profile; opening or cancelling a dialog never changes the selection. */
 internal class EndpointProfileControls(
     private val activity: AppCompatActivity,
@@ -29,6 +47,7 @@ internal class EndpointProfileControls(
 ) {
     private enum class Action { CHOOSE, CREATE, RENAME, DELETE, DISCARD_CREATE, DISCARD_SELECT, BACKUP, CONFIRM_BACKUP }
 
+    private val checks = ConnectionChecks(activity)
     private val choose = activity.findViewById<Button>(R.id.btnEndpointProfile)
     private val manage = activity.findViewById<View>(R.id.btnManageEndpointProfiles)
     private val backupRow = activity.findViewById<View>(R.id.backupProfileRow)
@@ -45,13 +64,18 @@ internal class EndpointProfileControls(
 
     fun bind(value: EndpointProfiles) {
         state = value
-        val backup = value.backupFor(value.activeId)
+        val backup = value.checkedBackup(checks::needsCheck)
         choose.text = choiceName(value.active)
         choose.setCompoundDrawablesRelativeWithIntrinsicBounds(
             if (backup == null) 0 else R.drawable.ic_speech_primary, 0, R.drawable.ic_section_expand, 0
         )
-        backupRow.isVisible = value.active.configuredForFailover && backupChoices(value).isNotEmpty()
-        backupButton.text = backup?.let(::choiceName) ?: activity.getString(R.string.backup_profile_off)
+        backupRow.isVisible = value.active.configuredForFailover || value.profiles.size > 1
+        val selected = value.backupFor(value.activeId)
+        backupButton.text = when {
+            backup != null -> choiceName(backup)
+            selected != null -> choiceName(selected) + "\n" + activity.getString(R.string.guide_save)
+            else -> activity.getString(R.string.backup_profile_off)
+        }
         backupButton.setCompoundDrawablesRelativeWithIntrinsicBounds(
             if (backup == null) 0 else R.drawable.ic_speech_backup, 0, R.drawable.ic_section_expand, 0
         )
@@ -82,10 +106,6 @@ internal class EndpointProfileControls(
         } else name
     }
 
-    private fun backupChoices(current: EndpointProfiles) = current.profiles.filter {
-        it.id != current.activeId && it.configuredForFailover
-    }
-
     private fun backupDetails(profile: EndpointProfile): String =
         "${choiceName(profile)}\n\u200E${profile.displayOrigin()}"
 
@@ -93,6 +113,7 @@ internal class EndpointProfileControls(
         val current = state ?: return
         val popup = PopupMenu(activity, manage)
         val add = popup.menu.add(R.string.endpoint_profile_new)
+        val backup = popup.menu.add(R.string.backup_profile_label)
         val rename = popup.menu.add(R.string.endpoint_profile_rename)
         val delete = popup.menu.add(R.string.endpoint_profile_delete)
         delete.isEnabled = current.profiles.size > 1
@@ -100,6 +121,7 @@ internal class EndpointProfileControls(
             if (state?.activeId == current.activeId) {
                 when (item) {
                     add -> show(Action.CREATE)
+                    backup -> show(Action.BACKUP)
                     rename -> show(Action.RENAME, displayName(current.active))
                     delete -> show(Action.DELETE)
                 }
@@ -141,20 +163,40 @@ internal class EndpointProfileControls(
                     }
             }
             Action.BACKUP -> {
-                val choices = backupChoices(current)
-                if (!active.configuredForFailover || choices.isEmpty()) return
-                val labels = listOf(activity.getString(R.string.backup_profile_off)) + choices.map(::backupDetails)
-                val selected = choices.indexOfFirst { it.id == active.backupProfileId } + 1
-                builder.setTitle(R.string.backup_profile_label)
-                    .setSingleChoiceItems(labels.toTypedArray(), selected) { dialog, index ->
-                        dialog.dismiss()
-                        if (!stillActive() || state != current || index == selected) return@setSingleChoiceItems
-                        if (index == 0) change { it.setBackupProfile(active, null) }
-                        else show(Action.CONFIRM_BACKUP, choices[index - 1].id)
+                builder.setTitle(activity.getString(R.string.backup_profile_for, choiceName(active)))
+                // A failed check must not stop the user from revoking a previous selection.
+                val selectedBackup = current.backupFor(current.activeId)
+                if (selectedBackup != null && (checks.needsCheck(active.id) || checks.needsCheck(selectedBackup.id))) {
+                    builder.setMessage(backupDetails(selectedBackup) + "\n\n" + activity.getString(R.string.backup_profile_setup))
+                        .setPositiveButton(R.string.backup_profile_off) { _, _ ->
+                            if (stillActive() && state == current) change { it.setBackupProfile(active, null) }
+                        }
+                } else when (val step = current.backupStep(checks::needsCheck)) {
+                    BackupStep.SAVE_PRIMARY -> builder.setMessage(R.string.backup_profile_setup)
+                        .setNegativeButton(android.R.string.ok, null)
+                    BackupStep.ADD_PROFILE, BackupStep.SET_UP_PROFILE -> {
+                        val create = step == BackupStep.ADD_PROFILE
+                        val label = if (create) R.string.endpoint_profile_new else R.string.endpoint_profile_select
+                        builder.setMessage(R.string.backup_profile_setup)
+                            .setPositiveButton(label) { _, _ ->
+                                if (stillActive() && state == current) show(if (create) Action.CREATE else Action.CHOOSE)
+                            }
                     }
+                    BackupStep.CHOOSE_BACKUP -> {
+                        val choices = current.backupChoices(checks::needsCheck)
+                        val labels = listOf(activity.getString(R.string.backup_profile_off)) + choices.map(::backupDetails)
+                        val selected = choices.indexOfFirst { it.id == active.backupProfileId } + 1
+                        builder.setSingleChoiceItems(labels.toTypedArray(), selected) { dialog, index ->
+                            dialog.dismiss()
+                            if (!stillActive() || state != current || index == selected) return@setSingleChoiceItems
+                            if (index == 0) change { it.setBackupProfile(active, null) }
+                            else show(Action.CONFIRM_BACKUP, choices[index - 1].id)
+                        }
+                    }
+                }
             }
             Action.CONFIRM_BACKUP -> {
-                val backup = backupChoices(current).singleOrNull { it.id == value } ?: return
+                val backup = current.backupChoices(checks::needsCheck).singleOrNull { it.id == value } ?: return
                 if (!active.configuredForFailover) return
                 if (hasConnectionDraft()) {
                     builder.setMessage(R.string.backup_profile_save_first)

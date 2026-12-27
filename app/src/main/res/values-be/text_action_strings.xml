@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">Дзеянні з тэкстам</string>
-    <string name="text_actions_beta_title">Дзеянні з вылучаным тэкстам · Бэта</string>
-    <string name="text_actions_beta_hint">Перакладайце, выпраўляйце ці перапісвайце вылучаны тэкст праз сэрвіс пасляапрацоўкі. Правярайце вынік перад ужываннем.</string>
+    <string name="text_actions_beta_title">Дзеянні з вылучаным тэкстам</string>
+    <string name="text_actions_beta_hint">Для перакладу ці выпраўлення сэрвіс пасляапрацоўкі атрымае па сетцы вылучаны тэкст, інструкцыю і падказкі са слоўніка. Перад заменай вы ўбачыце вынік.</string>
     <string name="text_actions_close">Закрыць дзеянні з тэкстам</string>
     <string name="text_actions_instruction">Інструкцыя для апрацоўкі</string>
     <string name="text_actions_instruction_hint">Зрабі паведамленне больш афіцыйным.</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">Дзеянні з тэкстам недаступныя ў гэтым полі.</string>
     <string name="text_actions_selection">Вылучаны тэкст</string>
     <string name="text_actions_configure">Для дзеянняў з тэкстам уключыце і наладзьце пасляапрацоўку.</string>
-    <string name="text_actions_provider_notice">Пасля выбару дзеяння сэрвісу пасляапрацоўкі адпраўляецца толькі вылучаны тэкст.</string>
+    <string name="text_actions_provider_notice">Калі вы выбераце дзеянне, клавіятура адправіць па сетцы ў сэрвіс пасляапрацоўкі вылучаны тэкст, інструкцыю і падказкі са слоўніка.</string>
     <string name="text_actions_fix">Выправіць правапіс і граматыку</string>
     <string name="text_actions_translate">Перакласці: %1$s</string>
     <string name="text_actions_custom">Свая інструкцыя</string>

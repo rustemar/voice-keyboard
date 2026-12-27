@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">त्वरित सुधार के लिए कीबोर्ड · बीटा</string>
-    <string name="qc_beta_hint">हिंदी, फ़्रेंच और जर्मन सहित 14 भाषाओं में वैकल्पिक बुनियादी लेआउट। सुझाव, स्वाइप टाइपिंग या चीनी, जापानी और कोरियाई इनपुट रूपांतरण उपलब्ध नहीं है।</string>
+    <string name="qc_beta_title">तुरंत सुधार के लिए कीबोर्ड</string>
+    <string name="qc_beta_hint">डिक्टेशन पैनल पर एक बटन जोड़ता है जिससे आप कीबोर्ड बदले बिना कोई शब्द टाइप कर सकते हैं या उसे सुधार सकते हैं।</string>
     <string name="qc_open">सुधार कीबोर्ड खोलें</string>
     <string name="qc_return_to_voice">वॉइस पैनल पर लौटें</string>
     <string name="qc_choose_layout">लेआउट चुनें। वर्तमान: %1$s</string>

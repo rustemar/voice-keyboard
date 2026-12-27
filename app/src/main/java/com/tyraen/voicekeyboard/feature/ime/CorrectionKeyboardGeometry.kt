@@ -11,6 +11,19 @@ object CorrectionKeyboardGeometry {
 
     data class Row(val letterWidth: Int, val keys: List<KeyBounds>, val leading: Int, val trailing: Int)
 
+    /** Snap a press in the gutter to the nearer key's edge, leaving the drawn bounds unchanged. */
+    fun gapTapX(keys: List<KeyBounds>, x: Float, letters: IntRange): Float {
+        for (index in letters.first until letters.last) {
+            val left = keys[index]
+            val right = keys[index + 1]
+            if (x < left.right) break
+            if (x < right.left && left.width > 0 && right.width > 0) {
+                return if (x - left.right < right.left - x) left.right - 0.5f else right.left + 0.5f
+            }
+        }
+        return x
+    }
+
     fun columns(rows: List<List<String>>, finalRowActions: Boolean): Int {
         require(rows.isNotEmpty() && rows.all { it.isNotEmpty() })
         return maxOf(rows.maxOf { it.size }, rows.last().size + if (finalRowActions) 2 else 0)

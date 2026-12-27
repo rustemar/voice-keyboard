@@ -10,6 +10,7 @@ import com.tyraen.voicekeyboard.R
 /** Keeps uncommon options discoverable without making first-time setup a long form. */
 class SettingsSections(private val activity: AppCompatActivity, savedState: Bundle?) {
     private data class Section(val button: Button, val content: View)
+    internal var onDiagnosticsClosed: (() -> Unit)? = null
     private val sections = mutableMapOf<Int, Section>()
 
     init {
@@ -28,6 +29,7 @@ class SettingsSections(private val activity: AppCompatActivity, savedState: Bund
 
     fun setExpanded(buttonId: Int, expanded: Boolean) {
         val section = sections[buttonId] ?: return
+        if (buttonId == R.id.btnDiagnostics && !expanded) onDiagnosticsClosed?.invoke()
         section.content.isVisible = expanded
         section.button.setCompoundDrawablesRelativeWithIntrinsicBounds(
             0, 0, if (expanded) R.drawable.ic_section_collapse else R.drawable.ic_section_expand, 0

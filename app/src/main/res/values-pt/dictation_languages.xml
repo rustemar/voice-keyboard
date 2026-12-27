@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ Adicionar idioma</string>
+    <string name="dictation_remove">Remover %1$s</string>
+    <string name="dictation_code">Código do idioma</string>
+    <string name="dictation_auto">O idioma é detectado automaticamente.</string>
+    <string name="dictation_switch_hint">Adicione vários idiomas para alternar entre eles no teclado. Remova todos para ativar a detecção automática.</string>
+    <string name="dictation_optional">Idiomas de ditado (opcional)</string>
+</resources>

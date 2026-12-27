@@ -4,6 +4,9 @@
     <string name="speech_route_primary">主要</string>
     <string name="speech_route_backup">备用</string>
     <string name="backup_profile_label">自动切换到备用配置</string>
+    <string name="backup_profile_for">“%1$s”的备用配置</string>
+    <string name="backup_profile_setup">请在两个配置中分别保存连接设置。然后重新选择主配置，并将另一个配置设为自动切换的备用配置。</string>
+    <string name="endpoint_profile_select">选择配置</string>
     <string name="backup_profile_off">关闭</string>
     <string name="backup_profile_save_first">请先保存连接设置的更改。</string>
     <string name="backup_profile_confirm">如果键盘无法连接到主服务器，系统会自动将录音和识别提示发送到备用服务器。服务提供商可能会收费。</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">无法读取文件。请尝试重新选择文件。</string>
     <string name="transfer_save_error">无法保存导入的设置。</string>
     <string name="recognition_apps">为其他应用提供语音输入</string>
-    <string name="recognition_apps_hint">允许应用使用您保存的语音服务。需要通过网络连接语音服务。不使用后处理或最近的上下文。</string>
-    <string name="recognition_offline_allow">离线识别请求也使用语音服务</string>
-    <string name="recognition_offline_allow_hint">即使其他应用请求离线识别，也允许听写窗口将录音发送到您设置的语音服务，无需每次确认。直接向语音识别服务发出的离线识别请求仍会被拒绝。</string>
-    <string name="recognition_offline_prompt">打开此窗口的应用请求离线识别。Voice Keyboard 需要将录音发送到您设置的语音服务，才能将语音转成文字。如果您同意，发起请求的应用将收到识别出的文字。</string>
-    <string name="recognition_offline_once">仅本次使用语音服务</string>
+    <string name="recognition_apps_allow">允许其他应用启动听写</string>
+    <string name="recognition_apps_hint">例如，使用语音搜索时，Voice Keyboard 会通过网络将录音发送给你选择的语音识别服务，再将文字返回给应用。使用键盘听写无需开启此选项。</string>
+    <string name="recognition_offline_allow">收到离线请求时也无需确认即可发送</string>
+    <string name="recognition_offline_allow_hint">应用请求离线识别时，听写窗口通常会在发送录音前征求同意。开启后，所有打开此窗口的应用都可以通过网络发送录音。不打开窗口的离线请求始终会被拒绝。</string>
+    <string name="recognition_offline_prompt">应用请求离线识别。是否允许 Voice Keyboard 录音并通过网络将录音发送给你选择的服务？应用将收到识别出的文字。</string>
+    <string name="recognition_offline_once">仅允许本次录音和发送</string>
     <string name="recognition_select">Android 语音输入设置</string>
-    <string name="recognition_select_hint">如果 Android 提供语音识别服务选择，请选择 Voice Keyboard。兼容的应用也可以直接打开听写窗口，无需更改默认服务。使用自有语音识别的应用可能会忽略此选择。</string>
+    <string name="recognition_select_hint">如果 Android 允许选择语音输入服务，请选择 Voice Keyboard。有些应用直接打开听写窗口，有些则使用自己的语音识别功能。</string>
     <string name="recognition_disabled">其他应用的语音输入已关闭。请在高级设置中启用。</string>
     <string name="recognition_start">开始语音输入</string>
     <string name="recognition_unsupported">Voice Keyboard 不支持此语音输入请求。要进行语音输入，请在键盘列表中选择 Voice Keyboard。</string>
     <string name="recognition_failed">识别失败。请检查语音服务设置。</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">在终端应用中检查听写内容</string>
-    <string name="terminal_review_dictation_hint">关闭后，单行听写文本将直接插入，应用可能会立即执行相应操作。在终端模式下，插入前仍需检查。</string>
+    <string name="terminal_review_dictation">插入文字前确认</string>
+    <string name="terminal_review_dictation_hint">在 Termux 等受支持的终端中，你可以在插入前检查听写内容。关闭后，单行文字可能会立即插入，即使不按回车键也可能触发操作。</string>
     <string name="terminal_compact_show">终端紧凑键盘</string>
-    <string name="terminal_compact_hint">在后处理的终端模式开启时使用较小面板。点击展开按钮可显示全部按键。</string>
+    <string name="terminal_compact_hint">在后处理的终端模式下使用紧凑面板，展开后可查看全部按键。此模式生成的命令始终需要确认。</string>
     <string name="terminal_compact_expand">显示完整键盘</string>
     <string name="recognition_setup">设置说明</string>
     <string name="saved_texts_title">已保存的文本</string>

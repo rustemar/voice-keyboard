@@ -67,6 +67,17 @@ class MicrophoneCaptureSession(private val context: Context) {
         onAmplitude: (Int) -> Unit,
         onPcm: ((ShortArray, Int, Long) -> Unit)?,
         onClosed: () -> Unit = {},
+        onWritten: ((File, Long) -> Unit)? = null,
+        onUnexpectedStop: () -> Unit = {}
+    ): Boolean = beginPcm(null, onAmplitude, onPcm, onClosed, onWritten, onUnexpectedStop)
+
+    /** A bounded recording also calls [onUnexpectedStop] when the writer reaches the limit. */
+    internal fun beginPcm(
+        maxDurationSeconds: Int?,
+        onAmplitude: (Int) -> Unit,
+        onPcm: ((ShortArray, Int, Long) -> Unit)?,
+        onClosed: () -> Unit = {},
+        onWritten: ((File, Long) -> Unit)? = null,
         onUnexpectedStop: () -> Unit = {}
     ): Boolean {
         if (pcmCapture != null) return true
@@ -75,7 +86,9 @@ class MicrophoneCaptureSession(private val context: Context) {
         val file = File(context.cacheDir, "recording_${fileSeq.getAndIncrement()}_${UUID.randomUUID()}.wav")
         val lease = MicrophoneGate.shared.acquire() ?: return false
         try {
-            pcmCapture = PcmCaptureSession.start(context, file, lease, onAmplitude, onPcm, onClosed, onUnexpectedStop)
+            pcmCapture = PcmCaptureSession.start(
+                context, file, lease, onAmplitude, onPcm, onClosed, onUnexpectedStop, onWritten, maxDurationSeconds
+            )
         } catch (error: Exception) {
             DiagnosticLog.recordFailure(TAG, "PCM microphone unavailable", error)
             lease.close()

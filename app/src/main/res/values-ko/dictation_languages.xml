@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ 언어 추가</string>
+    <string name="dictation_remove">%1$s 삭제</string>
+    <string name="dictation_code">언어 코드</string>
+    <string name="dictation_auto">언어를 자동으로 감지합니다.</string>
+    <string name="dictation_switch_hint">여러 언어를 추가하면 키보드에서 언어를 전환할 수 있습니다. 모두 삭제하면 언어를 자동으로 감지합니다.</string>
+    <string name="dictation_optional">받아쓰기 언어 (선택 사항)</string>
+</resources>

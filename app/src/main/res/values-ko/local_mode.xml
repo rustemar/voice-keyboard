@@ -1,0 +1,12 @@
+<resources>
+    <string name="local_missing_model">휴대전화에서 사용할 음성 인식 모델을 선택하세요</string>
+    <string name="local_idle">오프라인 · 마이크를 누르세요</string>
+    <string name="typing_glide">밀어서 입력</string>
+    <string name="typing_letters">문자 키 먼저 표시</string>
+    <string name="typing_letters_help">이 옵션을 끄면 키보드를 열 때 음성 입력 패널이 먼저 표시됩니다.</string>
+    <string name="typing_glide_help">단어의 글자를 따라 손가락을 밉니다. 언어 키를 길게 눌러 배열을 변경하세요. ↝ 표시가 있는 언어에서 지원됩니다.</string>
+    <string name="qc_hold_mic">마이크를 탭하면 음성 입력 패널이 열립니다. 마이크를 누른 채 말하고 손을 떼면 입력이 끝납니다.</string>
+    <string name="typing_voice_language_help">마이크 옆의 언어 코드를 탭하면 음성 입력 언어가 바뀝니다. 코드를 길게 누르면 저장된 언어와 모델 조합을 선택할 수 있습니다.</string>
+    <string name="typing_capitalize">문장 첫 글자를 대문자로</string>
+    <string name="typing_capitalize_help">대소문자를 구분하는 언어에서 탭 및 스와이프 입력에 적용됩니다. Shift를 누르면 한 번만 전환됩니다.</string>
+</resources>

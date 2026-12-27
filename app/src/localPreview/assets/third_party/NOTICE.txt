@@ -1,0 +1,13 @@
+Silero VAD v6 model
+Source: https://github.com/snakers4/silero-vad
+Revision: 066409f3d9db45a30d21dfcbf9147826ffdd7052
+Bundled ONNX SHA-256: 1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3
+The original model supplies the keyboard's pause detector and TinyASR.
+License: MIT. See silero-LICENSE.txt.
+
+ONNX Runtime Android 1.24.3
+Source: https://github.com/microsoft/onnxruntime
+Revision: 3a728b75062256951b6e19ce718907cf1a1d4cf0
+Java API: com.microsoft.onnxruntime:onnxruntime-android:1.24.3
+ARM64 CPU build recipe: tools/local-asr/gigaam in the application source repository.
+License: MIT. See onnxruntime-LICENSE.txt.

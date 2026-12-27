@@ -2,13 +2,12 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp"
     android:paddingTop="8dp"
     android:paddingBottom="4dp">
 
     <Spinner
         android:id="@+id/spinnerDictionarySection"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:spinnerMode="dropdown" />
+        style="@style/Widget.VoiceKeyboard.Choice" />
 </FrameLayout>

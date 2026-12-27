@@ -11,6 +11,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.feature.setup.setChoices
+import com.tyraen.voicekeyboard.feature.setup.setSettingsContent
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
@@ -47,8 +49,8 @@ class PostProcessingActivity : AppCompatActivity() {
     }
 
     private lateinit var scrollView: ScrollView
-    private lateinit var switchEnabled: Switch
-    private lateinit var switchContextEnabled: Switch
+    private lateinit var switchEnabled: CompoundButton
+    private lateinit var switchContextEnabled: CompoundButton
     private lateinit var checkTerminalVisible: CheckBox
     private lateinit var spinnerProvider: Spinner
     private lateinit var spinnerLlmPreset: Spinner
@@ -95,7 +97,7 @@ class PostProcessingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_postprocessing)
+        setSettingsContent(R.layout.activity_postprocessing, R.string.pp_settings_title)
 
         bindViews()
         setupProviderSpinner()
@@ -143,9 +145,7 @@ class PostProcessingActivity : AppCompatActivity() {
     }
 
     private fun setupProviderSpinner() {
-        val adapter = ArrayAdapter(this, R.layout.item_provider, providerLabels)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerProvider.adapter = adapter
+        spinnerProvider.setChoices(providerLabels)
 
         spinnerProvider.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -167,9 +167,7 @@ class PostProcessingActivity : AppCompatActivity() {
      */
     private fun setupPresetSpinner() {
         val labels = listOf(getString(R.string.preset_custom)) + ProviderPresets.postProcessing.map { it.name }
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerLlmPreset.adapter = adapter
+        spinnerLlmPreset.setChoices(labels)
 
         spinnerLlmPreset.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -231,9 +229,7 @@ class PostProcessingActivity : AppCompatActivity() {
     private fun setupTranslateLangSpinner() {
         val locales = TranscriptionLocale.entries
         val displayNames = locales.map { "${it.displayName} (${it.code})" }
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, displayNames)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerTranslateLang.adapter = adapter
+        spinnerTranslateLang.setChoices(displayNames)
     }
 
     private fun setupActions() {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">Hızlı düzeltme klavyesi · Beta</string>
-    <string name="qc_beta_hint">Fransızca, Almanca ve Hintçe dahil 14 dilde isteğe bağlı temel düzenler. Öneri, kaydırarak yazma veya Çince, Japonca ve Korece girdi dönüştürme yoktur.</string>
+    <string name="qc_beta_title">Hızlı düzeltme klavyesi</string>
+    <string name="qc_beta_hint">Dikte paneline, klavyeyi değiştirmeden sözcük yazmanızı veya düzeltmenizi sağlayan bir düğme ekler.</string>
     <string name="qc_open">Düzeltme klavyesini aç</string>
     <string name="qc_return_to_voice">Ses paneline dön</string>
     <string name="qc_choose_layout">Düzen seç. Geçerli: %1$s</string>

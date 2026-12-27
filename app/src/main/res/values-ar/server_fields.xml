@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">عنوان الخادم (مطلوب)</string>
+    <string name="server_invalid_address">تحقق من عنوان الخادم.</string>
+    <string name="server_provider_address">هذا العنوان تابع لمقدّم خدمة. ارجع واختر «%1$s».</string>
+    <string name="server_model_required">النموذج (مطلوب)</string>
+    <string name="server_key_required">مفتاح API (مطلوب)</string>
+    <string name="server_key_conditional">مفتاح API (إذا طلبه الخادم)</string>
+    <string name="server_key_guidance">إذا كان الخادم لا يتطلب مفتاح API، فأدخل العنوان وفعّل خيار «%1$s».</string>
+    <string name="server_key_choice">أدخل مفتاح API أو فعّل خيار «%1$s».</string>
+    <string name="server_optional_details">تنسيق الصوت والنص التوجيهي (اختياريان)</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

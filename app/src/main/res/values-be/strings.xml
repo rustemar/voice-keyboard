@@ -4,6 +4,9 @@
     <string name="speech_route_primary">Асноўны</string>
     <string name="speech_route_backup">Рэзервовы</string>
     <string name="backup_profile_label">Аўтаматычны пераход на рэзервовы профіль</string>
+    <string name="backup_profile_for">Рэзерв для «%1$s»</string>
+    <string name="backup_profile_setup">Захавайце налады падключэння ў двух профілях. Затым зноў выберыце асноўны профіль і пазначце другі як аўтаматычны рэзерв.</string>
+    <string name="endpoint_profile_select">Выбраць профіль</string>
     <string name="backup_profile_off">Выключаны</string>
     <string name="backup_profile_save_first">Спачатку захавайце змены налад злучэння.</string>
     <string name="backup_profile_confirm">Калі клавіятура не зможа падключыцца да асноўнага сервера, яна аўтаматычна адправіць запіс і падказкі для распазнавання на рэзервовы сервер. Пастаўшчык паслугі можа браць за гэта плату.</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">Не ўдалося прачытаць файл. Паспрабуйце выбраць яго яшчэ раз.</string>
     <string name="transfer_save_error">Не ўдалося захаваць імпартаваныя налады.</string>
     <string name="recognition_apps">Галасавы ўвод для іншых праграм</string>
-    <string name="recognition_apps_hint">Дазволіць праграмам выкарыстоўваць захаваны сэрвіс распазнавання. Патрэбны сеткавы доступ да сэрвісу распазнавання. Без апрацоўкі тэксту і нядаўняга кантэксту.</string>
-    <string name="recognition_offline_allow">Выкарыстоўваць сэрвіс і для запытаў на распазнаванне без сеткі</string>
-    <string name="recognition_offline_allow_hint">У акне дыктоўкі адпраўляць запіс у захаваны сэрвіс без пацвярджэння, нават калі іншая праграма просіць распазнаць маўленне без сеткі. Служба распазнавання па-ранейшаму адхіляе такія запыты, калі іх дасылаюць наўпрост.</string>
-    <string name="recognition_offline_prompt">Праграма, якая адкрыла гэта акно, запытала распазнаванне без сеткі. Каб распазнаць маўленне, Voice Keyboard трэба адправіць запіс у выбраны вамі сэрвіс. Калі вы пагодзіцеся, праграма атрымае тэкст.</string>
-    <string name="recognition_offline_once">Выкарыстаць сэрвіс адзін раз</string>
+    <string name="recognition_apps_allow">Дазволіць праграмам запускаць дыктоўку</string>
+    <string name="recognition_apps_hint">Напрыклад, падчас галасавога пошуку Voice Keyboard адправіць запіс па сетцы ў выбраны сэрвіс і верне праграме тэкст. Для дыктоўкі з самой клавіятуры гэта налада не патрэбная.</string>
+    <string name="recognition_offline_allow">Адпраўляць без пацвярджэння пры запыце «афлайн»</string>
+    <string name="recognition_offline_allow_hint">Калі праграма просіць распазнаць маўленне без сеткі, акно дыктоўкі звычайна пытаецца дазволу на адпраўку запісу. Уключыце, каб дазволіць адпраўку па сетцы для ўсіх праграм, якія адкрываюць гэта акно. Без акна такія запыты заўсёды адхіляюцца.</string>
+    <string name="recognition_offline_prompt">Праграма запытала распазнаванне без сеткі. Дазволіць Voice Keyboard запісаць маўленне і адправіць запіс па сетцы ў выбраны сэрвіс? Праграма атрымае тэкст.</string>
+    <string name="recognition_offline_once">Дазволіць запіс і адпраўку адзін раз</string>
     <string name="recognition_select">Налады галасавога ўводу Android</string>
-    <string name="recognition_select_hint">Выберыце Voice Keyboard, калі Android дазваляе выбраць службу распазнавання маўлення. Сумяшчальныя праграмы таксама могуць адкрыць акно дыктоўкі без змены службы па змаўчанні. Праграмы з уласным распазнаваннем могуць ігнараваць гэты выбар.</string>
+    <string name="recognition_select_hint">Калі Android прапануе выбраць службу галасавога ўводу, пазначце Voice Keyboard. Адны праграмы адкрываюць акно дыктоўкі наўпрост, іншыя самі распазнаюць маўленне.</string>
     <string name="recognition_disabled">Галасавы ўвод для праграм выключаны. Уключыце яго ў пашыраных наладах.</string>
     <string name="recognition_start">Пачаць дыктоўку</string>
     <string name="recognition_unsupported">Voice Keyboard не падтрымлівае такі запыт на галасавы ўвод. Каб прадыктаваць тэкст, выберыце Voice Keyboard у спісе клавіятур.</string>
     <string name="recognition_failed">Не ўдалося распазнаць маўленне. Праверце налады сэрвісу распазнавання.</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">Правяраць дыктоўку ў тэрміналах</string>
-    <string name="terminal_review_dictation_hint">Калі адключыць праверку, тэкст у адзін радок устаўляецца адразу. Праграма можа адразу выканаць дзеянне. У рэжыме «Тэрмінал» праверка абавязковая.</string>
+    <string name="terminal_review_dictation">Пацвярджаць устаўку тэксту</string>
+    <string name="terminal_review_dictation_hint">У Termux і іншых падтрымліваемых тэрміналах можна праверыць тэкст перад устаўкай. Без праверкі радок можа ўставіцца адразу і выклікаць дзеянне нават без націскання Enter.</string>
     <string name="terminal_compact_show">Кампактная клавіятура тэрмінала</string>
-    <string name="terminal_compact_hint">Паменшаная панэль, калі ў постапрацоўцы ўключаны рэжым тэрмінала. Кнопка разгортвання вяртае ўсе клавішы.</string>
+    <string name="terminal_compact_hint">У рэжыме «Тэрмінал» з налад пасляапрацоўкі панэль зойме менш месца. Разгарніце яе, каб убачыць усе клавішы. Устаўку каманд у гэтым рэжыме заўсёды трэба пацвярджаць.</string>
     <string name="terminal_compact_expand">Паказаць поўную клавіятуру</string>
     <string name="recognition_setup">Інструкцыя па наладзе</string>
     <string name="saved_texts_title">Захаваныя тэксты</string>

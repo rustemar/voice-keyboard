@@ -1,0 +1,12 @@
+<resources>
+    <string name="local_missing_model">اختر نموذجًا للإملاء على الهاتف</string>
+    <string name="local_idle">بلا إنترنت · اضغط على الميكروفون</string>
+    <string name="typing_glide">الكتابة بالتمرير</string>
+    <string name="typing_letters">عرض مفاتيح الحروف أولًا</string>
+    <string name="typing_letters_help">عند إيقاف هذا الخيار، تظهر لوحة الإملاء أولًا عند فتح لوحة المفاتيح.</string>
+    <string name="typing_glide_help">مرّر إصبعك فوق أحرف الكلمة. اضغط مطولًا على زر اللغة لتبديل التخطيط. يشير الرمز ↝ إلى اللغات المدعومة.</string>
+    <string name="qc_hold_mic">اضغط على الميكروفون لفتح لوحة الإملاء. اضغط مطولًا للإملاء وارفع إصبعك للإنهاء.</string>
+    <string name="typing_voice_language_help">اضغط على الرمز بجوار الميكروفون لتبديل لغة الإملاء. اضغط عليه مطولًا لاختيار اللغة والنموذج من الخيارات المحفوظة.</string>
+    <string name="typing_capitalize">بدء الجمل بحرف كبير</string>
+    <string name="typing_capitalize_help">للغات التي تميّز بين الأحرف الكبيرة والصغيرة، عند النقر والتمرير. اضغط على Shift لتغيير الحالة لمرة واحدة.</string>
+</resources>

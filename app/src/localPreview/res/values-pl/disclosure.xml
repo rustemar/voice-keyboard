@@ -1,0 +1,3 @@
+<resources>
+    <string name="mic_disclosure_body">Mikrofon służy do dyktowania i testów. Przy autostarcie nagrywanie może się rozpocząć po otwarciu klawiatury.\n\nNa telefonie rozpoznawanie działa offline. W trybie serwera dźwięk i wskazówki trafiają do wybranego serwera i w razie potrzeby do włączonego serwera zapasowego. Opcjonalne przetwarzanie tekstu wysyła tekst do innej usługi.\n\nNagrania pozostają w prywatnej pamięci aplikacji do przetworzenia lub usunięcia. Ponowienia w tle zachowują pierwotny cel.</string>
+</resources>

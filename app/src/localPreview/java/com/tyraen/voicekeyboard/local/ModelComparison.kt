@@ -1,0 +1,124 @@
+package com.tyraen.voicekeyboard.local
+
+import android.content.DialogInterface
+import android.view.View
+import androidx.appcompat.app.AlertDialog
+import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.feature.audio.MicrophoneCaptureSession
+import com.tyraen.voicekeyboard.local.LocalModels.Model
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** Explicit opt-in, one new microphone sample, no queue, clipboard or saved transcript. */
+internal class ModelComparison(
+    private val activity: LocalSetupActivity,
+    private val scope: CoroutineScope
+) {
+    private val app = activity.application as LocalPreviewApp
+    private val capture = MicrophoneCaptureSession(activity)
+    private var dialog: AlertDialog? = null
+    private var timer: Job? = null
+    private var worker: Job? = null
+
+    fun choose(models: List<Model>) {
+        val checked = BooleanArray(models.size) { true }
+        val choices = models.map { model ->
+            val code = app.language(model)
+            val language = if (model.engine == Engine.GIGA) "RU + EN"
+                else if (code == "auto") activity.getString(R.string.local_auto) else code.uppercase()
+            "${model.title} · $language"
+        }
+        dialog = AlertDialog.Builder(activity)
+            .setTitle(R.string.local_compare)
+            .setMultiChoiceItems(choices.toTypedArray(), checked) { d, _, _ ->
+                (d as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE).isEnabled = checked.count { it } >= 2
+            }
+            .setPositiveButton(R.string.local_record) { _, _ ->
+                start(models.filterIndexed { i, _ -> checked[i] })
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun start(models: List<Model>) {
+        val ok = capture.beginPcm({}, null, onUnexpectedStop = {
+            cancel()
+            activity.captureError()
+        })
+        if (!ok) {
+            activity.captureError()
+            return
+        }
+        val progress = AlertDialog.Builder(activity)
+            .setTitle(R.string.local_recording)
+            .setMessage(remaining(30))
+            .setPositiveButton(R.string.local_finish, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setOnDismissListener { stop() }
+            .show()
+        dialog = progress
+        progress.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val finish = progress.getButton(DialogInterface.BUTTON_POSITIVE)
+        finish.setOnClickListener {
+            if (!capture.isActive) return@setOnClickListener
+            timer?.cancel()
+            finish.visibility = View.GONE
+            val pending = capture.finalizeAsync()
+            progress.setTitle(R.string.local_compare)
+            worker = scope.launch {
+                try {
+                    val file = pending.result.await()
+                    if (file == null || pending.durationMs < MicrophoneCaptureSession.MIN_CAPTURE_MS) {
+                        progress.setMessage(activity.getString(R.string.local_capture_error))
+                        return@launch
+                    }
+                    val results = StringBuilder(activity.getString(R.string.local_cold, pending.durationMs / 1000.0))
+                    for (model in models) {
+                        progress.setMessage("$results\n\n${model.title}…")
+                        val line = try {
+                            val result = LocalRecognition.run(app, model, file, app.language(model),
+                                pending.durationMs, coldStart = true)
+                            activity.getString(R.string.local_score, model.title, result.elapsedMs / 1000.0,
+                                result.text.ifEmpty { activity.getString(R.string.local_empty) })
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            activity.getString(R.string.local_failed_model, model.title)
+                        } catch (_: LinkageError) {
+                            activity.getString(R.string.local_failed_model, model.title)
+                        }
+                        results.append("\n\n").append(line)
+                    }
+                    progress.setMessage(results)
+                } finally {
+                    pending.cancel()
+                    progress.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    progress.getButton(DialogInterface.BUTTON_NEGATIVE).setText(android.R.string.ok)
+                }
+            }
+        }
+        timer = scope.launch {
+            for (seconds in 29 downTo 0) {
+                delay(1_000)
+                if (seconds == 0) finish.performClick() else progress.setMessage(remaining(seconds))
+            }
+        }
+    }
+
+    private fun remaining(seconds: Int) = activity.getString(R.string.local_countdown, seconds)
+
+    private fun stop() {
+        timer?.cancel()
+        worker?.cancel()
+        capture.abort()
+    }
+
+    fun cancel() {
+        stop()
+        dialog?.dismiss()
+        dialog = null
+    }
+}

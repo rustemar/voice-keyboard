@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">Näppäimistö pikakorjauksiin · Beeta</string>
-    <string name="qc_beta_hint">Valinnaiset perusasettelut 14 kielelle, kuten ranskalle, saksalle ja hindille. Ei ehdotuksia, pyyhkäisykirjoitusta eikä kiinan, japanin tai korean muunnosta.</string>
+    <string name="qc_beta_title">Näppäimistö pikakorjauksiin</string>
+    <string name="qc_beta_hint">Lisää sanelupaneeliin painikkeen, jolla voit kirjoittaa tai korjata sanan vaihtamatta näppäimistöä.</string>
     <string name="qc_open">Avaa korjausnäppäimistö</string>
     <string name="qc_return_to_voice">Palaa puhepaneeliin</string>
     <string name="qc_choose_layout">Valitse asettelu. Nykyinen: %1$s</string>

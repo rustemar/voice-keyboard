@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">إجراءات النص</string>
-    <string name="text_actions_beta_title">إجراءات النص المحدد · تجريبي</string>
-    <string name="text_actions_beta_hint">ترجم النص المحدد أو صححه أو أعد صياغته باستخدام مزوّد المعالجة اللاحقة. راجع النتيجة قبل تطبيقها.</string>
+    <string name="text_actions_beta_title">إجراءات النص المحدد</string>
+    <string name="text_actions_beta_hint">للترجمة أو التصحيح، تتلقى خدمة المعالجة اللاحقة النص المحدد والتعليمات وتلميحات القاموس عبر الشبكة. يمكنك مراجعة النتيجة قبل استبدال النص.</string>
     <string name="text_actions_close">إغلاق إجراءات النص</string>
     <string name="text_actions_instruction">تعليمات التحرير</string>
     <string name="text_actions_instruction_hint">اجعل الرسالة أكثر رسمية.</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">إجراءات النص غير متاحة في هذا الحقل.</string>
     <string name="text_actions_selection">النص المحدد</string>
     <string name="text_actions_configure">فعّل المعالجة اللاحقة واضبطها لاستخدام هذه الإجراءات.</string>
-    <string name="text_actions_provider_notice">عند اختيار إجراء، يُرسل النص المحدد فقط إلى مزوّد المعالجة اللاحقة الذي أعددته.</string>
+    <string name="text_actions_provider_notice">عند اختيار إجراء، يُرسل النص المحدد والتعليمات وتلميحات القاموس عبر الشبكة إلى خدمة المعالجة اللاحقة.</string>
     <string name="text_actions_fix">تصحيح الإملاء والقواعد</string>
     <string name="text_actions_translate">الترجمة إلى %1$s</string>
     <string name="text_actions_custom">تعليمات مخصصة</string>

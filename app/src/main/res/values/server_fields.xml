@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">Server address (required)</string>
+    <string name="server_invalid_address">Check the server address.</string>
+    <string name="server_provider_address">This address belongs to a provider. Go back and choose “%1$s”.</string>
+    <string name="server_model_required">Model (required)</string>
+    <string name="server_key_required">API key (required)</string>
+    <string name="server_key_conditional">API key (if the server requires one)</string>
+    <string name="server_key_guidance">If your server accepts requests without an API key, enter the address and turn on “%1$s”.</string>
+    <string name="server_key_choice">Enter an API key or turn on “%1$s”.</string>
+    <string name="server_optional_details">Audio format and prompt (optional)</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="wizard_model">@string/guide_choose_model</string>
+    <string name="wizard_more">Άλλα μοντέλα · %1$d</string>
+    <string name="wizard_selected">Επιλογή · %1$s</string>
+    <string name="wizard_download">Λήψη · %1$d MB</string>
+    <string name="wizard_access">@string/guide_input</string>
+    <string name="wizard_ready">Έτοιμο για υπαγόρευση</string>
+    <string name="wizard_local">Η υπαγόρευση χρειάζεται πρόσβαση στο μικρόφωνο. Η ομιλία υποβάλλεται σε επεξεργασία στο τηλέφωνο. Οι εγγραφές στην ουρά μένουν εδώ μέχρι να επεξεργαστούν ή να διαγραφούν.</string>
+    <string name="wizard_select">Επιλογή Voice Keyboard</string>
+    <string name="wizard_keyboard_selected">Επιλέχθηκε το Voice Keyboard</string>
+    <string name="wizard_keyboard_hint">Ενεργοποιήστε το Voice Keyboard στη λίστα πληκτρολογίων και επιστρέψτε εδώ.</string>
+    <string name="wizard_finish_hint">Η επιλογή μοντέλου θα ισχύσει μόλις ολοκληρώσετε τη ρύθμιση.</string>
+    <string name="wizard_skip_test">Παράλειψη δοκιμής ταχύτητας</string>
+    <string name="wizard_modern_speed">Έλεγχος ταχύτητας · %1$d</string>
+    <string name="wizard_speed">Ταχύτητα σε αυτό το τηλέφωνο · %1$.1f×</string>
+    <string name="wizard_manage">Διαχείριση μοντέλων</string>
+    <string name="wizard_remote">Η υπαγόρευση χρησιμοποιεί διακομιστή. Για τοπική αναγνώριση επιλέξτε «Σε αυτό το τηλέφωνο» στον οδηγό ρύθμισης.</string>
+</resources>

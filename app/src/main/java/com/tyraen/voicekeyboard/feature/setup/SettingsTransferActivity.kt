@@ -13,7 +13,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import com.tyraen.voicekeyboard.R
@@ -55,10 +54,11 @@ class SettingsTransferActivity : AppCompatActivity() {
     override fun attachBaseContext(newBase: Context) =
         super.attachBaseContext(InterfaceLanguageManager.applyTo(newBase))
 
+    private lateinit var header: SettingsHeader
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_settings_transfer)
-        ViewCompat.setAccessibilityHeading(findViewById(R.id.transferTitle), true)
+        header = setSettingsContent(R.layout.activity_settings_transfer, R.string.transfer_title)
         dictionary = findViewById(R.id.transferDictionary)
         keyboard = findViewById(R.id.transferKeyboard)
         connections = findViewById(R.id.transferConnections)
@@ -111,7 +111,7 @@ class SettingsTransferActivity : AppCompatActivity() {
             showingPreview = importing
             findViewById<ScrollView>(R.id.transferScroll).scrollTo(0, 0)
         }
-        findViewById<TextView>(R.id.transferTitle).setText(if (importing) R.string.transfer_preview else R.string.transfer_title)
+        header.setTitle(if (importing) R.string.transfer_preview else R.string.transfer_title)
         findViewById<TextView>(R.id.transferDescription).setText(
             if (importing) R.string.transfer_preview_hint else R.string.transfer_intro
         )

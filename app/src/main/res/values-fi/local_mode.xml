@@ -1,0 +1,12 @@
+<resources>
+    <string name="local_missing_model">Valitse puhelimen sanelumalli</string>
+    <string name="local_idle">Offline · Napauta mikrofonia</string>
+    <string name="typing_glide">Kirjoita liu’uttamalla</string>
+    <string name="typing_letters">Näytä kirjainnäppäimet ensin</string>
+    <string name="typing_letters_help">Kun asetus on pois päältä, näppäimistö avautuu sanelunäkymään.</string>
+    <string name="typing_glide_help">Liu’uta sormea sanan kirjainten yli. Vaihda asettelua pitämällä kielinäppäintä painettuna. ↝ osoittaa tuetut kielet.</string>
+    <string name="qc_hold_mic">Avaa sanelunäkymä napauttamalla mikrofonia. Pidä painettuna sanelun ajan ja lopeta nostamalla sormi.</string>
+    <string name="typing_voice_language_help">Vaihda sanelukieltä napauttamalla mikrofonin vieressä olevaa kielikoodia. Valitse tallennettu kielen ja mallin yhdistelmä pitämällä koodia painettuna.</string>
+    <string name="typing_capitalize">Iso alkukirjain virkkeen alussa</string>
+    <string name="typing_capitalize_help">Toimii napauttamalla ja pyyhkäisemällä. Vaihda kirjainkokoa tilapäisesti painamalla vaihtonäppäintä.</string>
+</resources>

@@ -6,11 +6,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Build
 import android.provider.Settings
+import android.speech.RecognitionService
+import android.view.View
 import android.widget.Button
-import android.widget.Switch
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.view.isVisible
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
@@ -36,17 +38,17 @@ class AdvancedSettingsActivity : AppCompatActivity() {
             savedInstanceState.clear()
         }
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_advanced_settings)
+        setSettingsContent(R.layout.activity_advanced_settings, R.string.settings_advanced)
         options = AdvancedPreferences(this)
-        findViewById<Switch>(R.id.switchQuickCorrection).apply {
+        findViewById<SwitchCompat>(R.id.switchQuickCorrection).apply {
             isChecked = options.quickCorrectionEnabled
             setOnCheckedChangeListener { _, enabled -> options.quickCorrectionEnabled = enabled }
         }
-        findViewById<Switch>(R.id.switchTextActions).apply {
+        findViewById<SwitchCompat>(R.id.switchTextActions).apply {
             isChecked = options.textActionsEnabled
             setOnCheckedChangeListener { _, enabled -> options.textActionsEnabled = enabled }
         }
-        findViewById<Switch>(R.id.switchCompactTerminal).apply {
+        findViewById<SwitchCompat>(R.id.switchCompactTerminal).apply {
             isChecked = options.compactTerminal
             setOnCheckedChangeListener { _, enabled -> options.compactTerminal = enabled }
         }
@@ -54,6 +56,11 @@ class AdvancedSettingsActivity : AppCompatActivity() {
             isChecked = options.reviewTerminalDictation
             setOnCheckedChangeListener { _, enabled -> options.reviewTerminalDictation = enabled }
         }
+        // Some builds omit both external entry points. Even the dictation window
+        // needs our own service, regardless of the system's default recognizer.
+        val service = Intent(RecognitionService.SERVICE_INTERFACE).setPackage(packageName)
+        if (packageManager.resolveService(service, 0) == null) return
+        findViewById<View>(R.id.externalDictationOptions).isVisible = true
         findViewById<SwitchCompat>(R.id.switchRecognitionOffline).setOnCheckedChangeListener { _, enabled ->
             if (options.allowProviderForOfflineRequests != enabled) {
                 options.allowProviderForOfflineRequests = enabled
@@ -91,11 +98,15 @@ class AdvancedSettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        refreshRecognitionOptions()
+        val serverMode = ServiceLocator.onDeviceSpeech?.localEnabled != true
+        findViewById<View>(R.id.textActionOptions).isVisible = serverMode
+        findViewById<View>(R.id.compactTerminalOptions).isVisible = serverMode
+        if (findViewById<View>(R.id.externalDictationOptions).isVisible) refreshRecognitionOptions()
     }
 
     private fun refreshRecognitionOptions() {
         val enabled = options.recognitionEnabled
+        findViewById<View>(R.id.externalDictationDetails).isVisible = enabled
         findViewById<SwitchCompat>(R.id.switchRecognitionApps).isChecked = enabled
         findViewById<SwitchCompat>(R.id.switchRecognitionOffline).apply {
             isEnabled = enabled

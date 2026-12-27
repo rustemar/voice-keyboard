@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">Ενέργειες κειμένου</string>
-    <string name="text_actions_beta_title">Ενέργειες επιλεγμένου κειμένου · Beta</string>
-    <string name="text_actions_beta_hint">Μεταφράστε, διορθώστε ή αναδιατυπώστε το επιλεγμένο κείμενο με τον πάροχο μετεπεξεργασίας σας. Ελέγξτε το αποτέλεσμα πριν το εφαρμόσετε.</string>
+    <string name="text_actions_beta_title">Ενέργειες επιλεγμένου κειμένου</string>
+    <string name="text_actions_beta_hint">Για μετάφραση ή διόρθωση, η υπηρεσία μετεπεξεργασίας λαμβάνει μέσω δικτύου το επιλεγμένο κείμενο, την οδηγία και τις υποδείξεις του λεξικού. Βλέπετε το αποτέλεσμα πριν από την αντικατάσταση.</string>
     <string name="text_actions_close">Κλείσιμο ενεργειών κειμένου</string>
     <string name="text_actions_instruction">Οδηγία επεξεργασίας</string>
     <string name="text_actions_instruction_hint">Κάνε το μήνυμα πιο επίσημο.</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">Οι ενέργειες κειμένου δεν είναι διαθέσιμες σε αυτό το πεδίο.</string>
     <string name="text_actions_selection">Επιλεγμένο κείμενο</string>
     <string name="text_actions_configure">Ενεργοποιήστε και ρυθμίστε τη μετεπεξεργασία για αυτές τις ενέργειες.</string>
-    <string name="text_actions_provider_notice">Μόνο το επιλεγμένο κείμενο αποστέλλεται στον ρυθμισμένο πάροχο όταν επιλέγετε μια ενέργεια.</string>
+    <string name="text_actions_provider_notice">Όταν επιλέγετε ενέργεια, το επιλεγμένο κείμενο, η οδηγία και οι υποδείξεις του λεξικού αποστέλλονται μέσω δικτύου στην υπηρεσία μετεπεξεργασίας.</string>
     <string name="text_actions_fix">Διόρθωση ορθογραφίας και γραμματικής</string>
     <string name="text_actions_translate">Μετάφραση σε %1$s</string>
     <string name="text_actions_custom">Προσαρμοσμένη οδηγία</string>

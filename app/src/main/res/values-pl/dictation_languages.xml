@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ Dodaj język</string>
+    <string name="dictation_remove">Usuń język %1$s</string>
+    <string name="dictation_code">Kod języka</string>
+    <string name="dictation_auto">Język jest wykrywany automatycznie.</string>
+    <string name="dictation_switch_hint">Dodaj kilka języków, aby przełączać je na klawiaturze. Usuń wszystkie, aby włączyć automatyczne wykrywanie.</string>
+    <string name="dictation_optional">Języki dyktowania (opcjonalnie)</string>
+</resources>

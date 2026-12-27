@@ -1,0 +1,12 @@
+<resources>
+    <string name="local_missing_model">Choisissez un modèle pour dicter sur le téléphone</string>
+    <string name="local_idle">Hors ligne · Appuyez sur le micro</string>
+    <string name="typing_glide">Saisie par glissement</string>
+    <string name="typing_letters">Afficher d’abord les touches alphabétiques</string>
+    <string name="typing_letters_help">Si cette option est désactivée, le clavier s’ouvre sur le panneau de dictée.</string>
+    <string name="typing_glide_help">Glissez sur les lettres du mot. Maintenez la touche de langue pour changer de disposition. ↝ indique les langues compatibles.</string>
+    <string name="qc_hold_mic">Appuyez sur le micro pour ouvrir le panneau de dictée. Maintenez le doigt dessus pour dicter et relâchez pour terminer.</string>
+    <string name="typing_voice_language_help">Appuyez sur le code à côté du micro pour changer de langue de dictée. Un appui long permet de choisir une combinaison de langue et de modèle enregistrée.</string>
+    <string name="typing_capitalize">Majuscule en début de phrase</string>
+    <string name="typing_capitalize_help">Fonctionne par frappe et par glissement. Touchez Maj pour changer la casse une fois.</string>
+</resources>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="wizard_model">Выберите модель</string>
+    <string name="wizard_more">Другие модели · %1$d</string>
+    <string name="wizard_selected">Выбрано · %1$s</string>
+    <string name="wizard_download">Скачать · %1$d МБ</string>
+    <string name="wizard_access">Включите голосовой ввод</string>
+    <string name="wizard_ready">Всё готово для диктовки</string>
+    <string name="wizard_local">Микрофон нужен для диктовки. Голос обрабатывается на телефоне. Записи в очереди хранятся до обработки или удаления.</string>
+    <string name="wizard_select">Выбрать Voice Keyboard</string>
+    <string name="wizard_keyboard_selected">Выбрана Voice Keyboard</string>
+    <string name="wizard_keyboard_hint">В списке клавиатур включите Voice Keyboard и вернитесь сюда.</string>
+    <string name="wizard_finish_hint">Выбор модели применится после завершения настройки.</string>
+    <string name="wizard_skip_test">Пропустить тест</string>
+    <string name="wizard_modern_speed">Проверить скорость · %1$d</string>
+    <string name="wizard_speed">Скорость на этом телефоне · %1$.1f×</string>
+    <string name="wizard_manage">Управление моделями</string>
+    <string name="wizard_remote">Для диктовки выбран сервер. Чтобы перейти на локальное распознавание, откройте мастер настройки и выберите «На телефоне».</string>
+</resources>

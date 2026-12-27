@@ -70,7 +70,9 @@ class SettingsTransferStoreTest {
         val data = mutablePreferencesOf(speechKey to "legacy", registry to "untouched", ppKey to "pp",
             update to false, booleanPreferencesKey("mic_disclosure_accepted") to true)
         val initial = data.asMap().toMap()
-        PreferenceStore.writeTransfer(data, SettingsTransfer(dictionary = dictionary))
+        PreferenceStore.writeTransfer(data, SettingsTransfer(dictionary = dictionary)) {
+            error("A dictionary import must leave connection checks alone")
+        }
         assertEquals(dictionary.recognitionHints, data[hints])
         assertEquals(dictionary.postProcessingVocabulary, data[stringPreferencesKey("postprocessing_vocabulary")])
         val encodedRules = data[stringPreferencesKey("text_replacements")]!!
@@ -127,8 +129,13 @@ class SettingsTransferStoreTest {
             registry to EndpointProfiles(existing, active.id).encode(),
             speechKey to "old-legacy", ppKey to "old-pp"
         )
-        PreferenceStore.writeTransfer(data, settings)
+        val pending = mutableListOf<String>()
+        PreferenceStore.writeTransfer(data, settings) { ids ->
+            assertEquals(active.id, EndpointProfiles.decode(data[registry]!!).activeId)
+            pending.addAll(ids)
+        }
         val imported = EndpointProfiles.decode(data[registry]!!)
+        assertEquals(imported.profiles.map { it.id }, pending)
         assertEquals("active-secret", imported.active.apiKey)
         assertEquals(listOf("inactive-secret", "active-secret", ""), imported.profiles.map { it.apiKey })
         assertEquals(SpeechAuthMode.NONE, imported.profiles.last().authMode)
@@ -167,6 +174,23 @@ class SettingsTransferStoreTest {
             assertEquals("keep", data[hints])
             assertEquals(true, data[update])
         }
+    }
+
+    @Test fun `failed pending check persistence aborts the whole import`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope,
+            produceFile = { temporary.root.resolve("settings.preferences_pb") })
+        val before = store.edit {
+            it[hints] = "original"
+            it[speechKey] = "original-key"
+        }
+        val transfer = SettingsTransfer(dictionary = dictionary, connections = connections())
+        val failure = IllegalStateException("Cannot save pending checks")
+        val error = runCatching {
+            store.edit { data -> PreferenceStore.writeTransfer(data, transfer) { throw failure } }
+        }.exceptionOrNull()
+        assertTrue(error is IllegalStateException)
+        assertEquals(failure.message, error?.message)
+        assertEquals(before, store.data.first())
     }
 
     @Test fun `a bad connection section cannot overwrite the dictionary in the same import`() = runTest {

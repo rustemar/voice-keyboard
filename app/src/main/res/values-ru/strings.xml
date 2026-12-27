@@ -4,6 +4,9 @@
     <string name="speech_route_primary">Основной</string>
     <string name="speech_route_backup">Резервный</string>
     <string name="backup_profile_label">Автоматический резерв</string>
+    <string name="backup_profile_for">Резерв для «%1$s»</string>
+    <string name="backup_profile_setup">Сохраните и проверьте основной профиль. Добавьте второй и проверьте его. Затем вернитесь к основному профилю и выберите второй в качестве резерва.</string>
+    <string name="endpoint_profile_select">Выбрать профиль</string>
     <string name="backup_profile_off">Выключен</string>
     <string name="backup_profile_save_first">Сначала сохраните изменения настроек подключения.</string>
     <string name="backup_profile_confirm">Если клавиатура не сможет подключиться к основному серверу, она автоматически отправит запись и подсказки для распознавания на резервный сервер. Провайдер может взимать плату за распознавание.</string>
@@ -28,14 +31,14 @@
     <string name="audio_upload_format_wav">WAV (16 кГц, моно)</string>
     <string name="audio_upload_format_hint">В автоматическом режиме обычно отправляется файл меньшего размера. Выберите WAV, если этого требует ваш сервис распознавания речи.</string>
     <string name="settings_language">Языки диктовки</string>
-    <string name="settings_language_hint">Коды через запятую, например: ru, en. Если указать несколько, на клавиатуре появится кнопка переключения языка. Оставьте пустым для автоопределения.</string>
+    <string name="settings_language_hint">Например, ru, en. Для нескольких языков появится кнопка переключения. Для автоопределения оставьте поле пустым.</string>
     <string name="settings_endpoint">Адрес API</string>
     <string name="settings_auto_record">Автозапись</string>
-    <string name="settings_auto_record_hint">Начинать запись автоматически при открытии Voice Keyboard. По умолчанию выключено. Автостоп по тишине отдельно управляет завершением записи.</string>
+    <string name="settings_auto_record_hint">Начинать запись при открытии голосовой панели.</string>
     <string name="keep_screen_on_while_recording">Не выключать экран во время диктовки</string>
     <string name="subtype_label">Голосовой ввод</string>
     <string name="settings_return_to_previous_keyboard">Возвращаться к предыдущей клавиатуре после диктовки</string>
-    <string name="settings_return_to_previous_keyboard_hint">Включите, если открываете Voice Keyboard только для диктовки — кнопкой микрофона другой клавиатуры или из списка клавиатур: когда текст вставлен, та клавиатура возвращается сама. Оставьте выключенным, если диктуете несколько раз подряд или Voice Keyboard — ваша основная клавиатура. Кнопка в верхнем углу всегда возвращает назад.</string>
+    <string name="settings_return_to_previous_keyboard_hint">После вставки текста снова откроется клавиатура, с которой вы перешли в Voice Keyboard.</string>
     <string name="cd_previous_keyboard">Переключиться на предыдущую клавиатуру</string>
     <string name="settings_add_space">Добавлять пробел в конце</string>
     <string name="stt_use_without_key">Использовать без API-ключа</string>
@@ -78,7 +81,7 @@
     <string name="settings_get_api_key">Бесплатный ключ Groq → console.groq.com</string>
     <string name="settings_get_api_key_alt">API-ключ Mistral → console.mistral.ai</string>
     <string name="settings_get_api_key_gemini">API-ключ Gemini → Google AI Studio</string>
-    <string name="settings_provider_hint">Используйте API-ключ выбранного сервиса распознавания. Готовый профиль подставляет адрес и модель.</string>
+    <string name="settings_provider_hint">Вставьте ключ выбранного сервиса. Для готовых настроек адрес и модель подставятся автоматически.</string>
     <string name="about_project">GitHub — О проекте</string>
     <string name="link_copied">Ссылка скопирована</string>
     <string name="no_browser_link_copied">Нет браузера, чтобы открыть ссылку, поэтому она скопирована</string>
@@ -172,7 +175,7 @@
     <string name="mic_permission_open_settings">Доступ к микрофону запрещён. Разрешите его в открывшихся настройках приложения.</string>
     <string name="error_mic_permission">Нужно разрешение на микрофон</string>
     <string name="error_mic_unavailable">Микрофон занят или недоступен</string>
-    <string name="error_api_key_missing">API-ключ не задан — добавьте его в настройках</string>
+    <string name="error_api_key_missing">Введите API-ключ выбранного сервиса.</string>
     <string name="notice_discard_failed_confirm">Удерживайте ещё раз, чтобы удалить неотправленные записи</string>
     <string name="notice_discard_failed_done">Удалено неотправленных записей: %d</string>
     <string name="keyboard_status_enabled">Voice Keyboard включена</string>
@@ -197,7 +200,7 @@
     <string name="crash_save">Сохранить</string>
     <string name="crash_dismiss">Закрыть</string>
     <string name="crash_save_failed">Не удалось сохранить отчёт</string>
-    <string name="preset_label">Готовые настройки провайдера</string>
+    <string name="preset_label">Провайдер</string>
     <string name="preset_custom">Свой</string>
     <string name="update_check_auto">Проверять обновления на GitHub</string>
     <string name="update_check_auto_hint">По умолчанию выключено. Обновления, полученные так, приходят напрямую от разработчика и не проходят проверку магазина приложений, из которого вы установили приложение, например F-Droid.</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">Не удалось прочитать файл. Попробуйте выбрать его ещё раз.</string>
     <string name="transfer_save_error">Не удалось сохранить импортированные настройки.</string>
     <string name="recognition_apps">Голосовой ввод для других приложений</string>
-    <string name="recognition_apps_hint">Разрешить приложениям использовать сохранённый сервис распознавания. Нужен доступ к сервису распознавания по сети. Без постобработки и контекста.</string>
-    <string name="recognition_offline_allow">Использовать сервис и для офлайн-запросов</string>
-    <string name="recognition_offline_allow_hint">В окне диктовки отправлять запись в выбранный сервис без подтверждения, даже если другое приложение запросило распознавание без сети. При прямом обращении к службе распознавания такие запросы по-прежнему отклоняются.</string>
-    <string name="recognition_offline_prompt">Приложение, открывшее это окно, запросило распознавание без сети. Чтобы распознать речь, Voice Keyboard нужно отправить запись в выбранный вами сервис. Если вы согласитесь, приложение получит текст.</string>
-    <string name="recognition_offline_once">Использовать сервис один раз</string>
+    <string name="recognition_apps_allow">Разрешить приложениям запускать диктовку</string>
+    <string name="recognition_apps_hint">Например, кнопка микрофона в поиске сможет вызвать Voice Keyboard. Запись уйдёт по сети в выбранный сервис, а приложение получит текст. Для диктовки с клавиатуры эта настройка не нужна.</string>
+    <string name="recognition_offline_allow">Отправлять без подтверждения при запросе «офлайн»</string>
+    <string name="recognition_offline_allow_hint">Некоторые приложения просят распознать речь без сети. По умолчанию окно диктовки спрашивает, можно ли отправить запись по сети. Включите, чтобы разрешить это для всех приложений. Без окна такие запросы отклоняются.</string>
+    <string name="recognition_offline_prompt">Приложение запросило распознавание без сети. Разрешить Voice Keyboard записать речь и отправить запись по сети в выбранный сервис? Приложение получит текст.</string>
+    <string name="recognition_offline_once">Разрешить запись и отправку один раз</string>
     <string name="recognition_select">Настройки голосового ввода Android</string>
-    <string name="recognition_select_hint">Выберите Voice Keyboard, если Android позволяет выбрать службу распознавания речи. Совместимые приложения также могут открыть окно диктовки без смены службы по умолчанию. Приложения с собственным распознаванием могут игнорировать этот выбор.</string>
+    <string name="recognition_select_hint">Если Android предлагает выбрать службу голосового ввода, укажите Voice Keyboard. Одни приложения открывают окно диктовки напрямую, другие сами распознают речь.</string>
     <string name="recognition_disabled">Голосовой ввод для приложений выключен. Включите его в расширенных настройках.</string>
     <string name="recognition_start">Начать диктовку</string>
     <string name="recognition_unsupported">Voice Keyboard не поддерживает такой запрос на голосовой ввод. Чтобы продиктовать текст, переключитесь на Voice Keyboard в списке клавиатур.</string>
     <string name="recognition_failed">Не удалось распознать речь. Проверьте настройки сервиса распознавания.</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">Проверять диктовку в терминалах</string>
-    <string name="terminal_review_dictation_hint">Если отключить проверку, текст в одну строку вставляется сразу. Программа может тут же выполнить действие. В режиме «Терминал» проверка обязательна.</string>
+    <string name="terminal_review_dictation">Подтверждать вставку текста</string>
+    <string name="terminal_review_dictation_hint">В Termux и других поддерживаемых терминалах вы увидите текст перед вставкой. Без проверки строка может вставиться сразу. Некоторые программы реагируют на ввод даже без Enter.</string>
     <string name="terminal_compact_show">Компактная клавиатура терминала</string>
-    <string name="terminal_compact_hint">Уменьшать панель, когда в постобработке включён режим терминала. Кнопка раскрытия возвращает все клавиши.</string>
+    <string name="terminal_compact_hint">В режиме «Терминал» из настроек постобработки панель займёт меньше места. Разверните её, чтобы увидеть все клавиши. Вставку команд в этом режиме всегда нужно подтверждать.</string>
     <string name="terminal_compact_expand">Показать полную клавиатуру</string>
     <string name="recognition_setup">Инструкция по настройке</string>
     <string name="saved_texts_title">Сохранённые тексты</string>
@@ -272,11 +276,11 @@
     <string name="saved_texts_action_failed">Не удалось выполнить действие. Попробуйте ещё раз.</string>
     <!-- Optional silence endpointing in the keyboard -->
     <string name="settings_silence_auto_stop">Автостоп по тишине</string>
-    <string name="settings_silence_auto_stop_hint">Завершать запись после паузы в речи с учётом постоянного фонового шума. Меняющийся шум или чужая речь могут мешать определению паузы. По умолчанию выключено.</string>
+    <string name="settings_silence_auto_stop_hint">Запись завершится, если вы замолчите на заданное время. Шум и чужая речь могут помешать.</string>
     <string name="settings_silence_auto_stop_pause">Пауза перед остановкой</string>
     <string name="silence_auto_stop_seconds">%1$s с</string>
     <string name="cd_silence_auto_stop_on">Автостоп по тишине включён. Нажмите, чтобы выключить.</string>
     <string name="cd_silence_auto_stop_off">Автостоп по тишине выключен. Нажмите, чтобы включить.</string>
     <string name="settings_saved_actions_left">Кнопки сохранённых текстов слева</string>
-    <string name="settings_saved_actions_left_hint">Расположить кнопки вставки, копирования и удаления слева в карточках сохранённых текстов. По умолчанию выключено.</string>
+    <string name="settings_saved_actions_left_hint">Переместить влево кнопки вставки, копирования и удаления в сохранённых текстах.</string>
 </resources>

@@ -1,0 +1,49 @@
+package com.tyraen.voicekeyboard.feature.setup
+
+import com.tyraen.voicekeyboard.R
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SettingsSearchTest {
+    @Test fun wordsMayMatchTheLocalizedLabelOrItsParentInEitherOrder() {
+        assertTrue(matchesSetting("  ЯЗЫК   клави ", "Язык интерфейса", "Клавиатура и внешний вид"))
+        assertTrue(matchesSetting("backup key", "Speech-to-text API key", "Servers and backup"))
+        assertFalse(matchesSetting("backup termux", "Speech-to-text API key", "Servers and backup"))
+        assertTrue(matchesSetting("", "主题", "键盘"))
+    }
+
+    @Test fun localModeKeepsProfileEditingAndHidesServerOnlyToolsEvenWithSavedKeys() {
+        val links = settingLinks(GuideMode(localEnabled = true, serverReady = true)) { true }
+        assertTrue(links.any { it.title == R.string.guide_models })
+        assertEquals(GuidePage.PROFILES, links.single { it.title == R.string.settings_language }.page)
+        assertTrue(links.any { it.target == R.id.btnVocabulary })
+        assertFalse(links.any { it.target == R.id.btnPostProcessing || it.target == R.id.setupServerTest })
+        assertFalse(links.any { it.title == R.string.text_actions_beta_title || it.title == R.string.terminal_compact_show })
+    }
+
+    @Test fun serverTestRequiresAReadyServerAndDeviceOnlyActionsRequireTheEngine() {
+        for (local in listOf(null, false)) for (ready in listOf(true, false)) {
+            val links = settingLinks(GuideMode(local, ready)) { true }
+            assertEquals(ready, links.any { it.target == R.id.setupServerTest && it.expand == R.id.btnDiagnostics })
+            assertEquals(local != null, links.any { it.title == R.string.guide_models })
+            assertEquals(local != null, links.any { it.title == R.string.typing_glide })
+            assertTrue(links.any { it.target == R.id.btnPostProcessing })
+        }
+    }
+
+    @Test fun hiddenOptionsOpenTheirPrerequisiteOrStayOutOfResults() {
+        val mode = GuideMode(localEnabled = false, serverReady = true)
+        val hidden = settingLinks(mode) { false }
+        assertFalse(hidden.any { it.target in setOf(R.id.switchNoApiKey, R.id.editApiKey, R.id.btnPrivateCa) })
+        assertEquals(R.id.switchSilenceAutoStop,
+            hidden.single { it.title == R.string.settings_auto_send_after_silence }.target)
+        val shown = settingLinks(mode) { true }
+        assertEquals(R.id.switchAutoSendAfterSilence,
+            shown.single { it.title == R.string.settings_auto_send_after_silence }.target)
+        for (id in listOf(R.id.btnPrivateCa, R.id.editPrompt, R.id.editEndpoint, R.id.editModel, R.id.spinnerAudioUploadFormat)) {
+            assertEquals(R.id.btnRecognitionDetails, shown.single { it.target == id }.expand)
+        }
+    }
+}

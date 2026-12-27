@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">텍스트 작업</string>
-    <string name="text_actions_beta_title">선택한 텍스트 작업 · 베타</string>
-    <string name="text_actions_beta_hint">설정한 후처리 서비스로 선택한 텍스트를 번역, 교정하거나 다시 작성합니다. 적용 전에 결과를 확인하세요.</string>
+    <string name="text_actions_beta_title">선택한 텍스트 작업</string>
+    <string name="text_actions_beta_hint">번역 또는 수정을 위해 선택한 텍스트, 지시 사항, 사전 힌트를 네트워크를 통해 후처리 서비스에 보냅니다. 바꾸기 전에 결과를 확인할 수 있습니다.</string>
     <string name="text_actions_close">텍스트 작업 닫기</string>
     <string name="text_actions_instruction">편집 지시</string>
     <string name="text_actions_instruction_hint">이 메시지를 더 격식 있게.</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">이 입력란에서는 텍스트 작업을 사용할 수 없습니다.</string>
     <string name="text_actions_selection">선택한 텍스트</string>
     <string name="text_actions_configure">텍스트 작업을 사용하려면 후처리를 켜고 설정하세요.</string>
-    <string name="text_actions_provider_notice">작업을 선택하면 선택한 텍스트만 설정된 후처리 서비스로 전송됩니다.</string>
+    <string name="text_actions_provider_notice">작업을 선택하면 선택한 텍스트, 지시 사항, 사전 힌트를 네트워크를 통해 후처리 서비스에 보냅니다.</string>
     <string name="text_actions_fix">맞춤법과 문법 교정</string>
     <string name="text_actions_translate">%1$s(으)로 번역</string>
     <string name="text_actions_custom">사용자 지정 지시</string>

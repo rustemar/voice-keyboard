@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">文本操作</string>
-    <string name="text_actions_beta_title">所选文本操作 · 测试版</string>
-    <string name="text_actions_beta_hint">使用已配置的后处理服务翻译、纠正或改写所选文本。应用前可检查结果。</string>
+    <string name="text_actions_beta_title">所选文本操作</string>
+    <string name="text_actions_beta_hint">翻译或修改时，系统会通过网络将所选文字、指令和词典提示发送给后处理服务。替换前可以先查看结果。</string>
     <string name="text_actions_close">关闭文本操作</string>
     <string name="text_actions_instruction">编辑指令</string>
     <string name="text_actions_instruction_hint">把这段话写得更正式。</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">此输入框不支持文本操作。</string>
     <string name="text_actions_selection">所选文本</string>
     <string name="text_actions_configure">请先启用并配置后处理，再使用文本操作。</string>
-    <string name="text_actions_provider_notice">选择操作后，仅将所选文本发送给已配置的后处理服务。</string>
+    <string name="text_actions_provider_notice">选择操作后，系统会通过网络将所选文字、指令和词典提示发送给后处理服务。</string>
     <string name="text_actions_fix">纠正拼写和语法</string>
     <string name="text_actions_translate">翻译为%1$s</string>
     <string name="text_actions_custom">自定义指令</string>

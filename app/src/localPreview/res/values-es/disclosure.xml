@@ -1,0 +1,3 @@
+<resources>
+    <string name="mic_disclosure_body">El teclado usa el micrófono para dictar y probar la voz. El inicio automático puede comenzar a grabar al abrir el teclado.\n\nEn el teléfono, la voz se reconoce sin conexión. En modo servidor, el audio y las indicaciones se envían al servidor elegido y al de respaldo si se activa y es necesario. El procesamiento opcional de texto envía el texto a otro servicio.\n\nLas grabaciones se guardan en privado hasta procesarlas o eliminarlas. Los reintentos en segundo plano mantienen el destino original.</string>
+</resources>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="wizard_model">@string/guide_choose_model</string>
+    <string name="wizard_more">نماذج أخرى · %1$d</string>
+    <string name="wizard_selected">المحدد · %1$s</string>
+    <string name="wizard_download">تنزيل · %1$d ميغابايت</string>
+    <string name="wizard_access">@string/guide_input</string>
+    <string name="wizard_ready">جاهز للإملاء</string>
+    <string name="wizard_local">يحتاج الإملاء إلى إذن استخدام الميكروفون. يُعالَج الكلام على هاتفك. تبقى التسجيلات في قائمة الانتظار على الهاتف حتى معالجتها أو حذفها.</string>
+    <string name="wizard_select">اختيار Voice Keyboard</string>
+    <string name="wizard_keyboard_selected">تم اختيار Voice Keyboard</string>
+    <string name="wizard_keyboard_hint">فعّل Voice Keyboard في قائمة لوحات المفاتيح ثم عُد إلى هنا.</string>
+    <string name="wizard_finish_hint">يُطبّق اختيار النموذج عند إكمال الإعداد.</string>
+    <string name="wizard_skip_test">تخطّي اختبار السرعة</string>
+    <string name="wizard_modern_speed">اختبار السرعة · %1$d</string>
+    <string name="wizard_speed">السرعة على هذا الهاتف · %1$.1f×</string>
+    <string name="wizard_manage">إدارة النماذج</string>
+    <string name="wizard_remote">يُستخدَم خادم للإملاء. لاستخدام نموذج محلّي اختر «على هذا الهاتف» في معالج الإعداد.</string>
+</resources>

@@ -4,6 +4,9 @@
     <string name="speech_route_primary">Główny</string>
     <string name="speech_route_backup">Zapasowy</string>
     <string name="backup_profile_label">Automatyczny profil zapasowy</string>
+    <string name="backup_profile_for">Profil zapasowy dla „%1$s”</string>
+    <string name="backup_profile_setup">Zapisz ustawienia połączenia w dwóch profilach. Następnie ponownie wybierz profil główny i ustaw drugi jako profil zapasowy do automatycznego przełączania.</string>
+    <string name="endpoint_profile_select">Wybierz profil</string>
     <string name="backup_profile_off">Wyłączony</string>
     <string name="backup_profile_save_first">Najpierw zapisz zmiany ustawień połączenia.</string>
     <string name="backup_profile_confirm">Jeśli klawiatura nie zdoła nawiązać połączenia z serwerem głównym, automatycznie wyśle nagranie i wskazówki do rozpoznawania mowy na serwer zapasowy. Dostawca może naliczyć opłatę za tę usługę.</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">Nie udało się odczytać pliku. Spróbuj wybrać go ponownie.</string>
     <string name="transfer_save_error">Nie udało się zapisać zaimportowanych ustawień.</string>
     <string name="recognition_apps">Wprowadzanie głosowe w innych aplikacjach</string>
-    <string name="recognition_apps_hint">Zezwól aplikacjom używać zapisanego dostawcy mowy. Wymaga połączenia sieciowego z dostawcą mowy. Bez przetwarzania tekstu i ostatniego kontekstu.</string>
-    <string name="recognition_offline_allow">Używaj usługi także przy żądaniach rozpoznawania offline</string>
-    <string name="recognition_offline_allow_hint">W oknie dyktowania wysyłaj nagranie do wybranego dostawcy bez pytania za każdym razem, nawet gdy inna aplikacja prosi o rozpoznawanie mowy offline. Usługa rozpoznawania mowy nadal odrzuca takie żądania, jeśli trafiają do niej bezpośrednio.</string>
-    <string name="recognition_offline_prompt">Inna aplikacja poprosiła o rozpoznawanie mowy offline. Aby zamienić mowę na tekst, Voice Keyboard musi wysłać nagranie do wybranego dostawcy. Jeśli wyrazisz zgodę, aplikacja, która wysłała żądanie, otrzyma tekst.</string>
-    <string name="recognition_offline_once">Użyj usługi jednorazowo</string>
+    <string name="recognition_apps_allow">Zezwól aplikacjom na uruchamianie dyktowania</string>
+    <string name="recognition_apps_hint">Na przykład podczas wyszukiwania głosowego Voice Keyboard wyśle nagranie przez sieć do wybranej usługi rozpoznawania mowy. Aplikacja otrzyma tekst. Do dyktowania z klawiatury ta opcja nie jest potrzebna.</string>
+    <string name="recognition_offline_allow">Wysyłaj bez potwierdzenia przy żądaniach offline</string>
+    <string name="recognition_offline_allow_hint">Jeśli aplikacja prosi o rozpoznanie mowy offline, okno dyktowania zwykle pyta o zgodę na wysłanie nagrania. Włącz, aby zezwolić na wysyłanie przez sieć wszystkim aplikacjom otwierającym to okno. Żądania offline bez okna są zawsze odrzucane.</string>
+    <string name="recognition_offline_prompt">Aplikacja prosi o rozpoznanie mowy offline. Czy zezwolić Voice Keyboard na nagranie głosu i wysłanie nagrania przez sieć do wybranej usługi? Aplikacja otrzyma tekst.</string>
+    <string name="recognition_offline_once">Zezwól raz na nagranie i wysłanie</string>
     <string name="recognition_select">Ustawienia wprowadzania głosowego Androida</string>
-    <string name="recognition_select_hint">Wybierz Voice Keyboard, jeśli Android pozwala wybrać usługę rozpoznawania mowy. Zgodne aplikacje mogą też otwierać okno dyktowania bez zmiany usługi domyślnej. Aplikacje z własnym rozpoznawaniem mogą ignorować ten wybór.</string>
+    <string name="recognition_select_hint">Jeśli Android pozwala wybrać usługę wprowadzania głosowego, wybierz Voice Keyboard. Niektóre aplikacje otwierają okno dyktowania bezpośrednio, inne same rozpoznają mowę.</string>
     <string name="recognition_disabled">Wprowadzanie głosowe dla aplikacji jest wyłączone. Włącz je w ustawieniach zaawansowanych.</string>
     <string name="recognition_start">Rozpocznij dyktowanie</string>
     <string name="recognition_unsupported">Voice Keyboard nie obsługuje tego żądania wprowadzania głosowego. Aby dyktować, wybierz Voice Keyboard z listy klawiatur.</string>
     <string name="recognition_failed">Rozpoznawanie nie powiodło się. Sprawdź ustawienia dostawcy mowy.</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">Sprawdzaj dyktowany tekst w aplikacjach terminalowych</string>
-    <string name="terminal_review_dictation_hint">Po wyłączeniu tej opcji tekst w jednym wierszu jest wstawiany bezpośrednio. Aplikacja może od razu zareagować. W trybie terminala sprawdzenie tekstu jest nadal wymagane.</string>
+    <string name="terminal_review_dictation">Potwierdzaj wstawianie tekstu</string>
+    <string name="terminal_review_dictation_hint">W aplikacji Termux i innych obsługiwanych terminalach możesz sprawdzić tekst przed wstawieniem. Bez potwierdzenia jeden wiersz może zostać wstawiony od razu i wywołać działanie nawet bez naciśnięcia klawisza Enter.</string>
     <string name="terminal_compact_show">Kompaktowa klawiatura terminala</string>
-    <string name="terminal_compact_hint">Używaj mniejszego panelu, gdy tryb terminala jest włączony w przetwarzaniu końcowym. Przycisk rozwijania pokazuje wszystkie klawisze.</string>
+    <string name="terminal_compact_hint">W trybie terminala dostępnym w ustawieniach przetwarzania rozwiń mniejszy panel, aby wyświetlić wszystkie klawisze. Polecenia utworzone w tym trybie zawsze wymagają potwierdzenia.</string>
     <string name="terminal_compact_expand">Pokaż pełną klawiaturę</string>
     <string name="recognition_setup">Instrukcja konfiguracji</string>
     <string name="saved_texts_title">Zapisane teksty</string>

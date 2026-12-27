@@ -1,0 +1,18 @@
+<resources>
+    <string name="wizard_model">@string/guide_choose_model</string>
+    <string name="wizard_more">Más modelos · %1$d</string>
+    <string name="wizard_selected">Selección · %1$s</string>
+    <string name="wizard_download">Descargar · %1$d MB</string>
+    <string name="wizard_access">@string/guide_input</string>
+    <string name="wizard_ready">Todo listo para dictar</string>
+    <string name="wizard_local">El dictado requiere acceso al micrófono. El teléfono procesa la voz. Las grabaciones en cola se guardan aquí hasta procesarlas o eliminarlas.</string>
+    <string name="wizard_select">Seleccionar Voice Keyboard</string>
+    <string name="wizard_keyboard_selected">Voice Keyboard seleccionado</string>
+    <string name="wizard_keyboard_hint">Active Voice Keyboard en la lista de teclados y vuelva aquí.</string>
+    <string name="wizard_finish_hint">La selección del modelo se aplicará cuando termine la configuración.</string>
+    <string name="wizard_skip_test">Omitir prueba de velocidad</string>
+    <string name="wizard_modern_speed">Probar velocidad · %1$d</string>
+    <string name="wizard_speed">Velocidad en este teléfono · %1$.1f×</string>
+    <string name="wizard_manage">Gestionar modelos</string>
+    <string name="wizard_remote">El dictado se envía al servidor. Para usar un modelo local, seleccione «En este teléfono» en el asistente de configuración.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">Адрес сервера (обязательно)</string>
+    <string name="server_invalid_address">Проверьте адрес сервера.</string>
+    <string name="server_provider_address">Это адрес провайдера. Вернитесь на шаг назад и выберите «%1$s».</string>
+    <string name="server_model_required">Модель (обязательно)</string>
+    <string name="server_key_required">API-ключ (обязательно)</string>
+    <string name="server_key_conditional">API-ключ (если требуется сервером)</string>
+    <string name="server_key_guidance">Если сервер не требует API-ключа, укажите адрес и включите «%1$s».</string>
+    <string name="server_key_choice">Введите API-ключ или включите «%1$s».</string>
+    <string name="server_optional_details">Формат аудио и промпт (необязательно)</string>
+    <string name="server_save_connection">Сохранить и проверить подключение</string>
+</resources>

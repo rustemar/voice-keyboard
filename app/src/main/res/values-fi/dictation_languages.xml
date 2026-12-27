@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ Lisää kieli</string>
+    <string name="dictation_remove">Poista kieli %1$s</string>
+    <string name="dictation_code">Kielikoodi</string>
+    <string name="dictation_auto">Kieli tunnistetaan automaattisesti.</string>
+    <string name="dictation_switch_hint">Lisää useita kieliä, jotta voit vaihtaa niitä näppäimistöllä. Poista kaikki kielet, jos haluat käyttää automaattista tunnistusta.</string>
+    <string name="dictation_optional">Sanelukielet (valinnainen)</string>
+</resources>

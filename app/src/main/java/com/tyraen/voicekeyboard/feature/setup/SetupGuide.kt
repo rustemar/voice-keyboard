@@ -1,0 +1,596 @@
+package com.tyraen.voicekeyboard.feature.setup
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.graphics.Rect
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.inputmethod.InputMethodManager
+import android.widget.LinearLayout
+import android.widget.Button
+import android.widget.ImageButton
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.doOnPreDraw
+import androidx.core.view.isVisible
+import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.config.ConnectionChecks
+import com.tyraen.voicekeyboard.core.config.EndpointProfile
+import com.tyraen.voicekeyboard.core.config.ProviderPresets
+import com.tyraen.voicekeyboard.core.network.ApiEndpoint
+import com.tyraen.voicekeyboard.core.config.EndpointProfiles
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
+
+internal const val RESULT_SETUP_LATER = Activity.RESULT_FIRST_USER
+internal const val RESULT_OPEN_WIZARD = Activity.RESULT_FIRST_USER + 1
+
+/** Clearing a saved key is an explicit profile edit, never a successful connection test. */
+internal enum class ProfileSaveAction { CHECK, REQUIRE_KEY, REMOVE_KEY }
+
+internal fun profileSaveAction(configured: Boolean, hasSavedKey: Boolean, wizard: Boolean) = when {
+    configured -> ProfileSaveAction.CHECK
+    hasSavedKey && !wizard -> ProfileSaveAction.REMOVE_KEY
+    else -> ProfileSaveAction.REQUIRE_KEY
+}
+
+/** Navigation state never contains keys, credentials, or copies of editable form fields. */
+internal enum class GuidePage(val step: Int = 0) {
+    HOME, START(1), SERVICE(2), SERVER(2), ENABLE(3),
+    PROFILES, KEYBOARD, RECORDING, TEXT, MORE;
+
+    fun back() = when (this) {
+        SERVICE, SERVER -> START
+        else -> HOME
+    }
+
+    companion object {
+        fun initial(saved: String?, seen: Boolean, existing: Boolean): GuidePage =
+            entries.firstOrNull { it.name == saved } ?: if (seen || existing) HOME else START
+    }
+}
+
+/** Saved server credentials can exist while all new recordings are processed locally. */
+internal data class GuideMode(val localEnabled: Boolean?, val serverReady: Boolean) {
+    val onDevice get() = localEnabled == true
+    val hasDeviceEngine get() = localEnabled != null
+    val useSavedServer get() = serverReady && !onDevice
+    val showServerTools get() = !onDevice
+
+    companion object {
+        // If a combined installation ever loses its engine, don't expose a remote recording test.
+        fun serverTestAllowed(combined: Boolean, localEnabled: Boolean?) =
+            localEnabled == false || (!combined && localEnabled == null)
+    }
+}
+
+/** The preview reuses the real connection, consent and keyboard controls and their existing writes. */
+internal class SetupGuide(
+    private val host: SetupActivity,
+    private val header: SettingsHeader,
+    state: Bundle?,
+    private val sections: SettingsSections,
+    private val device: OnDeviceSpeech?,
+    private val requestMic: () -> Unit,
+    private val canContinue: () -> Boolean,
+    private val leaveTest: () -> Unit,
+    private val chooseServer: () -> Unit,
+    private val hasDraft: () -> Boolean,
+    private val untouchedServer: () -> Boolean,
+    private val discardDraft: () -> Unit,
+    private val editingAllowed: () -> Boolean
+) {
+    private val prefs = host.getSharedPreferences("guided_setup", Context.MODE_PRIVATE)
+    private val saved = state?.getString("setup_page")
+    private val support by lazy { LocalSpeechSupport.current(host) }
+    private val scroll = host.findViewById<ScrollView>(R.id.setupScroll)
+    private val heading = host.findViewById<LinearLayout>(R.id.setupHeading)
+    private val footer = host.findViewById<LinearLayout>(R.id.setupFooter)
+    private val finishArea = host.findViewById<LinearLayout>(R.id.setupFinishArea)
+    private var page: GuidePage? = null
+    private var pendingPage: GuidePage? = null
+    private var lastLocalMode: Boolean? = null
+    private val localSettings = host.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        // The local wizard alone commits the choice. Back leaves the chooser in place.
+        val next = when (it.resultCode) {
+            Activity.RESULT_OK, RESULT_SETUP_LATER -> GuidePage.HOME
+            RESULT_OPEN_WIZARD -> GuidePage.START
+            else -> null
+        }
+        if (next != null) {
+            if (page == null) pendingPage = next else navigate(next)
+        } else if (page == GuidePage.HOME) {
+            show(GuidePage.HOME, restoring = true)
+        }
+    }
+    private var previousStep = state?.getString("setup_previous")?.let { name ->
+        GuidePage.entries.firstOrNull { it.name == name && (it.step in 1..2 || it == GuidePage.PROFILES) }
+    } ?: GuidePage.START
+    private var connection: EndpointProfiles? = null
+    private var mic: TextView? = null
+    private var endpointHint: TextView? = null
+
+    private val checks = ConnectionChecks(host)
+    fun needsCheck(id: String) = checks.needsCheck(id)
+
+    fun showEndpoint(address: String) {
+        endpointHint?.text = ApiEndpoint.hostOf(address)
+    }
+    private var nextAction: TextView? = null
+
+    /** A profile can be stored without being usable. Offer the next step only for the checked form. */
+    fun refreshConnectionActions() {
+        if (!editing) return
+        if (page == GuidePage.PROFILES) visible(R.id.backupProfileRow, true)
+        val ready = nextAction != null && canContinue()
+        nextAction?.isVisible = ready
+        host.findViewById<Button>(R.id.btnApply).apply {
+            backgroundTintList = ContextCompat.getColorStateList(host, if (ready) R.color.key_bg else R.color.mic_idle)
+            setTextColor(color(if (ready) R.color.text_primary else R.color.white))
+        }
+    }
+
+    /** The next step is below Save, often just outside the current viewport. */
+    fun revealConnectionResult() {
+        if (!editing) return
+        val origin = page
+        scroll.doOnPreDraw {
+            val status = host.findViewById<View>(R.id.txtApiStatus)
+            if (page == origin && status.isShown && !hasDraft()) {
+                val target = nextAction?.takeIf { it.isShown } ?: status
+                target.requestRectangleOnScreen(Rect(0, 0, target.width, target.height + dp(12)), true)
+            }
+        }
+    }
+
+    private fun offerNext(@androidx.annotation.StringRes labelId: Int) {
+        nextAction = footer.item(label(labelId), primary = true) {
+            if (canContinue()) navigate(GuidePage.ENABLE) else refreshConnectionActions()
+        }.apply {
+            gravity = Gravity.CENTER
+            (layoutParams as LinearLayout.LayoutParams).topMargin = dp(12)
+        }
+    }
+
+    private var finish: TextView? = null
+    private var later: TextView? = null
+    private var disclosed = false
+    val isConnectionStep: Boolean get() = page?.step == 2
+    val isServer: Boolean get() = page == GuidePage.SERVER
+    private val editing: Boolean get() = page == GuidePage.PROFILES || page?.step == 2
+    private val back = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            val current = page ?: return
+            navigate(if (current == GuidePage.ENABLE) previousStep else current.back())
+        }
+    }
+
+    init {
+        host.onBackPressedDispatcher.addCallback(host, back)
+        scroll.isVisible = false
+        listOf(R.id.setupTitle, R.id.inputDivider, R.id.recognitionTitle, R.id.keyboardDivider,
+            R.id.btnKeyboardOptions, R.id.btnAboutOptions, R.id.aboutOptions).forEach { visible(it, false) }
+    }
+
+    fun bind(value: EndpointProfiles) {
+        connection = value
+        if (page == null) {
+            val first = GuidePage.initial(saved, prefs.getBoolean("seen", false),
+                value.profiles.size > 1 || value.active.configuredForFailover)
+            val pending = pendingPage
+            if (pending != null) {
+                pendingPage = null
+                go(pending, test = false)
+            } else show(first, restoring = saved != null)
+            scroll.isVisible = true
+        } else if (page == GuidePage.HOME) {
+            show(GuidePage.HOME, restoring = true)
+        }
+        refreshConnectionActions()
+    }
+
+    fun saveState(state: Bundle) {
+        state.putString("setup_page", pendingPage?.name ?: page?.name ?: saved)
+        state.putString("setup_previous", previousStep.name)
+    }
+
+    fun refreshMic(accepted: Boolean = disclosed) {
+        disclosed = accepted
+        val granted = accepted && MicPermission.isGranted(host)
+        mic?.setText(if (granted) R.string.guide_granted else R.string.guide_mic)
+        mic?.isEnabled = !granted
+        val imm = host.getSystemService(InputMethodManager::class.java)
+        val enabled = imm?.enabledInputMethodList?.any { it.packageName == host.packageName } == true
+        val ready = enabled && granted
+        finish?.isEnabled = ready
+        finish?.alpha = if (ready) 1f else .45f
+        later?.isVisible = !ready
+    }
+
+    private fun navigate(next: GuidePage, test: Boolean = false) {
+        if (editing) {
+            if (!editingAllowed()) return
+            if (isServer && untouchedServer()) {
+                discardDraft()
+            } else if (hasDraft()) {
+                AlertDialog.Builder(host)
+                    .setMessage(R.string.endpoint_profile_discard_confirm)
+                    .setPositiveButton(R.string.endpoint_profile_discard) { _, _ ->
+                        discardDraft()
+                        go(next, test)
+                    }
+                    .setNegativeButton(android.R.string.cancel, null).show()
+                return
+            }
+        }
+        go(next, test)
+    }
+
+    private fun go(next: GuidePage, test: Boolean, target: Int = 0) {
+        if (next == GuidePage.ENABLE) previousStep = page ?: GuidePage.START
+        if (next == GuidePage.HOME) prefs.edit().putBoolean("seen", true).apply()
+        if (page == GuidePage.MORE) leaveTest()
+        host.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(scroll.windowToken, 0)
+        host.currentFocus?.clearFocus()
+        show(next, test = test)
+        scroll.doOnPreDraw {
+            if (page != next) return@doOnPreDraw
+            val field = if (target == 0) null else host.findViewById<View>(target)
+            if (field == null || !field.isShown) scroll.scrollTo(0, 0)
+            else {
+                // Include the label above the control, without focusing an editor or opening the IME.
+                val bounds = Rect()
+                field.getDrawingRect(bounds)
+                scroll.offsetDescendantRectToMyCoords(field, bounds)
+                scroll.scrollTo(0, (bounds.top - dp(48)).coerceAtLeast(0))
+            }
+        }
+    }
+
+    private fun show(next: GuidePage, test: Boolean = false, restoring: Boolean = false) {
+        page = next
+        back.isEnabled = next != GuidePage.HOME
+        header.isVisible = next != GuidePage.HOME
+        val content = scroll.getChildAt(0)
+        content.setPaddingRelative(dp(24), dp(if (header.isVisible) 12 else 24), dp(24), dp(24))
+        nextAction = null
+        heading.removeAllViews()
+        footer.removeAllViews()
+        finishArea.removeAllViews()
+        finishArea.isVisible = next == GuidePage.ENABLE
+        mic = null
+        endpointHint = null
+        finish = null
+        later = null
+        val identity = host.findViewById<View>(R.id.serverIdentity)
+        val destination = host.findViewById<LinearLayout>(if (isServer) R.id.serverSlot else R.id.recognitionDetails)
+        if (identity.parent != destination) {
+            (identity.parent as LinearLayout).removeView(identity)
+            destination.addView(identity, 0)
+            host.findViewById<Button>(R.id.btnRecognitionDetails).setText(
+                if (isServer) R.string.server_optional_details else R.string.settings_section_manual
+            )
+            // Refresh the accessibility description with the current title.
+            sections.setExpanded(R.id.btnRecognitionDetails, host.findViewById<View>(R.id.recognitionDetails).isVisible)
+        }
+        if (editing && !isServer) {
+            val current = host.findViewById<TextView>(R.id.editEndpoint).text.toString()
+            if (ProviderPresets.indexOf(
+                    ProviderPresets.speechToText, current) < 0) {
+                sections.setExpanded(R.id.btnRecognitionDetails, true)
+            }
+        }
+        visible(R.id.presetLabel, !isServer)
+        visible(R.id.spinnerSttPreset, !isServer)
+        visible(R.id.setupInput, next == GuidePage.ENABLE || next == GuidePage.KEYBOARD)
+        visible(R.id.setupConnection, editing)
+        visible(R.id.backupProfileRow, next == GuidePage.PROFILES ||
+            connection?.active?.configuredForFailover == true || (connection?.profiles?.size ?: 0) > 1)
+        visible(R.id.keyboardOptions, next in setOf(GuidePage.KEYBOARD, GuidePage.RECORDING, GuidePage.TEXT))
+        visible(R.id.setupAppearance, next == GuidePage.KEYBOARD)
+        visible(R.id.setupSpeech, next == GuidePage.RECORDING)
+        visible(R.id.setupTyping, next == GuidePage.TEXT)
+        visible(R.id.setupText, next == GuidePage.TEXT)
+        visible(R.id.setupOther, next == GuidePage.MORE)
+        if (!restoring && next == GuidePage.MORE) sections.setExpanded(R.id.btnDiagnostics, test)
+        if (editing && host.findViewById<View>(R.id.txtActiveKeyboardHint).isVisible) {
+            heading.item(label(R.string.settings_active_keyboard_hint), icon = R.drawable.ic_keyboard_switch) {
+                host.findViewById<Button>(R.id.btnSwitchKeyboard).performClick()
+            }
+        }
+        if (next.step != 0) {
+            heading.caption(host.getString(R.string.guide_step, next.step, 3))
+            val steps = LinearLayout(host)
+            repeat(3) { index ->
+                steps.addView(View(host).apply {
+                    background = shape(if (index < next.step) R.color.mic_idle else R.color.divider, 3)
+                }, LinearLayout.LayoutParams(0, dp(4), 1f).apply { marginEnd = dp(4) })
+            }
+            heading.addView(steps, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+        }
+        val profiles = checkNotNull(connection)
+        val mode = GuideMode(device?.localEnabled,
+            profiles.active.configuredForFailover && !needsCheck(profiles.activeId))
+        renderMode(mode)
+        when (next) {
+            GuidePage.HOME -> home(profiles, mode)
+            GuidePage.START -> welcome(mode)
+            GuidePage.SERVICE, GuidePage.SERVER -> {
+                header.setTitle(if (next == GuidePage.SERVICE) R.string.guide_service else R.string.guide_server)
+                if (next == GuidePage.SERVICE) {
+                    val field = host.findViewById<TextView>(R.id.editEndpoint)
+                    val destinationHint = TextView(host).apply {
+                        textSize = 14f
+                        setTextColor(color(R.color.text_primary))
+                        setPadding(0, 0, 0, dp(12))
+                    }
+                    heading.addView(destinationHint)
+                    endpointHint = destinationHint
+                    showEndpoint(field.text.toString())
+                } else {
+                    heading.caption(host.getString(R.string.server_key_guidance, label(R.string.stt_use_without_key)))
+                }
+                offerNext(R.string.guide_next)
+                footer.item(label(R.string.guide_later), plain = true) { navigate(GuidePage.HOME) }
+            }
+            GuidePage.ENABLE, GuidePage.KEYBOARD -> {
+                header.setTitle(if (next == GuidePage.ENABLE) R.string.guide_input else R.string.settings_section_keyboard)
+                mic = heading.item(label(R.string.guide_mic), icon = R.drawable.ic_mic) { requestMic() }
+                if (next == GuidePage.KEYBOARD && device != null) LocalTypingOptions.bind(host, heading)
+                if (next == GuidePage.ENABLE) {
+                    if (mode.serverReady) {
+                        val origin = profiles.active.displayOrigin()
+                        val recipient = profiles.checkedBackup(::needsCheck)?.let {
+                            host.getString(R.string.guide_backup, origin, it.displayOrigin())
+                        } ?: origin
+                        heading.caption(host.getString(R.string.guide_destination, recipient))
+                    }
+                    footer.caption(label(R.string.guide_done_hint))
+                    later = footer.item(label(R.string.guide_later), plain = true) { navigate(GuidePage.HOME) }
+                    finish = finishArea.item(label(R.string.guide_finish), primary = true) {
+                        // Only an explicit completion may opt into transmitting future dictations.
+                        if (connection != profiles || !canContinue()) {
+                            Toast.makeText(host, R.string.guide_save, Toast.LENGTH_LONG).show()
+                            navigate(GuidePage.PROFILES)
+                        } else {
+                            device?.localEnabled = false
+                            navigate(GuidePage.HOME)
+                            Toast.makeText(host, R.string.guide_complete, Toast.LENGTH_SHORT).show()
+                        }
+                    }.apply { gravity = Gravity.CENTER }
+                }
+                refreshMic()
+            }
+            GuidePage.PROFILES -> {
+                header.setTitle(if (mode.hasDeviceEngine) R.string.guide_remote_profiles else R.string.guide_profiles)
+                if (mode.onDevice) {
+                    heading.caption(label(R.string.guide_profile_hint))
+                    offerNext(R.string.guide_activate_server)
+                }
+            }
+            GuidePage.RECORDING -> header.setTitle(R.string.guide_speech)
+            GuidePage.TEXT -> header.setTitle(R.string.guide_text)
+            GuidePage.MORE -> header.setTitle(R.string.guide_more)
+        }
+        refreshConnectionActions()
+    }
+
+    fun refreshMode() {
+        val current = page ?: return
+        if (lastLocalMode != device?.localEnabled) show(current, restoring = true)
+    }
+
+    private fun renderMode(mode: GuideMode) {
+        if (lastLocalMode == mode.localEnabled) return
+        lastLocalMode = mode.localEnabled
+        visible(R.id.setupServerTest, mode.showServerTools)
+        visible(R.id.btnPostProcessing, mode.showServerTools)
+        visible(R.id.txtPostProcessingHint, mode.showServerTools)
+        host.findViewById<View>(R.id.btnTestRecord).isEnabled = mode.showServerTools && editingAllowed()
+        val diagnostics = host.findViewById<Button>(R.id.btnDiagnostics)
+        diagnostics.setText(if (mode.onDevice) R.string.logs_section_title else R.string.settings_section_diagnostics)
+        sections.setExpanded(R.id.btnDiagnostics, host.findViewById<View>(R.id.diagnosticsOptions).isVisible)
+    }
+
+    private fun openLocal(wizard: Boolean) {
+        val engine = device ?: return
+        val intent = Intent(host, engine.settingsActivity)
+        if (wizard) intent.putExtra("wizard", true)
+        localSettings.launch(intent)
+    }
+
+    private fun home(profiles: EndpointProfiles, mode: GuideMode) {
+        heading.homeTitle(mode)
+        val active = profiles.active
+        val localModel = if (mode.onDevice) device?.localModelTitle else null
+        val status = when {
+            localModel != null -> listOf(label(R.string.guide_device), localModel)
+            mode.useSavedServer -> listOf(label(R.string.guide_remote), active.displayOrigin(), active.model)
+            else -> listOf(label(R.string.guide_not_configured))
+        }
+        heading.caption(status.filter { it.isNotBlank() }.joinToString(" · "))
+        if (mode.hasDeviceEngine) {
+            val hint = if (mode.onDevice && localModel == null) label(R.string.guide_choose_model) else null
+            heading.item(label(R.string.guide_models), hint, icon = R.drawable.ic_guide_languages) {
+                openLocal(wizard = false)
+            }
+        }
+        fun display(profile: EndpointProfile) = profile.name.ifBlank { label(R.string.endpoint_profile_default) }
+        val route = when {
+            mode.onDevice -> null
+            !mode.serverReady -> label(R.string.guide_new)
+            else -> profiles.checkedBackup(::needsCheck)?.let {
+                host.getString(R.string.guide_backup, display(active), display(it))
+            } ?: display(active)
+        }
+        val servers = if (mode.hasDeviceEngine) R.string.guide_remote_profiles else R.string.guide_profiles
+        heading.item(label(servers), route, icon = R.drawable.ic_guide_cloud) {
+            navigate(GuidePage.PROFILES)
+        }
+        heading.item(label(R.string.guide_speech), icon = R.drawable.ic_silence_timer) { navigate(GuidePage.RECORDING) }
+        heading.item(label(R.string.settings_section_keyboard), icon = R.drawable.ic_keyboard_switch) { navigate(GuidePage.KEYBOARD) }
+        val textHint = if (mode.showServerTools) label(R.string.pp_settings_title) else null
+        heading.item(label(R.string.guide_text), textHint, icon = R.drawable.ic_fix_text) { navigate(GuidePage.TEXT) }
+        val moreHint = listOf(label(R.string.transfer_title), label(R.string.logs_section_title)).joinToString(" · ")
+        heading.item(label(R.string.guide_more), moreHint, icon = R.drawable.ic_compact_panel) {
+            navigate(GuidePage.MORE)
+        }
+        if (mode.useSavedServer) {
+            heading.item(label(R.string.guide_try), icon = R.drawable.ic_mic, primary = true) {
+                navigate(GuidePage.MORE, test = true)
+            }
+        }
+        val configured = localModel != null || mode.useSavedServer
+        heading.item(label(R.string.guide_open), if (configured) label(R.string.guide_change) else null,
+            icon = R.drawable.ic_retry, primary = !configured) { navigate(GuidePage.START) }
+        val license = if (mode.hasDeviceEngine) " · GPLv3" else ""
+        footer.caption(label(R.string.app_name) + " · " + com.tyraen.voicekeyboard.BuildConfig.VERSION_NAME + license).apply {
+            gravity = Gravity.CENTER
+            textSize = 13f
+            setTextColor(color(R.color.status_text))
+        }
+    }
+
+    private fun welcome(mode: GuideMode) {
+        header.setTitle(R.string.guide_choose)
+        if (mode.useSavedServer) {
+            heading.caption(label(R.string.guide_repeat))
+            heading.item(label(R.string.guide_keep), primary = true) {
+                if (canContinue()) navigate(GuidePage.ENABLE) else navigate(GuidePage.PROFILES)
+            }
+        }
+        val first = mode.hasDeviceEngine && support != LocalSpeechSupport.LIMITED_MEMORY
+        if (first) onDeviceOption(primary = !mode.useSavedServer)
+        heading.item(label(R.string.guide_service), label(R.string.guide_service_hint),
+            icon = R.drawable.ic_guide_cloud, primary = !mode.useSavedServer && !first) { navigate(GuidePage.SERVICE) }
+        heading.item(label(R.string.guide_server), label(R.string.guide_server_hint),
+            icon = R.drawable.ic_terminal) {
+            chooseServer()
+            navigate(GuidePage.SERVER)
+        }
+        if (mode.hasDeviceEngine && !first) onDeviceOption(primary = false)
+        if (!mode.hasDeviceEngine) {
+            val hint = when (support) {
+                LocalSpeechSupport.OLD_ANDROID -> R.string.guide_old
+                LocalSpeechSupport.UNSUPPORTED_ABI -> R.string.guide_abi
+                else -> R.string.guide_local_missing
+            }
+            heading.caption(label(R.string.guide_device) + "\n" + label(hint))
+        }
+        footer.item(label(R.string.guide_settings), plain = true) {
+            navigate(GuidePage.HOME)
+        }
+    }
+
+    private fun onDeviceOption(primary: Boolean) {
+        val hint = if (support == LocalSpeechSupport.LIMITED_MEMORY) R.string.guide_low
+            else R.string.guide_on_device_hint
+        heading.item(label(R.string.guide_device), label(hint),
+            icon = R.drawable.ic_mic, primary = primary) { openLocal(wizard = true) }
+    }
+
+    private fun visible(id: Int, visible: Boolean) { host.findViewById<View>(id).isVisible = visible }
+    private fun label(id: Int) = host.getString(id)
+    private fun dp(value: Int) = (value * host.resources.displayMetrics.density + .5f).toInt()
+    private fun color(id: Int) = ContextCompat.getColor(host, id)
+    private fun shape(id: Int, radius: Int) = GradientDrawable().apply {
+        cornerRadius = dp(radius).toFloat()
+        setColor(color(id))
+    }
+
+    private fun openSetting(link: SettingLink) {
+        if (page != GuidePage.HOME) return
+        when (link.target) {
+            R.id.btnVocabulary, R.id.btnPostProcessing, R.id.btnTransferSettings, R.id.btnAdvancedSettings ->
+                host.findViewById<View>(link.target).performClick()
+            else -> if (link.page == GuidePage.HOME) openLocal(wizard = false) else {
+                go(link.page, test = link.expand == R.id.btnDiagnostics, target = link.target)
+                if (link.expand == R.id.btnRecognitionDetails) sections.setExpanded(link.expand, true)
+            }
+        }
+    }
+
+    private fun LinearLayout.homeTitle(mode: GuideMode) {
+        val row = LinearLayout(host).apply { gravity = Gravity.CENTER_VERTICAL }
+        row.addView(TextView(host).apply {
+            setText(R.string.settings_title)
+            textSize = 22f
+            setTextColor(color(R.color.text_primary))
+            setTypeface(typeface, Typeface.BOLD)
+            ViewCompat.setAccessibilityHeading(this, true)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(ImageButton(host).apply {
+            setImageResource(R.drawable.ic_action_search)
+            val ripple = android.util.TypedValue()
+            host.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+            setBackgroundResource(ripple.resourceId)
+            contentDescription = label(R.string.cd_action_search)
+            ViewCompat.setTooltipText(this, contentDescription)
+            setOnClickListener { host.showSettingsSearch(mode, ::openSetting) }
+        }, dp(48), dp(48))
+        addView(row, -1, -2)
+    }
+
+    private fun LinearLayout.caption(text: String): TextView {
+        val caption = TextView(host).apply {
+            this.text = text
+            textSize = 14f
+            setTextColor(color(R.color.key_text))
+            setLineSpacing(dp(2).toFloat(), 1f)
+        }
+        addView(caption, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6); bottomMargin = dp(10) })
+        return caption
+    }
+
+    private fun LinearLayout.item(
+        name: String, hint: String? = null, icon: Int = 0,
+        primary: Boolean = false, plain: Boolean = false, click: () -> Unit
+    ): TextView {
+        val card = androidx.appcompat.widget.AppCompatButton(host).apply {
+            isAllCaps = false
+            gravity = if (icon == 0) Gravity.CENTER else Gravity.CENTER_VERTICAL or Gravity.START
+            textSize = 16f
+            setTextColor(color(if (primary) R.color.white else R.color.text_primary))
+            text = if (hint == null) name else android.text.SpannableString("$name\n$hint").apply {
+                setSpan(android.text.style.RelativeSizeSpan(.86f), name.length + 1, length, 0)
+                setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, name.length, 0)
+            }
+            typeface = Typeface.DEFAULT
+            letterSpacing = 0f
+            backgroundTintList = null
+            val fill = if (primary) R.color.mic_idle else if (plain) R.color.keyboard_bg else R.color.key_bg
+            background = RippleDrawable(ContextCompat.getColorStateList(host, R.color.control_key_ripple)!!,
+                shape(fill, 18), null)
+            stateListAnimator = null
+            minHeight = dp(50)
+            val pad = if (plain) dp(4) else dp(16)
+            setPaddingRelative(pad, dp(13), pad, dp(13))
+            if (icon != 0) {
+                val glyph = ContextCompat.getDrawable(host, icon)?.mutate()?.apply {
+                    setTint(color(if (primary) R.color.white else R.color.settings_accent))
+                    setBounds(0, 0, dp(24), dp(24))
+                }
+                val arrow = if (page == GuidePage.HOME && !plain)
+                    ContextCompat.getDrawable(host, R.drawable.ic_settings_next)?.mutate()?.apply {
+                        setTint(color(if (primary) R.color.white else R.color.status_text))
+                        setBounds(0, 0, dp(18), dp(18))
+                    } else null
+                setCompoundDrawablesRelative(glyph, null, arrow, null)
+                compoundDrawablePadding = dp(12)
+            }
+            setOnClickListener { click() }
+        }
+        addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+        return card
+    }
+}

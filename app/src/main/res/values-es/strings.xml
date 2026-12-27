@@ -4,6 +4,9 @@
     <string name="speech_route_primary">Principal</string>
     <string name="speech_route_backup">Alternativo</string>
     <string name="backup_profile_label">Perfil alternativo automático</string>
+    <string name="backup_profile_for">Perfil alternativo de «%1$s»</string>
+    <string name="backup_profile_setup">Guarde los ajustes de conexión en dos perfiles. Vuelva a seleccionar el perfil principal y elija el otro como perfil alternativo automático.</string>
+    <string name="endpoint_profile_select">Elegir perfil</string>
     <string name="backup_profile_off">Desactivado</string>
     <string name="backup_profile_save_first">Guarde primero los cambios de conexión.</string>
     <string name="backup_profile_confirm">Si el teclado no consigue conectarse al servidor principal, enviará automáticamente la grabación y las pistas de reconocimiento al servidor alternativo. El proveedor puede cobrar por este servicio.</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">No se ha podido leer el archivo. Intenta seleccionarlo de nuevo.</string>
     <string name="transfer_save_error">No se han podido guardar los ajustes importados.</string>
     <string name="recognition_apps">Entrada de voz para otras aplicaciones</string>
-    <string name="recognition_apps_hint">Permitir que las aplicaciones usen su proveedor de voz guardado. Requiere conexión de red al proveedor de voz. Sin posprocesamiento ni contexto reciente.</string>
-    <string name="recognition_offline_allow">Usar el proveedor de voz incluso en solicitudes sin conexión</string>
-    <string name="recognition_offline_allow_hint">En la ventana de dictado, enviar el audio al proveedor de voz guardado sin pedir confirmación cada vez, aunque otra aplicación solicite reconocimiento sin conexión. El servicio de voz seguirá rechazando las solicitudes sin conexión que reciba directamente.</string>
-    <string name="recognition_offline_prompt">La aplicación que abrió esta ventana solicitó reconocimiento sin conexión. Para transcribir el audio, Voice Keyboard debe enviarlo al proveedor de voz que eligió. Si acepta, la aplicación que hizo la solicitud recibirá el texto.</string>
-    <string name="recognition_offline_once">Usar el proveedor una vez</string>
+    <string name="recognition_apps_allow">Permitir que otras aplicaciones inicien el dictado</string>
+    <string name="recognition_apps_hint">En una búsqueda por voz, por ejemplo, Voice Keyboard envía la grabación por la red al servicio de voz elegido. La aplicación recibe el texto. Puedes dictar desde el teclado aunque desactives esta opción.</string>
+    <string name="recognition_offline_allow">Enviar sin confirmar las solicitudes sin conexión</string>
+    <string name="recognition_offline_allow_hint">Si una aplicación pide reconocimiento sin conexión, la ventana de dictado suele pedir permiso antes de enviar el audio. Activa esta opción para permitir el envío por la red en todas las aplicaciones que abran la ventana. Las solicitudes sin conexión que no abren la ventana siempre se rechazan.</string>
+    <string name="recognition_offline_prompt">La aplicación pidió reconocimiento sin conexión. ¿Permites que Voice Keyboard grabe tu voz y envíe el audio por la red al servicio elegido? La aplicación recibirá el texto.</string>
+    <string name="recognition_offline_once">Permitir grabar y enviar una vez</string>
     <string name="recognition_select">Ajustes de entrada de voz de Android</string>
-    <string name="recognition_select_hint">Elige Voice Keyboard si Android permite seleccionar el servicio de reconocimiento de voz. Las aplicaciones compatibles también pueden abrir su ventana de dictado sin cambiar el servicio predeterminado. Las aplicaciones con reconocimiento propio pueden ignorar esta elección.</string>
+    <string name="recognition_select_hint">Si Android permite elegir un servicio de entrada de voz, selecciona Voice Keyboard. Algunas aplicaciones abren directamente la ventana de dictado y otras usan su propio reconocimiento de voz.</string>
     <string name="recognition_disabled">La entrada de voz para aplicaciones está desactivada. Actívela en los ajustes avanzados.</string>
     <string name="recognition_start">Iniciar dictado</string>
     <string name="recognition_unsupported">Voice Keyboard no admite esta solicitud de entrada de voz. Para dictar, selecciona Voice Keyboard en la lista de teclados.</string>
     <string name="recognition_failed">Error de reconocimiento. Compruebe los ajustes del proveedor de voz.</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">Revisar el dictado en aplicaciones de terminal</string>
-    <string name="terminal_review_dictation_hint">Si desactivas esta opción, el dictado de una sola línea se inserta directamente. La aplicación puede reaccionar al instante. El modo Terminal sigue exigiendo una revisión.</string>
+    <string name="terminal_review_dictation">Confirmar antes de insertar texto</string>
+    <string name="terminal_review_dictation_hint">En Termux y otros terminales compatibles puedes revisar el dictado antes de insertarlo. Sin confirmación, una línea puede insertarse de inmediato y activar una acción incluso sin pulsar Intro.</string>
     <string name="terminal_compact_show">Teclado compacto para terminal</string>
-    <string name="terminal_compact_hint">Usar un panel más pequeño cuando el modo Terminal esté activo en el posprocesamiento. El botón de ampliar muestra todas las teclas.</string>
+    <string name="terminal_compact_hint">En el modo Terminal del posprocesamiento, amplía el panel compacto para ver todas las teclas. Los comandos generados en este modo siempre requieren confirmación.</string>
     <string name="terminal_compact_expand">Mostrar teclado completo</string>
     <string name="recognition_setup">Instrucciones de configuración</string>
     <string name="saved_texts_title">Textos guardados</string>

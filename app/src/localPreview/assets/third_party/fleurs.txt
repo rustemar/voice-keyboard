@@ -1,0 +1,42 @@
+FLEURS — Few-shot Learning Evaluation of Universal Representations of Speech
+Alexis Conneau et al. (2022), Google
+https://arxiv.org/abs/2205.12446
+https://huggingface.co/datasets/google/fleurs
+
+Russian test split (ru_ru), ID 1926, 10008070632189747443.wav
+Revision 70bb2e84b976b7e960aa89f1c648e09c59f894dd
+https://huggingface.co/datasets/google/fleurs/blob/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/ru_ru/audio/test.tar.gz
+
+The full recording was converted to 16-bit mono PCM WAV at 16 kHz and
+compressed with gzip as benchmark/fleurs-ru.pcmz for the offline speed
+test. The recording is licensed under Creative Commons Attribution 4.0
+International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+
+Additional offline speed test recordings
+
+Google FLEURS, test split, CC BY 4.0
+Alexis Conneau, Min Ma, Simran Khanuja, Yu Zhang, Vera Axelrod,
+Siddharth Dalmia, Jason Riesa, Clara Rivera and Ankur Bapna (2022)
+https://arxiv.org/abs/2205.12446
+https://creativecommons.org/licenses/by/4.0/
+https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data
+
+Source files are in each locale's audio/test.tar.gz archive.
+The recordings were converted to mono 16 kHz PCM, trimmed at the
+edges, peak-normalized to -3 dBFS and encoded as AAC-LC at 14 kb/s.
+
+File  Locale  Test ID  Original recording
+es.m4a  es_419  1844  10292824205703786391.wav
+fr.m4a  fr_fr  1720  10703796668246155041.wav
+pl.m4a  pl_pl  1880  10382354866123125555.wav
+fi.m4a  fi_fi  1994  10707416476266097319.wav
+tr.m4a  tr_tr  1908  10199707715835400660.wav
+el.m4a  el_gr  1838  10613655486203761656.wav
+be.m4a  be_by  1750  10742907093431851887.wav
+hi.m4a  hi_in  1818  10972260827293009900.wav
+ja.m4a  ja_jp  1664  10728607480570481117.wav
+ko.m4a  ko_kr  1677  10745666594192256552.wav
+zh.m4a  cmn_hans_cn  1965  10134195680525011353.wav
+ar.m4a  ar_eg  1791  10863341459609935739.wav

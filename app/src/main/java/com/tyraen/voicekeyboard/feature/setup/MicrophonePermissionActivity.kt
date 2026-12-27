@@ -30,7 +30,7 @@ class MicrophonePermissionActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (MicPermission.isGranted(this)) {
+        if (!MicPermission.requiresDisclosure && MicPermission.isGranted(this)) {
             finish()
             return
         }
@@ -51,7 +51,8 @@ class MicrophonePermissionActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.mic_disclosure_title)
             .setMessage(R.string.mic_disclosure_body)
-            .setCancelable(false)
+            .setCancelable(MicPermission.requiresDisclosure)
+            .setOnCancelListener { finish() }
             .setPositiveButton(R.string.mic_disclosure_continue) { _, _ ->
                 scope.launch {
                     preferenceStore.setMicDisclosureAccepted()

@@ -1,0 +1,3 @@
+<resources>
+    <string name="mic_disclosure_body">Mikrofonia käytetään saneluun ja testaukseen. Automaattinen aloitus voi aloittaa tallennuksen, kun avaat näppäimistön.\n\nPuhelimessa puhe tunnistetaan ilman verkkoyhteyttä. Palvelintilassa ääni ja vihjeet lähetetään valitulle palvelimelle ja tarvittaessa käyttöön otetulle varapalvelimelle. Valinnainen tekstinkäsittely lähettää tekstin erilliseen palveluun.\n\nTallenteita säilytetään sovelluksen yksityisessä tallennustilassa käsittelyyn tai poistoon asti. Taustalla tehtävät uusintayritykset säilyttävät alkuperäisen kohteen.</string>
+</resources>

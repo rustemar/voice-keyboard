@@ -1,0 +1,12 @@
+<resources>
+    <string name="local_missing_model">请选择在手机上进行语音输入的模型</string>
+    <string name="local_idle">离线 · 点按麦克风</string>
+    <string name="typing_glide">滑行输入</string>
+    <string name="typing_letters">优先显示字母键</string>
+    <string name="typing_letters_help">关闭后，打开键盘时会先显示语音输入面板。</string>
+    <string name="typing_glide_help">在单词的各个字母上滑动。长按语言键可切换布局。↝ 表示支持此功能的语言。</string>
+    <string name="qc_hold_mic">点按麦克风可打开语音输入面板。按住说话，松开结束。</string>
+    <string name="typing_voice_language_help">点按麦克风旁的语言代码可切换语音输入语言。长按可选择已保存的语言和模型组合。</string>
+    <string name="typing_capitalize">句首字母大写</string>
+    <string name="typing_capitalize_help">适用于区分大小写的语言，支持点按和滑行输入。轻触 Shift 可临时切换大小写。</string>
+</resources>

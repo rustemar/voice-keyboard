@@ -4,6 +4,8 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
+import android.content.res.AssetManager
+import com.tyraen.voicekeyboard.BuildConfig
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
 import java.security.MessageDigest
@@ -11,7 +13,7 @@ import java.security.MessageDigest
 /**
  * Offline Silero VAD over mono PCM16 at 16 kHz. Create, feed and close on the recording worker.
  * The recurrent state and the preceding 64 samples belong to one capture and never cross files.
- * The bundled ORT representation uses BASIC optimization with float32 parameters.
+ * The local preview shares the original ONNX with TinyASR. Other builds use the BASIC ORT export.
  * Model contract: snakers4/silero-vad, utils_vad.OnnxWrapper (MIT), revision 066409f3d9db.
  */
 internal class SileroVoiceDetector private constructor(
@@ -19,22 +21,30 @@ internal class SileroVoiceDetector private constructor(
     private val session: OrtSession
 ) : AutoCloseable {
     companion object {
-        private const val ASSET = "silero_vad.ort"
-        private const val MODEL_SHA256 =
-            "ffb88fd9a5fbe492b37e78068583a1b1a35831e06a58818ba8aa1956252a8c03"
+        private val sharedOnnx = BuildConfig.BUILD_TYPE == "localPreview"
+        private val asset = if (sharedOnnx) "silero_vad.onnx" else "silero_vad.ort"
+        private val modelSha256 = if (sharedOnnx)
+            "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"
+        else "ffb88fd9a5fbe492b37e78068583a1b1a35831e06a58818ba8aa1956252a8c03"
         private const val CONTEXT_SAMPLES = 64
         private const val STATE_FLOATS = 2 * 128
 
-        fun create(context: Context): SileroVoiceDetector {
-            val bytes = context.assets.open(ASSET).use { it.readBytes() }
+        fun readVerifiedModel(assets: AssetManager): ByteArray {
+            val bytes = assets.open(asset).use { it.readBytes() }
             val actualHash = MessageDigest.getInstance("SHA-256").digest(bytes)
                 .joinToString("") { "%02x".format(it.toInt() and 0xff) }
-            check(actualHash == MODEL_SHA256) { "Speech detector model does not match its contract" }
+            check(actualHash == modelSha256) { "Speech detector model does not match its contract" }
+            return bytes
+        }
+
+        fun create(context: Context): SileroVoiceDetector {
+            val bytes = readVerifiedModel(context.assets)
             // OrtEnvironment is process-wide; each detector closes only its own session/tensors.
             val environment = OrtEnvironment.getEnvironment()
             val session = OrtSession.SessionOptions().use { options ->
                 options.setInterOpNumThreads(1)
                 options.setIntraOpNumThreads(1)
+                if (sharedOnnx) options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT)
                 environment.createSession(bytes, options)
             }
             try {

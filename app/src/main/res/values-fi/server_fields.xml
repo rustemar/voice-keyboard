@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">Palvelimen osoite (pakollinen)</string>
+    <string name="server_invalid_address">Tarkista palvelimen osoite.</string>
+    <string name="server_provider_address">Tämä on palveluntarjoajan osoite. Palaa takaisin ja valitse ”%1$s”.</string>
+    <string name="server_model_required">Malli (pakollinen)</string>
+    <string name="server_key_required">API-avain (pakollinen)</string>
+    <string name="server_key_conditional">API-avain (jos palvelin vaatii sen)</string>
+    <string name="server_key_guidance">Jos palvelimesi ei vaadi API-avainta, anna osoite ja ota käyttöön valinta ”%1$s”.</string>
+    <string name="server_key_choice">Anna API-avain tai ota käyttöön valinta ”%1$s”.</string>
+    <string name="server_optional_details">Äänimuoto ja kehote (valinnaiset)</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

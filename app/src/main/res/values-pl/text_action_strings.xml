@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="text_actions_open">Działania na tekście</string>
-    <string name="text_actions_beta_title">Działania na zaznaczeniu · Beta</string>
-    <string name="text_actions_beta_hint">Tłumacz, poprawiaj lub przeredagowuj zaznaczony tekst przez usługę przetwarzania. Sprawdź wynik przed zastosowaniem.</string>
+    <string name="text_actions_beta_title">Działania na zaznaczeniu</string>
+    <string name="text_actions_beta_hint">Aby przetłumaczyć lub poprawić tekst, usługa przetwarzania otrzyma przez sieć zaznaczenie, instrukcję i podpowiedzi ze słownika. Wynik zobaczysz przed zamianą tekstu.</string>
     <string name="text_actions_close">Zamknij działania na tekście</string>
     <string name="text_actions_instruction">Polecenie edycji</string>
     <string name="text_actions_instruction_hint">Nadaj wiadomości formalny ton.</string>
@@ -11,7 +11,7 @@
     <string name="text_actions_unavailable">Działania na tekście są niedostępne w tym polu.</string>
     <string name="text_actions_selection">Zaznaczony tekst</string>
     <string name="text_actions_configure">Włącz i skonfiguruj przetwarzanie, aby używać tych działań.</string>
-    <string name="text_actions_provider_notice">Po wybraniu działania tylko zaznaczony tekst jest wysyłany do skonfigurowanej usługi przetwarzania.</string>
+    <string name="text_actions_provider_notice">Po wybraniu działania zaznaczenie, instrukcja i podpowiedzi ze słownika trafią przez sieć do usługi przetwarzania.</string>
     <string name="text_actions_fix">Popraw pisownię i gramatykę</string>
     <string name="text_actions_translate">Przetłumacz na %1$s</string>
     <string name="text_actions_custom">Własne polecenie</string>

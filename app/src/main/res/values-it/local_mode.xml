@@ -1,0 +1,12 @@
+<resources>
+    <string name="local_missing_model">Scegli un modello per dettare sul telefono</string>
+    <string name="local_idle">Offline · Tocca il microfono</string>
+    <string name="typing_glide">Scrivi scorrendo</string>
+    <string name="typing_letters">Mostra prima i tasti con le lettere</string>
+    <string name="typing_letters_help">Se disattivi questa opzione, la tastiera si apre sul pannello di dettatura.</string>
+    <string name="typing_glide_help">Scorri sulle lettere della parola. Tieni premuto il tasto della lingua per cambiare layout. ↝ indica le lingue supportate.</string>
+    <string name="qc_hold_mic">Tocca il microfono per aprire il pannello di dettatura. Tienilo premuto per dettare e rilascialo per terminare.</string>
+    <string name="typing_voice_language_help">Tocca il codice accanto al microfono per cambiare la lingua di dettatura. Tienilo premuto per scegliere una combinazione salvata di lingua e modello.</string>
+    <string name="typing_capitalize">Maiuscola a inizio frase</string>
+    <string name="typing_capitalize_help">Funziona toccando e scorrendo sui tasti. Tocca Maiusc per cambiare temporaneamente le maiuscole.</string>
+</resources>

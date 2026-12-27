@@ -11,7 +11,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -24,12 +23,13 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.text.BidiFormatter
-import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
+import com.tyraen.voicekeyboard.feature.setup.setChoices
+import com.tyraen.voicekeyboard.feature.setup.setSettingsContent
 import com.tyraen.voicekeyboard.core.config.TextDictionaryPreferences
 import com.tyraen.voicekeyboard.core.config.TextDictionaryPreferences.Companion.MAX_RECOGNITION_CHARS
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
@@ -92,8 +92,10 @@ class VocabularyActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_vocabulary)
-        section = savedInstanceState?.getInt(SECTION, 0)?.coerceIn(0, 2) ?: 0
+        setSettingsContent(R.layout.activity_vocabulary, R.string.vocabulary_title)
+        // Local dictation uses replacements. Keep the two server dictionaries editable.
+        val initial = if (ServiceLocator.onDeviceSpeech?.localEnabled == true) 2 else 0
+        section = savedInstanceState?.getInt(SECTION, initial)?.coerceIn(0, 2) ?: initial
         restoredPost = savedInstanceState?.getString(POST_DRAFT)
         @Suppress("DEPRECATION")
         restoredScroll = savedInstanceState?.getParcelable(SCROLL_STATE)
@@ -102,9 +104,6 @@ class VocabularyActivity : AppCompatActivity() {
         recycler.itemAnimator = null
         headers = listOf(R.layout.header_vocabulary_recognition, R.layout.header_vocabulary_postprocessing,
             R.layout.header_vocabulary_replacements).map { layoutInflater.inflate(it, recycler, false) }
-        headers.forEach {
-            ViewCompat.setAccessibilityHeading(it.findViewById(R.id.txtDictionaryHeading), true)
-        }
         val sectionHeader = layoutInflater.inflate(R.layout.header_vocabulary_sections, recycler, false)
         bindEditors(savedInstanceState)
         headerAdapter = HeaderAdapter(headers[section])
@@ -113,7 +112,7 @@ class VocabularyActivity : AppCompatActivity() {
         spinner.isSaveEnabled = false
         val labels = listOf(getString(R.string.dictionary_section_recognition),
             getString(R.string.dictionary_section_postprocessing), getString(R.string.dictionary_section_replacements))
-        spinner.adapter = SectionAdapter(this, labels)
+        spinner.setChoices(labels)
         spinner.setSelection(section, false)
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -455,27 +454,6 @@ class VocabularyActivity : AppCompatActivity() {
                 text.ellipsize = if (entry is Entry.Replacement) TextUtils.TruncateAt.END else null
                 remove.setContentDescription(remove.context.getString(
                     if (entry is Entry.Replacement) R.string.dictionary_remove_replacement else R.string.vocabulary_delete_cd))
-            }
-        }
-    }
-
-    private class SectionAdapter(context: Context, labels: List<String>) :
-        ArrayAdapter<String>(context, android.R.layout.simple_spinner_item, labels) {
-        init { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
-            style(super.getView(position, convertView, parent), 2)
-        override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View =
-            style(super.getDropDownView(position, convertView, parent), 3)
-        private fun style(view: View, lines: Int): View = view.apply {
-            (this as? TextView)?.apply {
-                setSingleLine(false)
-                maxLines = lines
-                ellipsize = TextUtils.TruncateAt.END
-                minHeight = (48 * resources.displayMetrics.density + .5f).toInt()
-                val padding = (8 * resources.displayMetrics.density + .5f).toInt()
-                setPaddingRelative(padding, padding, padding, padding)
-                textSize = 16f
-                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             }
         }
     }

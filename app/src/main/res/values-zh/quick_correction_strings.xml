@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">快速修改键盘 · 测试版</string>
-    <string name="qc_beta_hint">可选的14种语言基础布局，包括法语、德语和印地语。不支持联想、滑行输入及中文、日文和韩文输入转换。</string>
+    <string name="qc_beta_title">快速修改键盘</string>
+    <string name="qc_beta_hint">在听写面板上添加键盘按钮，无需切换键盘即可输入或修改文字。</string>
     <string name="qc_open">打开修改键盘</string>
     <string name="qc_return_to_voice">返回语音面板</string>
     <string name="qc_choose_layout">选择布局。当前：%1$s</string>

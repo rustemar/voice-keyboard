@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">Διεύθυνση διακομιστή (υποχρεωτική)</string>
+    <string name="server_invalid_address">Ελέγξτε τη διεύθυνση του διακομιστή.</string>
+    <string name="server_provider_address">Αυτή η διεύθυνση ανήκει σε πάροχο. Επιστρέψτε και επιλέξτε «%1$s».</string>
+    <string name="server_model_required">Μοντέλο (υποχρεωτικό)</string>
+    <string name="server_key_required">Κλειδί API (υποχρεωτικό)</string>
+    <string name="server_key_conditional">Κλειδί API (αν το απαιτεί ο διακομιστής)</string>
+    <string name="server_key_guidance">Αν ο διακομιστής δεν απαιτεί κλειδί API, εισαγάγετε τη διεύθυνση και ενεργοποιήστε την επιλογή «%1$s».</string>
+    <string name="server_key_choice">Εισαγάγετε κλειδί API ή ενεργοποιήστε την επιλογή «%1$s».</string>
+    <string name="server_optional_details">Μορφή ήχου και προτροπή (προαιρετικά)</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

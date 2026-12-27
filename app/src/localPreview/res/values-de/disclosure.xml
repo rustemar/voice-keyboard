@@ -1,0 +1,3 @@
+<resources>
+    <string name="mic_disclosure_body">Das Mikrofon dient zum Diktieren und Testen. Bei automatischem Start kann die Aufnahme beim Öffnen der Tastatur beginnen.\n\nAuf dem Gerät erfolgt die Erkennung offline. Im Servermodus erhalten der gewählte Server und ggf. der eingerichtete Ersatzserver Audio und Hinweise. Die optionale Textverarbeitung sendet Text an einen weiteren Dienst.\n\nAufnahmen bleiben bis zur Verarbeitung oder Löschung im privaten App-Speicher. Wiederholungen im Hintergrund behalten das ursprüngliche Ziel.</string>
+</resources>

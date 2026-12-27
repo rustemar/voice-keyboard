@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ Ajouter une langue</string>
+    <string name="dictation_remove">Retirer la langue « %1$s »</string>
+    <string name="dictation_code">Code de langue</string>
+    <string name="dictation_auto">La langue est détectée automatiquement.</string>
+    <string name="dictation_switch_hint">Ajoutez plusieurs langues pour en changer depuis le clavier. Retirez-les toutes pour activer la détection automatique.</string>
+    <string name="dictation_optional">Langues de dictée (facultatif)</string>
+</resources>

@@ -4,6 +4,9 @@
     <string name="speech_route_primary">Birincil</string>
     <string name="speech_route_backup">Yedek</string>
     <string name="backup_profile_label">Otomatik yedek profil</string>
+    <string name="backup_profile_for">“%1$s” için yedek profil</string>
+    <string name="backup_profile_setup">Bağlantı ayarlarını iki profile kaydedin. Ardından birincil profili yeniden seçin ve diğerini otomatik yedek profil olarak ayarlayın.</string>
+    <string name="endpoint_profile_select">Profil seç</string>
     <string name="backup_profile_off">Kapalı</string>
     <string name="backup_profile_save_first">Önce bağlantı ayarlarındaki değişiklikleri kaydedin.</string>
     <string name="backup_profile_confirm">Klavye birincil sunucuya bağlanamazsa ses kaydını ve tanıma ipuçlarını otomatik olarak yedek sunucuya gönderir. Sağlayıcı bu hizmet için ücret alabilir.</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">Dosya okunamadı. Dosyayı yeniden seçmeyi deneyin.</string>
     <string name="transfer_save_error">İçe aktarılan ayarlar kaydedilemedi.</string>
     <string name="recognition_apps">Diğer uygulamalar için sesli giriş</string>
-    <string name="recognition_apps_hint">Uygulamaların kayıtlı konuşma sağlayıcınızı kullanmasına izin verin. Konuşma sağlayıcısına ağ bağlantısı gerekir. Son işleme ve son bağlam kullanılmaz.</string>
-    <string name="recognition_offline_allow">Çevrimdışı isteklerde de konuşma sağlayıcısını kullan</string>
-    <string name="recognition_offline_allow_hint">Dikte penceresinde, başka bir uygulama çevrimdışı tanıma istese bile ses kaydını her seferinde sormadan kayıtlı konuşma sağlayıcınıza gönderin. Konuşma tanıma hizmeti, doğrudan kendisine iletilen çevrimdışı istekleri reddetmeye devam eder.</string>
-    <string name="recognition_offline_prompt">Bu pencereyi açan uygulama çevrimdışı konuşma tanıma istedi. Voice Keyboard, konuşmayı metne dönüştürmek için ses kaydını seçtiğiniz sağlayıcıya göndermelidir. Onaylarsanız metin, isteği gönderen uygulamaya iletilir.</string>
-    <string name="recognition_offline_once">Sağlayıcıyı bir kez kullan</string>
+    <string name="recognition_apps_allow">Uygulamalar dikteyi başlatabilsin</string>
+    <string name="recognition_apps_hint">Örneğin sesli aramada Voice Keyboard kaydı ağ üzerinden seçtiğiniz konuşma tanıma hizmetine gönderir. Uygulama metni alır. Bu seçenek kapalıyken de klavyeden dikte edebilirsiniz.</string>
+    <string name="recognition_offline_allow">Çevrimdışı isteklerde onay almadan gönder</string>
+    <string name="recognition_offline_allow_hint">Uygulama çevrimdışı tanıma istediğinde dikte penceresi normalde kaydı göndermeden önce izin ister. Bu pencereyi açan tüm uygulamalar için ağ üzerinden gönderime izin vermek isterseniz seçeneği açın. Pencere olmadan gelen çevrimdışı istekler her zaman reddedilir.</string>
+    <string name="recognition_offline_prompt">Uygulama çevrimdışı tanıma istedi. Voice Keyboard sesinizi kaydedip kaydı ağ üzerinden seçtiğiniz hizmete göndersin mi? Uygulama metni alacak.</string>
+    <string name="recognition_offline_once">Bir kez kaydetmeye ve göndermeye izin ver</string>
     <string name="recognition_select">Android sesli giriş ayarları</string>
-    <string name="recognition_select_hint">Android konuşma tanıma hizmeti seçmeye izin veriyorsa Voice Keyboard seçin. Uyumlu uygulamalar varsayılan hizmeti değiştirmeden dikte penceresini de açabilir. Kendi tanıma sistemini kullanan uygulamalar bu seçimi yok sayabilir.</string>
+    <string name="recognition_select_hint">Android sesli giriş hizmeti seçmenize izin veriyorsa Voice Keyboard’u seçin. Bazı uygulamalar dikte penceresini doğrudan açar, bazıları kendi konuşma tanıma sistemini kullanır.</string>
     <string name="recognition_disabled">Uygulamalar için sesli giriş kapalı. Gelişmiş ayarlardan açın.</string>
     <string name="recognition_start">Dikteyi başlat</string>
     <string name="recognition_unsupported">Voice Keyboard bu sesli giriş isteğini desteklemiyor. Dikte etmek için klavye listesinden Voice Keyboard’u seçin.</string>
     <string name="recognition_failed">Tanıma başarısız. Konuşma sağlayıcınızın ayarlarını kontrol edin.</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">Terminal uygulamalarında dikte edilen metni kontrol et</string>
-    <string name="terminal_review_dictation_hint">Kapalıyken tek satırlık metin doğrudan eklenir. Uygulama bu metne göre hemen işlem yapabilir. Terminal modunda kontrol her zaman zorunludur.</string>
+    <string name="terminal_review_dictation">Metni eklemeden önce onay iste</string>
+    <string name="terminal_review_dictation_hint">Termux ve desteklenen diğer terminallerde metni eklemeden önce gözden geçirebilirsiniz. Onay kapalıysa tek satır hemen eklenebilir ve Enter tuşuna basmadan bile bir işlem başlatabilir.</string>
     <string name="terminal_compact_show">Kompakt terminal klavyesi</string>
-    <string name="terminal_compact_hint">Son işlemede Terminal modu açıkken daha küçük bir panel kullanın. Genişletme düğmesi tüm tuşları gösterir.</string>
+    <string name="terminal_compact_hint">Son işlemenin Terminal modunda tüm tuşları görmek için küçük paneli genişletin. Bu modda oluşturulan komutlar her zaman onay gerektirir.</string>
     <string name="terminal_compact_expand">Tam klavyeyi göster</string>
     <string name="recognition_setup">Kurulum talimatları</string>
     <string name="saved_texts_title">Kaydedilen metinler</string>

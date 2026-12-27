@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.22)
+project(vkwhisper LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "")
+set(WHISPER_BUILD_IS_DEV OFF CACHE BOOL "")
+set(GGML_NATIVE OFF CACHE BOOL "")
+set(GGML_OPENMP OFF CACHE BOOL "")
+set(GGML_CCACHE OFF CACHE BOOL "")
+# Avoid embedding the parent Android project's revision as ggml's revision.
+set(GIT_EXE OFF CACHE FILEPATH "")
+get_filename_component(APP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+add_compile_options("-ffile-prefix-map=${APP_ROOT}=." "-ffile-prefix-map=${WHISPER_SOURCE}=whisper.cpp")
+add_subdirectory("${WHISPER_SOURCE}" whisper EXCLUDE_FROM_ALL)
+
+add_library(vkwhisper SHARED bridge.cpp)
+target_link_libraries(vkwhisper PRIVATE whisper log android)
+target_compile_options(vkwhisper PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
+target_link_options(vkwhisper PRIVATE -Wl,--exclude-libs,ALL -Wl,-z,max-page-size=16384)

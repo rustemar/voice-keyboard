@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qc_beta_title">لوحة مفاتيح للتصحيحات السريعة · تجريبية</string>
-    <string name="qc_beta_hint">تخطيطات أساسية اختيارية بـ14 لغة، منها الفرنسية والألمانية والهندية. دون اقتراحات أو كتابة بالسحب أو تحويل إدخال للصينية واليابانية والكورية.</string>
+    <string name="qc_beta_title">لوحة مفاتيح للتصحيحات السريعة</string>
+    <string name="qc_beta_hint">يضيف زرًا إلى لوحة الإملاء لكتابة كلمة أو تصحيحها دون تبديل لوحة المفاتيح.</string>
     <string name="qc_open">فتح لوحة التصحيح</string>
     <string name="qc_return_to_voice">العودة إلى لوحة الصوت</string>
     <string name="qc_choose_layout">اختيار التخطيط. الحالي: %1$s</string>

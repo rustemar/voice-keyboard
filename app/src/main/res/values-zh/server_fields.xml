@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">服务器地址（必填）</string>
+    <string name="server_invalid_address">请检查服务器地址。</string>
+    <string name="server_provider_address">这是服务提供商的地址。请返回上一步并选择“%1$s”。</string>
+    <string name="server_model_required">模型（必填）</string>
+    <string name="server_key_required">API 密钥（必填）</string>
+    <string name="server_key_conditional">API 密钥（仅在服务器要求时填写）</string>
+    <string name="server_key_guidance">如果服务器不需要 API 密钥，请输入地址后开启“%1$s”。</string>
+    <string name="server_key_choice">请输入 API 密钥或开启“%1$s”。</string>
+    <string name="server_optional_details">音频格式和提示词（可选）</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

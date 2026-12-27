@@ -4,6 +4,9 @@
     <string name="speech_route_primary">أساسي</string>
     <string name="speech_route_backup">احتياطي</string>
     <string name="backup_profile_label">التبديل التلقائي إلى ملف تعريف احتياطي</string>
+    <string name="backup_profile_for">ملف احتياطي لـ «%1$s»</string>
+    <string name="backup_profile_setup">احفظ إعدادات الاتصال في ملفي تعريف. ثم اختر الملف الأساسي مجددًا وحدد الملف الآخر كملف احتياطي للتبديل التلقائي.</string>
+    <string name="endpoint_profile_select">اختيار ملف تعريف</string>
     <string name="backup_profile_off">متوقف</string>
     <string name="backup_profile_save_first">احفظ تغييرات إعدادات الاتصال أولًا.</string>
     <string name="backup_profile_confirm">إذا تعذّر على لوحة المفاتيح الاتصال بالخادم الأساسي، فسترسل التسجيل وتلميحات التعرّف على الكلام تلقائيًا إلى الخادم الاحتياطي. قد يفرض مقدّم الخدمة رسومًا على ذلك.</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">تعذّرت قراءة الملف. حاول اختياره مجددًا.</string>
     <string name="transfer_save_error">تعذّر حفظ الإعدادات المستوردة.</string>
     <string name="recognition_apps">إدخال صوتي للتطبيقات الأخرى</string>
-    <string name="recognition_apps_hint">السماح للتطبيقات باستخدام خدمة الصوت المحفوظة. يتطلب اتصال شبكة بخدمة الصوت. دون معالجة لاحقة أو سياق حديث.</string>
-    <string name="recognition_offline_allow">استخدام خدمة الصوت حتى عند طلب التعرف بلا اتصال</string>
-    <string name="recognition_offline_allow_hint">في نافذة الإملاء، أرسل التسجيل إلى خدمة الصوت المحفوظة دون سؤال في كل مرة، حتى إذا طلب تطبيق آخر التعرف على الكلام بلا اتصال. تظل خدمة التعرف على الكلام ترفض طلبات التعرف بلا اتصال التي تتلقاها مباشرةً.</string>
-    <string name="recognition_offline_prompt">طلب التطبيق الذي فتح هذه النافذة التعرف على الكلام بلا اتصال. يحتاج Voice Keyboard إلى إرسال التسجيل إلى خدمة الصوت التي اخترتها لنسخ الكلام. إذا وافقت، سيحصل التطبيق الذي طلب التعرف على النص.</string>
-    <string name="recognition_offline_once">استخدام الخدمة مرة واحدة</string>
+    <string name="recognition_apps_allow">السماح للتطبيقات ببدء الإملاء</string>
+    <string name="recognition_apps_hint">عند البحث الصوتي مثلًا، يرسل Voice Keyboard التسجيل عبر الشبكة إلى خدمة التعرّف على الكلام التي اخترتها ويتلقى التطبيق النص. يمكنك الإملاء من لوحة المفاتيح حتى مع إيقاف هذا الخيار.</string>
+    <string name="recognition_offline_allow">الإرسال دون تأكيد عند طلب التعرّف بلا اتصال</string>
+    <string name="recognition_offline_allow_hint">إذا طلب تطبيق التعرّف على الكلام بلا اتصال، تطلب نافذة الإملاء إذنك عادةً قبل إرسال التسجيل. فعّل هذا الخيار للسماح بالإرسال عبر الشبكة لكل التطبيقات التي تفتح النافذة. تُرفض دائمًا طلبات التعرّف بلا اتصال التي لا تفتح النافذة.</string>
+    <string name="recognition_offline_prompt">طلب التطبيق التعرّف على الكلام بلا اتصال. هل تسمح لـ Voice Keyboard بتسجيل صوتك وإرسال التسجيل عبر الشبكة إلى الخدمة التي اخترتها؟ سيتلقى التطبيق النص.</string>
+    <string name="recognition_offline_once">السماح بالتسجيل والإرسال مرة واحدة</string>
     <string name="recognition_select">إعدادات الإدخال الصوتي في Android</string>
-    <string name="recognition_select_hint">اختر Voice Keyboard إذا كان Android يتيح اختيار خدمة التعرف على الكلام. يمكن للتطبيقات المتوافقة أيضًا فتح نافذة الإملاء دون تغيير الخدمة الافتراضية. قد تتجاهل التطبيقات التي تستخدم نظام التعرف الخاص بها هذا الاختيار.</string>
+    <string name="recognition_select_hint">اختر Voice Keyboard إذا كان Android يتيح اختيار خدمة الإدخال الصوتي. تفتح بعض التطبيقات نافذة الإملاء مباشرةً، بينما تستخدم أخرى خدمة التعرّف على الكلام الخاصة بها.</string>
     <string name="recognition_disabled">الإدخال الصوتي للتطبيقات مغلق. فعّله في الإعدادات المتقدمة.</string>
     <string name="recognition_start">بدء الإملاء</string>
     <string name="recognition_unsupported">لا تدعم Voice Keyboard طلب الإدخال الصوتي هذا. للإملاء، اختر Voice Keyboard من قائمة لوحات المفاتيح.</string>
     <string name="recognition_failed">فشل التعرف. تحقق من إعدادات خدمة الصوت.</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">مراجعة الإملاء في تطبيقات الطرفية</string>
-    <string name="terminal_review_dictation_hint">عند إيقاف هذا الخيار، يُدرج النص المملى في سطر واحد مباشرةً وقد يستجيب له التطبيق فورًا. تظل المراجعة إلزامية في وضع الطرفية.</string>
+    <string name="terminal_review_dictation">طلب التأكيد قبل إدراج النص</string>
+    <string name="terminal_review_dictation_hint">في Termux وتطبيقات الطرفية المدعومة يمكنك مراجعة النص قبل إدراجه. من دون تأكيد قد يُدرج السطر مباشرةً ويؤدي إلى تنفيذ إجراء حتى من دون الضغط على مفتاح الإدخال.</string>
     <string name="terminal_compact_show">لوحة مفاتيح طرفية مدمجة</string>
-    <string name="terminal_compact_hint">استخدام لوحة أصغر عند تفعيل وضع الطرفية في المعالجة اللاحقة. يعرض زر التوسيع جميع المفاتيح.</string>
+    <string name="terminal_compact_hint">في وضع الطرفية ضمن إعدادات المعالجة اللاحقة، وسّع اللوحة المصغّرة لإظهار جميع المفاتيح. تتطلب الأوامر التي تُنشأ في هذا الوضع تأكيدًا دائمًا.</string>
     <string name="terminal_compact_expand">إظهار لوحة المفاتيح الكاملة</string>
     <string name="recognition_setup">تعليمات الإعداد</string>
     <string name="saved_texts_title">النصوص المحفوظة</string>

@@ -31,9 +31,9 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
         private const val BACKSPACE_ACCEL_STEP = 10L
     }
 
-    fun startBackspaceRepeat() {
+    fun startBackspaceRepeat(deleteImmediately: Boolean = true) {
         stopBackspaceRepeat()
-        deleteBack()
+        if (deleteImmediately) deleteBack()
         backspaceInterval = BACKSPACE_INITIAL_INTERVAL
         repeatRunnable = object : Runnable {
             override fun run() {

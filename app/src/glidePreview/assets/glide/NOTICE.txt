@@ -1,0 +1,82 @@
+Gesture typing dictionaries
+
+For the Android preview, tools/glide/pack.py converts each .tsv file
+listed here and in zh-NOTICE.txt to a lossless .gld file with the same
+base name. The source archive includes the original TSV files. The
+licenses below apply to the corresponding packed files as well.
+
+English, Russian, Arabic and Hindi dictionaries
+
+en.tsv, ru.tsv, ar.tsv and hi.tsv adapt the corresponding word counts in
+FrequencyWords by Hermit Dave (content/2018/{language}/{language}_full.txt).
+https://github.com/hermitdave/FrequencyWords/tree/525f9b560de45753a5ea01069454e72e9aa541c6
+
+Source data and adapted word lists are licensed under Creative Commons
+Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/
+The complete license is included in assets/glide/CC-BY-SA-4.0.txt.
+
+FrequencyWords counted tokens from OPUS OpenSubtitles 2018, based on
+subtitles contributed to OpenSubtitles.
+https://opus.nlpl.eu/datasets/OpenSubtitles/v2018
+https://www.opensubtitles.org/
+P. Lison and J. Tiedemann (2016). OpenSubtitles2016: Extracting Large
+Parallel Corpora from Movie and TV Subtitles. LREC 2016.
+
+Voice Keyboard filters tokens for each layout and adjusts some weights
+for contractions, split words and mobile vocabulary. Arabic forms are
+merged after expanding presentation forms and removing vocalization
+marks and tatweel. English and Arabic each retain 75,000 forms. Russian
+retains 75,064 forms including words beginning with вв and additional
+keyboard vocabulary.
+
+Hindi also uses the following source.
+
+Shiberu Hindi Word Frequency List 2026 by Shiberu (https://shiberu.app/hindi-frequency-list), licensed under CC BY-SA 4.0.
+https://shiberu.app/data/frequency/hi-frequency-2026-README.txt
+
+Voice Keyboard normalizes Hindi spellings, filters malformed vowel signs,
+and combines subtitle counts with Shiberu's rates for dictionary forms.
+A subtitle form seen just once requires a second source or an editorial
+entry. The resulting 54,000 weights are integers scaled for ranking.
+
+Shiberu source credits
+
+• Contains information from FineWeb-2 (Hugging Face), made available
+  under the Open Data Commons Attribution License (ODC-By) v1.0, built
+  from Common Crawl.
+  https://huggingface.co/datasets/HuggingFaceFW/fineweb-2
+  https://opendatacommons.org/licenses/by/1-0/
+• High Performance Language Technologies (HPLT) 2.0 data from the
+  Internet Archive and Common Crawl. Packaging under CC0 1.0.
+  https://huggingface.co/datasets/HPLT/HPLT2.0_cleaned
+  Both web collections also supplied Hindi forums, Q&A sites and blogs.
+• OPUS OpenSubtitles v2024, Hindi from the English-Hindi parallel corpus.
+  See OpenSubtitles and Lison & Tiedemann (2016) above.
+  https://opus.nlpl.eu/datasets/OpenSubtitles/v2024
+• ESPnet, X. Li et al. (2023), YODAS, Hindi video creators' captions
+  (hi000), CC BY 3.0.
+  https://huggingface.co/datasets/espnet/yodas
+  https://creativecommons.org/licenses/by/3.0/
+• Hindi Wikipedia contributors (dump 20231101.hi) and Wiktionary
+  contributors (word form analysis), CC BY-SA 4.0.
+  https://hi.wikipedia.org/
+  https://www.wiktionary.org/
+
+These notices apply to the four word lists. The app code is separately
+licensed.
+
+Local word-pair ranking
+
+en-pairs.tsv and ru-pairs.tsv contain counts of frequent adjacent words
+from the English and Russian parts of the Tatoeba CC0 sentence export
+(2026-12-26). Thanks to the Tatoeba contributors.
+https://downloads.tatoeba.org/exports/sentences_CC0.csv
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Russian counts include pairs beginning with single-letter words entered
+by tapping. Voice Keyboard also adds original Russian phrases about typing
+and conversation at the minimum ranking weight of 4. These editorial
+weights are independent of Tatoeba counts.
+
+The Simplified Chinese dictionary has a separate notice in zh-NOTICE.txt.

@@ -67,9 +67,11 @@ internal fun OkHttpClient.newSpeechCall(
         throw CertificateException("Could not isolate the selected CA.")
     }
     val tls = SSLContext.getInstance("TLS").apply { init(null, arrayOf(manager), null) }
-    // No shared sockets or TLS sessions after a certificate is removed or a profile changes.
+    // Each call owns a fresh pool and TLS context. Allow its HTTP/2 reader to drain:
+    // zero idle capacity can close the socket while OkHttp is still reading the response.
+    // No subsequent call shares this pool, even when it selects the same CA.
     return newBuilder()
-        .connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
+        .connectionPool(ConnectionPool(1, 1, TimeUnit.SECONDS))
         .sslSocketFactory(tls.socketFactory, manager)
         .followRedirects(false)
         .followSslRedirects(false)

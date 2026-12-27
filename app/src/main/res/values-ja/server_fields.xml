@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">サーバーアドレス（必須）</string>
+    <string name="server_invalid_address">サーバーのアドレスを確認してください。</string>
+    <string name="server_provider_address">これはプロバイダのアドレスです。前の画面に戻り、「%1$s」を選択してください。</string>
+    <string name="server_model_required">モデル（必須）</string>
+    <string name="server_key_required">API キー（必須）</string>
+    <string name="server_key_conditional">API キー（サーバーで必要な場合）</string>
+    <string name="server_key_guidance">API キーが不要なサーバーでは、アドレスを入力してから「%1$s」をオンにしてください。</string>
+    <string name="server_key_choice">API キーを入力するか、「%1$s」をオンにしてください。</string>
+    <string name="server_optional_details">音声形式とプロンプト（任意）</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

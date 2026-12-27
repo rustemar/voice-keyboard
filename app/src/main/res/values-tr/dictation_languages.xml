@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ Dil ekle</string>
+    <string name="dictation_remove">%1$s dilini kaldır</string>
+    <string name="dictation_code">Dil kodu</string>
+    <string name="dictation_auto">Dil otomatik olarak algılanır.</string>
+    <string name="dictation_switch_hint">Klavyeden dil değiştirmek için birden fazla dil ekleyin. Otomatik algılama için tüm dilleri kaldırın.</string>
+    <string name="dictation_optional">Dikte dilleri (isteğe bağlı)</string>
+</resources>

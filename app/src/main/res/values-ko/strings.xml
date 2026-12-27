@@ -4,6 +4,9 @@
     <string name="speech_route_primary">기본</string>
     <string name="speech_route_backup">예비</string>
     <string name="backup_profile_label">예비 프로필로 자동 전환</string>
+    <string name="backup_profile_for">‘%1$s’의 예비 프로필</string>
+    <string name="backup_profile_setup">두 프로필에 연결 설정을 저장하세요. 그런 다음 기본 프로필을 다시 선택하고 다른 프로필을 자동으로 전환할 예비 프로필로 지정하세요.</string>
+    <string name="endpoint_profile_select">프로필 선택</string>
     <string name="backup_profile_off">사용 안 함</string>
     <string name="backup_profile_save_first">먼저 변경한 연결 설정을 저장하세요.</string>
     <string name="backup_profile_confirm">키보드가 기본 서버에 연결할 수 없으면 녹음과 음성 인식 힌트를 예비 서버로 자동 전송합니다. 서비스 제공업체에서 요금을 부과할 수 있습니다.</string>
@@ -240,23 +243,24 @@
     <string name="transfer_import_error">파일을 읽지 못했습니다. 다시 선택해 보세요.</string>
     <string name="transfer_save_error">가져온 설정을 저장하지 못했습니다.</string>
     <string name="recognition_apps">다른 앱의 음성 입력</string>
-    <string name="recognition_apps_hint">앱에서 저장된 음성 서비스를 사용하도록 허용합니다. 음성 서비스에 연결할 네트워크가 필요하며 후처리와 최근 문맥은 사용하지 않습니다.</string>
-    <string name="recognition_offline_allow">오프라인 인식 요청에도 음성 서비스 사용</string>
-    <string name="recognition_offline_allow_hint">다른 앱이 오프라인 인식을 요청해도 받아쓰기 창에서는 매번 묻지 않고 설정한 음성 서비스로 녹음 내용을 전송합니다. 음성 인식 서비스에 직접 보낸 오프라인 인식 요청은 계속 거부됩니다.</string>
-    <string name="recognition_offline_prompt">이 창을 연 앱이 오프라인 인식을 요청했습니다. Voice Keyboard에서 음성을 텍스트로 변환하려면 녹음 내용을 설정한 음성 서비스로 보내야 합니다. 동의하면 요청한 앱에 텍스트가 전달됩니다.</string>
-    <string name="recognition_offline_once">이번만 서비스 사용</string>
+    <string name="recognition_apps_allow">다른 앱에서 음성 입력 시작 허용</string>
+    <string name="recognition_apps_hint">예를 들어 음성 검색을 할 때 Voice Keyboard는 녹음을 네트워크를 통해 선택한 음성 인식 서비스로 보내고, 앱에 텍스트를 전달합니다. 이 설정을 꺼도 키보드에서 음성 입력을 사용할 수 있습니다.</string>
+    <string name="recognition_offline_allow">오프라인 요청에도 확인 없이 전송</string>
+    <string name="recognition_offline_allow_hint">앱에서 오프라인 인식을 요청하면 일반적으로 음성 입력 창에서 녹음을 보내도 되는지 묻습니다. 켜면 이 창을 여는 모든 앱에 대해 네트워크 전송을 허용합니다. 창을 열지 않는 오프라인 요청은 항상 거부됩니다.</string>
+    <string name="recognition_offline_prompt">앱에서 오프라인 인식을 요청했습니다. Voice Keyboard가 음성을 녹음하고 네트워크를 통해 선택한 서비스로 녹음을 보내도록 허용할까요? 앱에 텍스트가 전달됩니다.</string>
+    <string name="recognition_offline_once">이번만 녹음 및 전송 허용</string>
     <string name="recognition_select">Android 음성 입력 설정</string>
-    <string name="recognition_select_hint">Android에서 음성 인식 서비스를 선택할 수 있다면 Voice Keyboard를 선택하세요. 호환 앱은 기본 서비스를 바꾸지 않고도 받아쓰기 창을 열 수 있습니다. 자체 음성 인식을 사용하는 앱은 이 선택을 무시할 수 있습니다.</string>
+    <string name="recognition_select_hint">Android에서 음성 입력 서비스를 선택할 수 있다면 Voice Keyboard를 선택하세요. 일부 앱은 음성 입력 창을 직접 열고, 자체 음성 인식 기능을 사용하는 앱도 있습니다.</string>
     <string name="recognition_disabled">다른 앱의 음성 입력이 꺼져 있습니다. 고급 설정에서 켜세요.</string>
     <string name="recognition_start">음성 입력 시작</string>
     <string name="recognition_unsupported">Voice Keyboard에서 지원하지 않는 음성 입력 요청입니다. 받아쓰려면 키보드 목록에서 Voice Keyboard를 선택하세요.</string>
     <string name="recognition_failed">인식하지 못했습니다. 음성 서비스 설정을 확인하세요.</string>
 
     <!-- Optional compact terminal panel -->
-    <string name="terminal_review_dictation">터미널 앱에서 받아쓰기 내용 확인</string>
-    <string name="terminal_review_dictation_hint">끄면 한 줄짜리 텍스트가 바로 삽입됩니다. 앱이 입력에 즉시 반응할 수 있습니다. 터미널 모드에서는 항상 확인이 필요합니다.</string>
+    <string name="terminal_review_dictation">텍스트를 삽입하기 전에 확인</string>
+    <string name="terminal_review_dictation_hint">Termux 등 지원되는 터미널에서는 음성 입력 결과를 먼저 확인할 수 있습니다. 끄면 한 줄짜리 텍스트가 즉시 삽입되어 Enter를 누르지 않아도 동작이 실행될 수 있습니다.</string>
     <string name="terminal_compact_show">터미널용 간소화 키보드</string>
-    <string name="terminal_compact_hint">후처리에서 터미널 모드가 켜져 있을 때 작은 패널을 사용합니다. 확장 버튼으로 모든 키를 표시할 수 있습니다.</string>
+    <string name="terminal_compact_hint">후처리의 터미널 모드에서 작은 패널을 펼치면 모든 키가 표시됩니다. 이 모드에서 생성한 명령은 항상 확인해야 합니다.</string>
     <string name="terminal_compact_expand">전체 키보드 표시</string>
     <string name="recognition_setup">설정 안내</string>
     <string name="saved_texts_title">저장된 텍스트</string>

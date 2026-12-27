@@ -1,0 +1,12 @@
+<resources>
+    <string name="local_missing_model">Choose a model to dictate on this phone</string>
+    <string name="local_idle">Offline · Tap or hold the mic</string>
+    <string name="typing_glide">Slide to type</string>
+    <string name="typing_letters">Show letter keys first</string>
+    <string name="typing_letters_help">When off, the keyboard opens with the dictation panel.</string>
+    <string name="typing_glide_help">Slide across letters to type a word. Hold the language key to switch layouts. The ↝ mark indicates support.</string>
+    <string name="qc_hold_mic">Tap the microphone to open the voice panel. Hold to dictate, then release to finish.</string>
+    <string name="typing_voice_language_help">Tap the code beside the microphone to switch dictation languages. Hold it to choose a saved language and model.</string>
+    <string name="typing_capitalize">Capitalize sentences</string>
+    <string name="typing_capitalize_help">Start sentences with a capital letter when typing or swiping. Tap Shift once to change case.</string>
+</resources>
