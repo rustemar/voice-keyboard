@@ -242,6 +242,7 @@
     <string name="transfer_export_error">Не ўдалося экспартаваць выбраныя налады. Праверце налады і месца захавання файла.</string>
     <string name="transfer_import_error">Не ўдалося прачытаць файл. Паспрабуйце выбраць яго яшчэ раз.</string>
     <string name="transfer_save_error">Не ўдалося захаваць імпартаваныя налады.</string>
+    <string name="recognition_server_only">Галасавы ўвод для іншых праграм працуе толькі ў серверным рэжыме.</string>
     <string name="recognition_apps">Галасавы ўвод для іншых праграм</string>
     <string name="recognition_apps_allow">Дазволіць праграмам запускаць дыктоўку</string>
     <string name="recognition_apps_hint">Напрыклад, падчас галасавога пошуку Voice Keyboard адправіць запіс па сетцы ў выбраны сэрвіс і верне праграме тэкст. Для дыктоўкі з самой клавіятуры гэта налада не патрэбная.</string>

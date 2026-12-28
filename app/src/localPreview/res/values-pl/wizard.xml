@@ -5,7 +5,7 @@
     <string name="wizard_download">Pobierz · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
     <string name="wizard_ready">Możesz już dyktować</string>
-    <string name="wizard_local">Dyktowanie wymaga dostępu do mikrofonu. Telefon przetwarza mowę. Nagrania w kolejce pozostają tutaj do czasu przetworzenia lub usunięcia.</string>
+    <string name="wizard_local">Dyktowanie wymaga dostępu do mikrofonu. Po zakończeniu konfiguracji nowe nagrania pozostają na tym telefonie. Wcześniejsze nagrania z trybu serwera nadal mogą zostać wysłane na serwer.</string>
     <string name="wizard_select">Wybierz Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Wybrano Voice Keyboard</string>
     <string name="wizard_keyboard_hint">Włącz Voice Keyboard na liście klawiatur i wróć tutaj.</string>

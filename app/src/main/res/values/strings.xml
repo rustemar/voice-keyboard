@@ -257,6 +257,7 @@
     <string name="transfer_export_error">Could not export the selected settings. Check your settings and where you are saving the file.</string>
     <string name="transfer_import_error">Could not read the file. Try choosing it again.</string>
     <string name="transfer_save_error">Could not save the imported settings.</string>
+    <string name="recognition_server_only">Voice input for other apps is available only in server mode.</string>
     <string name="recognition_apps">Voice input for other apps</string>
     <string name="recognition_apps_allow">Let apps start dictation</string>
     <string name="recognition_apps_hint">For voice search and similar requests, Voice Keyboard sends your recording over the network to your chosen speech service. The app gets the text. You can still dictate from the keyboard with this off.</string>

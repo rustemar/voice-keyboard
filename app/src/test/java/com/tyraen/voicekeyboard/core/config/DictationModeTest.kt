@@ -4,6 +4,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DictationModeTest {
+    @Test fun bothRecipientsAreShownWithoutCredentialsOrPaths() {
+        val primary = "https://api.groq.com/openai/v1/audio/transcriptions"
+        val backup = "http://name:pass@nas.example:9090/v1?token=secret"
+        assertEquals("Groq → http://nas.example:9090",
+            DictationMode.routeLabel(primary, backup) { first, second -> "$first → $second" })
+        assertEquals("Groq", DictationMode.routeLabel(primary, null) { _, _ -> error("Unexpected backup") })
+    }
+
     @Test fun labelMatchesTheActualOriginOnly() {
         assertEquals("Groq", DictationMode.serverLabel("https://api.groq.com/openai/v1/audio/transcriptions"))
         assertEquals("api.groq.com.example", DictationMode.serverLabel("https://api.groq.com.example/x"))

@@ -49,6 +49,7 @@ import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingActivity
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import com.tyraen.voicekeyboard.feature.transcription.WhisperPromptBuilder
+import com.tyraen.voicekeyboard.feature.update.UpdateChannel
 import com.tyraen.voicekeyboard.feature.vocabulary.VocabularyActivity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.*
@@ -149,8 +150,9 @@ class SetupActivity : AppCompatActivity() {
     private val preferenceStore: PreferenceStore get() = ServiceLocator.preferenceStore
     private val speechClient get() = ServiceLocator.speechToTextClient
     private val serverTestAllowed get() = GuideMode.serverTestAllowed(
-        BuildConfig.BUILD_TYPE == "localPreview", ServiceLocator.onDeviceSpeech?.localEnabled
+        ServiceLocator.expectsLocalEngine, ServiceLocator.onDeviceSpeech?.localEnabled
     )
+    private val updateChannel = UpdateChannel.forBuild(BuildConfig.BUILD_TYPE)
     private val releaseChecker get() = ServiceLocator.releaseChecker
 
     /** Remembered so editing the language list here doesn't reset the keyboard's current pick. */
@@ -191,7 +193,7 @@ class SetupActivity : AppCompatActivity() {
         restoredRecognitionForm = recognitionForm.draft
         recognitionForm.draft = null
         restoredProfileDialog = savedInstanceState?.getBundle(PROFILE_DIALOG_STATE)
-        val guided = BuildConfig.BUILD_TYPE == "setupPreview" || BuildConfig.BUILD_TYPE == "localPreview"
+        val guided = BuildConfig.BUILD_TYPE == "setupPreview" || BuildConfig.COMBINED_KEYBOARD
         val header = if (guided) setSettingsContent(R.layout.activity_guided_setup) else {
             setContentView(R.layout.activity_setup)
             null
@@ -238,7 +240,9 @@ class SetupActivity : AppCompatActivity() {
         loadCurrentPreferences()
         if (guide == null) showMicDisclosureIfNeeded()
         checkPendingCrashReport()
-        if (guide == null) resolveUpdateConsent()
+        if (guide == null || (BuildConfig.COMBINED_KEYBOARD && updateChannel.allowsCheck(manual = false))) {
+            resolveUpdateConsent()
+        }
     }
 
     private var stopObservingMode: (() -> Unit)? = null
@@ -246,7 +250,12 @@ class SetupActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         if (guide != null) {
-            stopObservingMode = ServiceLocator.onDeviceSpeech?.observeMode { guide?.refreshMode() }
+            stopObservingMode = ServiceLocator.onDeviceSpeech?.observeMode {
+                // In split screen the keyboard can switch modes without pausing this activity.
+                // Stop a server test before hiding its only Stop and Cancel controls.
+                if (!serverTestAllowed) capture?.let(::cancelTestRecording)
+                guide?.refreshMode()
+            }
         }
     }
 
@@ -379,7 +388,9 @@ class SetupActivity : AppCompatActivity() {
 
         try {
             val versionName = packageManager.getPackageInfo(packageName, 0).versionName
-            txtVersion.text = "v$versionName"
+            txtVersion.text = if (BuildConfig.COMBINED_KEYBOARD) {
+                getString(R.string.app_name) + " · v$versionName · GPLv3"
+            } else "v$versionName"
         } catch (_: Exception) {}
 
         setupLink(txtGetApiKey, "https://console.groq.com/keys")
@@ -1478,8 +1489,8 @@ class SetupActivity : AppCompatActivity() {
     private var checkingUpdates: Job? = null
 
     private fun checkForUpdates(manual: Boolean = false) {
-        if (guide != null && (!manual || BuildConfig.BUILD_TYPE != "localPreview")) return
-        if (guide != null && checkingUpdates?.isActive == true) return
+        if (guide != null && !BuildConfig.COMBINED_KEYBOARD) return
+        if (!updateChannel.allowsCheck(manual) || checkingUpdates?.isActive == true) return
         checkingUpdates = scope.launch {
             releaseChecker.checkForUpdate(this@SetupActivity, manual)
         }

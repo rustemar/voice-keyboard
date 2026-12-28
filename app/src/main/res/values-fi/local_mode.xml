@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">Vaihda sanelukieltä napauttamalla mikrofonin vieressä olevaa kielikoodia. Valitse tallennettu kielen ja mallin yhdistelmä pitämällä koodia painettuna.</string>
     <string name="typing_capitalize">Iso alkukirjain virkkeen alussa</string>
     <string name="typing_capitalize_help">Toimii napauttamalla ja pyyhkäisemällä. Vaihda kirjainkokoa tilapäisesti painamalla vaihtonäppäintä.</string>
+    <string name="search_model_terms">ilman verkkoa paikallinen lataa tuo kieli</string>
+    <string name="search_glide_terms">elekirjoitus pyyhkäisy liu’utus</string>
 </resources>

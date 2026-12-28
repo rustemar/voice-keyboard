@@ -15,6 +15,7 @@ import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
+import com.tyraen.voicekeyboard.feature.setup.LocalSpeechSupport
 import com.tyraen.voicekeyboard.feature.vocabulary.TextDictionary
 import com.tyraen.voicekeyboard.feature.vocabulary.TextReplacementRules
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +41,9 @@ private val Context.store: DataStore<Preferences> by preferencesDataStore(
         buildList {
             add(RecordingFeedbackMigration { hasOtherSavedSettings })
             add(MistralTranscribe3Migration)
-            if (BuildConfig.BUILD_TYPE == "localPreview" && BuildConfig.APPLICATION_ID == "com.tyraen.voicekeyboard") {
+            // Leave this choice unset on an older OS. If an OS upgrade makes local speech
+            // available later, migrate the server the user actually configured in the meantime.
+            if (LocalSpeechSupport.expectsEngine(context) && BuildConfig.APPLICATION_ID == "com.tyraen.voicekeyboard") {
                 val options = context.getSharedPreferences("local_dictation", Context.MODE_PRIVATE)
                 add(InitialDictationMode(
                     hasChoice = { options.contains("localEnabled") },
@@ -215,7 +218,7 @@ class PreferenceStore(private val context: Context) {
             withContext(Dispatchers.IO + NonCancellable) {
                 context.store.edit { data ->
                     writeTransfer(data, transfer) { ids ->
-                        if (BuildConfig.BUILD_TYPE == "localPreview") ConnectionChecks(context).requireChecks(ids)
+                        if (BuildConfig.COMBINED_KEYBOARD) ConnectionChecks(context).requireChecks(ids)
                     }
                 }
                 transfer.keyboard?.let { keyboard ->

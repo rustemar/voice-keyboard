@@ -242,6 +242,7 @@
     <string name="transfer_export_error">Impossible d’exporter les paramètres sélectionnés. Vérifiez vos paramètres et l’emplacement choisi pour enregistrer le fichier.</string>
     <string name="transfer_import_error">Impossible de lire le fichier. Essayez de le sélectionner à nouveau.</string>
     <string name="transfer_save_error">Impossible d’enregistrer les paramètres importés.</string>
+    <string name="recognition_server_only">La saisie vocale pour les autres applications nécessite le mode serveur.</string>
     <string name="recognition_apps">Saisie vocale pour les autres applications</string>
     <string name="recognition_apps_allow">Autoriser les applications à lancer la dictée</string>
     <string name="recognition_apps_hint">Pour une recherche vocale, par exemple, Voice Keyboard envoie votre enregistrement au service vocal choisi via le réseau. L’application reçoit le texte. Vous pouvez dicter depuis le clavier même si cette option est désactivée.</string>

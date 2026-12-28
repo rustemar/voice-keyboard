@@ -13,7 +13,7 @@ import java.security.MessageDigest
 /**
  * Offline Silero VAD over mono PCM16 at 16 kHz. Create, feed and close on the recording worker.
  * The recurrent state and the preceding 64 samples belong to one capture and never cross files.
- * The local preview shares the original ONNX with TinyASR. Other builds use the BASIC ORT export.
+ * ARM64 and engine tests share ONNX with TinyASR. Server-only builds use the BASIC ORT export.
  * Model contract: snakers4/silero-vad, utils_vad.OnnxWrapper (MIT), revision 066409f3d9db.
  */
 internal class SileroVoiceDetector private constructor(
@@ -21,7 +21,9 @@ internal class SileroVoiceDetector private constructor(
     private val session: OrtSession
 ) : AutoCloseable {
     companion object {
-        private val sharedOnnx = BuildConfig.BUILD_TYPE == "localPreview"
+        private val sharedOnnx = BuildConfig.BUILD_TYPE == "localPreview" ||
+            (BuildConfig.COMBINED_KEYBOARD && android.os.Process.is64Bit() &&
+                System.getProperty("os.arch").orEmpty() in setOf("aarch64", "arm64"))
         private val asset = if (sharedOnnx) "silero_vad.onnx" else "silero_vad.ort"
         private val modelSha256 = if (sharedOnnx)
             "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"

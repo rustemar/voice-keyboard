@@ -16,3 +16,8 @@ local.properties
 
 # Exported on-device diagnostic logs — debug artifacts, never commit
 voicekeyboard_log_*.txt
+
+# Restored corresponding source from tools/sources/restore.py
+/native-sources/
+/third-party-sources/
+/licenses/Rust-COPYRIGHT-library.html

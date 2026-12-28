@@ -242,6 +242,7 @@
     <string name="transfer_export_error">Не удалось экспортировать выбранные настройки. Проверьте сами настройки и место сохранения файла.</string>
     <string name="transfer_import_error">Не удалось прочитать файл. Попробуйте выбрать его ещё раз.</string>
     <string name="transfer_save_error">Не удалось сохранить импортированные настройки.</string>
+    <string name="recognition_server_only">Голосовой ввод для других приложений доступен только в режиме «На сервере».</string>
     <string name="recognition_apps">Голосовой ввод для других приложений</string>
     <string name="recognition_apps_allow">Разрешить приложениям запускать диктовку</string>
     <string name="recognition_apps_hint">Например, кнопка микрофона в поиске сможет вызвать Voice Keyboard. Запись уйдёт по сети в выбранный сервис, а приложение получит текст. Для диктовки с клавиатуры эта настройка не нужна.</string>

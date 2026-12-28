@@ -242,6 +242,7 @@
     <string name="transfer_export_error">Seçilen ayarlar dışa aktarılamadı. Ayarlarınızı ve dosyayı kaydettiğiniz konumu kontrol edin.</string>
     <string name="transfer_import_error">Dosya okunamadı. Dosyayı yeniden seçmeyi deneyin.</string>
     <string name="transfer_save_error">İçe aktarılan ayarlar kaydedilemedi.</string>
+    <string name="recognition_server_only">Diğer uygulamalar için sesle giriş yalnızca sunucu modunda kullanılabilir.</string>
     <string name="recognition_apps">Diğer uygulamalar için sesli giriş</string>
     <string name="recognition_apps_allow">Uygulamalar dikteyi başlatabilsin</string>
     <string name="recognition_apps_hint">Örneğin sesli aramada Voice Keyboard kaydı ağ üzerinden seçtiğiniz konuşma tanıma hizmetine gönderir. Uygulama metni alır. Bu seçenek kapalıyken de klavyeden dikte edebilirsiniz.</string>

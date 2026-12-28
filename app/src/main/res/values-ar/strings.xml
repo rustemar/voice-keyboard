@@ -242,6 +242,7 @@
     <string name="transfer_export_error">تعذّر تصدير الإعدادات المحددة. تحقّق من إعداداتك ومكان حفظ الملف.</string>
     <string name="transfer_import_error">تعذّرت قراءة الملف. حاول اختياره مجددًا.</string>
     <string name="transfer_save_error">تعذّر حفظ الإعدادات المستوردة.</string>
+    <string name="recognition_server_only">لا يتوفر الإدخال الصوتي للتطبيقات الأخرى إلا في وضع الخادم.</string>
     <string name="recognition_apps">إدخال صوتي للتطبيقات الأخرى</string>
     <string name="recognition_apps_allow">السماح للتطبيقات ببدء الإملاء</string>
     <string name="recognition_apps_hint">عند البحث الصوتي مثلًا، يرسل Voice Keyboard التسجيل عبر الشبكة إلى خدمة التعرّف على الكلام التي اخترتها ويتلقى التطبيق النص. يمكنك الإملاء من لوحة المفاتيح حتى مع إيقاف هذا الخيار.</string>

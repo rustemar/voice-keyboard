@@ -5,7 +5,7 @@
     <string name="wizard_download">Download · %1$d MB</string>
     <string name="wizard_access">Enable voice typing</string>
     <string name="wizard_ready">Ready to dictate</string>
-    <string name="wizard_local">Dictation needs microphone access. Speech is processed on your phone. Queued audio stays here until processed or deleted.</string>
+    <string name="wizard_local">Dictation needs microphone access. After setup, new recordings stay on this phone. Earlier server recordings can still be uploaded.</string>
     <string name="wizard_select">Select Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard selected</string>
     <string name="wizard_keyboard_hint">Enable Voice Keyboard in the keyboard list and return here.</string>

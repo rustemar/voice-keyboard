@@ -1,6 +1,7 @@
 package com.tyraen.voicekeyboard.feature.setup
 
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.feature.update.UpdateChannel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -14,8 +15,24 @@ class SettingsSearchTest {
         assertTrue(matchesSetting("", "主题", "键盘"))
     }
 
+    @Test fun modelGestureAndProviderNamesFindOnlyTheirOwnSettings() {
+        val models = settingKeywords(R.string.guide_models) { "Офлайн на телефоне" }
+        val gestures = settingKeywords(R.string.typing_glide) { "свайп жесты" }
+        val providers = settingKeywords(R.string.preset_label) { error("Only built-in names") }
+        for (engine in listOf("Whisper", "GigaAM", "Parakeet", "TinyASR")) {
+            assertTrue(matchesSetting("офлайн $engine", "Модели", "Язык", models))
+            assertFalse(matchesSetting(engine, "Набор", "Клавиатура", gestures))
+        }
+        assertTrue(matchesSetting("СВАЙП", "Набор", "Клавиатура", gestures))
+        assertTrue(matchesSetting("Gemini", "Провайдер", "Сервер", providers))
+        assertFalse(matchesSetting("TinyASR", "Провайдер", "Сервер", providers))
+        assertEquals("", settingKeywords(R.string.settings_api_key) { error("Never read a field") })
+    }
+
     @Test fun localModeKeepsProfileEditingAndHidesServerOnlyToolsEvenWithSavedKeys() {
-        val links = settingLinks(GuideMode(localEnabled = true, serverReady = true)) { true }
+        val links = settingLinks(GuideMode(localEnabled = true, serverReady = true), true, UpdateChannel.PREVIEW) { true }
+        assertTrue(links.any { it.target == R.id.btnCheckUpdate })
+        assertFalse(links.any { it.target == R.id.switchUpdateCheck })
         assertTrue(links.any { it.title == R.string.guide_models })
         assertEquals(GuidePage.PROFILES, links.single { it.title == R.string.settings_language }.page)
         assertTrue(links.any { it.target == R.id.btnVocabulary })
@@ -25,21 +42,24 @@ class SettingsSearchTest {
 
     @Test fun serverTestRequiresAReadyServerAndDeviceOnlyActionsRequireTheEngine() {
         for (local in listOf(null, false)) for (ready in listOf(true, false)) {
-            val links = settingLinks(GuideMode(local, ready)) { true }
+            val links = settingLinks(GuideMode(local, ready), true, UpdateChannel.STABLE) { true }
             assertEquals(ready, links.any { it.target == R.id.setupServerTest && it.expand == R.id.btnDiagnostics })
             assertEquals(local != null, links.any { it.title == R.string.guide_models })
-            assertEquals(local != null, links.any { it.title == R.string.typing_glide })
+            assertTrue(links.any { it.title == R.string.typing_glide })
+            assertTrue(links.any { it.title == R.string.typing_letters })
+            assertTrue(links.any { it.target == R.id.btnCheckUpdate })
+            assertTrue(links.any { it.target == R.id.switchUpdateCheck })
             assertTrue(links.any { it.target == R.id.btnPostProcessing })
         }
     }
 
     @Test fun hiddenOptionsOpenTheirPrerequisiteOrStayOutOfResults() {
         val mode = GuideMode(localEnabled = false, serverReady = true)
-        val hidden = settingLinks(mode) { false }
+        val hidden = settingLinks(mode, true, UpdateChannel.STABLE) { false }
         assertFalse(hidden.any { it.target in setOf(R.id.switchNoApiKey, R.id.editApiKey, R.id.btnPrivateCa) })
         assertEquals(R.id.switchSilenceAutoStop,
             hidden.single { it.title == R.string.settings_auto_send_after_silence }.target)
-        val shown = settingLinks(mode) { true }
+        val shown = settingLinks(mode, true, UpdateChannel.STABLE) { true }
         assertEquals(R.id.switchAutoSendAfterSilence,
             shown.single { it.title == R.string.settings_auto_send_after_silence }.target)
         for (id in listOf(R.id.btnPrivateCa, R.id.editPrompt, R.id.editEndpoint, R.id.editModel, R.id.spinnerAudioUploadFormat)) {

@@ -12,6 +12,7 @@ import com.tyraen.voicekeyboard.feature.ime.ParkedRecordingStore
 import com.tyraen.voicekeyboard.feature.ime.PendingTranscriptStore
 import com.tyraen.voicekeyboard.feature.ime.ProcessingQueue
 import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingClient
+import com.tyraen.voicekeyboard.feature.setup.LocalSpeechSupport
 import com.tyraen.voicekeyboard.feature.transcription.ChatCompletionsSpeechClient
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
@@ -35,7 +36,10 @@ object ServiceLocator {
 
     val recordingSounds: RecordingSoundPlayer by lazy { RecordingSoundPlayer(appContext) }
 
-    val onDeviceSpeech: OnDeviceSpeech? get() = appContext as? OnDeviceSpeech
+    internal val expectsLocalEngine by lazy { LocalSpeechSupport.expectsEngine(appContext) }
+
+    val onDeviceSpeech: OnDeviceSpeech?
+        get() = if (expectsLocalEngine) appContext as? OnDeviceSpeech else null
 
     val speechToTextClient: SpeechToTextClient by lazy {
         val whisper = WhisperApiClient(httpClient)
@@ -69,7 +73,7 @@ object ServiceLocator {
 
     /** Process-wide transcription engine. Survives IME view rebuilds so work is never orphaned. */
     val transcriptionQueue: ProcessingQueue by lazy {
-        val checks = if (BuildConfig.BUILD_TYPE == "localPreview" || onDeviceSpeech != null) {
+        val checks = if (BuildConfig.COMBINED_KEYBOARD) {
             ConnectionChecks(appContext)
         } else null
         ProcessingQueue(

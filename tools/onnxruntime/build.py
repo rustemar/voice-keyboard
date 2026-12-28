@@ -28,6 +28,7 @@ import venv
 import zipfile
 
 HERE = Path(__file__).resolve().parent
+ARM64_OPS = HERE.parent / "local-asr/gigaam/required_operators.config"
 DEFAULT_TOOLS = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "voice-keyboard/onnxruntime"
 PRUNE_ORT = (
     "csharp", "js", "rust", "samples", "onnxruntime/test", "java/src/test",
@@ -69,6 +70,8 @@ def require_hash(path: Path, expected: str) -> None:
 def read_lock() -> dict:
     lock = json.loads((HERE / "source-lock.json").read_text())
     require_hash(HERE / "required_operators.config", lock["operators_sha256"])
+    require_hash(ARM64_OPS, lock["arm64_operators_sha256"])
+    require_hash(HERE / "models/silero_vad.onnx", lock["source_model"]["sha256"])
     profile_flags(lock)
     return lock
 
@@ -456,19 +459,28 @@ def build_native(args, lock: dict, abi: str, cmake: Path, env: dict, protoc: Pat
     ort = args.work_dir / "source/onnxruntime"
     out = args.work_dir / "build" / abi
     prepare_native_build_tree(out, expected)
-    maps = f"-ffile-prefix-map={args.work_dir}=/build/voice-runtime -ffile-prefix-map={args.android_ndk}=/opt/android-ndk-r28"
+    maps = f"-ffile-prefix-map={args.work_dir}=/build/voice-runtime -ffile-prefix-map={args.android_ndk}=/opt/android-ndk-r29"
     defines = ["CMAKE_CXX_SCAN_FOR_MODULES=OFF", "onnxruntime_BUILD_UNIT_TESTS=OFF", "CMAKE_DISABLE_FIND_PACKAGE_Git=ON",
                "CMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384", "CMAKE_EXE_LINKER_FLAGS=-Wl,-z,max-page-size=16384",
                f"CMAKE_C_FLAGS={maps}", f"CMAKE_CXX_FLAGS={maps}", f"VOICE_JNI_HEADERS={headers}",
                *dependency_defines(args, lock)]
+    # ARM64 also reads ONNX models. Build it for API 24 because server recordings
+    # use the same JNI library for pause detection on Android 7 through 9.
+    flags = profile_flags(lock)
+    operators = HERE / "required_operators.config"
+    if abi == "arm64-v8a":
+        flags = ["--disable_ml_ops"]
+        operators = ARM64_OPS
+        defines.extend(["CMAKE_CXX_FLAGS_RELEASE=-Os -DNDEBUG", "CMAKE_C_FLAGS_RELEASE=-Os -DNDEBUG"])
     command = [env["VOICE_RUNTIME_PYTHON"], ort / "tools/ci_build/build.py", "--config", "Release", "--build_dir", out,
-               "--update", "--build", "--parallel", str(args.jobs), "--skip_tests", "--skip_submodule_sync",
+               "--update", "--parallel", str(args.jobs), "--skip_tests", "--skip_submodule_sync",
                "--cmake_generator", "Ninja", "--cmake_path", cmake,
                "--android", "--android_sdk_path", args.android_sdk, "--android_ndk_path", args.android_ndk,
                "--android_abi", abi, "--android_api", str(lock["android_api"]), "--build_shared_lib", "--build_java",
-               "--enable_lto", *profile_flags(lock), "--include_ops_by_config", HERE / "required_operators.config",
+               "--enable_lto", *flags, "--include_ops_by_config", operators,
                "--path_to_protoc_exe", protoc, "--cmake_extra_defines", *defines]
     run(command, env=env)
+    run(["ninja", "-C", out / "Release", "-j", str(args.jobs), "onnxruntime4j_jni"], env=env)
     strip = args.android_ndk / "toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
     result = {}
     for name in ("libonnxruntime.so", "libonnxruntime4j_jni.so"):
@@ -548,7 +560,8 @@ def build(args, lock: dict) -> None:
     result = package_aar(args.template_aar, args.output, args.work_dir, lock, args.model)
     result.update(identity=identity(lock), model_sha256=lock["runtime_asset"]["sha256"],
                   source_model_sha256=lock["source_model"]["sha256"], operators_sha256=lock["operators_sha256"],
-                  build_profile=lock["build_profile"])
+                  build_profile=lock["build_profile"], arm64_operators_sha256=lock["arm64_operators_sha256"],
+                  arm64_profile="ONNX, CPU, contrib kernels, no ML ops")
     args.output.with_suffix(args.output.suffix + ".receipt.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
 

@@ -24,7 +24,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.lifecycle.Lifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -89,6 +91,7 @@ class LocalSetupActivity : AppCompatActivity() {
     private lateinit var checkAll: MaterialButton
     private var testing = false
     private val speedProblems = mutableMapOf<Model, Int>()
+    private val transferProblems = mutableMapOf<Model, String>()
     private val comparison by lazy { ModelComparison(this, scope) }
     private lateinit var intro: TextView
     private lateinit var serverHint: TextView
@@ -101,11 +104,19 @@ class LocalSetupActivity : AppCompatActivity() {
     private var importRevision = -1L
     private var restoringImport = false
     private val statsObserver = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        showStats()
-        // The user can change pairs directly in the IME while testing this screen.
-        if (key == "choiceRevision") summary.post {
-            if (!isDestroyed && home.isShown && guide == null && operation == null)
+        // The keyboard can change the destination without pausing this activity.
+        if (key == "localEnabled") {
+            refreshSetup()
+            if (home.visibility == View.VISIBLE) {
                 renderHome(LocalModels.selected(this))
+                scroll.scrollTo(0, 0)
+            }
+        } else {
+            showStats()
+            if (key == "choiceRevision") summary.post {
+                if (!isDestroyed && home.isShown && guide == null && operation == null)
+                    renderHome(LocalModels.selected(this))
+            }
         }
     }
     private val picker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -147,7 +158,9 @@ class LocalSetupActivity : AppCompatActivity() {
         wizard = column().also { screen.addView(it) }
         onBackPressedDispatcher.addCallback(this, back)
         home = column().also { screen.addView(it) }
-        intro = home.label("", 14)
+        intro = home.label("", 14).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
         summary = column().also { home.addView(it) }
         setup = column().also { home.addView(it) }
         setup.section(R.string.guide_try)
@@ -155,7 +168,7 @@ class LocalSetupActivity : AppCompatActivity() {
         enable = setup.button(getString(R.string.local_enable), action = ::enableKeyboard)
         switchKeyboard = setup.button(getString(R.string.local_switch), secondary = true) { ime.showInputMethodPicker() }
         setup.label(getString(R.string.local_try))
-        stats = setup.label("", 14, bold = true).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        stats = setup.label("", 14, bold = true)
         editor = EditText(this).apply {
             hint = getString(R.string.local_editor)
             minLines = 3
@@ -327,6 +340,15 @@ class LocalSetupActivity : AppCompatActivity() {
             card.contentDescription = (listOf(title) + lines).joinToString(". ")
             card.isSelected = chosen
             card.isFocusable = true
+            // The whole card is a single choice. The decorative radio button is hidden from TalkBack.
+            ViewCompat.setAccessibilityDelegate(card, object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = RadioButton::class.java.name
+                    info.isCheckable = true
+                    info.isChecked = chosen
+                }
+            })
             card.setOnClickListener {
                 if (!chosen) {
                     guide = state.copy(candidate = entry)
@@ -342,6 +364,7 @@ class LocalSetupActivity : AppCompatActivity() {
         }
         val installed = LocalModels.installed(this, model)
         if (!installed) {
+            wizard.showTransferProblem(model)
             wizard.label(getString(R.string.local_source), 14)
             wizard.button(getString(R.string.local_import), secondary = true) { importFile(model) }
         }
@@ -460,40 +483,6 @@ class LocalSetupActivity : AppCompatActivity() {
         }, LinearLayout.LayoutParams(-1, -2))
     }
 
-    private fun showLicenses() {
-        val entries = listOf(
-            "Voice Keyboard ${BuildConfig.VERSION_NAME} · GPLv3" to "third_party/preview.txt",
-            "GNU GPLv3" to "third_party/tinyasr-LICENSE.txt",
-            "Voice Keyboard · MIT (source)" to "third_party/voice-keyboard-MIT.txt",
-            "Android · Kotlin · JNI" to "third_party/dependencies.txt",
-            getString(R.string.local_words) to "glide/NOTICE.txt",
-            "CC BY-SA 4.0" to "glide/CC-BY-SA-4.0.txt",
-            "Shiberu · हिन्दी" to "glide/Shiberu.txt",
-            "AOSP PinyinIME · Apache 2.0" to "glide/zh-NOTICE.txt",
-            "Google FLEURS · CC BY 4.0" to "third_party/fleurs.txt",
-            "NVIDIA Parakeet v3" to "third_party/parakeet.txt",
-            "GigaAM Multilingual v2" to "third_party/gigaam-multi.txt",
-            "GigaAM v4" to "third_party/gigaam.txt",
-            "TinyASR · GPLv3+" to "third_party/tinyasr-NOTICE.txt",
-            "Whisper" to "third_party/whisper-LICENSE.txt",
-            "whisper.cpp" to "third_party/whisper.cpp-LICENSE.txt",
-            "Silero VAD" to "third_party/silero-LICENSE.txt",
-            "ONNX Runtime" to "third_party/onnxruntime-LICENSE.txt",
-            "Silero VAD · ONNX Runtime" to "third_party/NOTICE.txt"
-        ) + assets.list("third_party").orEmpty().filter { it.endsWith("ThirdPartyNotices.txt") }
-            .map { "ONNX Runtime · ThirdPartyNotices" to "third_party/$it" }
-        val list = AlertDialog.Builder(this).setTitle(R.string.local_license)
-            .setItems(entries.map { it.first }.toTypedArray(), null)
-            .setNegativeButton(android.R.string.cancel, null).show()
-        // Keep the list and its scroll position under the individual license.
-        list.listView.setOnItemClickListener { _, _, index, _ ->
-            val (name, path) = entries[index]
-            val content = assets.open(path).bufferedReader().use { it.readText() }
-            AlertDialog.Builder(this).setTitle(name).setMessage(content)
-                .setPositiveButton(android.R.string.ok, null).show()
-        }
-    }
-
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         // The system IME picker can disappear without resuming the activity.
@@ -519,7 +508,7 @@ class LocalSetupActivity : AppCompatActivity() {
 
     private fun refreshSetup() {
         val local = app.localEnabled
-        intro.setText(if (local) R.string.local_intro else R.string.wizard_remote)
+        intro.setText(if (local) R.string.mode_local_hint else R.string.wizard_remote)
         serverHint.visibility = if (local) View.GONE else View.VISIBLE
         val granted = micDisclosed && MicPermission.isGranted(this)
         val enabled = keyboardEnabled()
@@ -674,7 +663,13 @@ class LocalSetupActivity : AppCompatActivity() {
         if (app.shortcuts().size > 1) {
             summary.label(getString(R.string.typing_voice_language_help), 14)
         }
-        setup.visibility = if (active != null && app.localEnabled) View.VISIBLE else View.GONE
+        val showTest = active != null && app.localEnabled
+        if (!showTest && editor.hasFocus()) {
+            // Keep the text for a return to local mode, but close the editor before more dictation.
+            ime.hideSoftInputFromWindow(editor.windowToken, 0)
+            editor.clearFocus()
+        }
+        setup.visibility = if (showTest) View.VISIBLE else View.GONE
     }
 
     private fun megabytes(model: Model) = (model.size / 1e6).roundToInt()
@@ -703,6 +698,9 @@ class LocalSetupActivity : AppCompatActivity() {
 
     private fun showStats() {
         val progress = app.liveProgress.value
+        // Do not feed spoken progress back into a recording. The final timings remain readable.
+        stats.importantForAccessibility = if (progress == null) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            else View.IMPORTANT_FOR_ACCESSIBILITY_NO
         val text = when {
             !app.localEnabled -> ""
             progress == null -> lastResult()
@@ -794,7 +792,7 @@ class LocalSetupActivity : AppCompatActivity() {
             val card = catalogue.card(chosen)
             if (!installedOnly && model == choices.first()) card.label(getString(R.string.local_suggest), 13, true)
             val size = getString(R.string.local_size, megabytes(model))
-            card.label("${model.title}  ·  $size", 17, bold = true)
+            ViewCompat.setAccessibilityHeading(card.label("${model.title}  ·  $size", 17, bold = true), true)
             if (model in missing) card.label(getString(R.string.local_missing), 14, bold = true)
             card.label(description(model), 14)
             if (model.engine == Engine.PARAKEET || model.engine == Engine.MULTI) {
@@ -804,7 +802,7 @@ class LocalSetupActivity : AppCompatActivity() {
                 val result = SpeechBenchmark.saved(this, model)
                 if (result != null) card.showSpeed(model, result)
                 speedProblems[model]?.let { card.label(getString(it), 14) }
-                card.button(getString(if (result == null) R.string.local_speed else R.string.local_speed_again),
+                card.modelButton(model, getString(if (result == null) R.string.local_speed else R.string.local_speed_again),
                     secondary = true) {
                     startOperation { checkSpeed(listOf(model)) }
                 }.isEnabled = active == null
@@ -821,27 +819,28 @@ class LocalSetupActivity : AppCompatActivity() {
                 if (!testing) {
                     downloadStatus = card.label(getString(R.string.local_preparing), 14)
                 }
-                card.button(getString(if (importing || testing) android.R.string.cancel else R.string.local_pause)) {
+                card.modelButton(model, getString(if (importing || testing) android.R.string.cancel else R.string.local_pause)) {
                     operation?.cancel()
                 }
                 continue
             }
+            if (!installed) card.showTransferProblem(model)
             val row = LinearLayout(this).also { card.addView(it) }
             if (installed) {
-                row.button(getString(if (chosen) R.string.local_ready else R.string.local_use)) {
+                row.modelButton(model, getString(if (chosen) R.string.local_ready else R.string.local_use)) {
                     if (installedOnly) selectInstalled(model) else selectFor(model, lookingAt)
                 }.isEnabled = active == null && !chosen
             } else {
                 val label = if (partial == 0L) getString(if (model in missing) R.string.local_download else R.string.local_install)
                     else getString(R.string.local_resume, (100 * partial / model.size).toInt())
-                row.button(label) { confirmDownload(model) }.isEnabled = active == null
-                row.button(getString(R.string.local_import), secondary = true) {
+                row.modelButton(model, label) { confirmDownload(model) }.isEnabled = active == null
+                row.modelButton(model, getString(R.string.local_import), secondary = true) {
                     importFile(model)
                 }.isEnabled = active == null
             }
             if (installed || partial > 0) {
                 val parent = if (installed) row else card
-                parent.button(getString(R.string.local_remove), secondary = true) {
+                parent.modelButton(model, getString(R.string.local_remove), secondary = true) {
                     AlertDialog.Builder(this).setMessage(getString(R.string.local_confirm, model.title))
                         .setNegativeButton(android.R.string.cancel, null)
                         .setPositiveButton(R.string.local_remove) { _, _ -> removeModel(model) }.show()
@@ -943,6 +942,7 @@ class LocalSetupActivity : AppCompatActivity() {
         try {
             LocalRecognition.delete(app, model)
             speedProblems.remove(model)
+            transferProblems.remove(model)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -952,9 +952,21 @@ class LocalSetupActivity : AppCompatActivity() {
 
     private fun isRecovery(model: Model) = guide == null && model in pendingWhisper
 
+    private fun LinearLayout.showTransferProblem(model: Model) {
+        val message = transferProblems[model] ?: return
+        label(message, bold = true).setTextColor(getColor(R.color.warning_text))
+    }
+
+    private fun transferFailed(model: Model, message: Int, vararg args: Any) {
+        // A toast can disappear before the user has time to read a filename or retry instructions.
+        transferProblems[model] = getString(message, *args)
+        toast(message, *args)
+    }
+
     private fun transfer(
         model: Model, uri: Uri? = null, revision: Long = app.choiceRevision, restoring: Boolean = isRecovery(model)
     ) = startOperation {
+        transferProblems.remove(model)
         render(model, uri != null)
         val progress = bar
         val status = downloadStatus
@@ -973,13 +985,13 @@ class LocalSetupActivity : AppCompatActivity() {
         } catch (e: CancellationException) {
             throw e
         } catch (_: LocalModels.NoSpace) {
-            toast(R.string.local_no_space)
+            transferFailed(model, R.string.local_no_space)
             return@startOperation
         } catch (_: LocalModels.InvalidModel) {
-            toast(R.string.local_invalid, model.filename)
+            transferFailed(model, R.string.local_invalid, model.filename)
             return@startOperation
         } catch (_: Exception) {
-            toast(if (uri == null) R.string.local_network else R.string.local_io)
+            transferFailed(model, if (uri == null) R.string.local_network else R.string.local_io)
             return@startOperation
         }
         if (restoring) {
@@ -1084,6 +1096,9 @@ class LocalSetupActivity : AppCompatActivity() {
             it.setPadding(0, dp(4), 0, dp(6))
             addView(it)
         }
+
+    private fun LinearLayout.modelButton(model: Model, title: String, secondary: Boolean = false, action: () -> Unit) =
+        button(title, secondary, action).apply { contentDescription = "$title · ${model.title}" }
 
     private fun LinearLayout.button(title: String, secondary: Boolean = false, action: () -> Unit) =
         MaterialButton(context).also {

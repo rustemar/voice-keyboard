@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">Tap the code beside the microphone to switch dictation languages. Hold it to choose a saved language and model.</string>
     <string name="typing_capitalize">Capitalize sentences</string>
     <string name="typing_capitalize_help">Start sentences with a capital letter when typing or swiping. Tap Shift once to change case.</string>
+    <string name="search_model_terms">offline on device local speech recognition download import language</string>
+    <string name="search_glide_terms">gesture typing swipe glide</string>
 </resources>

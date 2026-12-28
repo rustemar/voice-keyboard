@@ -80,4 +80,23 @@ class StringResourcesTest {
             }
         }
     }
+
+    @Test fun `model management and local dictation have complete formatted translations`() {
+        val local = File("src/localPreview/res")
+        val expected = load(File(local, "values")).filterValues { it.translatable }
+        assertTrue(expected.isNotEmpty())
+        for ((dir, main) in locales) {
+            val translations = load(File(local, dir))
+            assertEquals("$dir local strings", expected.keys, translations.keys)
+            for ((name, english) in expected) {
+                val value = translations.getValue(name).text
+                val text = if (value.startsWith("@string/")) {
+                    main.getValue(value.removePrefix("@string/")).text
+                } else value
+                assertTrue("$dir/$name", text.isNotBlank())
+                assertEquals("$dir/$name", specifiers(english.text), specifiers(text))
+                assertEquals("$dir/$name percent signs", english.text.count { it == '%' }, text.count { it == '%' })
+            }
+        }
+    }
 }

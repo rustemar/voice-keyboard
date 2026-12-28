@@ -242,6 +242,7 @@
     <string name="transfer_export_error">선택한 설정을 내보낼 수 없습니다. 설정과 파일을 저장할 위치를 확인하세요.</string>
     <string name="transfer_import_error">파일을 읽지 못했습니다. 다시 선택해 보세요.</string>
     <string name="transfer_save_error">가져온 설정을 저장하지 못했습니다.</string>
+    <string name="recognition_server_only">다른 앱의 음성 입력은 서버 모드에서만 사용할 수 있습니다.</string>
     <string name="recognition_apps">다른 앱의 음성 입력</string>
     <string name="recognition_apps_allow">다른 앱에서 음성 입력 시작 허용</string>
     <string name="recognition_apps_hint">예를 들어 음성 검색을 할 때 Voice Keyboard는 녹음을 네트워크를 통해 선택한 음성 인식 서비스로 보내고, 앱에 텍스트를 전달합니다. 이 설정을 꺼도 키보드에서 음성 입력을 사용할 수 있습니다.</string>

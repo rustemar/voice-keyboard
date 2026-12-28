@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">Dikte dilini değiştirmek için mikrofonun yanındaki koda dokunun. Kayıtlı dil ve model eşleşmelerinden birini seçmek için kodu basılı tutun.</string>
     <string name="typing_capitalize">Cümlelere büyük harfle başla</string>
     <string name="typing_capitalize_help">Dokunarak veya kaydırarak yazarken çalışır. Harf boyutunu geçici olarak değiştirmek için Shift tuşuna dokunun.</string>
+    <string name="search_model_terms">çevrimdışı internetsiz yerel indir içe aktar dil</string>
+    <string name="search_glide_terms">kaydırarak yazma hareket</string>
 </resources>

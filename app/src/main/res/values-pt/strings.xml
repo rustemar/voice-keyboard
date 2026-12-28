@@ -242,6 +242,7 @@
     <string name="transfer_export_error">Não foi possível exportar as configurações selecionadas. Verifique as configurações e o local onde está salvando o arquivo.</string>
     <string name="transfer_import_error">Não foi possível ler o arquivo. Tente selecioná-lo novamente.</string>
     <string name="transfer_save_error">Não foi possível salvar as configurações importadas.</string>
+    <string name="recognition_server_only">A entrada de voz para outros apps só está disponível no modo servidor.</string>
     <string name="recognition_apps">Entrada de voz para outros aplicativos</string>
     <string name="recognition_apps_allow">Permitir que os aplicativos iniciem o ditado</string>
     <string name="recognition_apps_hint">Em uma pesquisa por voz, por exemplo, o Voice Keyboard envia a gravação pela rede ao serviço de voz escolhido. O aplicativo recebe o texto. Você pode ditar pelo teclado mesmo com esta opção desativada.</string>

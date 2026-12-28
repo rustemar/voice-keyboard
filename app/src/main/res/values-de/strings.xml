@@ -242,6 +242,7 @@
     <string name="transfer_export_error">Die ausgewählten Einstellungen konnten nicht exportiert werden. Prüfen Sie die Einstellungen und den Speicherort der Datei.</string>
     <string name="transfer_import_error">Die Datei konnte nicht gelesen werden. Wählen Sie sie erneut aus.</string>
     <string name="transfer_save_error">Die importierten Einstellungen konnten nicht gespeichert werden.</string>
+    <string name="recognition_server_only">Die Spracheingabe für andere Apps ist nur im Servermodus verfügbar.</string>
     <string name="recognition_apps">Spracheingabe für andere Apps</string>
     <string name="recognition_apps_allow">Apps dürfen das Diktat starten</string>
     <string name="recognition_apps_hint">Etwa bei einer Sprachsuche sendet Voice Keyboard Ihre Aufnahme über das Netzwerk an den gewählten Spracherkennungsdienst. Die App erhält den Text. Zum Diktieren über die Tastatur brauchen Sie diese Option nicht.</string>

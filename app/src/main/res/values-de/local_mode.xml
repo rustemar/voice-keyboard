@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">Zum Wechseln der Diktiersprache auf das Kürzel neben dem Mikrofon tippen. Gedrückt halten, um eine gespeicherte Kombination aus Sprache und Modell zu wählen.</string>
     <string name="typing_capitalize">Satzanfänge großschreiben</string>
     <string name="typing_capitalize_help">Gilt beim Tippen und Wischen. Mit der Umschalttaste änderst du die Großschreibung einmalig.</string>
+    <string name="search_model_terms">offline ohne Internet lokal herunterladen Import Sprache</string>
+    <string name="search_glide_terms">Wischgesten Wischen Gleiten</string>
 </resources>

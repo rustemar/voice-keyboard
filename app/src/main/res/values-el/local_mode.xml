@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">Πατήστε τον κωδικό δίπλα στο μικρόφωνο για αλλαγή γλώσσας υπαγόρευσης. Κρατήστε τον πατημένο για να επιλέξετε αποθηκευμένο συνδυασμό γλώσσας και μοντέλου.</string>
     <string name="typing_capitalize">Κεφαλαίο στην αρχή της πρότασης</string>
     <string name="typing_capitalize_help">Ισχύει για πληκτρολόγηση και ολίσθηση. Πατήστε Shift για προσωρινή αλλαγή πεζών και κεφαλαίων.</string>
+    <string name="search_model_terms">εκτός σύνδεσης χωρίς διαδίκτυο τοπικά λήψη εισαγωγή γλώσσα</string>
+    <string name="search_glide_terms">χειρονομίες σύρσιμο ολίσθηση</string>
 </resources>

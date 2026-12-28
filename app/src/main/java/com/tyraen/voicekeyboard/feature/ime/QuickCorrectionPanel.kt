@@ -348,7 +348,7 @@ class QuickCorrectionPanel(
 
     fun showQueue(count: Int) {
         transcribing = count > 0
-        if (!recording && !isInstructionMode && BuildConfig.BUILD_TYPE == "localPreview") {
+        if (!recording && !isInstructionMode && BuildConfig.COMBINED_KEYBOARD) {
             close.imageTintList = ContextCompat.getColorStateList(context,
                 if (transcribing) R.color.mic_transcribing else R.color.key_text)
         }
@@ -555,11 +555,11 @@ class QuickCorrectionPanel(
         more.visibility = if (!symbols && layout.extraCharacters.isNotEmpty()) View.VISIBLE else View.GONE
         close.contentDescription = context.getString(when {
             isInstructionMode -> R.string.qc_done
-            BuildConfig.BUILD_TYPE == "localPreview" -> R.string.qc_hold_mic
+            BuildConfig.COMBINED_KEYBOARD -> R.string.qc_hold_mic
             else -> R.string.qc_return_to_voice
         })
         // Long press belongs to recording. Accessibility still exposes the full description.
-        if (BuildConfig.BUILD_TYPE == "localPreview") ViewCompat.setTooltipText(close, null)
+        if (BuildConfig.COMBINED_KEYBOARD) ViewCompat.setTooltipText(close, null)
         else ViewCompat.setTooltipText(close, close.contentDescription)
         language.text = layout.nativeName.substringBefore(" ·")
         language.contentDescription = context.getString(R.string.qc_choose_layout, layout.nativeName)

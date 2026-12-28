@@ -8,11 +8,12 @@
         <LinearLayout android:id="@+id/externalDictationOptions"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:visibility="gone">
-            <TextView style="@style/AdvancedSettingsHeading" android:text="@string/recognition_apps" />
+            <TextView android:id="@+id/headingRecognition" style="@style/AdvancedSettingsHeading" android:text="@string/recognition_apps" />
             <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchRecognitionApps"
                 style="@style/AdvancedSettingsSwitch" android:filterTouchesWhenObscured="true"
                 android:text="@string/recognition_apps_allow" />
-            <TextView style="@style/AdvancedSettingsHint" android:text="@string/recognition_apps_hint" />
+            <TextView android:id="@+id/recognitionAppsHint" style="@style/AdvancedSettingsHint"
+                android:text="@string/recognition_apps_hint" />
 
             <LinearLayout android:id="@+id/externalDictationDetails"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -35,7 +36,7 @@
             <View style="@style/AdvancedSettingsDivider" />
         </LinearLayout>
 
-        <TextView style="@style/AdvancedSettingsHeading" android:text="@string/settings_section_experiments" />
+        <TextView android:id="@+id/headingExperiments" style="@style/AdvancedSettingsHeading" android:text="@string/settings_section_experiments" />
         <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchQuickCorrection"
             style="@style/AdvancedSettingsSwitch" android:text="@string/qc_beta_title" />
         <TextView android:id="@+id/quickCorrectionHint"
@@ -48,7 +49,7 @@
         </LinearLayout>
 
         <View style="@style/AdvancedSettingsDivider" />
-        <TextView style="@style/AdvancedSettingsHeading" android:text="@string/pp_terminal" />
+        <TextView android:id="@+id/headingTerminal" style="@style/AdvancedSettingsHeading" android:text="@string/pp_terminal" />
         <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchReviewTerminalDictation"
             style="@style/AdvancedSettingsSwitch" android:filterTouchesWhenObscured="true"
             android:text="@string/terminal_review_dictation" />

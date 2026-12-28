@@ -1,0 +1,5 @@
+Dictate offline on 64-bit ARM phones with Android 10+. Choose On this phone in the setup wizard and download or import a model. No API key is required.
+
+Slide to type offline in English, Russian, Arabic, Hindi or Simplified Chinese (Pinyin). Gesture typing and server dictation work on Android 7.0+.
+
+Upgrading from 1.21.0 keeps your configured server selected. Earlier server recordings can still upload or retry after you switch to offline dictation.

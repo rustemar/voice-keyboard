@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the isolated localPreview JNI library on Linux x86_64.
+# Build the Whisper JNI library for release and localPreview on Linux x86_64.
 # Tested with CMake 3.31.6 and Ninja 1.11.1.4 on PATH.
 set -euo pipefail
 

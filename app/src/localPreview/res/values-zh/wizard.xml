@@ -5,7 +5,7 @@
     <string name="wizard_download">下载 · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
     <string name="wizard_ready">可以开始语音输入了</string>
-    <string name="wizard_local">语音输入需要麦克风权限。语音在手机上处理。排队中的录音会保存在手机上，直到处理完毕或删除。</string>
+    <string name="wizard_local">语音输入需要麦克风权限。完成设置后，新录音仅在本机处理。之前在服务器模式下录制的音频仍可能发送到服务器。</string>
     <string name="wizard_select">选择 Voice Keyboard</string>
     <string name="wizard_keyboard_selected">已选择 Voice Keyboard</string>
     <string name="wizard_keyboard_hint">请在键盘列表中启用 Voice Keyboard，然后返回此处。</string>

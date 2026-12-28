@@ -13,8 +13,9 @@
     "coordinate": "com.microsoft.onnxruntime:onnxruntime-android:1.24.3",
     "sha256": "67397e4a970e75617f765d2015ceaf911917e1d822276cfb5792744e8085cbce"
   },
-  "ndk_version": "28.0.13004108",
+  "ndk_version": "29.0.14206865",
   "android_api": 24,
+  "arm64_operators_sha256": "fd1447952502f3a9b06bae182d185a5863510fceee8ea4233a94a814e45b180b",
   "source_date_epoch": 1772686090,
   "abis": [
     "arm64-v8a",

@@ -48,10 +48,10 @@ class GuidePageTest {
     }
 
     @Test fun aCombinedBuildRequiresExplicitServerModeBeforeRecordingOrSendingATest() {
-        assertEquals(false, GuideMode.serverTestAllowed(combined = true, localEnabled = true))
-        assertEquals(false, GuideMode.serverTestAllowed(combined = true, localEnabled = null))
-        assertEquals(true, GuideMode.serverTestAllowed(combined = true, localEnabled = false))
-        assertEquals(true, GuideMode.serverTestAllowed(combined = false, localEnabled = null))
+        assertEquals(false, GuideMode.serverTestAllowed(expectsLocalEngine = true, localEnabled = true))
+        assertEquals(false, GuideMode.serverTestAllowed(expectsLocalEngine = true, localEnabled = null))
+        assertEquals(true, GuideMode.serverTestAllowed(expectsLocalEngine = true, localEnabled = false))
+        assertEquals(true, GuideMode.serverTestAllowed(expectsLocalEngine = false, localEnabled = null))
     }
 
     @Test fun anEmptyRequiredKeyCannotAdvanceOrLookLikeAConnectionCheck() {

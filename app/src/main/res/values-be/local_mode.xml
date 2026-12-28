@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">Націсніце на код побач з мікрафонам, каб змяніць мову дыктоўкі. Утрымлівайце код, каб выбраць мову і мадэль са спіса.</string>
     <string name="typing_capitalize">Вялікая літара ў пачатку сказа</string>
     <string name="typing_capitalize_help">Дзейнічае пры націсканнях і правядзенні пальцам. Націсніце Shift, каб адзін раз змяніць рэгістр.</string>
+    <string name="search_model_terms">афлайн без інтэрнэту лакальна загрузіць імпарт мова</string>
+    <string name="search_glide_terms">жэсты свайп увод слізганнем</string>
 </resources>

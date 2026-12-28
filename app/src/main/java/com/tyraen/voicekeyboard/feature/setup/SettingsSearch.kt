@@ -16,7 +16,10 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.config.ProviderPresets
+import com.tyraen.voicekeyboard.feature.update.UpdateChannel
 
 /** The index contains resource IDs only. Never index the form, profile names or saved values. */
 internal data class SettingLink(
@@ -27,9 +30,16 @@ internal data class SettingLink(
     @IdRes val expand: Int = 0
 )
 
-internal fun settingLinks(mode: GuideMode, available: (Int) -> Boolean): List<SettingLink> = buildList {
+internal fun settingLinks(
+    mode: GuideMode, combined: Boolean, updates: UpdateChannel, available: (Int) -> Boolean
+): List<SettingLink> = buildList {
     if (mode.hasDeviceEngine) add(SettingLink(R.string.guide_models, R.string.settings_language, GuidePage.HOME))
-    if (mode.hasDeviceEngine) add(SettingLink(R.string.update_check, R.string.settings_title, GuidePage.HOME, R.id.btnCheckUpdate))
+    if (combined) {
+        add(SettingLink(R.string.update_check, R.string.settings_title, GuidePage.HOME, R.id.btnCheckUpdate))
+        if (updates.allowsCheck(manual = false)) {
+            add(SettingLink(R.string.update_check_auto, R.string.settings_title, GuidePage.HOME, R.id.switchUpdateCheck))
+        }
+    }
     val profiles = if (mode.hasDeviceEngine) R.string.guide_remote_profiles else R.string.guide_profiles
     fun profile(label: Int, field: Int, details: Boolean = false) {
         add(SettingLink(label, profiles, GuidePage.PROFILES, field, if (details) R.id.btnRecognitionDetails else 0))
@@ -67,7 +77,7 @@ internal fun settingLinks(mode: GuideMode, available: (Int) -> Boolean): List<Se
         add(SettingLink(label, R.string.settings_section_keyboard, GuidePage.KEYBOARD, field))
     }
     keyboard(R.string.guide_mic)
-    if (mode.hasDeviceEngine) {
+    if (combined) {
         keyboard(R.string.typing_glide)
         keyboard(R.string.typing_capitalize)
         keyboard(R.string.typing_letters)
@@ -114,11 +124,25 @@ internal fun settingLinks(mode: GuideMode, available: (Int) -> Boolean): List<Se
 
 private val whitespace = Regex("\\s+")
 
-internal fun matchesSetting(query: String, title: String, parent: String): Boolean =
-    query.trim().split(whitespace).all { title.contains(it, true) || parent.contains(it, true) }
+// Include public model and provider names even if the UI uses another language.
+// Keep the search vocabulary independent of all stored credentials and profiles.
+internal fun settingKeywords(@StringRes title: Int, text: (Int) -> String): String = when (title) {
+    R.string.guide_models -> "TinyASR GigaAM Whisper Parakeet offline " +
+        text(R.string.guide_device) + " " + text(R.string.search_model_terms)
+    R.string.typing_glide -> "swipe glide " + text(R.string.search_glide_terms)
+    R.string.preset_label -> ProviderPresets.speechToText.joinToString(" ") { it.name }
+    else -> ""
+}
+
+internal fun matchesSetting(query: String, title: String, parent: String, keywords: String = ""): Boolean =
+    query.trim().split(whitespace).all {
+        title.contains(it, true) || parent.contains(it, true) || keywords.contains(it, true)
+    }
 
 internal fun SetupActivity.showSettingsSearch(mode: GuideMode, open: (SettingLink) -> Unit) {
-    val links = settingLinks(mode) { findViewById<View>(it).run { isVisible && isEnabled } }
+    val links = settingLinks(mode, BuildConfig.COMBINED_KEYBOARD, UpdateChannel.forBuild(BuildConfig.BUILD_TYPE)) {
+        findViewById<View>(it).run { isVisible && isEnabled }
+    }
     val content = layoutInflater.inflate(R.layout.settings_search, null)
     val query = content.findViewById<EditText>(R.id.searchQuery)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -129,9 +153,10 @@ internal fun SetupActivity.showSettingsSearch(mode: GuideMode, open: (SettingLin
     results.emptyView = content.findViewById(R.id.searchEmpty)
     val adapter = ArrayAdapter<CharSequence>(this, R.layout.settings_search_result)
     results.adapter = adapter
+    val keywords = links.associateWith { settingKeywords(it.title, ::getString) }
     var matches = links
     fun filter(input: String) {
-        matches = links.filter { matchesSetting(input, getString(it.title), getString(it.parent)) }
+        matches = links.filter { matchesSetting(input, getString(it.title), getString(it.parent), keywords.getValue(it)) }
         adapter.setNotifyOnChange(false)
         adapter.clear()
         for (link in matches) adapter.add(buildSpannedString {

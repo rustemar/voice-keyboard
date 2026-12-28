@@ -1,6 +1,8 @@
 package com.tyraen.voicekeyboard.local
 
+import android.app.Activity
 import android.content.SharedPreferences
+import com.tyraen.voicekeyboard.feature.setup.KeyboardNotices
 import android.os.SystemClock
 import androidx.core.app.LocaleManagerCompat
 import com.tyraen.voicekeyboard.R
@@ -17,7 +19,10 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /** Model downloads and the local speech engine are independent of provider credentials. */
-class LocalPreviewApp : DictationApp(), OnDeviceSpeech {
+class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
+    override val licenseLabel get() = R.string.local_license
+    override fun showNotices(activity: Activity) = activity.showLicenses()
+
     override val settingsActivity get() = LocalSetupActivity::class.java
     val options by lazy { getSharedPreferences("local_dictation", MODE_PRIVATE) }
 

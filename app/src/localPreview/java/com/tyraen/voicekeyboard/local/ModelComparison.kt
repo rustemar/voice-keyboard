@@ -12,6 +12,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val COMPARISON_SECONDS = 30
+
 /** Explicit opt-in, one new microphone sample, no queue, clipboard or saved transcript. */
 internal class ModelComparison(
     private val activity: LocalSetupActivity,
@@ -31,7 +33,7 @@ internal class ModelComparison(
                 else if (code == "auto") activity.getString(R.string.local_auto) else code.uppercase()
             "${model.title} · $language"
         }
-        dialog = AlertDialog.Builder(activity)
+        val picker = AlertDialog.Builder(activity)
             .setTitle(R.string.local_compare)
             .setMultiChoiceItems(choices.toTypedArray(), checked) { d, _, _ ->
                 (d as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE).isEnabled = checked.count { it } >= 2
@@ -41,6 +43,11 @@ internal class ModelComparison(
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        dialog = picker
+        // Give the time limit and deletion notice before opening the microphone.
+        picker.getButton(DialogInterface.BUTTON_POSITIVE).apply {
+            contentDescription = "$text. ${remaining(COMPARISON_SECONDS)}"
+        }
     }
 
     private fun start(models: List<Model>) {
@@ -54,12 +61,16 @@ internal class ModelComparison(
         }
         val progress = AlertDialog.Builder(activity)
             .setTitle(R.string.local_recording)
-            .setMessage(remaining(30))
+            .setMessage("")
             .setPositiveButton(R.string.local_finish, null)
             .setNegativeButton(android.R.string.cancel, null)
             .setOnDismissListener { stop() }
             .show()
         dialog = progress
+        // Don't read the changing countdown into the recording. Keep the title and controls accessible.
+        val message = progress.findViewById<View>(android.R.id.message)
+        message?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        progress.setMessage(remaining(COMPARISON_SECONDS))
         progress.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val finish = progress.getButton(DialogInterface.BUTTON_POSITIVE)
         finish.setOnClickListener {
@@ -68,6 +79,8 @@ internal class ModelComparison(
             finish.visibility = View.GONE
             val pending = capture.finalizeAsync()
             progress.setTitle(R.string.local_compare)
+            progress.setMessage(activity.getString(R.string.status_transcribing))
+            message?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
             worker = scope.launch {
                 try {
                     val file = pending.result.await()
@@ -101,7 +114,7 @@ internal class ModelComparison(
             }
         }
         timer = scope.launch {
-            for (seconds in 29 downTo 0) {
+            for (seconds in COMPARISON_SECONDS - 1 downTo 0) {
                 delay(1_000)
                 if (seconds == 0) finish.performClick() else progress.setMessage(remaining(seconds))
             }

@@ -8,7 +8,7 @@ import org.junit.Test
 
 class GlidePackTest {
     private val source = File("src/glidePreview/assets/glide")
-    private val packed = File("build/generated/previewSpeechAssets/glide")
+    private val packed = File(System.getProperty("glide.packed") ?: "build/generated/previewSpeechAssets/glide")
 
     @Test fun dictionariesKeepTheirOrderSpellingsAndCounts() {
         for (code in listOf("en", "ru", "ar", "hi", "zh", "en-pairs", "ru-pairs")) {

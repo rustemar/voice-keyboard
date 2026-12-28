@@ -242,6 +242,7 @@
     <string name="transfer_export_error">Valittujen asetusten vienti epäonnistui. Tarkista asetukset ja tiedoston tallennuspaikka.</string>
     <string name="transfer_import_error">Tiedostoa ei voitu lukea. Yritä valita se uudelleen.</string>
     <string name="transfer_save_error">Tuotuja asetuksia ei voitu tallentaa.</string>
+    <string name="recognition_server_only">Muiden sovellusten puhesyöttö toimii vain palvelintilassa.</string>
     <string name="recognition_apps">Puheensyöttö muille sovelluksille</string>
     <string name="recognition_apps_allow">Salli sovellusten käynnistää sanelu</string>
     <string name="recognition_apps_hint">Esimerkiksi puhehaussa Voice Keyboard lähettää tallenteen verkon kautta valitsemaasi puheentunnistuspalveluun. Sovellus saa tekstin. Näppäimistöltä sanelu toimii myös ilman tätä asetusta.</string>

@@ -242,6 +242,7 @@
     <string name="transfer_export_error">无法导出所选设置。请检查设置和文件的保存位置。</string>
     <string name="transfer_import_error">无法读取文件。请尝试重新选择文件。</string>
     <string name="transfer_save_error">无法保存导入的设置。</string>
+    <string name="recognition_server_only">其他应用的语音输入仅在服务器模式下可用。</string>
     <string name="recognition_apps">为其他应用提供语音输入</string>
     <string name="recognition_apps_allow">允许其他应用启动听写</string>
     <string name="recognition_apps_hint">例如，使用语音搜索时，Voice Keyboard 会通过网络将录音发送给你选择的语音识别服务，再将文字返回给应用。使用键盘听写无需开启此选项。</string>

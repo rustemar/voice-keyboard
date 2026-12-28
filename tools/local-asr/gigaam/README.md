@@ -1,6 +1,6 @@
-# GigaAM v4 and ONNX Runtime for Voice Keyboard 2.0.0-alpha.1
+# GigaAM v4 and ONNX Runtime for Voice Keyboard 2.0.0
 
-The preview runs the [GigaAM v4](https://huggingface.co/ai-sage/GigaAM-v4)
+Voice Keyboard runs the [GigaAM v4](https://huggingface.co/ai-sage/GigaAM-v4)
 E2E RNN-T head using ONNX Runtime Android on the CPU. Russian
 and English share the same vocabulary. This export supports full-utterance
 inference and has no language selector. The engine splits recordings over
@@ -34,59 +34,20 @@ stores partial transcripts only in memory.
 
 ## Build the reduced ARM64 runtime
 
-This build keeps the ONNX reader so existing downloads and ZIP imports
-remain usable. It reuses the [pinned sources and tools](../../onnxruntime/README.md)
-and builds ARM64 objects for API 29 with NDK 29.0.14206865. The preview uses
-65 operator and version combinations from 12 graphs for GigaAM v4,
-GigaAM Multilingual v2, Parakeet v3, their feature extractors and Silero.
+Use the [release build](../../../SOURCE.md) for the universal APK.
+The ARM64 library targets API 24 so pause detection works in server
+mode even on Android 7–9. The on-device engines require Android 10+.
+The [operator list](required_operators.config) covers GigaAM v4, GigaAM
+Multilingual v2, Parakeet v3, the feature extractors and Silero.
+The CPU build keeps the ONNX reader and selected contrib kernels,
+including DynamicQuantizeLSTM, MatMulNBits and RotaryEmbedding.
+It disables ML operators and runs the GigaAM v4 and Silero graphs
+with BASIC optimization.
 
-The CPU build of ONNX Runtime 1.24.3 uses `--enable_lto`, `--disable_ml_ops`
-and `--include_ops_by_config required_operators.config`. Leave
-`--minimal_build` and `--disable_contrib_ops` unset. Loading these exports
-requires the ONNX reader and selected contrib kernels including
-`DynamicQuantizeLSTM`, `MatMulNBits` and `RotaryEmbedding`. The app uses
-`OrtSession.SessionOptions.OptLevel.BASIC_OPT` for GigaAM v4 and the shared
-Silero ONNX model to avoid unsupported graph fusions.
-
-Run the [native engine builds](../README.md#building-locally) first. Use
-the same shell at the repository root with `ANDROID_HOME` set. The commands
-below use the ONNX Runtime source cache in
-`VoiceKeyboard-2.0.0-alpha.1-source.zip` if present. A Git checkout uses
-the default cache and downloads missing inputs. Preparation checks each
-archive against [source-lock.json](../../onnxruntime/source-lock.json).
-Keep `native-sources/archives/` outside the work directory.
-
-```bash
-set -euo pipefail
-work=build/local-asr/ort-source
-prepare_args=()
-runtime_args=()
-if [[ -d native-sources/archives ]]; then
-    prepare_args=("-PspeechRuntimeToolsDir=$PWD/native-sources")
-    runtime_args=(--tools-dir native-sources)
-fi
-./gradlew prepareSpeechRuntime -PspeechRuntimeWorkDir="$work" "${prepare_args[@]}"
-
-maven=https://repo.maven.apache.org/maven2
-curl -fsSL "$maven/com/microsoft/onnxruntime/onnxruntime-android/1.24.3/onnxruntime-android-1.24.3.aar" -o "$work/template.aar"
-curl -fsSL "$maven/com/google/protobuf/protoc/3.21.12/protoc-3.21.12-linux-x86_64.exe" -o "$work/protoc"
-chmod +x "$work/protoc"
-python3 tools/local-asr/gigaam/build_runtime.py \
-    --work-dir "$work" "${runtime_args[@]}" \
-    --template-aar "$work/template.aar" --protoc "$work/protoc"
-
-./gradlew -PlocalPreviewArm64=true \
-    -PlocalPreviewRuntimeAar=build/local-asr/onnxruntime-arm64.aar \
-    :app:testDebugUnitTest :app:testLocalPreviewUnitTest :app:assembleLocalPreview
-```
-
-The script verifies both Maven downloads. To compile the host protobuf
-compiler from the pinned sources, skip the `protoc` download and `chmod`
-and omit `--protoc "$work/protoc"`. To limit native build parallelism,
-add `--jobs 2` to the Python command. The AAR contains the Java API from
-the template, both source-built ARM64 libraries and the upstream notices.
-The unsigned APK is `app/build/outputs/apk/localPreview/VoiceKeyboard.apk`.
-The operator audit and extractor checks below are optional for a rebuild.
+The standalone `build_runtime.py` targets API 29 for the ARM64-only
+test variant. It does not produce the four-ABI release AAR.
+Use the [archived preview sources](../../../PREVIEW.md#archived-preview-downloads)
+to rebuild a previous preview.
 
 ## Audit the operator profile
 

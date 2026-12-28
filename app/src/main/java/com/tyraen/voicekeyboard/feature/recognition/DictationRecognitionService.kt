@@ -23,10 +23,12 @@ import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import kotlinx.coroutines.*
 import java.util.Locale
 
-/** A short, caller-owned session; keyboard queues, modes and history never enter this path. */
+/** A short, caller-owned server session. It never uses the keyboard queue or history. */
 class DictationRecognitionService : RecognitionService() {
     private val scope = MainScope()
     private lateinit var options: AdvancedPreferences
+    private lateinit var access: RecognitionAccess
+    private var stopObservingMode: (() -> Unit)? = null
     private lateinit var recordingSounds: RecordingSoundPlayer
     private var active: Request? = null
 
@@ -50,7 +52,13 @@ class DictationRecognitionService : RecognitionService() {
         super.onCreate()
         recordingSounds = ServiceLocator.recordingSounds
         options = AdvancedPreferences(this)
+        access = RecognitionAccess.create(this, options)
         options.register(optionListener)
+        stopObservingMode = ServiceLocator.onDeviceSpeech?.observeMode {
+            // Cancel during mic capture, WAV finalization or a pending network call. Switching
+            // back to a server later must never resume this client's recording.
+            if (!RecognitionAccess.serverMode()) active?.let { fail(it, SpeechRecognizer.ERROR_CLIENT) }
+        }
     }
 
     override fun onStartListening(recognizerIntent: Intent, listener: Callback) {
@@ -107,6 +115,15 @@ class DictationRecognitionService : RecognitionService() {
             return
         }
 
+        val windowProfile = try {
+            if (recognizerIntent.hasExtra(WindowRecognitionProfiles.EXTRA)) {
+                val id = requireNotNull(recognizerIntent.getStringExtra(WindowRecognitionProfiles.EXTRA))
+                requireNotNull(WindowRecognitionProfiles.take(id))
+            } else null
+        } catch (_: Exception) {
+            error(listener, SpeechRecognizer.ERROR_CLIENT)
+            return
+        }
         val attributed = try {
             if (Build.VERSION.SDK_INT >= 31) {
                 createContext(ContextParams.Builder()
@@ -120,19 +137,15 @@ class DictationRecognitionService : RecognitionService() {
         active = request
         val load = scope.launch(start = CoroutineStart.LAZY) {
             try {
-                if (com.tyraen.voicekeyboard.BuildConfig.BUILD_TYPE == "setupPreview" &&
-                    !ServiceLocator.preferenceStore.isMicDisclosureAccepted()
-                ) {
-                    if (active === request) fail(request, SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS)
-                    return@launch
-                }
-                val prefs = withTimeout(10_000) { ServiceLocator.preferenceStore.load() }
+                val decision = withTimeout(10_000) { access.check(windowProfile) }
                 ensureActive()
                 if (active !== request) return@launch
-                if (!options.recognitionEnabled || !prefs.speechAuthConfigured) {
-                    fail(request, SpeechRecognizer.ERROR_CLIENT)
+                if (decision !is RecognitionAccess.Allowed) {
+                    fail(request, if (decision == RecognitionAccess.Denied.DISCLOSURE)
+                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS else SpeechRecognizer.ERROR_CLIENT)
                     return@launch
                 }
+                val prefs = decision.preferences
                 if (MicrophoneGate.shared.isBusy) {
                     fail(request, SpeechRecognizer.ERROR_RECOGNIZER_BUSY)
                     return@launch
@@ -160,8 +173,11 @@ class DictationRecognitionService : RecognitionService() {
                         }
                     },
                     speechClient = ServiceLocator.speechToTextClient,
-                    trustStillCurrent = { config ->
-                        config.trustStillCurrent(prefs.endpointProfileId, ServiceLocator.preferenceStore::loadEndpointProfiles)
+                    trustStillCurrent = {
+                        // The comparison covers profile ID, endpoint, credentials, format, model
+                        // and the exact private CA. Run it only once the final audio is ready.
+                        access.check(prefs) is RecognitionAccess.Allowed && active === request &&
+                            MicPermission.isGranted(this@DictationRecognitionService)
                     },
                     scope = scope,
                     elapsedRealtime = SystemClock::elapsedRealtime,
@@ -219,13 +235,16 @@ class DictationRecognitionService : RecognitionService() {
 
     override fun onDestroy() {
         active?.let(::cancel)
+        stopObservingMode?.invoke()
         options.unregister(optionListener)
         scope.cancel()
         super.onDestroy()
     }
 
     private fun cancel(request: Request) {
-        if (active !== request) return
+        if (active !== request) {
+            return
+        }
         active = null
         request.loading?.cancel()
         request.session?.cancel()
@@ -234,7 +253,9 @@ class DictationRecognitionService : RecognitionService() {
     }
 
     private fun fail(request: Request, code: Int) {
-        if (active !== request) return
+        if (active !== request) {
+            return
+        }
         cancel(request)
         error(request.callback, code)
     }

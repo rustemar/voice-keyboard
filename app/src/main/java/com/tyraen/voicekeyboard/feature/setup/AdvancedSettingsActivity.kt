@@ -9,15 +9,18 @@ import android.provider.Settings
 import android.speech.RecognitionService
 import android.view.View
 import android.widget.Button
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.ui.LinkOpener
+import com.tyraen.voicekeyboard.feature.recognition.RecognitionAccess
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -27,6 +30,7 @@ private const val SETTINGS_ONLY_STATE = "advanced.settings_only"
 class AdvancedSettingsActivity : AppCompatActivity() {
     private val scope = MainScope()
     private lateinit var options: AdvancedPreferences
+    private var stopObservingMode: (() -> Unit)? = null
 
     override fun attachBaseContext(newBase: Context) =
         super.attachBaseContext(InterfaceLanguageManager.applyTo(newBase))
@@ -39,7 +43,11 @@ class AdvancedSettingsActivity : AppCompatActivity() {
         }
         super.onCreate(savedInstanceState)
         setSettingsContent(R.layout.activity_advanced_settings, R.string.settings_advanced)
+        for (id in listOf(R.id.headingRecognition, R.id.headingExperiments, R.id.headingTerminal)) {
+            ViewCompat.setAccessibilityHeading(findViewById(id), true)
+        }
         options = AdvancedPreferences(this)
+        stopObservingMode = ServiceLocator.onDeviceSpeech?.observeMode { refreshMode() }
         findViewById<SwitchCompat>(R.id.switchQuickCorrection).apply {
             isChecked = options.quickCorrectionEnabled
             setOnCheckedChangeListener { _, enabled -> options.quickCorrectionEnabled = enabled }
@@ -70,9 +78,16 @@ class AdvancedSettingsActivity : AppCompatActivity() {
             if (options.recognitionEnabled == enabled) return@setOnCheckedChangeListener
             options.recognitionEnabled = enabled
             refreshRecognitionOptions()
-            if (enabled && !MicPermission.isGranted(this)) {
+            if (enabled) {
                 scope.launch {
-                    MicPermission.requestOrOpenSettings(this@AdvancedSettingsActivity, ServiceLocator.preferenceStore)
+                    val store = ServiceLocator.preferenceStore
+                    if (!store.isMicDisclosureAccepted()) {
+                        if (options.recognitionEnabled && RecognitionAccess.serverMode() && !isFinishing) {
+                            startActivity(Intent(this@AdvancedSettingsActivity, MicrophonePermissionActivity::class.java))
+                        }
+                    } else if (options.recognitionEnabled && RecognitionAccess.serverMode() && !isFinishing) {
+                        MicPermission.requestOrOpenSettings(this@AdvancedSettingsActivity, store)
+                    }
                 }
             }
         }
@@ -98,7 +113,11 @@ class AdvancedSettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        val serverMode = ServiceLocator.onDeviceSpeech?.localEnabled != true
+        refreshMode()
+    }
+
+    private fun refreshMode() {
+        val serverMode = RecognitionAccess.serverMode()
         findViewById<View>(R.id.textActionOptions).isVisible = serverMode
         findViewById<View>(R.id.compactTerminalOptions).isVisible = serverMode
         if (findViewById<View>(R.id.externalDictationOptions).isVisible) refreshRecognitionOptions()
@@ -106,8 +125,16 @@ class AdvancedSettingsActivity : AppCompatActivity() {
 
     private fun refreshRecognitionOptions() {
         val enabled = options.recognitionEnabled
-        findViewById<View>(R.id.externalDictationDetails).isVisible = enabled
-        findViewById<SwitchCompat>(R.id.switchRecognitionApps).isChecked = enabled
+        val server = RecognitionAccess.serverMode()
+        findViewById<TextView>(R.id.recognitionAppsHint).setText(
+            if (server) R.string.recognition_apps_hint else R.string.recognition_server_only
+        )
+        findViewById<View>(R.id.externalDictationDetails).isVisible = enabled && server
+        findViewById<SwitchCompat>(R.id.switchRecognitionApps).apply {
+            isChecked = enabled
+            // A previously granted opt-in can still be revoked while dictating locally.
+            isEnabled = server || enabled
+        }
         findViewById<SwitchCompat>(R.id.switchRecognitionOffline).apply {
             isEnabled = enabled
             isChecked = options.allowProviderForOfflineRequests

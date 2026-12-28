@@ -5,7 +5,7 @@
     <string name="wizard_download">Спампаваць · %1$d МБ</string>
     <string name="wizard_access">@string/guide_input</string>
     <string name="wizard_ready">Усё гатова да дыктоўкі</string>
-    <string name="wizard_local">Мікрафон патрэбны для дыктоўкі. Маўленне апрацоўваецца на тэлефоне. Запісы ў чарзе захоўваюцца тут да апрацоўкі або выдалення.</string>
+    <string name="wizard_local">Для дыктоўкі патрэбны доступ да мікрафона. Пасля наладкі новыя запісы застануцца на тэлефоне. Ранейшыя запісы для сервера ўсё яшчэ могуць быць адпраўлены на яго.</string>
     <string name="wizard_select">Выбраць Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Выбрана Voice Keyboard</string>
     <string name="wizard_keyboard_hint">Уключыце Voice Keyboard у спісе клавіятур і вярніцеся сюды.</string>

@@ -16,7 +16,7 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def verify(apk: Path, aar: Path, model: Path) -> dict:
+def verify(apk: Path, aar: Path, model: Path, combined: Path | None = None) -> dict:
     expected = {f"jni/{abi}/{name}" for abi in ABIS for name in LIBRARIES}
     with zipfile.ZipFile(aar) as runtime, zipfile.ZipFile(apk) as release:
         actual = {n for n in runtime.namelist() if n.startswith("jni/") and not n.endswith("/")}
@@ -41,7 +41,29 @@ def verify(apk: Path, aar: Path, model: Path) -> dict:
         model_entry = "assets/" + model.name
         if sha256(release.read(model_entry)) != model_hash:
             raise ValueError("APK does not contain the tested model bytes")
-        if model.suffix == ".ort" and "assets/" + model.with_suffix(".onnx").name in release.namelist():
+        if combined is not None:
+            engines = {"libvkwhisper.so", "libvktinyasr.so"}
+            packaged = {n for n in release.namelist() if n.startswith("lib/") and n.rsplit("/", 1)[-1] in engines}
+            if packaged != {"lib/arm64-v8a/" + n for n in engines}:
+                raise ValueError("Unexpected dictation engine ABI set")
+            for path in packaged:
+                data = release.read(path)
+                if data != (combined / "build/local-asr/jniLibs" / path[4:]).read_bytes():
+                    raise ValueError(f"Unexpected dictation engine bytes: {path}")
+                hashes[path] = sha256(data)
+            for path, source in (
+                ("assets/silero_vad.onnx", "tools/onnxruntime/models/silero_vad.onnx"),
+                ("assets/third_party/tinyasr-LICENSE.txt", "COPYING"),
+                ("gigaam_v4.onnx", "app/src/localPreview/resources/gigaam_v4.onnx"),
+                ("parakeet_v3.onnx", "app/src/localPreview/resources/parakeet_v3.onnx"),
+            ):
+                if release.read(path) != (combined / source).read_bytes():
+                    raise ValueError(f"Unexpected asset: {path}")
+            for lang in ("ar", "en", "hi", "ru", "zh", "en-pairs", "ru-pairs"):
+                path = f"glide/{lang}.gld"
+                if release.read("assets/" + path) != (combined / "app/build/generated/releaseSpeechAssets" / path).read_bytes():
+                    raise ValueError(f"Unexpected dictionary: {path}")
+        elif model.suffix == ".ort" and "assets/" + model.with_suffix(".onnx").name in release.namelist():
             raise ValueError("APK unnecessarily includes the original ONNX source model")
     return {"apk_sha256": sha256(apk.read_bytes()), "model_sha256": model_hash, "native_sha256": hashes}
 
@@ -51,8 +73,9 @@ def main() -> None:
     parser.add_argument("--apk", required=True, type=Path)
     parser.add_argument("--aar", required=True, type=Path)
     parser.add_argument("--model", required=True, type=Path)
+    parser.add_argument("--combined", action="store_true", help="Check all on-device engines, models and dictionaries")
     args = parser.parse_args()
-    print(json.dumps(verify(args.apk, args.aar, args.model), indent=2))
+    print(json.dumps(verify(args.apk, args.aar, args.model, Path(__file__).resolve().parents[1] if args.combined else None), indent=2))
 
 
 if __name__ == "__main__":

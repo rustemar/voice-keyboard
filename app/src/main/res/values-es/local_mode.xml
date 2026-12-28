@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">Toca el código junto al micrófono para cambiar el idioma de dictado. Mantenlo pulsado para elegir una combinación guardada de idioma y modelo.</string>
     <string name="typing_capitalize">Mayúscula al inicio de cada frase</string>
     <string name="typing_capitalize_help">Funciona al pulsar y deslizar. Toca Mayús para cambiar entre mayúsculas y minúsculas una vez.</string>
+    <string name="search_model_terms">sin conexión sin internet local descargar importar idioma</string>
+    <string name="search_glide_terms">gestos deslizar escritura deslizante</string>
 </resources>

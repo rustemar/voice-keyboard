@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">बोलकर लिखने की भाषा बदलने के लिए माइक्रोफ़ोन के पास वाले कोड पर टैप करें। सेव की गई भाषा और मॉडल की जोड़ी चुनने के लिए कोड दबाए रखें।</string>
     <string name="typing_capitalize">वाक्य की शुरुआत बड़े अक्षर से करें</string>
     <string name="typing_capitalize_help">समर्थित भाषाओं में टैप और स्वाइप दोनों के लिए। एक बार अक्षर का केस बदलने के लिए Shift दबाएँ।</string>
+    <string name="search_model_terms">ऑफ़लाइन ऑफलाइन बिना इंटरनेट स्थानीय डाउनलोड आयात भाषा</string>
+    <string name="search_glide_terms">स्वाइप जेस्चर टाइपिंग</string>
 </resources>

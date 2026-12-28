@@ -10,6 +10,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.config.PreferenceStore
 
@@ -17,11 +18,11 @@ import com.tyraen.voicekeyboard.core.config.PreferenceStore
 object MicPermission {
 
     internal val requiresDisclosure: Boolean
-        get() = com.tyraen.voicekeyboard.BuildConfig.BUILD_TYPE in setOf("setupPreview", "localPreview")
+        get() = BuildConfig.COMBINED_KEYBOARD || BuildConfig.BUILD_TYPE == "setupPreview"
 
     internal val privacyUrl: String
         get() {
-            val branch = if (com.tyraen.voicekeyboard.BuildConfig.BUILD_TYPE == "localPreview")
+            val branch = if (BuildConfig.BUILD_TYPE == "localPreview")
                 "test-builds/keyboard-2-preview" else "main"
             return "https://github.com/rustemar/voice-keyboard/blob/$branch/PRIVACY.md"
         }

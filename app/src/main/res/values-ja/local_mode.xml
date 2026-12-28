@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">マイクの横の言語コードをタップすると音声入力の言語が切り替わります。長押しすると保存済みの言語とモデルの組み合わせを選べます。</string>
     <string name="typing_capitalize">文頭を大文字にする</string>
     <string name="typing_capitalize_help">大文字と小文字のある言語で、タップ入力とスワイプ入力に適用します。Shift をタップすると一時的に切り替わります。</string>
+    <string name="search_model_terms">オフライン 端末内 ローカル 音声認識 ダウンロード インポート 言語</string>
+    <string name="search_glide_terms">ジェスチャー スワイプ なぞり入力</string>
 </resources>

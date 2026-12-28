@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">Appuyez sur le code à côté du micro pour changer de langue de dictée. Un appui long permet de choisir une combinaison de langue et de modèle enregistrée.</string>
     <string name="typing_capitalize">Majuscule en début de phrase</string>
     <string name="typing_capitalize_help">Fonctionne par frappe et par glissement. Touchez Maj pour changer la casse une fois.</string>
+    <string name="search_model_terms">hors ligne sans internet local télécharger importer langue</string>
+    <string name="search_glide_terms">saisie gestuelle glisser balayage</string>
 </resources>

@@ -23,6 +23,7 @@ import com.tyraen.voicekeyboard.feature.audio.PreparedUploadAudio
 import com.tyraen.voicekeyboard.feature.audio.MicrophoneCaptureSession
 import com.tyraen.voicekeyboard.feature.audio.SileroVoiceDetector
 import com.tyraen.voicekeyboard.feature.audio.SpeechProbabilityEndpointer
+import com.tyraen.voicekeyboard.feature.setup.MicPermission
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import com.tyraen.voicekeyboard.feature.transcription.WhisperPromptBuilder
@@ -46,15 +47,16 @@ internal class CaptureDestination private constructor(
                 before.backupProfile == now.backupProfile
 
         fun pin(
-            device: OnDeviceSpeech?, loaded: UserPreferences?, combined: Boolean = device != null
+            device: OnDeviceSpeech?, loaded: UserPreferences?, combined: Boolean = device != null,
+            expectsLocalEngine: Boolean = combined
         ): CaptureDestination? {
-            if (combined && device == null) return null
+            if (expectsLocalEngine && device == null) return null
             if (device?.localEnabled == true) {
                 val route = device.selectedRoute() ?: return null
                 return CaptureDestination(route, null)
             }
             // In the combined keyboard, wait for the user's active server before opening the mic.
-            if (device != null && loaded == null) return null
+            if (combined && loaded == null) return null
             return CaptureDestination(null, loaded)
         }
     }
@@ -142,7 +144,7 @@ class InputOrchestrator(
     private var captureIdentity: ProcessingQueue.WorkIdentity? = null
     private val connectionChecks by lazy { ConnectionChecks(context) }
     private val onDevice = ServiceLocator.onDeviceSpeech
-    private val combined = BuildConfig.BUILD_TYPE == "localPreview" || onDevice != null
+    private val combined = BuildConfig.COMBINED_KEYBOARD
     private var checkingServer = false
     private var writingMode = false
     private var refreshModeAfterStop = false
@@ -302,7 +304,7 @@ class InputOrchestrator(
         }
     }
 
-    private var disclosureReady = !combined && BuildConfig.BUILD_TYPE != "setupPreview"
+    private var disclosureReady = !MicPermission.requiresDisclosure
 
     private suspend fun loadPreferencesInternal() {
         reloadsInFlight++
@@ -333,7 +335,8 @@ class InputOrchestrator(
             else "Preferences loaded, apiKey=${if (preferences?.apiKey.isNullOrBlank()) "EMPTY" else "SET"}, pp=${ppPreferences?.enabled}")
     }
 
-    fun isLocalEnabled() = captureDestination?.let { it.local != null } ?: onDevice?.localEnabled ?: combined
+    fun isLocalEnabled() = captureDestination?.let { it.local != null } ?: onDevice?.localEnabled
+        ?: ServiceLocator.expectsLocalEngine
 
     /** A backup still being tested cannot silently become available after we showed the primary. */
     private fun withCheckedBackup(prefs: UserPreferences): UserPreferences =
@@ -342,9 +345,10 @@ class InputOrchestrator(
 
     private fun serverLabel(prefs: UserPreferences): String? {
         if (!DictationMode.serverReady(prefs, connectionChecks)) return null
-        val primary = DictationMode.serverLabel(prefs.endpoint)
-        val backup = prefs.backupProfile?.takeUnless { connectionChecks.needsCheck(it.id) } ?: return primary
-        return context.getString(R.string.guide_backup, primary, DictationMode.serverLabel(backup.endpoint))
+        val backup = prefs.backupProfile?.takeUnless { connectionChecks.needsCheck(it.id) }
+        return DictationMode.routeLabel(prefs.endpoint, backup?.endpoint) { primary, fallback ->
+            context.getString(R.string.guide_backup, primary, fallback)
+        }
     }
 
     internal fun dictationModes(): DictationModes? {
@@ -589,7 +593,7 @@ class InputOrchestrator(
             }
             loaded = withCheckedBackup(loaded)
         }
-        val destination = CaptureDestination.pin(onDevice, loaded, combined)
+        val destination = CaptureDestination.pin(onDevice, loaded, combined, ServiceLocator.expectsLocalEngine)
         if (destination == null && !isLocalEnabled()) return // The provider is still loading.
         if (destination == null || (destination.local == null && loaded?.speechAuthConfigured == false)) {
             DiagnosticLog.record(TAG, "beginCapture: speech recognition not configured")

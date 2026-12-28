@@ -36,6 +36,18 @@ class LocalSpeechSupportTest {
         assertEquals(SUPPORTED, support(ram = 0L))
     }
 
+    @Test fun `release gates the engine independently of the bundled keyboard and preview emulators`() {
+        for (api in 24..37) {
+            val arm = support(api)
+            val emulator = support(api, arch = "x86_64", dir = "/app/lib/x86_64")
+            assertEquals(api >= 29, arm.supportsEngine("release"))
+            assertEquals(api >= 29, support(api, lowRam = true).supportsEngine("release"))
+            assertFalse(emulator.supportsEngine("release"))
+            assertEquals(api >= 29, emulator.supportsEngine("localPreview"))
+            assertFalse(support(api, is64Bit = false, arch = "arm", dir = "/app/lib/arm").supportsEngine("release"))
+        }
+    }
+
     @Test fun `low memory changes the suggestion and leaves manual choice available`() {
         for (state in LocalSpeechSupport.values()) {
             assertEquals(state == SUPPORTED, state.suggestLocalFirst)

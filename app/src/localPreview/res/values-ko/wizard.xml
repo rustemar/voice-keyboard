@@ -5,7 +5,7 @@
     <string name="wizard_download">다운로드 · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
     <string name="wizard_ready">음성 입력 준비 완료</string>
-    <string name="wizard_local">음성 입력에는 마이크 권한이 필요합니다. 음성은 휴대전화에서 처리됩니다. 대기 중인 녹음은 처리하거나 삭제할 때까지 여기에 보관됩니다.</string>
+    <string name="wizard_local">음성 입력에는 마이크 권한이 필요합니다. 설정을 마치면 새 녹음은 이 휴대전화에서만 처리됩니다. 이전에 서버 모드로 녹음한 음성은 여전히 서버로 전송될 수 있습니다.</string>
     <string name="wizard_select">Voice Keyboard 선택</string>
     <string name="wizard_keyboard_selected">Voice Keyboard 선택됨</string>
     <string name="wizard_keyboard_hint">키보드 목록에서 Voice Keyboard을 켜고 여기로 돌아오세요.</string>

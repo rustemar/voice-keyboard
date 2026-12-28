@@ -33,6 +33,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
@@ -282,7 +283,7 @@ class DictationInputMethod : InputMethodService() {
             onNotice = { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
         )
         quickCorrectionPanel?.let { letters ->
-            if (ServiceLocator.onDeviceSpeech != null) {
+            if (BuildConfig.COMBINED_KEYBOARD) {
                 letters.showQueue(ServiceLocator.transcriptionQueue.pendingCount)
                 bindLanguageKey(letters.dictationKey)
                 bindMicrophone(letters.microphone, letters)
@@ -932,11 +933,14 @@ class DictationInputMethod : InputMethodService() {
         val local = orchestrator.isLocalEnabled()
         val pairs = if (local) orchestrator.localShortcuts() else emptyList()
         val active = pairs.firstOrNull { it.active }?.takeIf { pairs.size > 1 }
-        panel.updateLanguageKey(active?.code ?: orchestrator.getActiveLanguage(),
-            visible = if (local) active != null else orchestrator.getLanguageCodes().size > 1)
+        val code = if (local) active?.code else orchestrator.getActiveLanguage()
+            .takeIf { orchestrator.getLanguageCodes().size > 1 }
+        val language = active?.label() ?: code?.let(TranscriptionLocale::longLabel)
+        val description = getString(R.string.cd_dictation_language) + (language?.let { ", $it" } ?: "")
+        panel.updateLanguageKey(code.orEmpty(), visible = code != null)
         panel.btnLanguage.isEnabled = !local || orchestrator.currentPhase !is InputPhase.Capturing
-        panel.btnLanguage.contentDescription = languageDescription(active)
-        quickCorrectionPanel?.setDictationKey(active?.code, languageDescription(active))
+        panel.btnLanguage.contentDescription = description
+        quickCorrectionPanel?.setDictationKey(code, description)
     }
 
     private fun suspendAutomaticReturn() {
@@ -962,9 +966,6 @@ class DictationInputMethod : InputMethodService() {
     private fun OnDeviceSpeech.Shortcut.label() =
         (TranscriptionLocale.resolve(code)?.displayName ?: code.uppercase()) + " · " + title
 
-    private fun languageDescription(pair: OnDeviceSpeech.Shortcut?) =
-        getString(R.string.cd_dictation_language) + (pair?.let { ", " + it.label() } ?: "")
-
     private fun bindLanguageKey(key: Button) {
         val owner = orchestrator
         fun choose(pair: OnDeviceSpeech.Shortcut) {
@@ -981,7 +982,8 @@ class DictationInputMethod : InputMethodService() {
             if (owner !== orchestrator || !keyboardVisible) return@setOnClickListener
             invalidateAutoSend()
             if (!owner.isLocalEnabled()) {
-                panel.updateLanguageKey(owner.cycleLanguage(), visible = true)
+                owner.cycleLanguage()
+                refreshLanguageKey()
             } else {
                 val pairs = owner.localShortcuts()
                 val current = pairs.indexOfFirst { it.active }
@@ -1002,7 +1004,8 @@ class DictationInputMethod : InputMethodService() {
                 if (keyboardVisible && owner === orchestrator && owner.isLocalEnabled() == local) {
                     if (local) choose(pairs[index])
                     else if (codes[index] in owner.getLanguageCodes()) {
-                        panel.updateLanguageKey(owner.selectLanguage(codes[index]), visible = true)
+                        owner.selectLanguage(codes[index])
+                        refreshLanguageKey()
                     }
                 }
             }

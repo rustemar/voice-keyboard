@@ -5,7 +5,7 @@
     <string name="wizard_download">İndir · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
     <string name="wizard_ready">Dikteye hazır</string>
-    <string name="wizard_local">Dikte için mikrofon erişimi gerekir. Konuşma telefonda işlenir. Sıradaki kayıtlar işlenene veya silinene kadar burada saklanır.</string>
+    <string name="wizard_local">Dikte için mikrofon erişimi gerekir. Kurulumdan sonra yeni kayıtlar bu telefonda kalır. Daha önce sunucu modunda yapılan kayıtlar hâlâ sunucuya gönderilebilir.</string>
     <string name="wizard_select">Voice Keyboard’ı seç</string>
     <string name="wizard_keyboard_selected">Voice Keyboard seçildi</string>
     <string name="wizard_keyboard_hint">Klavye listesinde Voice Keyboard’ı etkinleştirip buraya dönün.</string>

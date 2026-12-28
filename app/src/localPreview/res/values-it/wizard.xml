@@ -5,7 +5,7 @@
     <string name="wizard_download">Scarica · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
     <string name="wizard_ready">Tutto pronto per dettare</string>
-    <string name="wizard_local">La dettatura richiede l’accesso al microfono. La voce viene elaborata sul telefono. Le registrazioni in coda restano qui fino all’elaborazione o all’eliminazione.</string>
+    <string name="wizard_local">La dettatura richiede l’accesso al microfono. Dopo la configurazione, le nuove registrazioni restano sul telefono. Le registrazioni precedenti in modalità server possono ancora essere inviate al server.</string>
     <string name="wizard_select">Seleziona Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard selezionata</string>
     <string name="wizard_keyboard_hint">Attiva Voice Keyboard nell’elenco delle tastiere e torna qui.</string>

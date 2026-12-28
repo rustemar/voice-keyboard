@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">마이크 옆의 언어 코드를 탭하면 음성 입력 언어가 바뀝니다. 코드를 길게 누르면 저장된 언어와 모델 조합을 선택할 수 있습니다.</string>
     <string name="typing_capitalize">문장 첫 글자를 대문자로</string>
     <string name="typing_capitalize_help">대소문자를 구분하는 언어에서 탭 및 스와이프 입력에 적용됩니다. Shift를 누르면 한 번만 전환됩니다.</string>
+    <string name="search_model_terms">오프라인 인터넷 없이 기기 내 로컬 다운로드 가져오기 언어</string>
+    <string name="search_glide_terms">제스처 스와이프 드래그 입력</string>
 </resources>

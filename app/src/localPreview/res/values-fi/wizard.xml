@@ -5,7 +5,7 @@
     <string name="wizard_download">Lataa · %1$d Mt</string>
     <string name="wizard_access">@string/guide_input</string>
     <string name="wizard_ready">Valmis saneluun</string>
-    <string name="wizard_local">Sanelu tarvitsee mikrofonin käyttöoikeuden. Puhe käsitellään puhelimessa. Jonossa olevat tallenteet säilyvät tässä laitteessa, kunnes ne käsitellään tai poistetaan.</string>
+    <string name="wizard_local">Sanelu tarvitsee mikrofonin käyttöoikeuden. Käyttöönoton jälkeen uudet tallenteet pysyvät puhelimessa. Palvelintilassa aiemmin tehdyt tallenteet voidaan edelleen lähettää palvelimelle.</string>
     <string name="wizard_select">Valitse Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard on valittu</string>
     <string name="wizard_keyboard_hint">Ota Voice Keyboard käyttöön näppäimistöluettelossa ja palaa tänne.</string>

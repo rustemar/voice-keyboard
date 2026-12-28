@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">Нажмите на код рядом с микрофоном, чтобы сменить язык диктовки. Удерживайте код, чтобы выбрать язык и модель из списка.</string>
     <string name="typing_capitalize">Заглавная буква в начале предложения</string>
     <string name="typing_capitalize_help">Работает при нажатиях и скольжении. Чтобы изменить регистр один раз, нажмите Shift.</string>
+    <string name="search_model_terms">офлайн оффлайн без интернета без сети локально распознавание скачать загрузить импорт язык</string>
+    <string name="search_glide_terms">свайп жесты ввод скольжением</string>
 </resources>

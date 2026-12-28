@@ -5,7 +5,7 @@
     <string name="wizard_download">Télécharger · %1$d Mo</string>
     <string name="wizard_access">@string/guide_input</string>
     <string name="wizard_ready">Prêt à dicter</string>
-    <string name="wizard_local">La dictée nécessite l’accès au microphone. Le téléphone traite la voix. Les enregistrements en attente restent ici jusqu’à leur traitement ou suppression.</string>
+    <string name="wizard_local">La dictée nécessite l’accès au microphone. Une fois la configuration terminée, les nouveaux enregistrements restent sur ce téléphone. Les enregistrements effectués auparavant en mode serveur peuvent encore être envoyés au serveur.</string>
     <string name="wizard_select">Sélectionner Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard sélectionné</string>
     <string name="wizard_keyboard_hint">Activez Voice Keyboard dans la liste des claviers et revenez ici.</string>

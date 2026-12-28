@@ -5,7 +5,7 @@
     <string name="wizard_download">Herunterladen · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
     <string name="wizard_ready">Bereit zum Diktieren</string>
-    <string name="wizard_local">Zum Diktieren ist Mikrofonzugriff erforderlich. Das Telefon verarbeitet die Sprache. Aufnahmen in der Warteschlange bleiben bis zur Verarbeitung oder Löschung hier.</string>
+    <string name="wizard_local">Zum Diktieren ist Mikrofonzugriff erforderlich. Nach der Einrichtung bleiben neue Aufnahmen auf diesem Smartphone. Frühere Aufnahmen aus dem Servermodus können weiterhin hochgeladen werden.</string>
     <string name="wizard_select">Voice Keyboard auswählen</string>
     <string name="wizard_keyboard_selected">Voice Keyboard ausgewählt</string>
     <string name="wizard_keyboard_hint">Aktivieren Sie Voice Keyboard in der Tastaturliste und kehren Sie hierher zurück.</string>

@@ -5,7 +5,7 @@
     <string name="wizard_download">Λήψη · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
     <string name="wizard_ready">Έτοιμο για υπαγόρευση</string>
-    <string name="wizard_local">Η υπαγόρευση χρειάζεται πρόσβαση στο μικρόφωνο. Η ομιλία υποβάλλεται σε επεξεργασία στο τηλέφωνο. Οι εγγραφές στην ουρά μένουν εδώ μέχρι να επεξεργαστούν ή να διαγραφούν.</string>
+    <string name="wizard_local">Η υπαγόρευση χρειάζεται πρόσβαση στο μικρόφωνο. Μετά τη ρύθμιση, οι νέες ηχογραφήσεις παραμένουν στο τηλέφωνο. Όσες έγιναν σε λειτουργία διακομιστή ενδέχεται να σταλούν ακόμη και μετά την αλλαγή.</string>
     <string name="wizard_select">Επιλογή Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Επιλέχθηκε το Voice Keyboard</string>
     <string name="wizard_keyboard_hint">Ενεργοποιήστε το Voice Keyboard στη λίστα πληκτρολογίων και επιστρέψτε εδώ.</string>

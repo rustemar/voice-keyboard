@@ -242,6 +242,7 @@
     <string name="transfer_export_error">चुनी गई सेटिंग्स निर्यात नहीं की जा सकीं। अपनी सेटिंग्स और फ़ाइल सहेजने की जगह जाँचें।</string>
     <string name="transfer_import_error">फ़ाइल पढ़ी नहीं जा सकी। इसे फिर से चुनकर देखें।</string>
     <string name="transfer_save_error">आयात की गई सेटिंग्स सहेजी नहीं जा सकीं।</string>
+    <string name="recognition_server_only">दूसरे ऐप्स के लिए आवाज़ से इनपुट सिर्फ़ सर्वर मोड में उपलब्ध है।</string>
     <string name="recognition_apps">अन्य ऐप के लिए वॉइस इनपुट</string>
     <string name="recognition_apps_allow">ऐप्लिकेशन को डिक्टेशन शुरू करने दें</string>
     <string name="recognition_apps_hint">उदाहरण के लिए, बोलकर खोजने पर Voice Keyboard रिकॉर्डिंग को नेटवर्क से आपकी चुनी हुई सेवा को भेजता है। ऐप्लिकेशन को टेक्स्ट मिलता है। कीबोर्ड से बोलकर टाइप करने के लिए इस सेटिंग की ज़रूरत नहीं है।</string>

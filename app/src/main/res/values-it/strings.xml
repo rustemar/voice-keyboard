@@ -242,6 +242,7 @@
     <string name="transfer_export_error">Impossibile esportare le impostazioni selezionate. Controlla le impostazioni e la posizione in cui stai salvando il file.</string>
     <string name="transfer_import_error">Impossibile leggere il file. Prova a selezionarlo di nuovo.</string>
     <string name="transfer_save_error">Impossibile salvare le impostazioni importate.</string>
+    <string name="recognition_server_only">L’input vocale per altre app è disponibile solo in modalità server.</string>
     <string name="recognition_apps">Input vocale per altre app</string>
     <string name="recognition_apps_allow">Consenti alle app di avviare la dettatura</string>
     <string name="recognition_apps_hint">Per una ricerca vocale, ad esempio, Voice Keyboard invia la registrazione in rete al servizio vocale scelto. L’app riceve il testo. Puoi dettare dalla tastiera anche con questa opzione disattivata.</string>

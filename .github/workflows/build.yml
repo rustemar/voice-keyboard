@@ -66,6 +66,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tools/onnxruntime -p 'test_*.py'
           python3 -m unittest discover -s tools -p 'test_verify_*.py'
+          python3 -m unittest discover -s tools/sources
           ./gradlew testDebugUnitTest
 
       - name: Restore speech runtime build cache
@@ -75,8 +76,17 @@ jobs:
             external/onnxruntime
             build/onnxruntime
             ~/.cache/voice-keyboard/onnxruntime
-          key: speech-runtime-${{ runner.os }}-${{ hashFiles('tools/onnxruntime/**', '!tools/onnxruntime/**/__pycache__/**', '!tools/onnxruntime/**/*.pyc', 'app/src/main/assets/silero_vad.*') }}
+          key: speech-runtime-${{ runner.os }}-${{ hashFiles('tools/local-asr/gigaam/required_operators.config', 'tools/onnxruntime/**', '!tools/onnxruntime/**/__pycache__/**', '!tools/onnxruntime/**/*.pyc', 'app/src/main/assets/silero_vad.*') }}
           restore-keys: speech-runtime-${{ runner.os }}-
+
+      - name: Restore dependency sources from the public archive
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          python3 tools/sources/restore.py
+          # Keep the pinned tool wheels from main alongside the restored source archives.
+          archives="$HOME/.cache/voice-keyboard/onnxruntime/archives"
+          mkdir -p "$archives"
+          cp native-sources/archives/* "$archives/"
 
       - name: Check restored speech runtime sources
         run: |
@@ -88,13 +98,32 @@ jobs:
           fi
 
       - name: Set up pinned Android NDK
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108"'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865"'
 
       - name: Prepare speech runtime sources
         run: ./gradlew prepareSpeechRuntime
 
       - name: Build speech runtime from source
         run: ./gradlew buildSpeechRuntime -PspeechRuntimeJobs=3
+
+      - name: Build ARM64 dictation engines and test the release variant
+        env:
+          ARM64_ONLY: 'true'
+          RUSTUP_TOOLCHAIN: '1.101.0'
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-linux-android
+          python3 -m venv "$RUNNER_TEMP/native"
+          source "$RUNNER_TEMP/native/bin/activate"
+          pip install cmake==3.31.6 ninja==1.11.1.4
+          bash tools/local-asr/tinyasr/build.sh
+          bash tools/local-asr/build.sh
+          ./gradlew :app:testReleaseUnitTest :app:lintRelease -PspeechRuntimeAar="$SPEECH_RUNTIME_AAR"
+
+      - name: Verify that the source inventory covers every release dependency
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath -PspeechRuntimeAar="$SPEECH_RUNTIME_AAR" > "$RUNNER_TEMP/runtime.txt"
+          python3 tools/sources/check.py "$RUNNER_TEMP/runtime.txt"
 
       - name: Decode keystore
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release-keystore.jks
@@ -112,9 +141,10 @@ jobs:
           python3 tools/verify_speech_apk.py \
             --apk app/build/outputs/apk/release/VoiceKeyboard.apk \
             --aar "$SPEECH_RUNTIME_AAR" \
-            --model app/src/main/assets/silero_vad.ort
+            --model app/src/main/assets/silero_vad.ort \
+            --combined
 
-      - name: Verify release APK is signed
+      - name: Check APK size and developer certificate before publication
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -125,7 +155,15 @@ jobs:
             [ -n "${!v}" ] || { echo "::error::$v secret is empty; refusing to release an unsigned APK"; exit 1; }
           done
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/VoiceKeyboard.apk
+          APK=app/build/outputs/apk/release/VoiceKeyboard.apk
+          # ReleaseDetails in installed versions rejects assets over 64 MiB.
+          [ "$(stat -c %s "$APK")" -le 67108864 ] || { echo "::error::APK exceeds the updater limit"; exit 1; }
+          "$APKSIGNER" verify --print-certs "$APK" > "$RUNNER_TEMP/certificates.txt"
+          cat "$RUNNER_TEMP/certificates.txt"
+          # Keep this in sync with AllowedAPKSigningKeys in F-Droid.
+          EXPECTED=59799188ebba74894b1b41928a3a8456221461d12f80899784dba7579ba7a988
+          ACTUAL=$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' "$RUNNER_TEMP/certificates.txt")
+          [ "$ACTUAL" = "$EXPECTED" ] || { echo "::error::Unexpected release signing certificate"; exit 1; }
 
       - name: Get version info
         id: version
@@ -181,7 +219,8 @@ jobs:
         # has been decoded into the workspace, so a moving tag is not good enough.
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
-          files: app/build/outputs/apk/release/*.apk
+          files: app/build/outputs/apk/release/VoiceKeyboard.apk
+          fail_on_unmatched_files: true
           name: ${{ steps.notes.outputs.title }}
           body: ${{ steps.notes.outputs.body }}
           generate_release_notes: ${{ steps.notes.outputs.body == '' }}

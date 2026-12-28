@@ -15,13 +15,19 @@ import androidx.appcompat.app.AppCompatActivity
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
+import com.tyraen.voicekeyboard.core.config.UserPreferences
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.feature.setup.AdvancedSettingsActivity
 import com.tyraen.voicekeyboard.feature.setup.MicPermission
+import com.tyraen.voicekeyboard.feature.setup.MicrophonePermissionActivity
+import com.tyraen.voicekeyboard.feature.setup.SetupActivity
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 
 /** Standard visible activity result for apps that launch ACTION_RECOGNIZE_SPEECH. */
 class RecognitionActivity : AppCompatActivity() {
@@ -31,11 +37,17 @@ class RecognitionActivity : AppCompatActivity() {
     private var requestActive = false
     private var firstResume = true
     private var generation = 0L
+    private lateinit var options: AdvancedPreferences
+    private lateinit var access: RecognitionAccess
+    private var stopObservingMode: (() -> Unit)? = null
+    private var consentProfile: UserPreferences? = null
+    private var windowRequest: String? = null
     private lateinit var inputMode: RecognitionInput
     private lateinit var status: TextView
     private lateinit var button: Button
     private lateinit var useOnce: Button
     private lateinit var progress: ProgressBar
+    private lateinit var settings: Button
 
     override fun attachBaseContext(newBase: Context) =
         super.attachBaseContext(InterfaceLanguageManager.applyTo(newBase))
@@ -43,6 +55,8 @@ class RecognitionActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED)
+        options = AdvancedPreferences(this)
+        access = RecognitionAccess.create(this, options)
         inputMode = intent.readRecognitionInput()
         setContentView(R.layout.activity_recognition)
         status = findViewById(R.id.recognitionStatus)
@@ -62,8 +76,14 @@ class RecognitionActivity : AppCompatActivity() {
             } else if (!requestActive) startRecognition()
         }
         findViewById<Button>(R.id.btnRecognitionCancel).setOnClickListener { dispose(); finish() }
-        findViewById<Button>(R.id.btnRecognitionAdvanced).setOnClickListener {
+        settings = findViewById(R.id.btnRecognitionAdvanced)
+        settings.setOnClickListener {
             startActivity(Intent(this, AdvancedSettingsActivity::class.java))
+        }
+        stopObservingMode = ServiceLocator.onDeviceSpeech?.observeMode {
+            if (!RecognitionAccess.serverMode() && (requestActive || consentProfile != null)) {
+                showError(R.string.recognition_server_only)
+            }
         }
     }
 
@@ -74,15 +94,15 @@ class RecognitionActivity : AppCompatActivity() {
             startRecognition()
         } else if (useOnce.visibility == View.VISIBLE) {
             // Returning from settings must never start recording on its own.
-            val options = AdvancedPreferences(this)
             if (!options.recognitionEnabled) showError(R.string.recognition_disabled)
+            else if (!RecognitionAccess.serverMode()) showError(R.string.recognition_server_only)
             else if (options.allowProviderForOfflineRequests) showError(R.string.recognition_start)
         }
     }
 
     private fun startRecognition(allowOnce: Boolean = false) {
         if (isFinishing || isDestroyed || requestActive) return
-        val options = AdvancedPreferences(this)
+        val previous = if (allowOnce) consentProfile ?: return else null
         if (!options.recognitionEnabled) {
             showError(R.string.recognition_disabled)
             return
@@ -98,24 +118,59 @@ class RecognitionActivity : AppCompatActivity() {
         } catch (_: Exception) {
             return rejectRequest(RecognitionInput.MALFORMED)
         }
-        if (!MicPermission.isGranted(this)) {
-            showError(R.string.error_mic_permission)
-            scope.launch { MicPermission.requestOrOpenSettings(this@RecognitionActivity, ServiceLocator.preferenceStore) }
-            return
+        val attempt = ++generation
+        requestActive = true
+        button.isEnabled = false
+        useOnce.visibility = View.GONE
+        progress.visibility = View.VISIBLE
+        scope.launch {
+            val decision = try {
+                withTimeout(10_000) { access.check(previous) }
+            } catch (_: TimeoutCancellationException) {
+                RecognitionAccess.Denied.PROFILE
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                RecognitionAccess.Denied.PROFILE
+            }
+            if (generation != attempt || isFinishing || isDestroyed) return@launch
+            requestActive = false
+            progress.visibility = View.GONE
+            when (decision) {
+                RecognitionAccess.Denied.DISABLED -> showError(R.string.recognition_disabled)
+                RecognitionAccess.Denied.SERVER_ONLY -> showError(R.string.recognition_server_only)
+                RecognitionAccess.Denied.PROFILE -> showError(R.string.guide_save)
+                RecognitionAccess.Denied.DISCLOSURE -> {
+                    showError(R.string.guide_mic)
+                    startActivity(Intent(this@RecognitionActivity, MicrophonePermissionActivity::class.java))
+                }
+                is RecognitionAccess.Allowed -> when {
+                    !MicPermission.isGranted(this@RecognitionActivity) -> {
+                        showError(R.string.error_mic_permission)
+                        MicPermission.requestOrOpenSettings(this@RecognitionActivity, ServiceLocator.preferenceStore)
+                    }
+                    input.needsConsent(options.allowProviderForOfflineRequests, allowOnce) -> {
+                        consentProfile = decision.preferences
+                        status.setText(R.string.recognition_offline_prompt)
+                        button.visibility = View.GONE
+                        useOnce.visibility = View.VISIBLE
+                    }
+                    else -> requestService(input, decision.preferences)
+                }
+            }
         }
-        if (input.needsConsent(options.allowProviderForOfflineRequests, allowOnce)) {
-            status.setText(R.string.recognition_offline_prompt)
-            button.visibility = View.GONE
-            useOnce.visibility = View.VISIBLE
-            return
-        }
+    }
+
+    private fun requestService(input: DictationWindowRequest, profile: UserPreferences) {
         // The caller may include timing hints for segmented recognition (#24).
         // Only forward the language. This window returns one final transcript.
+        dispose()
+        windowRequest = WindowRecognitionProfiles.reserve(scope, profile) { showError(R.string.recognition_failed) }
         val request = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(WindowRecognitionProfiles.EXTRA, windowRequest)
             input.languageTag?.let { putExtra(RecognizerIntent.EXTRA_LANGUAGE, it) }
         }
-        dispose()
         useOnce.visibility = View.GONE
         button.visibility = View.VISIBLE
         requestActive = true
@@ -181,7 +236,7 @@ class RecognitionActivity : AppCompatActivity() {
         showError(R.string.recognition_unsupported)
         // Neither retrying the same input nor changing provider settings can fix it.
         button.visibility = View.GONE
-        findViewById<Button>(R.id.btnRecognitionAdvanced).visibility = View.GONE
+        settings.visibility = View.GONE
     }
 
     private fun showError(message: Int) {
@@ -192,10 +247,18 @@ class RecognitionActivity : AppCompatActivity() {
         button.visibility = View.VISIBLE
         button.isEnabled = true
         button.setText(R.string.recognition_start)
+        val setup = message == R.string.recognition_server_only || message == R.string.guide_save
+        settings.setText(if (setup) R.string.guide_settings else R.string.settings_advanced)
+        settings.setOnClickListener {
+            startActivity(Intent(this, if (setup) SetupActivity::class.java else AdvancedSettingsActivity::class.java))
+        }
     }
 
     private fun dispose() {
         generation++
+        consentProfile = null
+        windowRequest?.let { WindowRecognitionProfiles.take(it) }
+        windowRequest = null
         val old = recognizer
         recognizer = null
         requestActive = false
@@ -218,6 +281,7 @@ class RecognitionActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        stopObservingMode?.invoke()
         dispose()
         scope.cancel()
         super.onDestroy()

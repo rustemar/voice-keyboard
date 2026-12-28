@@ -1,22 +1,36 @@
-Switch to Voice Keyboard, tap the microphone and dictate into any text field.
+Dictate into a message, a note or a search field. Tap the microphone, speak and tap again to finish. Switch to the letter keys to correct a word without changing keyboards.
 
-For automatic speech recognition (ASR), use your own server or a provider such as Groq, Google Gemini or Mistral. You can select a private CA for HTTPS and a backup profile if your server is unreachable. Chat Completions models must accept your recording format.
+<b>Offline voice typing</b>
+On Android 10+ running on 64-bit ARM, choose On this phone in the setup wizard. Pick a language and download a speech model from Hugging Face or import the files yourself. No API key or account is required. After setup, dictation works in airplane mode.
 
-<b>Voice input</b>
-Optional auto-stop after a pause (0.3–3 s), off by default. Local speech detection helps distinguish speech from background noise. Other voices, singing or difficult noise can still affect stopping.
+<ul>
+<li>Choose from 17 dictation languages. Available models include Telegram TinyASR, GigaAM, NVIDIA Parakeet and Whisper.</li>
+<li>Check recognition speed on your phone or compare models using the same recording.</li>
+<li>Dictate for up to 10 minutes at a time. Local replacement rules can correct names and recurring mistakes.</li>
+</ul>
 
-<ul><li>Works in any text field, in any app</li><li>Start the next recording while the previous one is being transcribed</li><li>Cancel only the latest unfinished dictation during recording, recognition, post-processing or retry; earlier recordings continue</li><li>Optional voice input for other apps through Android speech recognition or a dictation window. Off by default, uses your saved provider, without post-processing or context</li><li>Offline-proof keyboard dictation: a recording that cannot be sent is kept on the device and resent automatically once the connection returns</li><li>Several dictation languages on one key: tap to cycle, long-press to pick from the list</li><li>Custom vocabulary for names and technical terms that get misrecognised</li><li>Can be the voice input of another keyboard, such as HeliBoard, and hand back to it once the text is typed</li></ul>
+<b>Server dictation</b>
+On Android 7.0+, use automatic speech recognition (ASR) with your own server or a provider such as Groq, Google Gemini, OpenAI, Mistral or OpenRouter. Providers may charge for use.
 
-<b>Optional post-processing</b>
-<ul><li>Fix punctuation, spelling and filler words</li><li>Shorten, add emoji, rewrite as verse, or translate</li><li>Optional recent dictation context helps recover misheard names and terms. Off by default; remembers up to 5 of your own recent dictations only in memory and sends them to the selected provider as reference. Context is shared across chats in the same app and clears when input moves to another app. It does not read conversations.</li><li>Terminal mode shows commands for review before insertion</li><li>Works with OpenAI, Anthropic, or any OpenAI-compatible provider such as OpenRouter; editing prompts are customizable</li></ul>
+<ul>
+<li>Save several profiles and switch between them. For a self-hosted HTTPS server, you can select a private certificate authority.</li>
+<li>Optionally choose a backup provider that can receive new recordings when the primary server is unreachable.</li>
+<li>Connect a text provider to proofread, shorten or translate your dictation. Review edits to selected text before applying them. These features require server mode.</li>
+<li>Let other apps request a transcript through Android’s speech service or a dictation window. This option is off by default and requires a verified server connection in server mode.</li>
+</ul>
 
-<b>Optional correction tools · Beta</b>
-<ul><li>Both tools are off by default in Advanced settings</li><li>Basic letter keyboard for quick corrections: 14 layouts, including French, German, Russian, Hindi and Arabic, with accents and symbols; no predictions, swipe typing or CJK conversion</li><li>Actions on selected text: proofread, translate or give a one-time instruction using your configured post-processing provider. Review before Apply; Undo is available while the inserted text stays selected and unchanged</li></ul>
+<b>Gesture typing and keyboard controls</b>
+<ul>
+<li>Slide to type offline in English, Russian, Arabic, Hindi or Simplified Chinese (Pinyin). Swipe typing works in both modes on Android 7.0+, even without a speech model.</li>
+<li>Tap to type on 14 layouts. Use punctuation keys, hold Backspace to delete faster or return to your previous keyboard with one tap.</li>
+<li>Start recording when the keyboard opens or stop after a pause. Both options start off.</li>
+<li>Start another recording while the first one is being transcribed. Open Saved texts for results that finish after you leave a field.</li>
+<li>Choose a light or dark theme and one of 17 interface languages.</li>
+</ul>
 
-<b>Keyboard</b>
-<ul><li>Return to your previous keyboard with one tap</li><li>Saved texts keep dictations that finish after leaving their original field. Insert, copy or delete them individually; background results do not replace your clipboard</li><li>Optional compact Terminal panel with full-size controls and instant expansion; off by default</li><li>Punctuation keys, accelerating backspace, send key, clipboard bar with sensitive previews hidden</li><li>The Enter key runs the field's own action: Search, Go, Send, Next or Done</li><li>The microphone is off in password fields</li><li>Spacing around dictated text follows the text already in the field</li><li>Light, dark and automatic themes; 17 interface languages</li></ul>
+<b>Privacy and updates</b>
+On-device dictation keeps new audio and transcripts on your phone. The app you type into receives the text. Server dictation sends audio to your chosen server or an enabled backup. Optional text editing sends text to your text provider. Older server recordings can still upload or retry after a switch to offline dictation.
 
-<b>Privacy</b>
-<ul><li>No analytics, no advertising, no tracking, no account, no servers of our own</li><li>Android backup is disabled. You can export your dictionary and settings to an unencrypted JSON file. API keys are excluded unless you choose to include them for that export</li><li>Only speech providers you choose receive your audio</li></ul>
+No ads, analytics or tracking. Android backup is disabled. You can export your settings and dictionary to an unencrypted file. API keys are excluded by default.
 
-The app can also look for new versions on GitHub: automatically only if you switch that on, or when you press "Check for updates". Updates obtained that way come straight from the developer and are not reviewed by F-Droid.
+When you upgrade from 1.21.0, your configured server stays selected. Automatic GitHub update checks require your permission. You can also check manually. Updates from GitHub come directly from the developer and bypass F-Droid review.

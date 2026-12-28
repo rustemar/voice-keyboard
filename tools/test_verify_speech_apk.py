@@ -53,6 +53,11 @@ class ReleaseRuntimeVerificationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ABI set"):
             VERIFY.verify(self.apk, self.aar, self.model)
 
+    def test_combined_release_requires_arm64_engines(self):
+        self.write_archives()
+        with self.assertRaisesRegex(ValueError, "engine ABI set"):
+            VERIFY.verify(self.apk, self.aar, self.model, self.root)
+
     def test_wrong_model_fails(self):
         self.write_archives(wrong_model=True)
         with self.assertRaisesRegex(ValueError, "tested model"):

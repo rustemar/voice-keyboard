@@ -27,6 +27,7 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.core.config.DictationMode
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.config.ConnectionChecks
@@ -35,6 +36,14 @@ import com.tyraen.voicekeyboard.core.config.ProviderPresets
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
+import com.tyraen.voicekeyboard.feature.update.UpdateChannel
+import java.io.IOException
+
+/** Bundled notices remain available when this device cannot run offline speech. */
+internal interface KeyboardNotices {
+    val licenseLabel: Int
+    fun showNotices(activity: Activity)
+}
 
 internal const val RESULT_SETUP_LATER = Activity.RESULT_FIRST_USER
 internal const val RESULT_OPEN_WIZARD = Activity.RESULT_FIRST_USER + 1
@@ -72,13 +81,13 @@ internal data class GuideMode(val localEnabled: Boolean?, val serverReady: Boole
     val showServerTools get() = !onDevice
 
     companion object {
-        // If a combined installation ever loses its engine, don't expose a remote recording test.
-        fun serverTestAllowed(combined: Boolean, localEnabled: Boolean?) =
-            localEnabled == false || (!combined && localEnabled == null)
+        // A missing engine is only expected on a server-only device.
+        fun serverTestAllowed(expectsLocalEngine: Boolean, localEnabled: Boolean?) =
+            localEnabled == false || (!expectsLocalEngine && localEnabled == null)
     }
 }
 
-/** The preview reuses the real connection, consent and keyboard controls and their existing writes. */
+/** The wizard reuses the connection, consent and keyboard controls and their existing writes. */
 internal class SetupGuide(
     private val host: SetupActivity,
     private val header: SettingsHeader,
@@ -101,6 +110,7 @@ internal class SetupGuide(
     private val scroll = host.findViewById<ScrollView>(R.id.setupScroll)
     private val heading = host.findViewById<LinearLayout>(R.id.setupHeading)
     private val updateButton = host.findViewById<Button>(R.id.btnCheckUpdate)
+    private val updateOptions = host.findViewById<LinearLayout>(R.id.aboutOptions)
     private val footer = host.findViewById<LinearLayout>(R.id.setupFooter)
     private val finishArea = host.findViewById<LinearLayout>(R.id.setupFinishArea)
     private var page: GuidePage? = null
@@ -289,8 +299,9 @@ internal class SetupGuide(
             // Refresh the accessibility description with the current title.
             sections.setExpanded(R.id.btnRecognitionDetails, host.findViewById<View>(R.id.recognitionDetails).isVisible)
         }
+        val endpointField = host.findViewById<TextView>(R.id.editEndpoint)
         if (editing && !isServer) {
-            val current = host.findViewById<TextView>(R.id.editEndpoint).text.toString()
+            val current = endpointField.text.toString()
             if (ProviderPresets.indexOf(
                     ProviderPresets.speechToText, current) < 0) {
                 sections.setExpanded(R.id.btnRecognitionDetails, true)
@@ -334,7 +345,6 @@ internal class SetupGuide(
             GuidePage.SERVICE, GuidePage.SERVER -> {
                 header.setTitle(if (next == GuidePage.SERVICE) R.string.guide_service else R.string.guide_server)
                 if (next == GuidePage.SERVICE) {
-                    val field = host.findViewById<TextView>(R.id.editEndpoint)
                     val destinationHint = TextView(host).apply {
                         textSize = 14f
                         setTextColor(color(R.color.text_primary))
@@ -342,7 +352,7 @@ internal class SetupGuide(
                     }
                     heading.addView(destinationHint)
                     endpointHint = destinationHint
-                    showEndpoint(field.text.toString())
+                    showEndpoint(endpointField.text.toString())
                 } else {
                     heading.caption(host.getString(R.string.server_key_guidance, label(R.string.stt_use_without_key)))
                 }
@@ -352,11 +362,12 @@ internal class SetupGuide(
             GuidePage.ENABLE, GuidePage.KEYBOARD -> {
                 header.setTitle(if (next == GuidePage.ENABLE) R.string.guide_input else R.string.settings_section_keyboard)
                 mic = heading.item(label(R.string.guide_mic), icon = R.drawable.ic_mic) { requestMic() }
-                if (next == GuidePage.KEYBOARD && device != null) LocalTypingOptions.bind(host, heading)
+                if (next == GuidePage.KEYBOARD && BuildConfig.COMBINED_KEYBOARD) LocalTypingOptions.bind(host, heading)
                 if (next == GuidePage.ENABLE) {
+                    val backup = profiles.checkedBackup(::needsCheck)
                     if (mode.serverReady) {
                         val origin = profiles.active.displayOrigin()
-                        val recipient = profiles.checkedBackup(::needsCheck)?.let {
+                        val recipient = backup?.let {
                             host.getString(R.string.guide_backup, origin, it.displayOrigin())
                         } ?: origin
                         heading.caption(host.getString(R.string.guide_destination, recipient))
@@ -364,14 +375,20 @@ internal class SetupGuide(
                     footer.caption(label(R.string.guide_done_hint))
                     later = footer.item(label(R.string.guide_later), plain = true) { navigate(GuidePage.HOME) }
                     finish = finishArea.item(label(R.string.guide_finish), primary = true) {
-                        // Only an explicit completion may opt into transmitting future dictations.
-                        if (connection != profiles || !canContinue()) {
-                            Toast.makeText(host, R.string.guide_save, Toast.LENGTH_LONG).show()
-                            navigate(GuidePage.PROFILES)
-                        } else {
-                            device?.localEnabled = false
-                            navigate(GuidePage.HOME)
-                            Toast.makeText(host, R.string.guide_complete, Toast.LENGTH_SHORT).show()
+                        // Another settings window may have changed either recipient during setup.
+                        val clicked = finish ?: return@item
+                        host.lifecycleScope.launch {
+                            val current = readServerProfiles() ?: return@launch
+                            if (clicked !== finish || !clicked.isEnabled || !clicked.isAttachedToWindow ||
+                                !host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@launch
+                            if (current != profiles || current.checkedBackup(::needsCheck) != backup || !canContinue()) {
+                                Toast.makeText(host, R.string.guide_save, Toast.LENGTH_LONG).show()
+                                navigate(GuidePage.PROFILES)
+                            } else {
+                                device?.localEnabled = false
+                                navigate(GuidePage.HOME)
+                                Toast.makeText(host, R.string.guide_complete, Toast.LENGTH_SHORT).show()
+                            }
                         }
                     }.apply { gravity = Gravity.CENTER }
                 }
@@ -425,11 +442,22 @@ internal class SetupGuide(
         }
     }
 
+    private suspend fun readServerProfiles(): EndpointProfiles? = try {
+        readProfiles()
+    } catch (_: IOException) {
+        Toast.makeText(host, R.string.settings_save_failed, Toast.LENGTH_LONG).show()
+        null
+    }
+
     /** Recheck a displayed destination before making it the default for new recordings. */
     private fun modePicker(profiles: EndpointProfiles, mode: GuideMode, model: String?) {
         val engine = device ?: return
         val backup = profiles.checkedBackup(::needsCheck)
-        val server = if (mode.serverReady) DictationMode.serverLabel(profiles.active.endpoint) else null
+        val server = if (mode.serverReady) {
+            DictationMode.routeLabel(profiles.active.endpoint, backup?.endpoint) { primary, fallback ->
+                host.getString(R.string.guide_backup, primary, fallback)
+            }
+        } else null
         val row = LinearLayout(host)
         fun option(local: Boolean, title: Int, detail: String?) {
             val selected = detail != null && local == mode.onDevice
@@ -445,7 +473,7 @@ internal class SetupGuide(
                     openModeSetup(false)
                 } else {
                     host.lifecycleScope.launch {
-                        val current = readProfiles()
+                        val current = readServerProfiles() ?: return@launch
                         if (!row.isAttachedToWindow || !host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
                             page != GuidePage.HOME || !engine.localEnabled) return@launch
                         if (current != profiles || current.checkedBackup(::needsCheck) != backup || !canContinue()) {
@@ -522,7 +550,19 @@ internal class SetupGuide(
         val configured = (mode.onDevice && localModel != null) || mode.useSavedServer
         heading.item(label(R.string.guide_open), if (configured && !mode.hasDeviceEngine) label(R.string.guide_change) else null,
             icon = R.drawable.ic_retry, primary = !configured) { navigate(GuidePage.START) }
-        if (mode.hasDeviceEngine) {
+        if (BuildConfig.COMBINED_KEYBOARD && UpdateChannel.forBuild(BuildConfig.BUILD_TYPE) == UpdateChannel.STABLE) {
+            // Reuse the wired 1.x consent switch, disclosure, manual action and project link.
+            (updateOptions.parent as? LinearLayout)?.removeView(updateOptions)
+            updateOptions.isVisible = true
+            footer.addView(updateOptions, LinearLayout.LayoutParams(-1, -2))
+            (host.application as? KeyboardNotices)?.let { notices ->
+                footer.item(label(notices.licenseLabel) + " · GPLv3", plain = true) {
+                    notices.showNotices(host)
+                }
+            }
+            return
+        }
+        if (BuildConfig.COMBINED_KEYBOARD) {
             // Reuse the manual action. The automatic-check switch stays out of the preview.
             (updateButton.parent as? LinearLayout)?.removeView(updateButton)
             footer.addView(updateButton, LinearLayout.LayoutParams(-1, -2))
@@ -532,8 +572,8 @@ internal class SetupGuide(
                 setTextColor(color(R.color.status_text))
             }
         }
-        val license = if (mode.hasDeviceEngine) " · GPLv3" else ""
-        footer.caption(label(R.string.app_name) + " · " + com.tyraen.voicekeyboard.BuildConfig.VERSION_NAME + license).apply {
+        val license = if (BuildConfig.COMBINED_KEYBOARD) " · GPLv3" else ""
+        footer.caption(label(R.string.app_name) + " · " + BuildConfig.VERSION_NAME + license).apply {
             gravity = Gravity.CENTER
             textSize = 13f
             setTextColor(color(R.color.status_text))
@@ -590,7 +630,10 @@ internal class SetupGuide(
     private fun openSetting(link: SettingLink) {
         if (page != GuidePage.HOME) return
         when (link.target) {
-            R.id.btnCheckUpdate -> scroll.smoothScrollTo(0, scroll.getChildAt(0).height)
+            R.id.btnCheckUpdate, R.id.switchUpdateCheck -> {
+                val control = host.findViewById<View>(link.target)
+                control.requestRectangleOnScreen(Rect(0, 0, control.width, control.height), false)
+            }
             R.id.btnVocabulary, R.id.btnPostProcessing, R.id.btnTransferSettings, R.id.btnAdvancedSettings ->
                 host.findViewById<View>(link.target).performClick()
             else -> if (link.page == GuidePage.HOME) openLocal(wizard = false) else {

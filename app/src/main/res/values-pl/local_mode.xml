@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">Dotknij kodu obok mikrofonu, aby zmienić język dyktowania. Przytrzymaj kod, aby wybrać język i model z listy.</string>
     <string name="typing_capitalize">Wielka litera na początku zdania</string>
     <string name="typing_capitalize_help">Działa przy stukaniu i przesuwaniu palcem. Aby jednorazowo zmienić wielkość liter, dotknij Shift.</string>
+    <string name="search_model_terms">bez internetu lokalnie pobierz importuj język</string>
+    <string name="search_glide_terms">gesty przesuwanie pisanie gestami</string>
 </resources>

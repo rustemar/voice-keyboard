@@ -18,6 +18,7 @@
     <!-- Clipboard paste bar (like Google Keyboard) -->
     <LinearLayout
         android:id="@+id/clipboardBar"
+        android:contentDescription="@android:string/paste"
         android:layout_width="0dp"
         android:layout_height="36dp"
         android:orientation="horizontal"
@@ -38,6 +39,7 @@
             android:layout_width="18dp"
             android:layout_height="18dp"
             android:src="@drawable/ic_paste"
+            android:importantForAccessibility="no"
             android:scaleType="centerInside"
             android:tint="@color/key_text" />
 

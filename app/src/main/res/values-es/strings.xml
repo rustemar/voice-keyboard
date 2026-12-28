@@ -242,6 +242,7 @@
     <string name="transfer_export_error">No se han podido exportar los ajustes seleccionados. Revisa los ajustes y dónde guardas el archivo.</string>
     <string name="transfer_import_error">No se ha podido leer el archivo. Intenta seleccionarlo de nuevo.</string>
     <string name="transfer_save_error">No se han podido guardar los ajustes importados.</string>
+    <string name="recognition_server_only">La entrada de voz para otras aplicaciones solo está disponible en modo servidor.</string>
     <string name="recognition_apps">Entrada de voz para otras aplicaciones</string>
     <string name="recognition_apps_allow">Permitir que otras aplicaciones inicien el dictado</string>
     <string name="recognition_apps_hint">En una búsqueda por voz, por ejemplo, Voice Keyboard envía la grabación por la red al servicio de voz elegido. La aplicación recibe el texto. Puedes dictar desde el teclado aunque desactives esta opción.</string>

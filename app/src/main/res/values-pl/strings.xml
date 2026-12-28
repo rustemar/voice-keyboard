@@ -242,6 +242,7 @@
     <string name="transfer_export_error">Nie udało się wyeksportować wybranych ustawień. Sprawdź ustawienia i miejsce zapisu pliku.</string>
     <string name="transfer_import_error">Nie udało się odczytać pliku. Spróbuj wybrać go ponownie.</string>
     <string name="transfer_save_error">Nie udało się zapisać zaimportowanych ustawień.</string>
+    <string name="recognition_server_only">Wprowadzanie głosowe dla innych aplikacji jest dostępne tylko w trybie serwera.</string>
     <string name="recognition_apps">Wprowadzanie głosowe w innych aplikacjach</string>
     <string name="recognition_apps_allow">Zezwól aplikacjom na uruchamianie dyktowania</string>
     <string name="recognition_apps_hint">Na przykład podczas wyszukiwania głosowego Voice Keyboard wyśle nagranie przez sieć do wybranej usługi rozpoznawania mowy. Aplikacja otrzyma tekst. Do dyktowania z klawiatury ta opcja nie jest potrzebna.</string>

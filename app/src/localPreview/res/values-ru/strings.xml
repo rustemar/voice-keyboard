@@ -1,13 +1,10 @@
 <resources>
     <string name="notice_discard_failed_confirm">Удерживайте ещё раз, чтобы удалить записи из очереди</string>
     <string name="notice_discard_failed_done">Удалено записей из очереди: %d</string>
-    <string name="local_intro">Диктуйте без интернета, регистрации и API-ключа. Сеть нужна только для скачивания моделей.</string>
-    <string name="local_models">Модель распознавания</string>
     <string name="local_source">Модели скачиваются с Hugging Face. Держите экран открытым до конца загрузки и проверки. Можно установить модель из файла.</string>
     <string name="local_speed_help">После установки скорость проверяется на короткой записи без микрофона и интернета. 20× означает, что распознавание в 20 раз быстрее речи. Сравнивайте результаты на записях одного языка.</string>
     <string name="local_speed">Проверить скорость</string>
     <string name="local_speed_again">Повторить тест</string>
-    <string name="local_speed_all">Проверить все скачанные модели</string>
     <string name="local_speed_running">Проверяем скорость распознавания…</string>
     <string name="local_speed_stop">Остановить тест · %1$s</string>
     <string name="local_speed_busy">Сначала завершите запись.</string>
@@ -70,9 +67,6 @@
     <string name="local_giga_after">Распознавание началось после записи</string>
     <string name="local_giga_wait">Ожидание после остановки · %1$.2f с</string>
     <string name="local_zip">Выберите ZIP, в котором на верхнем уровне лежат только эти файлы.\n\n%1$s</string>
-    <string name="local_input">Текст и голос</string>
-    <string name="local_slide">Набор скольжением</string>
-    <string name="local_slide_help">Ведите пальцем по буквам слова. Удерживайте кнопку языка для выбора раскладки. Знак ↝ отмечает русский, английский, арабский, хинди и китайский (пиньинь).</string>
     <string name="local_words">Словари и пары слов</string>
     <string name="local_first">Для начала рекомендуем</string>
     <string name="local_start">Скачать и выбрать · %1$d МБ</string>
@@ -88,7 +82,6 @@
     <string name="local_downloads">Загрузки · %1$d</string>
     <string name="local_review_mic">Как используется микрофон</string>
     <string name="local_quick">Сменить язык диктовки</string>
-    <string name="local_switch_to">Переключить на %1$s</string>
     <string name="local_no_models">Моделей пока нет. Добавьте язык, чтобы увидеть варианты для скачивания.</string>
     <string name="local_suggest">Рекомендуем для этого языка</string>
     <string name="local_install">Скачать и выбрать</string>
@@ -102,6 +95,6 @@
     <string name="local_preparing">Подготовка…</string>
     <string name="local_manual">Язык этой модели</string>
     <string name="local_english_tip">Английский есть в нескольких моделях. Можно выбрать уже скачанную.</string>
-    <string name="local_percent">Загружено %1$d%% из %2$d МБ</string>
+    <string name="local_percent">%1$d%% из %2$d МБ</string>
     <string name="local_verifying">Проверяем файлы…</string>
 </resources>

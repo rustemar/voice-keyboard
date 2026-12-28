@@ -242,6 +242,7 @@
     <string name="transfer_export_error">選択した設定をエクスポートできませんでした。設定とファイルの保存先を確認してください。</string>
     <string name="transfer_import_error">ファイルを読み込めませんでした。もう一度ファイルを選んでください。</string>
     <string name="transfer_save_error">インポートした設定を保存できませんでした。</string>
+    <string name="recognition_server_only">他のアプリからの音声入力はサーバーモードでのみ利用できます。</string>
     <string name="recognition_apps">他のアプリの音声入力</string>
     <string name="recognition_apps_allow">他のアプリからの音声入力を許可</string>
     <string name="recognition_apps_hint">音声検索などで、Voice Keyboard は録音をネットワーク経由で選択した音声認識サービスに送信し、テキストをアプリに返します。キーボードからの音声入力にはこの設定は不要です。</string>

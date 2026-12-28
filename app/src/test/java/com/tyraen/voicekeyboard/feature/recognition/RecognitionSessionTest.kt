@@ -104,6 +104,21 @@ class RecognitionSessionTest {
         assertEquals(listOf(RecognitionSession.Error.SERVER), f.errors)
     }
 
+    @Test fun `a revoked destination while WAV is closing blocks upload and removes the audio`() = runTest {
+        val f = Fixture(this)
+        val pending = CompletableDeferred<File?>()
+        f.finalizing = pending
+        assertTrue(f.start())
+        f.session.stop()
+        runCurrent()
+        f.trusted = false
+        pending.complete(f.file)
+        runCurrent()
+        assertEquals(0, f.calls)
+        assertFalse(f.file.exists())
+        assertEquals(listOf("ready", "end", "error"), f.events)
+    }
+
     @Test fun `explicit keyless own server accepts system recognition and a public API refuses it`() = runTest {
         val local = Fixture(this)
         val config = local.config.copy(apiKey = "", endpoint = "http://localhost:9000/v1/audio/transcriptions",

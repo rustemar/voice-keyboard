@@ -1,6 +1,8 @@
 # Speech runtime build
 
-The app uses Silero VAD with a minimal CPU build of ONNX Runtime 1.24.3.
+The release uses ONNX Runtime 1.24.3 on four Android ABIs. ARM64 includes
+an ONNX reader for GigaAM, Parakeet and Silero. The other three ABIs use
+a minimal CPU build for Silero VAD.
 The runtime contains the operators required by the pinned model, with C++
 exceptions enabled. Model parameters remain float32; quantization and operator
 type reduction are disabled. All four Android ABIs and 16 KB pages are supported.
@@ -14,16 +16,18 @@ Maven Central artifact and replaces its native libraries with source-built ones.
 The source trees are checked before compilation. Verified per-ABI cache receipts
 bind the recipe, compiler/toolchain and native hashes; changed inputs rebuild.
 
-Use Linux x86_64, JDK 17, Python 3.10 or newer and Android NDK 28.0.13004108.
+Use Linux x86_64, JDK 17, Python 3.10 or newer and Android NDK 29.0.14206865.
 `prepareSpeechRuntime` downloads and checks the sources. `buildSpeechRuntime`
 then compiles offline, including the host protobuf compiler, and produces
 `build/onnxruntime/onnxruntime-reduced.aar`:
 
 ```sh
-sdkmanager 'ndk;28.0.13004108'
+sdkmanager 'ndk;29.0.14206865'
 ./gradlew prepareSpeechRuntime buildSpeechRuntime
-./gradlew assembleRelease -PspeechRuntimeAar=build/onnxruntime/onnxruntime-reduced.aar
+# Follow the full build guide for TinyASR, whisper.cpp and the final APK.
 ```
+
+For the complete APK, follow the [source build guide](../../SOURCE.md).
 
 Prepared sources and native caches live in `external/onnxruntime`, outside
 Gradle's clean directory. Downloaded archives and approved PyPI build tools live
@@ -37,7 +41,7 @@ Release CI explicitly builds and selects the reduced AAR.
 ## Model provenance
 
 The original Silero model is retained at `tools/onnxruntime/models/silero_vad.onnx`
-for source provenance, outside the packaged assets. The bundled
+and packaged for ARM64 pause detection and TinyASR. The bundled
 `silero_vad.ort` contains the same model serialized with official ONNX Runtime
 1.24.3 BASIC optimization. The original source revision and both file hashes
 are recorded in the lock and the bundled third-party notice.

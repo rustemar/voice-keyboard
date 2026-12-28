@@ -82,6 +82,10 @@ class InputPanelController(rootView: View) {
     fun transitionTo(phase: InputPhase) {
         currentPhase = phase
         updateModeAvailability()
+        // Expose the next action on the microphone itself. Keep queue updates out of live regions.
+        btnMic.contentDescription = btnMic.context.getString(
+            if (phase is InputPhase.Capturing) R.string.test_stop else R.string.cd_record
+        )
         if (phase !is InputPhase.Ready) speechStatus.clearResult()
         when (phase) {
             is InputPhase.Ready -> {

@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">Tocca il codice accanto al microfono per cambiare la lingua di dettatura. Tienilo premuto per scegliere una combinazione salvata di lingua e modello.</string>
     <string name="typing_capitalize">Maiuscola a inizio frase</string>
     <string name="typing_capitalize_help">Funziona toccando e scorrendo sui tasti. Tocca Maiusc per cambiare temporaneamente le maiuscole.</string>
+    <string name="search_model_terms">senza internet senza connessione locale scarica importa lingua</string>
+    <string name="search_glide_terms">digitazione gestuale scorrimento</string>
 </resources>

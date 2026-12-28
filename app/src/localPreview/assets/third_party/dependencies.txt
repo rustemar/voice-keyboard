@@ -103,7 +103,7 @@ https://rust-lang.org/policies/licenses/
 
 The standard library is available under Apache 2.0 or MIT, with separate
 terms for specific files and dependencies. See the complete notices in
-licenses/Rust-COPYRIGHT-library.html in the accompanying source archive.
+licenses/Rust-COPYRIGHT-library.html in the shared dependency sources listed in SOURCE.md.
 The file covers the full standard library distribution. The Android
 binary uses a subset of its components.
 

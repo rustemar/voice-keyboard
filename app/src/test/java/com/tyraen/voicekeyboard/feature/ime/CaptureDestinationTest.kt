@@ -65,6 +65,13 @@ class CaptureDestinationTest {
         assertNull(CaptureDestination.pin(null, server, combined = true))
     }
 
+    @Test fun combinedKeyboardOnServerOnlyDevicesWaitsForSettingsThenPinsBothRecipients() {
+        assertNull(CaptureDestination.pin(null, null, combined = true, expectsLocalEngine = false))
+        val pinned = checkNotNull(CaptureDestination.pin(null, server, combined = true, expectsLocalEngine = false))
+        assertNull(pinned.local)
+        assertEquals(server, pinned.preferencesAtStop(server.copy(endpointProfileId = "other", backupProfile = null)))
+    }
+
     @Test fun missingModelDoesNotAllowAConfiguredPrimaryOrBackup() {
         device.route = null
         assertNull(CaptureDestination.pin(device, server))

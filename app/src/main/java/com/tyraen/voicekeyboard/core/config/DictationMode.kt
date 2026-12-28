@@ -9,6 +9,11 @@ internal object DictationMode {
             prefs.speechAuthConfigured && prefs.privateCa?.matches(prefs.endpoint) != false &&
             !checks.needsCheck(prefs.endpointProfileId)
 
+    fun routeLabel(endpoint: String, backup: String?, format: (String, String) -> String): String {
+        val primary = serverLabel(endpoint)
+        return if (backup == null) primary else format(primary, serverLabel(backup))
+    }
+
     /** Never display a path, user info, access token or query string on the keyboard. */
     fun serverLabel(endpoint: String): String {
         val url = endpoint.toHttpUrlOrNull() ?: return ""

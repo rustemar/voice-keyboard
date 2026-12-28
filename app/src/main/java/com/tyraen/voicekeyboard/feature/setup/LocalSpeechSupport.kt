@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.os.Process
+import com.tyraen.voicekeyboard.BuildConfig
 
 internal enum class LocalSpeechSupport {
     OLD_ANDROID, UNSUPPORTED_ABI, LIMITED_MEMORY, SUPPORTED;
@@ -11,10 +12,18 @@ internal enum class LocalSpeechSupport {
     val canUseLocal: Boolean get() = this == SUPPORTED || this == LIMITED_MEMORY
     val suggestLocalFirst: Boolean get() = this == SUPPORTED
 
+    // The test APK also builds x86_64 JNI libraries for the emulator. Stable builds
+    // keep the keyboard and server path on every ABI, with offline speech on ARM64.
+    fun supportsEngine(buildType: String): Boolean =
+        canUseLocal || (buildType == "localPreview" && this == UNSUPPORTED_ABI)
+
     companion object {
         // A nominal 2 GB device can report less total RAM after hardware reservations.
         // Allow a 20% margin for this suggestion. Free RAM fluctuates during normal use.
         private const val MEMORY_ADVISORY_BYTES = 2_000_000_000L * 4 / 5
+
+        fun expectsEngine(context: Context): Boolean =
+            BuildConfig.COMBINED_KEYBOARD && current(context).supportsEngine(BuildConfig.BUILD_TYPE)
 
         fun current(context: Context): LocalSpeechSupport {
             val manager = context.getSystemService(ActivityManager::class.java)

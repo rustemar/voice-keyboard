@@ -2,13 +2,10 @@
     <string name="app_name" translatable="false">Voice Keyboard</string>
     <string name="notice_discard_failed_confirm">Hold again to delete pending audio</string>
     <string name="notice_discard_failed_done">Deleted %d pending recordings</string>
-    <string name="local_intro">Dictate offline without an account or API key. Only model downloads need the internet.</string>
-    <string name="local_models">Speech model</string>
     <string name="local_source">Models come from Hugging Face. Keep this screen open until the download and verification finish. You can also import the original files.</string>
     <string name="local_speed_help">After installation a short recording tests speed offline, without the microphone. 20× means 20 times faster than real time. Compare results for the same recording language.</string>
     <string name="local_speed">Test speed</string>
     <string name="local_speed_again">Test again</string>
-    <string name="local_speed_all">Test all installed models</string>
     <string name="local_speed_running">Testing recognition speed…</string>
     <string name="local_speed_stop">Stop test · %1$s</string>
     <string name="local_speed_busy">Finish recording before testing.</string>
@@ -71,9 +68,6 @@
     <string name="local_giga_after">Transcription started after recording</string>
     <string name="local_giga_wait">Wait after stopping · %1$.2f s</string>
     <string name="local_zip">Select a ZIP with only these files at its root.\n\n%1$s</string>
-    <string name="local_input">Typing and voice</string>
-    <string name="local_slide">Slide to type</string>
-    <string name="local_slide_help">Trace a word without lifting your finger. Hold the language key to switch layouts. Look for ↝ next to English, Russian, Arabic, Hindi and Chinese (Pinyin).</string>
     <string name="local_words">Word lists and word pairs</string>
     <string name="local_first">Start with this model</string>
     <string name="local_start">Download and use · %1$d MB</string>
@@ -89,7 +83,6 @@
     <string name="local_downloads">Downloads · %1$d</string>
     <string name="local_review_mic">Review microphone use</string>
     <string name="local_quick">Switch dictation language</string>
-    <string name="local_switch_to">Switch to %1$s</string>
     <string name="local_no_models">No models installed yet. Add a language to see available downloads.</string>
     <string name="local_suggest">Suggested for this language</string>
     <string name="local_install">Download and use</string>
@@ -103,6 +96,6 @@
     <string name="local_preparing">Preparing…</string>
     <string name="local_manual">Language for this model</string>
     <string name="local_english_tip">English is included in several models. Select one already on your phone to avoid another download.</string>
-    <string name="local_percent">Downloaded %1$d%% of %2$d MB</string>
+    <string name="local_percent">%1$d%% of %2$d MB</string>
     <string name="local_verifying">Verifying files…</string>
 </resources>

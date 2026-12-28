@@ -1,1 +1,1 @@
-Speech-to-text (ASR) keyboard for Whisper, Gemini or your own server
+Speech-to-text (ASR) keyboard with offline dictation and gesture typing

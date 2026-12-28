@@ -9,4 +9,6 @@
     <string name="typing_voice_language_help">اضغط على الرمز بجوار الميكروفون لتبديل لغة الإملاء. اضغط عليه مطولًا لاختيار اللغة والنموذج من الخيارات المحفوظة.</string>
     <string name="typing_capitalize">بدء الجمل بحرف كبير</string>
     <string name="typing_capitalize_help">للغات التي تميّز بين الأحرف الكبيرة والصغيرة، عند النقر والتمرير. اضغط على Shift لتغيير الحالة لمرة واحدة.</string>
+    <string name="search_model_terms">بدون إنترنت بلا اتصال محلي تنزيل استيراد لغة</string>
+    <string name="search_glide_terms">السحب بالإيماءات الكتابة بالتمرير</string>
 </resources>

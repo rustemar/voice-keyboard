@@ -5,7 +5,7 @@
     <string name="wizard_download">डाउनलोड करें · %1$d एमबी</string>
     <string name="wizard_access">@string/guide_input</string>
     <string name="wizard_ready">अब आप बोलकर लिख सकते हैं</string>
-    <string name="wizard_local">बोलकर लिखने के लिए माइक्रोफ़ोन की अनुमति चाहिए। आवाज़ की पहचान फ़ोन पर होती है। कतार में मौजूद रिकॉर्डिंग प्रोसेस होने या मिटाए जाने तक यहीं रहती हैं।</string>
+    <string name="wizard_local">बोलकर लिखने के लिए माइक्रोफ़ोन की अनुमति चाहिए। सेटअप के बाद नई रिकॉर्डिंग इसी फ़ोन पर रहेंगी। सर्वर मोड में पहले की गई रिकॉर्डिंग अब भी सर्वर पर भेजी जा सकती हैं।</string>
     <string name="wizard_select">Voice Keyboard चुनें</string>
     <string name="wizard_keyboard_selected">Voice Keyboard चुना गया</string>
     <string name="wizard_keyboard_hint">कीबोर्ड की सूची में Voice Keyboard चालू करें और यहाँ वापस आएँ।</string>
