@@ -8,7 +8,7 @@
     <string name="guide_service_hint">서비스를 선택하고 API 키를 입력하세요. 녹음은 선택한 서비스로 전송됩니다.</string>
     <string name="guide_server">내 서버 사용</string>
     <string name="guide_server_hint">서버 주소와 모델 이름을 입력하세요. 오디오는 내 서버로 전송됩니다.</string>
-    <string name="guide_device">이 휴대전화에서 인식</string>
+    <string name="guide_device">이 휴대전화에서</string>
     <string name="guide_old">로컬 모델을 사용하려면 Android 10 이상과 64비트 ARM 시스템이 필요합니다. 서비스 제공자나 내 서버를 통해 음성을 입력할 수 있습니다. RAM은 2GB 이상을 권장합니다.</string>
     <string name="guide_abi">로컬 모델에는 64비트 ARM 시스템이 필요합니다. 서비스 제공자나 내 서버를 사용할 수 있습니다. RAM은 2GB 이상을 권장합니다.</string>
     <string name="guide_low">메모리가 부족합니다. 서버를 사용하거나 작은 모델을 사용해 보세요. RAM은 2GB 이상을 권장합니다.</string>
