@@ -1,1 +1,1 @@
-Speech-to-text (ASR) keyboard with offline dictation and gesture typing
+Offline speech-to-text (ASR) without an API key. Swipe to type in 5 languages
