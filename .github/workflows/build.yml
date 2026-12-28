@@ -145,7 +145,7 @@ jobs:
             --combined
 
       - name: Check APK size and developer certificate before publication
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -162,7 +162,9 @@ jobs:
           cat "$RUNNER_TEMP/certificates.txt"
           # Keep this in sync with AllowedAPKSigningKeys in F-Droid.
           EXPECTED=59799188ebba74894b1b41928a3a8456221461d12f80899784dba7579ba7a988
-          ACTUAL=$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' "$RUNNER_TEMP/certificates.txt")
+          # Build Tools prints either "Signer #1" or a scheme label such as "V2 Signer:".
+          # A signer may appear for several schemes. Require one distinct certificate.
+          ACTUAL=$(awk '/certificate SHA-256 digest:/ {print $NF}' "$RUNNER_TEMP/certificates.txt" | sort -u)
           [ "$ACTUAL" = "$EXPECTED" ] || { echo "::error::Unexpected release signing certificate"; exit 1; }
 
       - name: Get version info
