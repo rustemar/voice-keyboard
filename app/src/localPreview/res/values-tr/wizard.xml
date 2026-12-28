@@ -7,7 +7,7 @@
     <string name="wizard_local">Dikte için mikrofon erişimi gerekir. Kurulumdan sonra yeni kayıtlar bu telefonda kalır. Daha önce sunucu modunda yapılan kayıtlar hâlâ sunucuya gönderilebilir.</string>
     <string name="wizard_select">Voice Keyboard’ı seç</string>
     <string name="wizard_keyboard_selected">Voice Keyboard seçildi</string>
-    <string name="wizard_keyboard_hint">Klavye listesinde Voice Keyboard’ı etkinleştirip buraya dönün.</string>
+    <string name="wizard_keyboard_hint">Voice Keyboard’ın yanındaki anahtarı açıp buraya dönün.</string>
     <string name="wizard_finish_hint">Model seçiminiz kurulumu tamamladığınızda uygulanır.</string>
     <string name="wizard_skip_test">Hız testini atla</string>
     <string name="wizard_modern_speed">Hızı test et · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">Modelleri yönet</string>
     <string name="wizard_remote">Dikte için bir sunucu seçili. Bir model indirdiğinizde konuşma tanıma otomatik olarak telefona geçmez.</string>
     <string name="local_download_hint">Model Hugging Face üzerinden indirilirken bu ekranı açık tutun.</string>
+    <string name="quick_title">İnternetsiz sesle yazın</string>
+    <string name="quick_recommend">Telefonunuz için Hugging Face’teki %1$s modelini öneriyoruz.</string>
+    <string name="quick_download">İndir ve başla · %1$d MB</string>
+    <string name="quick_options">Diğer seçenekler</string>
+    <string name="quick_try">Mikrofona dokunun, birkaç kelime söyleyin ve tekrar dokunun.</string>
+    <string name="quick_mic">Sesle yazmak için mikrofon erişimine izin verin. Kayıtlarınız bu telefonda kalır.</string>
+    <string name="quick_server_notice">Daha sonra bir sunucu seçerseniz klavye kayıtları ve ipuçlarını bu sunucuya arka planda da gönderebilir.</string>
+    <string name="quick_select">Klavye listesinden Voice Keyboard’ı seçin.</string>
 </resources>

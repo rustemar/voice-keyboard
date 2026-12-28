@@ -9,12 +9,15 @@ class GuidePageTest {
             val first = if (seen || configured) GuidePage.HOME else GuidePage.START
             assertEquals(first, GuidePage.initial(null, seen, configured))
             assertEquals(first, GuidePage.initial("OBSOLETE", seen, configured))
+            val quick = if (seen || configured) GuidePage.HOME else GuidePage.QUICK
+            assertEquals(quick, GuidePage.initial(null, seen, configured, quickStart = true))
         }
     }
 
     @Test fun recreationKeepsTheCurrentStepEvenWhenAConnectionWasJustSaved() {
         for (page in GuidePage.entries) for (existing in listOf(true, false)) {
             assertEquals(page, GuidePage.initial(page.name, seen = true, existing = existing))
+            assertEquals(page, GuidePage.initial(page.name, seen = false, existing = existing, quickStart = true))
         }
     }
 

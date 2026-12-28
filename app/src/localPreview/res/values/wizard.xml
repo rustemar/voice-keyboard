@@ -7,7 +7,7 @@
     <string name="wizard_local">Dictation needs microphone access. After setup, new recordings stay on this phone. Earlier server recordings can still be uploaded.</string>
     <string name="wizard_select">Select Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard selected</string>
-    <string name="wizard_keyboard_hint">Enable Voice Keyboard in the keyboard list and return here.</string>
+    <string name="wizard_keyboard_hint">Turn on the switch next to Voice Keyboard, then come back here.</string>
     <string name="wizard_finish_hint">Your model choice will apply when you finish setup.</string>
     <string name="wizard_skip_test">Skip speed test</string>
     <string name="wizard_modern_speed">Check speed · %1$d models</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">Manage models</string>
     <string name="wizard_remote">Dictation is set to use a server. Downloading a model won’t switch it to this phone.</string>
     <string name="local_download_hint">Keep this screen open while the model downloads from Hugging Face.</string>
+    <string name="quick_title">Dictate offline</string>
+    <string name="quick_recommend">We recommend %1$s from Hugging Face for your phone.</string>
+    <string name="quick_download">Download and start · %1$d MB</string>
+    <string name="quick_options">Other options</string>
+    <string name="quick_try">Tap the microphone, say a few words, then tap it again.</string>
+    <string name="quick_mic">Allow microphone access to dictate. Your recordings stay on this phone.</string>
+    <string name="quick_server_notice">If you switch to a server later, the keyboard can send it recordings and hints, even in the background.</string>
+    <string name="quick_select">Choose Voice Keyboard from the keyboard list.</string>
 </resources>

@@ -7,7 +7,7 @@
     <string name="wizard_local">Для диктовки нужен доступ к микрофону. После настройки новые записи останутся на телефоне. Записи, сделанные раньше в режиме «На сервере», по-прежнему могут отправиться на сервер.</string>
     <string name="wizard_select">Выбрать Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Выбрана Voice Keyboard</string>
-    <string name="wizard_keyboard_hint">В списке клавиатур включите Voice Keyboard и вернитесь сюда.</string>
+    <string name="wizard_keyboard_hint">Включите переключатель рядом с Voice Keyboard и вернитесь сюда.</string>
     <string name="wizard_finish_hint">Выбор модели применится после завершения настройки.</string>
     <string name="wizard_skip_test">Пропустить тест</string>
     <string name="wizard_modern_speed">Проверить скорость · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">Управление моделями</string>
     <string name="wizard_remote">Для диктовки выбран сервер. Скачивание модели не переключит диктовку на телефон.</string>
     <string name="local_download_hint">Не закрывайте этот экран, пока модель скачивается с Hugging Face.</string>
+    <string name="quick_title">Диктуйте без интернета</string>
+    <string name="quick_recommend">Для вашего телефона рекомендуем %1$s с Hugging Face.</string>
+    <string name="quick_download">Скачать и начать · %1$d МБ</string>
+    <string name="quick_options">Другие варианты</string>
+    <string name="quick_try">Нажмите на микрофон, скажите пару слов и нажмите ещё раз.</string>
+    <string name="quick_mic">Разрешите доступ к микрофону, чтобы диктовать. Записи останутся на телефоне.</string>
+    <string name="quick_server_notice">Если позже выберете сервер, клавиатура сможет отправлять ему записи и подсказки, в том числе в фоне.</string>
+    <string name="quick_select">Выберите Voice Keyboard в списке клавиатур.</string>
 </resources>

@@ -839,7 +839,7 @@ class SetupActivity : AppCompatActivity() {
         btnApply.isEnabled = editable && validationJob == null
         btnTestRecord.isEnabled = serverTestAllowed && (editable || capture != null)
         findViewById<Button>(R.id.btnTransferSettings).isEnabled = editable
-        if (preferencesLoaded) profiles.state?.let { guide?.bind(it) }
+        if (preferencesLoaded) profiles.state?.let { guide?.bind(it, shortcut = setupShortcut != null) }
     }
 
     private fun clearValidation() {
@@ -1460,6 +1460,9 @@ class SetupActivity : AppCompatActivity() {
                 // The microphone disclosure owns the first launch. Stacking this dialog on top of
                 // it buries the one the user actually has to read; ask on a later launch instead.
                 !preferenceStore.isMicDisclosureAccepted() -> Unit
+                // A user returning from Android keyboard settings can still be in quick setup.
+                guide != null && !SettingsMode.seen(this@SetupActivity) &&
+                    ServiceLocator.onDeviceSpeech?.let { it.localEnabled && it.localModelTitle == null } == true -> Unit
                 !preferenceStore.isUpdateConsentShown() -> showUpdateConsentDialog()
             }
         }

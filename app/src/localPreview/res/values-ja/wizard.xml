@@ -7,7 +7,7 @@
     <string name="wizard_local">音声入力にはマイクへのアクセスが必要です。設定完了後の新しい録音は、この端末内でのみ処理されます。以前サーバーモードで録音した音声は、引き続きサーバーに送信される場合があります。</string>
     <string name="wizard_select">Voice Keyboard を選択</string>
     <string name="wizard_keyboard_selected">Voice Keyboard を選択済み</string>
-    <string name="wizard_keyboard_hint">キーボード一覧で Voice Keyboard を有効にして、ここに戻ってください。</string>
+    <string name="wizard_keyboard_hint">Voice Keyboard の横のスイッチをオンにして、ここに戻ってください。</string>
     <string name="wizard_finish_hint">設定が完了すると、選択したモデルが適用されます。</string>
     <string name="wizard_skip_test">速度テストをスキップ</string>
     <string name="wizard_modern_speed">速度をテスト · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">モデルの管理</string>
     <string name="wizard_remote">音声入力にはサーバーを使う設定です。モデルをダウンロードしても、この端末での認識には切り替わりません。</string>
     <string name="local_download_hint">Hugging Face からモデルをダウンロードする間は、この画面を開いたままにしてください。</string>
+    <string name="quick_title">オフラインで音声入力</string>
+    <string name="quick_recommend">このスマートフォンには Hugging Face で配布されている %1$s がおすすめです。</string>
+    <string name="quick_download">ダウンロードして開始 · %1$d MB</string>
+    <string name="quick_options">その他の選択肢</string>
+    <string name="quick_try">マイクをタップして少し話し、もう一度タップしてください。</string>
+    <string name="quick_mic">音声入力のためにマイクへのアクセスを許可してください。録音はこの端末内にのみ保存されます。</string>
+    <string name="quick_server_notice">後でサーバーに切り替えると、キーボードがバックグラウンドでも録音とヒントをそのサーバーに送信することがあります。</string>
+    <string name="quick_select">キーボード一覧から Voice Keyboard を選択してください。</string>
 </resources>

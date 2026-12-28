@@ -7,7 +7,7 @@
     <string name="wizard_local">बोलकर लिखने के लिए माइक्रोफ़ोन की अनुमति चाहिए। सेटअप के बाद नई रिकॉर्डिंग इसी फ़ोन पर रहेंगी। सर्वर मोड में पहले की गई रिकॉर्डिंग अब भी सर्वर पर भेजी जा सकती हैं।</string>
     <string name="wizard_select">Voice Keyboard चुनें</string>
     <string name="wizard_keyboard_selected">Voice Keyboard चुना गया</string>
-    <string name="wizard_keyboard_hint">कीबोर्ड की सूची में Voice Keyboard चालू करें और यहाँ वापस आएँ।</string>
+    <string name="wizard_keyboard_hint">Voice Keyboard के बगल में मौजूद स्विच चालू करें और यहाँ वापस आएँ।</string>
     <string name="wizard_finish_hint">सेटअप पूरा होने पर चुना गया मॉडल लागू होगा।</string>
     <string name="wizard_skip_test">गति जाँच छोड़ें</string>
     <string name="wizard_modern_speed">गति जाँचें · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">मॉडल प्रबंधित करें</string>
     <string name="wizard_remote">आवाज़ की पहचान के लिए सर्वर चुना गया है। मॉडल डाउनलोड करने पर भी आवाज़ की पहचान सर्वर पर ही होगी।</string>
     <string name="local_download_hint">Hugging Face से मॉडल डाउनलोड होने तक यह स्क्रीन खुली रखें।</string>
+    <string name="quick_title">बिना इंटरनेट के बोलकर लिखें</string>
+    <string name="quick_recommend">आपके फ़ोन के लिए हमारी सलाह है Hugging Face का %1$s मॉडल।</string>
+    <string name="quick_download">डाउनलोड करके शुरू करें · %1$d एमबी</string>
+    <string name="quick_options">अन्य विकल्प</string>
+    <string name="quick_try">माइक्रोफ़ोन पर टैप करें, कुछ शब्द बोलें और फिर से उस पर टैप करें।</string>
+    <string name="quick_mic">बोलकर लिखने के लिए माइक्रोफ़ोन की अनुमति दें। आपकी रिकॉर्डिंग इसी फ़ोन पर रहेंगी।</string>
+    <string name="quick_server_notice">अगर आप बाद में कोई सर्वर चुनते हैं, तो कीबोर्ड उसे रिकॉर्डिंग और संकेत भेज सकता है, यहाँ तक कि बैकग्राउंड में भी।</string>
+    <string name="quick_select">कीबोर्ड की सूची में Voice Keyboard चुनें।</string>
 </resources>

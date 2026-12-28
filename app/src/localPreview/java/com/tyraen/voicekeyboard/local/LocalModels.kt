@@ -198,6 +198,10 @@ internal class ModelStore(private val directory: File, private val model: LocalM
     }
 
     companion object {
+        /** Resume needs room only for the remaining bytes. Keep 16 MiB free after writing. */
+        fun hasSpace(usableBytes: Long, bytesNeeded: Long): Boolean =
+            bytesNeeded <= 0 || usableBytes >= bytesNeeded + 16L * 1024 * 1024
+
         // A killed process cannot run importFrom's finally block. The writer lock guarantees
         // that no .import is live here. Paused downloads use .part and remain resumable.
         fun cleanInterruptedImports(directory: File) {
@@ -224,9 +228,7 @@ internal class ModelStore(private val directory: File, private val model: LocalM
     private fun prepare(target: File, bytesNeeded: Long) {
         if (!directory.isDirectory && !directory.mkdirs()) throw IOException("Model directory unavailable")
         importing.removeIfPresent()
-        if (bytesNeeded > 0 && directory.usableSpace < bytesNeeded + 16L * 1024 * 1024) {
-            throw LocalModels.NoSpace()
-        }
+        if (!hasSpace(directory.usableSpace, bytesNeeded)) throw LocalModels.NoSpace()
         if (model.isBundle && !target.isDirectory && !target.mkdir()) throw IOException("Cannot stage model")
     }
 

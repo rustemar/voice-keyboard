@@ -1,0 +1,5 @@
+On a fresh install with Android 10+ and 64-bit ARM, Voice Keyboard suggests one model for your language and phone. Check the download size and tap Download and start.
+
+Allow microphone access, then enable and select Voice Keyboard in Android. A text field opens so you can tap the microphone and try a phrase.
+
+Tap Other options for server setup or advanced settings. Updating keeps your dictation mode, models and saved connections.

@@ -1,9 +1,9 @@
 # Build Voice Keyboard 2.0 from source
 
 The application and its dependencies are available without signing in. For
-2.0.1, use these two downloads together.
+2.0.2, use these two downloads together.
 
-1. [Application, Gradle wrapper, build scripts, model catalog and notices](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.0.1.zip)
+1. [Application, Gradle wrapper, build scripts, model catalog and notices](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.0.2.zip)
    from the exact release tag. Extract this ZIP and open its project directory.
 2. [Shared dependency sources](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip)
    with SHA-256 `98a7ca084207298bfce7416b7f28ed455a25c889db40c4737b227dead3bf788e`.

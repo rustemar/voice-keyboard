@@ -7,7 +7,7 @@
     <string name="wizard_local">语音输入需要麦克风权限。完成设置后，新录音仅在本机处理。之前在服务器模式下录制的音频仍可能发送到服务器。</string>
     <string name="wizard_select">选择 Voice Keyboard</string>
     <string name="wizard_keyboard_selected">已选择 Voice Keyboard</string>
-    <string name="wizard_keyboard_hint">请在键盘列表中启用 Voice Keyboard，然后返回此处。</string>
+    <string name="wizard_keyboard_hint">打开 Voice Keyboard 旁边的开关，然后返回此处。</string>
     <string name="wizard_finish_hint">完成设置后将应用所选模型。</string>
     <string name="wizard_skip_test">跳过速度测试</string>
     <string name="wizard_modern_speed">测试速度 · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">管理模型</string>
     <string name="wizard_remote">当前已选择在服务器上识别语音。下载模型后不会自动切换到本机识别。</string>
     <string name="local_download_hint">从 Hugging Face 下载模型时，请保持此页面打开。</string>
+    <string name="quick_title">离线语音输入</string>
+    <string name="quick_recommend">为您的手机推荐 Hugging Face 上的 %1$s 模型。</string>
+    <string name="quick_download">下载并开始使用 · %1$d MB</string>
+    <string name="quick_options">其他选项</string>
+    <string name="quick_try">点按麦克风，说几句话，然后再点按一次。</string>
+    <string name="quick_mic">请允许访问麦克风以使用语音输入。录音只保留在这部手机上。</string>
+    <string name="quick_server_notice">如果您之后切换到服务器模式，键盘即使在后台也能向所选服务器发送录音和提示。</string>
+    <string name="quick_select">请在键盘列表中选择 Voice Keyboard。</string>
 </resources>

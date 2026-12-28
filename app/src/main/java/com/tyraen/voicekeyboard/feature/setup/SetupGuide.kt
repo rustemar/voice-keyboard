@@ -23,7 +23,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -48,6 +50,8 @@ internal interface KeyboardNotices {
 }
 
 internal const val RESULT_SETUP_LATER = Activity.RESULT_FIRST_USER
+internal const val RESULT_OTHER_OPTIONS = Activity.RESULT_FIRST_USER + 1
+internal const val EXTRA_QUICK_START = "quick_start"
 
 /** Clearing a saved key is an explicit profile edit, never a successful connection test. */
 internal enum class ProfileSaveAction { CHECK, REQUIRE_KEY, REMOVE_KEY }
@@ -60,7 +64,7 @@ internal fun profileSaveAction(configured: Boolean, hasSavedKey: Boolean, wizard
 
 /** Navigation state never contains keys, credentials, or copies of editable form fields. */
 internal enum class GuidePage(val step: Int = 0) {
-    HOME, START(1), SERVICE(2), SERVER(2), ENABLE(3),
+    HOME, QUICK, START(1), SERVICE(2), SERVER(2), ENABLE(3),
     PROFILES, KEYBOARD, RECORDING, TEXT, MORE, TEST;
 
     fun back() = when (this) {
@@ -69,8 +73,12 @@ internal enum class GuidePage(val step: Int = 0) {
     }
 
     companion object {
-        fun initial(saved: String?, seen: Boolean, existing: Boolean): GuidePage =
-            entries.firstOrNull { it.name == saved } ?: if (seen || existing) HOME else START
+        fun initial(saved: String?, seen: Boolean, existing: Boolean, quickStart: Boolean = false): GuidePage =
+            entries.firstOrNull { it.name == saved } ?: when {
+                seen || existing -> HOME
+                quickStart -> QUICK
+                else -> START
+            }
     }
 }
 
@@ -105,7 +113,6 @@ internal class SetupGuide(
     private val discardDraft: () -> Unit,
     private val editingAllowed: () -> Boolean
 ) {
-    private val prefs = SettingsMode.preferences(host)
     private val advanced get() = SettingsMode.advanced(host)
     private val serverTest = host.findViewById<View>(R.id.setupServerTest)
     private val diagnostics = host.findViewById<LinearLayout>(R.id.diagnosticsOptions)
@@ -127,10 +134,13 @@ internal class SetupGuide(
         // The local wizard alone commits the choice. Back leaves the chooser in place.
         val next = when (it.resultCode) {
             Activity.RESULT_OK, RESULT_SETUP_LATER -> GuidePage.HOME
+            RESULT_OTHER_OPTIONS -> GuidePage.START
             else -> null
         }
         if (next != null) {
             if (page == null) pendingPage = next else navigate(next)
+        } else if ((page?.name ?: saved) == GuidePage.QUICK.name) {
+            host.finish()
         } else if (page == GuidePage.HOME) {
             show(GuidePage.HOME, restoring = true)
         }
@@ -204,18 +214,23 @@ internal class SetupGuide(
             R.id.btnKeyboardOptions, R.id.btnAboutOptions, R.id.aboutOptions).forEach { visible(it, false) }
     }
 
-    fun bind(value: EndpointProfiles) {
+    fun bind(value: EndpointProfiles, shortcut: Boolean) {
         val changed = connection != value
         connection = value
         if (page == null) {
-            val first = GuidePage.initial(saved, prefs.getBoolean("seen", false),
-                value.profiles.size > 1 || value.active.configuredForFailover)
+            val first = GuidePage.initial(saved, SettingsMode.seen(host),
+                existing = value.profiles.size > 1 || value.active.configuredForFailover || device?.localModelTitle != null,
+                quickStart = !shortcut && !advanced && device?.localEnabled == true)
             val pending = pendingPage
             if (pending != null) {
                 pendingPage = null
                 go(pending, test = false)
-            } else show(first, restoring = saved != null)
-            scroll.isVisible = true
+            } else {
+                show(first, restoring = saved != null)
+                // Preferences can arrive while the app is in the background. After recreation
+                // a restored child delivers its result before this activity resumes.
+                if (first == GuidePage.QUICK) launchQuickStartWhenResumed()
+            }
         } else if (page == GuidePage.TEST && changed) {
             // A re-entry may have loaded a different recipient than the open test describes.
             navigate(GuidePage.HOME)
@@ -223,6 +238,18 @@ internal class SetupGuide(
             show(GuidePage.HOME, restoring = true)
         }
         refreshConnectionActions()
+    }
+
+    private fun launchQuickStartWhenResumed() {
+        host.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onResume(owner: LifecycleOwner) {
+                owner.lifecycle.removeObserver(this)
+                if (page != GuidePage.QUICK || host.isFinishing) return
+                if (device?.localEnabled == true && device.localModelTitle == null && !advanced) {
+                    openLocal(wizard = true, quick = true)
+                } else navigate(GuidePage.HOME)
+            }
+        })
     }
 
     fun saveState(state: Bundle) {
@@ -267,7 +294,7 @@ internal class SetupGuide(
 
     private fun go(next: GuidePage, test: Boolean, target: Int = 0) {
         if (next == GuidePage.ENABLE) previousStep = page ?: GuidePage.START
-        if (next == GuidePage.HOME) prefs.edit().putBoolean("seen", true).apply()
+        if (next == GuidePage.HOME) SettingsMode.markSeen(host)
         if (page == GuidePage.MORE || page == GuidePage.TEST) leaveTest()
         host.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(scroll.windowToken, 0)
         host.currentFocus?.clearFocus()
@@ -288,6 +315,9 @@ internal class SetupGuide(
 
     private fun show(next: GuidePage, test: Boolean = false, restoring: Boolean = false) {
         page = next
+        // The private model activity owns the entire first run. Never flash the manual chooser behind it.
+        scroll.isVisible = next != GuidePage.QUICK
+        if (next == GuidePage.QUICK) return
         back.isEnabled = next != GuidePage.HOME
         header.isVisible = next != GuidePage.HOME
         val content = scroll.getChildAt(0)
@@ -356,6 +386,7 @@ internal class SetupGuide(
             profiles.active.configuredForFailover && !needsCheck(profiles.activeId))
         renderMode(mode)
         when (next) {
+            GuidePage.QUICK -> Unit
             GuidePage.HOME -> home(profiles, mode)
             GuidePage.START -> welcome(mode)
             GuidePage.SERVICE, GuidePage.SERVER -> {
@@ -455,10 +486,11 @@ internal class SetupGuide(
         sections.setExpanded(R.id.btnDiagnostics, host.findViewById<View>(R.id.diagnosticsOptions).isVisible)
     }
 
-    private fun openLocal(wizard: Boolean, pickLanguage: Boolean = false, test: Boolean = false) {
+    private fun openLocal(wizard: Boolean, pickLanguage: Boolean = false, test: Boolean = false, quick: Boolean = false) {
         val engine = device ?: return
         val intent = Intent(host, engine.settingsActivity)
         if (wizard) intent.putExtra("wizard", true)
+        if (quick) intent.putExtra(EXTRA_QUICK_START, true)
         if (pickLanguage) intent.putExtra("pick_language", true)
         if (test) intent.putExtra("simple_test", true)
         localSettings.launch(intent)

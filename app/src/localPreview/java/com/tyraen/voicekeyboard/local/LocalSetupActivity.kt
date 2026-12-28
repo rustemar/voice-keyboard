@@ -13,6 +13,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioButton
@@ -35,10 +36,14 @@ import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
+import com.tyraen.voicekeyboard.core.ui.LinkOpener
+import com.tyraen.voicekeyboard.core.ui.useReadableActionLabel
 import com.tyraen.voicekeyboard.feature.audio.MicrophoneGate
 import com.tyraen.voicekeyboard.feature.audio.PcmUploadSource
+import com.tyraen.voicekeyboard.feature.setup.EXTRA_QUICK_START
 import com.tyraen.voicekeyboard.feature.setup.MicPermission
 import com.tyraen.voicekeyboard.feature.setup.MicrophonePermissionActivity
+import com.tyraen.voicekeyboard.feature.setup.RESULT_OTHER_OPTIONS
 import com.tyraen.voicekeyboard.feature.setup.RESULT_SETUP_LATER
 import com.tyraen.voicekeyboard.feature.setup.SettingsHeader
 import com.tyraen.voicekeyboard.feature.setup.SettingsMode
@@ -61,7 +66,8 @@ class LocalSetupActivity : AppCompatActivity() {
     private lateinit var actions: LinearLayout
     private var guide: LocalGuide? = null
     private val simple by lazy { !SettingsMode.advanced(this) }
-    private val testOnly by lazy { intent.getBooleanExtra("simple_test", false) }
+    private var quick: QuickStart? = null
+    private val testOnly get() = quick != null || intent.getBooleanExtra("simple_test", false)
     private var expanded = false
     private var pendingWhisper = emptyList<Model>()
     private var committing = false
@@ -140,13 +146,20 @@ class LocalSetupActivity : AppCompatActivity() {
         lookingAt = savedInstanceState?.getString("code") ?: app.preferredLanguage()
         installedOnly = savedInstanceState?.getBoolean("installed") ?: false
         expanded = savedInstanceState?.getBoolean("expanded") == true
-        if (intent.getBooleanExtra("wizard", false)) {
+        if (intent.getBooleanExtra(EXTRA_QUICK_START, false)) {
+            quick = QuickStart(savedInstanceState?.getLong("quickRevision") ?: selectionRevision())
+        }
+        val trying = quick != null && savedInstanceState?.getBoolean("quickEditor") == true
+        if (trying) setResult(RESULT_OK)
+        if (intent.getBooleanExtra("wizard", false) && !trying) {
             guide = LocalGuide.initial(lookingAt, preferredFor(lookingAt), savedInstanceState?.getString("candidate"),
                 savedInstanceState?.getBoolean("access") == true)
         }
         val screen = column().apply { setPadding(dp(24), dp(12), dp(24), dp(16)) }
         scroll = ScrollView(this).apply {
             id = R.id.setupScroll
+            isFillViewport = quick != null
+            if (quick != null) screen.gravity = Gravity.CENTER_VERTICAL
             addView(screen)
         }
         actions = column().apply { setPadding(dp(24), 0, dp(24), dp(12)) }
@@ -167,10 +180,11 @@ class LocalSetupActivity : AppCompatActivity() {
         if (!testOnly) setup.section(R.string.guide_try)
         mic = setup.button(getString(R.string.local_mic), action = ::requestMic)
         enable = setup.button(getString(R.string.local_enable), action = ::enableKeyboard)
-        switchKeyboard = setup.button(getString(R.string.local_switch), secondary = true) { ime.showInputMethodPicker() }
-        setup.label(getString(R.string.local_try))
+        switchKeyboard = setup.button(getString(R.string.local_switch), secondary = true, action = ::selectKeyboard)
+        setup.label(getString(if (quick != null) R.string.quick_try else R.string.local_try))
         stats = setup.label("", 14, bold = true).apply { visibility = View.GONE }
         editor = EditText(this).apply {
+            if (quick != null) privateImeOptions = SettingsMode.QUICK_EDITOR
             hint = getString(R.string.local_editor)
             minLines = 3
             maxLines = 8
@@ -242,7 +256,7 @@ class LocalSetupActivity : AppCompatActivity() {
         val selected = LocalModels.selected(this)
         val preferred = selected?.takeIf { code == app.preferredLanguage() && LocalModels.installed(this, it) }
             ?: app.remembered(code)
-        return if (simple) LocalGuide.suggested(code, preferred, selected) { LocalModels.installed(this, it) }
+        return if (simple) QuickStartModel.suggest(this, code, preferred, selected)
             else preferred
     }
 
@@ -296,7 +310,24 @@ class LocalSetupActivity : AppCompatActivity() {
         wizard.removeAllViews()
         actions.removeAllViews()
         val model = state.candidate
-        wizard.label(getString(R.string.guide_step, state.step, 3), 14).apply {
+        if (quick != null) {
+            header.visibility = if (busy != null || state.access) View.VISIBLE else View.GONE
+            if (busy == null) {
+                showQuickStart(state, checkNotNull(quick))
+                return
+            }
+        } else showStep(state.step)
+        if (busy != null) {
+            showProgress(model, importing)
+        } else if (state.access) {
+            showAccess(state)
+        } else {
+            showCandidates(state)
+        }
+    }
+
+    private fun showStep(step: Int) {
+        wizard.label(getString(R.string.guide_step, step, 3), 14).apply {
             setPadding(0, dp(6), 0, dp(10))
             setTextColor(getColor(R.color.key_text))
         }
@@ -305,38 +336,200 @@ class LocalSetupActivity : AppCompatActivity() {
             steps.addView(View(this).apply {
                 background = GradientDrawable().apply {
                     cornerRadius = dp(3).toFloat()
-                    setColor(getColor(if (i <= state.step) R.color.mic_idle else R.color.divider))
+                    setColor(getColor(if (i <= step) R.color.mic_idle else R.color.divider))
                 }
             }, LinearLayout.LayoutParams(0, dp(4), 1f).apply {
                 marginEnd = dp(4)
                 bottomMargin = dp(14)
             })
         }
-        if (busy != null) {
-            header.setTitle(model.title)
-            wizard.label(getString(when {
-                testing -> R.string.local_speed_running
-                importing -> R.string.local_import
-                simple -> R.string.local_download_hint
-                else -> R.string.local_source
-            }))
-            bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-                max = 100
-                isIndeterminate = true
-            }
-            wizard.addView(bar, LinearLayout.LayoutParams(-1, dp(18)))
-            if (!testing) downloadStatus = wizard.label(getString(R.string.local_preparing))
-            actions.button(getString(when {
-                testing -> R.string.wizard_skip_test
-                importing -> android.R.string.cancel
-                else -> R.string.local_pause
-            })) { operation?.cancel() }
-            scroll.scrollTo(0, 0)
-        } else if (state.access) {
-            showAccess(state)
-        } else {
-            showCandidates(state)
+    }
+
+    private fun showProgress(model: Model, importing: Boolean) {
+        header.setTitle(model.title)
+        wizard.label(getString(when {
+            testing -> R.string.local_speed_running
+            importing -> R.string.local_import
+            simple -> R.string.local_download_hint
+            else -> R.string.local_source
+        }))
+        bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            isIndeterminate = true
         }
+        wizard.addView(bar, LinearLayout.LayoutParams(-1, dp(18)))
+        if (!testing) downloadStatus = wizard.label(getString(R.string.local_preparing))
+        actions.button(getString(when {
+            testing -> R.string.wizard_skip_test
+            importing -> android.R.string.cancel
+            else -> R.string.local_pause
+        })) { operation?.cancel() }
+        scroll.scrollTo(0, 0)
+    }
+
+    private fun QuickStart.step(state: LocalGuide) = next(
+        selectionRevision(), state.access, LocalModels.installed(this@LocalSetupActivity, state.candidate),
+        micDisclosed, MicPermission.isGranted(this@LocalSetupActivity), keyboardEnabled(), keyboardSelected()
+    )
+
+    private fun showQuickStart(state: LocalGuide, flow: QuickStart) {
+        val step = flow.step(state)
+        if (step == QuickStart.Step.CHANGED) {
+            // Another settings window or the IME took over. Leave the download available.
+            finishLater()
+            return
+        }
+        if (step == QuickStart.Step.OFFER) {
+            showOffer(state)
+            return
+        }
+        header.setTitle(R.string.wizard_access)
+        val hint = when (step) {
+            QuickStart.Step.MIC -> R.string.quick_mic
+            QuickStart.Step.ENABLE -> R.string.wizard_keyboard_hint
+            QuickStart.Step.SELECT -> R.string.quick_select
+            else -> R.string.simple_ready
+        }
+        wizard.label(getString(hint), 19, true).apply {
+            gravity = Gravity.CENTER
+            useReadableActionLabel()
+        }
+        if (step == QuickStart.Step.MIC) {
+            showQuickMic(state)
+            return
+        }
+        if (step == QuickStart.Step.ENABLE) {
+            wizard.button(getString(R.string.local_enable), action = ::enableKeyboard)
+            return
+        }
+        val select = step == QuickStart.Step.SELECT
+        val action = { if (select) selectKeyboard() else finishGuide(state) }
+        val label = getString(if (select) R.string.wizard_select else R.string.guide_try)
+        val next = wizard.button(label, action = action)
+        // The picker can close without onResume. Post until focus and the permission
+        // state have caught up, and ignore actions from a screen that was replaced.
+        next.post {
+            if (!next.isAttachedToWindow || isFinishing || !hasWindowFocus() || committing ||
+                !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || guide != state) return@post
+            if (flow.step(state) != step) render()
+            else if (flow.takePrompt(step)) action()
+        }
+    }
+
+    private fun showQuickMic(state: LocalGuide) {
+        if (!micDisclosed) {
+            wizard.label(getString(R.string.quick_server_notice)).apply {
+                gravity = Gravity.CENTER
+                useReadableActionLabel()
+            }
+        }
+        val label = if (MicPermission.isGranted(this)) R.string.mic_disclosure_continue else R.string.local_mic
+        wizard.button(getString(label)) {
+            if (micDisclosed) requestMic() else acceptQuickNotice(state)
+        }
+        wizard.link(getString(R.string.local_review_mic)) {
+            val details = column().apply {
+                setPadding(dp(24), dp(8), dp(24), dp(8))
+                link(getString(R.string.mic_disclosure_privacy)) {
+                    LinkOpener.open(this@LocalSetupActivity, MicPermission.privacyUrl)
+                }
+                label(getString(R.string.mic_disclosure_body), 16)
+            }
+            AlertDialog.Builder(this)
+                .setTitle(R.string.mic_disclosure_title)
+                .setView(ScrollView(this).apply { addView(details) })
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+    }
+
+    // Only the explicit button under the microphone notice acknowledges it.
+    // Neither the model download nor an existing Android grant counts as consent.
+    private fun acceptQuickNotice(state: LocalGuide) {
+        if (committing || guide != state) return
+        committing = true
+        scope.launch {
+            try {
+                ServiceLocator.preferenceStore.setMicDisclosureAccepted()
+            } catch (_: java.io.IOException) {
+                toast(R.string.settings_save_failed)
+                return@launch
+            } finally {
+                committing = false
+            }
+            micDisclosed = true
+            if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || isFinishing) return@launch
+            if (quick?.step(state) == QuickStart.Step.MIC) requestMic() else render()
+        }
+    }
+
+    private fun showOffer(state: LocalGuide) {
+        val model = state.candidate
+        val installed = LocalModels.installed(this, model)
+        val partial = if (installed) 0L else LocalModels.partialBytes(this, model)
+        val title = if (model.engine == Engine.TINY) model.title.substringBefore(" · ") else model.title
+        wizard.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_launcher_foreground)
+            background = GradientDrawable().apply {
+                cornerRadius = dp(24).toFloat()
+                setColor(getColor(R.color.mic_idle))
+            }
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(80), dp(80)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(16)
+        })
+        wizard.label(getString(R.string.quick_title), 26, true).apply {
+            gravity = Gravity.CENTER
+            useReadableActionLabel()
+            ViewCompat.setAccessibilityHeading(this, true)
+        }
+        val description = if (installed) title + " · " + getString(R.string.local_available)
+            else getString(R.string.quick_recommend, title)
+        wizard.label(description, 17).apply {
+            gravity = Gravity.CENTER
+            useReadableActionLabel()
+        }
+        if (!installed && (model.engine == Engine.PARAKEET || model.engine == Engine.MULTI)) {
+            wizard.label(getString(R.string.local_large), 14).gravity = Gravity.CENTER
+        }
+        wizard.link(getString(R.string.local_for_language, languageName(state.language))) {
+            changeWizardLanguage(state.language)
+        }
+        if (!installed) wizard.showTransferProblem(model)
+        val action = when {
+            installed -> getString(R.string.guide_next)
+            partial > 0L -> getString(R.string.local_resume, (100 * partial / model.size).toInt())
+            else -> getString(R.string.quick_download, megabytes(model))
+        }
+        wizard.button(action) {
+            if (installed) startAccess(state) else transfer(model)
+        }.apply {
+            minHeight = dp(62)
+            (layoutParams as LinearLayout.LayoutParams).topMargin = dp(12)
+        }
+        if (!installed && model in transferProblems) {
+            wizard.link(getString(R.string.local_import)) { importFile(model) }
+        }
+        wizard.link(getString(R.string.quick_options)) {
+            setResult(RESULT_OTHER_OPTIONS)
+            finish()
+        }
+    }
+
+    private fun LinearLayout.link(title: String, action: () -> Unit) =
+        button(title, action = action).apply {
+            backgroundTintList = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
+            setTextColor(getColor(R.color.settings_accent))
+            stateListAnimator = null
+            elevation = 0f
+        }
+
+    private fun startAccess(state: LocalGuide) {
+        quick?.start()
+        guide = state.copy(access = true)
+        scroll.scrollTo(0, 0)
+        if (operation == null) render()
     }
 
     private fun showCandidates(state: LocalGuide) {
@@ -378,7 +571,7 @@ class LocalSetupActivity : AppCompatActivity() {
             else -> getString(R.string.wizard_download, megabytes(model))
         }
         actions.button(title) {
-            if (LocalModels.installed(this, model)) goTo(state.copy(access = true))
+            if (LocalModels.installed(this, model)) startAccess(state)
             else confirmDownload(model)
         }
     }
@@ -464,6 +657,14 @@ class LocalSetupActivity : AppCompatActivity() {
         }
     }
 
+    private fun selectKeyboard() {
+        try {
+            ime.showInputMethodPicker()
+        } catch (_: RuntimeException) {
+            toast(R.string.quick_select)
+        }
+    }
+
     private fun finishLater() {
         if (operation != null || committing) return
         // Return to all settings without applying the draft or changing the dictation mode.
@@ -491,7 +692,7 @@ class LocalSetupActivity : AppCompatActivity() {
         if (enabled) {
             wizard.label("✓  " + getString(R.string.local_enabled), 16, true)
             if (keyboardSelected()) wizard.label("✓  " + getString(R.string.wizard_keyboard_selected))
-            else wizard.button(getString(R.string.wizard_select), secondary = true) { ime.showInputMethodPicker() }
+            else wizard.button(getString(R.string.wizard_select), secondary = true, action = ::selectKeyboard)
         } else {
             wizard.label(getString(R.string.wizard_keyboard_hint), 14)
             wizard.button(getString(R.string.local_enable), action = ::enableKeyboard)
@@ -518,12 +719,26 @@ class LocalSetupActivity : AppCompatActivity() {
                 micDisclosed = ServiceLocator.preferenceStore.isMicDisclosureAccepted()
                 if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || isFinishing) return@launch
                 if (!micDisclosed || !MicPermission.isGranted(this@LocalSetupActivity) || !keyboardEnabled()) return@launch
+                // Never overwrite an intervening route/language change or open a different IME.
+                if (quick?.let { it.step(state) != QuickStart.Step.READY } == true) return@launch
                 if (!app.activate(state.candidate, state.language)) {
                     toast(R.string.local_missing)
                     return@launch
                 }
-                app.localEnabled = true
                 setResult(RESULT_OK)
+                if (quick != null) {
+                    SettingsMode.markSeen(this@LocalSetupActivity)
+                    guide = null
+                    wizard.visibility = View.GONE
+                    actions.visibility = View.GONE
+                    showHome()
+                    editor.post {
+                        if (!isFinishing && editor.isShown && keyboardSelected() && app.localEnabled &&
+                            editor.requestFocus()) ime.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
+                    }
+                    return@launch
+                }
+                app.localEnabled = true
                 toast(R.string.guide_complete)
                 finish()
             } catch (e: CancellationException) {
@@ -1096,7 +1311,7 @@ class LocalSetupActivity : AppCompatActivity() {
         if (state != null) {
             // A benchmark is optional. Cancelling it must not discard a verified model.
             if (state.candidate == model && LocalModels.installed(this@LocalSetupActivity, model)) {
-                guide = state.copy(access = true)
+                startAccess(state)
                 if (!simple) checkSpeed(listOf(model))
             }
             return@startOperation
@@ -1117,6 +1332,10 @@ class LocalSetupActivity : AppCompatActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        quick?.let {
+            outState.putLong("quickRevision", it.revision)
+            outState.putBoolean("quickEditor", guide == null)
+        }
         outState.putString("code", guide?.language ?: lookingAt)
         outState.putBoolean("expanded", expanded)
         outState.putString("candidate", guide?.candidate?.id)

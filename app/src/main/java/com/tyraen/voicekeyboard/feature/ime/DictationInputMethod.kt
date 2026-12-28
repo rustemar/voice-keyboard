@@ -45,6 +45,7 @@ import com.tyraen.voicekeyboard.feature.audio.MicrophoneCaptureSession
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.setup.MicrophonePermissionActivity
 import com.tyraen.voicekeyboard.feature.setup.SetupActivity
+import com.tyraen.voicekeyboard.feature.setup.SettingsMode
 import java.util.concurrent.atomic.AtomicLong
 
 class DictationInputMethod : InputMethodService() {
@@ -543,7 +544,10 @@ class DictationInputMethod : InputMethodService() {
 
         if (::orchestrator.isInitialized) {
             orchestrator.viewVisible = true
-            val skipAutoStart = returningFromModeSetup
+            // Quick setup opens this field automatically. Only a mic gesture starts its first recording.
+            val skipAutoStart = returningFromModeSetup || currentInputEditorInfo?.let {
+                it.packageName == packageName && it.privateImeOptions == SettingsMode.QUICK_EDITOR
+            } == true
             returningFromModeSetup = false
             panel.setLocalMode(orchestrator.isLocalEnabled())
             if (orchestrator.isLocalEnabled()) {

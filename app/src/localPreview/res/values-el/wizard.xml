@@ -7,7 +7,7 @@
     <string name="wizard_local">Η υπαγόρευση χρειάζεται πρόσβαση στο μικρόφωνο. Μετά τη ρύθμιση, οι νέες ηχογραφήσεις παραμένουν στο τηλέφωνο. Όσες έγιναν σε λειτουργία διακομιστή ενδέχεται να σταλούν ακόμη και μετά την αλλαγή.</string>
     <string name="wizard_select">Επιλογή Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Επιλέχθηκε το Voice Keyboard</string>
-    <string name="wizard_keyboard_hint">Ενεργοποιήστε το Voice Keyboard στη λίστα πληκτρολογίων και επιστρέψτε εδώ.</string>
+    <string name="wizard_keyboard_hint">Ενεργοποιήστε τον διακόπτη δίπλα στο Voice Keyboard και επιστρέψτε εδώ.</string>
     <string name="wizard_finish_hint">Η επιλογή μοντέλου θα ισχύσει μόλις ολοκληρώσετε τη ρύθμιση.</string>
     <string name="wizard_skip_test">Παράλειψη δοκιμής ταχύτητας</string>
     <string name="wizard_modern_speed">Έλεγχος ταχύτητας · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">Διαχείριση μοντέλων</string>
     <string name="wizard_remote">Για την υπαγόρευση έχει επιλεγεί διακομιστής. Η λήψη ενός μοντέλου δεν μεταφέρει την αναγνώριση στο τηλέφωνο.</string>
     <string name="local_download_hint">Κρατήστε αυτή την οθόνη ανοιχτή όσο γίνεται λήψη του μοντέλου από το Hugging Face.</string>
+    <string name="quick_title">Υπαγόρευση εκτός σύνδεσης</string>
+    <string name="quick_recommend">Για το τηλέφωνό σας προτείνουμε το μοντέλο %1$s από το Hugging Face.</string>
+    <string name="quick_download">Λήψη και έναρξη · %1$d MB</string>
+    <string name="quick_options">Άλλες επιλογές</string>
+    <string name="quick_try">Πατήστε το μικρόφωνο, πείτε λίγες λέξεις και πατήστε το ξανά.</string>
+    <string name="quick_mic">Επιτρέψτε την πρόσβαση στο μικρόφωνο για υπαγόρευση. Οι ηχογραφήσεις σας μένουν στο τηλέφωνο.</string>
+    <string name="quick_server_notice">Αν επιλέξετε διακομιστή αργότερα, το πληκτρολόγιο μπορεί να του στέλνει ηχογραφήσεις και υποδείξεις, ακόμη και στο παρασκήνιο.</string>
+    <string name="quick_select">Επιλέξτε το Voice Keyboard στη λίστα πληκτρολογίων.</string>
 </resources>

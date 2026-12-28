@@ -1,4 +1,4 @@
-Voice Keyboard 2.0.1
+Voice Keyboard 2.0.2
 Copyright (c) 2026 rustemar and contributors
 
 This build combines Voice Keyboard with the TinyASR library.
@@ -10,8 +10,8 @@ The program is distributed WITHOUT ANY WARRANTY, including the implied
 warranties of MERCHANTABILITY and FITNESS FOR A PARTICULAR PURPOSE.
 
 Application source and instructions for this version
-https://github.com/rustemar/voice-keyboard/blob/v2.0.1/SOURCE.md
-https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.0.1.zip
+https://github.com/rustemar/voice-keyboard/blob/v2.0.2/SOURCE.md
+https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.0.2.zip
 
 Shared dependency sources
 https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip

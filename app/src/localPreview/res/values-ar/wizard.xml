@@ -7,7 +7,7 @@
     <string name="wizard_local">يحتاج الإملاء إلى إذن استخدام الميكروفون. بعد إكمال الإعداد، تبقى التسجيلات الجديدة على هذا الهاتف. قد تُرسَل التسجيلات السابقة المخصّصة للخادم إليه حتى بعد ذلك.</string>
     <string name="wizard_select">اختيار Voice Keyboard</string>
     <string name="wizard_keyboard_selected">تم اختيار Voice Keyboard</string>
-    <string name="wizard_keyboard_hint">فعّل Voice Keyboard في قائمة لوحات المفاتيح ثم عُد إلى هنا.</string>
+    <string name="wizard_keyboard_hint">شغّل المفتاح بجوار Voice Keyboard ثم عُد إلى هنا.</string>
     <string name="wizard_finish_hint">يُطبّق اختيار النموذج عند إكمال الإعداد.</string>
     <string name="wizard_skip_test">تخطّي اختبار السرعة</string>
     <string name="wizard_modern_speed">اختبار السرعة · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">إدارة النماذج</string>
     <string name="wizard_remote">يُستخدم خادم للإملاء حاليًا. تنزيل نموذج لا يفعّل الإملاء على هذا الهاتف.</string>
     <string name="local_download_hint">أبقِ هذه الشاشة مفتوحة أثناء تنزيل النموذج من Hugging Face.</string>
+    <string name="quick_title">الإملاء دون إنترنت</string>
+    <string name="quick_recommend">نوصي لهاتفك بنموذج %1$s من Hugging Face.</string>
+    <string name="quick_download">تنزيل وبدء الاستخدام · %1$d ميغابايت</string>
+    <string name="quick_options">خيارات أخرى</string>
+    <string name="quick_try">انقر على الميكروفون، وقل بضع كلمات، ثم انقر عليه مرة أخرى.</string>
+    <string name="quick_mic">اسمح بالوصول إلى الميكروفون للإملاء. ستبقى تسجيلاتك على هذا الهاتف.</string>
+    <string name="quick_server_notice">إذا اخترت خادمًا لاحقًا، يمكن للوحة المفاتيح إرسال التسجيلات والتلميحات إليه حتى في الخلفية.</string>
+    <string name="quick_select">اختر Voice Keyboard من قائمة لوحات المفاتيح.</string>
 </resources>

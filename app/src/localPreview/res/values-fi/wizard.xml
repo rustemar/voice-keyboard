@@ -7,7 +7,7 @@
     <string name="wizard_local">Sanelu tarvitsee mikrofonin käyttöoikeuden. Käyttöönoton jälkeen uudet tallenteet pysyvät puhelimessa. Palvelintilassa aiemmin tehdyt tallenteet voidaan edelleen lähettää palvelimelle.</string>
     <string name="wizard_select">Valitse Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard on valittu</string>
-    <string name="wizard_keyboard_hint">Ota Voice Keyboard käyttöön näppäimistöluettelossa ja palaa tänne.</string>
+    <string name="wizard_keyboard_hint">Laita Voice Keyboardin vieressä oleva kytkin päälle ja palaa tänne.</string>
     <string name="wizard_finish_hint">Mallivalinta tulee voimaan, kun viimeistelet asetukset.</string>
     <string name="wizard_skip_test">Ohita nopeustesti</string>
     <string name="wizard_modern_speed">Testaa nopeus · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">Hallitse malleja</string>
     <string name="wizard_remote">Sanelu käsitellään palvelimella. Mallin lataaminen ei siirrä tunnistusta puhelimeen.</string>
     <string name="local_download_hint">Pidä tämä näkymä auki, kunnes malli on ladattu Hugging Facesta.</string>
+    <string name="quick_title">Sanele ilman verkkoyhteyttä</string>
+    <string name="quick_recommend">Suosittelemme puhelimellesi Hugging Facesta ladattavaa mallia %1$s.</string>
+    <string name="quick_download">Lataa ja aloita · %1$d Mt</string>
+    <string name="quick_options">Muut vaihtoehdot</string>
+    <string name="quick_try">Napauta mikrofonia, sano muutama sana ja napauta mikrofonia uudelleen.</string>
+    <string name="quick_mic">Salli mikrofonin käyttö sanelua varten. Tallenteet pysyvät puhelimessasi.</string>
+    <string name="quick_server_notice">Jos valitset myöhemmin palvelimen, näppäimistö voi lähettää sille tallenteita ja vihjeitä myös taustalla.</string>
+    <string name="quick_select">Valitse näppäimistöluettelosta Voice Keyboard.</string>
 </resources>

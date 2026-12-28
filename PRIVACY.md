@@ -1,12 +1,12 @@
 # Privacy Policy
 
-**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.0.1 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
+**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.0.2 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
 
 _Last updated 2026-12-28_
 
 ## At a glance
 
-- **On this phone** processes new dictations locally, using a [model](#on-device-dictation) you download or import. **Check the mode after upgrading.** A configured active server stays selected when you upgrade from 1.21.0. Upgrading from 2.0.0 or 2.0.0-alpha.3 on the same supported phone preserves your choice of mode.
+- **On this phone** processes new dictations locally, using a [model](#on-device-dictation) you download or import. **Check the mode after upgrading.** A configured active server stays selected when you upgrade from 1.21.0. Upgrading from 2.0.1, 2.0.0 or 2.0.0-alpha.3 on the same supported phone preserves your choice of mode.
 - In server mode your [speech provider](#audio) receives the whole recording, including background sounds, and any recognition hints. The default server preset is [GroqCloud](#groqcloud). You can explicitly allow an [automatic backup profile](#automatic-backup-profile) to receive new keyboard dictations when the primary server is unreachable.
 - [Earlier server recordings](#queued-recordings-and-retries) can still upload after you close the keyboard or switch to **On this phone**. The red resend button retries eligible recordings from **both modes**.
 - The keyboard keeps [saved texts](#saved-dictations) in private storage until you insert or delete them. The app you type into receives inserted text. If you enable [Send after a pause](#transcribed-text), a chat app can send the entire draft in either mode.
@@ -31,11 +31,15 @@ In server mode, **Try dictation** opens a separate microphone test. It sends aud
 
 #### On-device dictation
 
-To dictate offline, choose **On this phone** in the setup wizard on a supported device, install a speech model and finish setup. When you update from 1.21.0 with a configured active server, the keyboard continues to use that server until you switch modes. An update from 2.0.0 or 2.0.0-alpha.3 on the same supported device keeps your existing mode. Check the destination and auto-start setting before recording.
+When you first open Voice Keyboard on a compatible phone, it recommends one speech model for your language. It checks the Android version, processor architecture, available CPU cores, RAM and free storage on the device. These checks use no network connection. You can change the language before tapping **Download and start** to request the model from Hugging Face.
+
+After the download, the app explains how it uses the microphone and asks for access. Once you enable and select Voice Keyboard in Android, a text field opens. Tap the microphone to begin your first recording.
+
+When you update from 1.21.0 with a configured active server, the keyboard continues to use that server until you switch modes. An update from 2.0.1, 2.0.0 or 2.0.0-alpha.3 on the same supported device keeps your existing mode. Check the destination and auto-start setting before recording.
 
 On a compatible phone, tap the phone or cloud icon on the voice keyboard to see the current mode and choose **On this phone** or **On a server**. Opening the menu leaves the current mode unchanged. Once you select an installed model and verify your server profile, you can also switch modes in one tap on the main settings screen.
 
-Switching to a server allows the keyboard to send new recordings to the active server or its [backup](#automatic-backup-profile) if you enabled one. Your saved text processing settings apply again. Downloading a model or saving a server profile does not switch modes. If you use a server, tap **Use phone for dictation** on an installed model to switch. [Earlier recordings](#queued-recordings-and-retries) keep their original mode.
+Switching to a server allows the keyboard to send new recordings to the active server or its [backup](#automatic-backup-profile) if you enabled one. Your saved text processing settings apply again. Downloading a model in **Manage models** or saving a server profile leaves your current mode selected. If you use a server, tap **Use phone for dictation** on an installed model to switch. [Earlier recordings](#queued-recordings-and-retries) keep their original mode.
 
 In on-device mode, **Try dictation** opens a text field for ordinary keyboard dictation. The keyboard chooses the dictation mode before opening the microphone. For on-device dictation, it uses the selected model and language, applies local replacement rules and inserts the result or keeps it in [Saved texts](#saved-dictations). GigaAM v4 can start transcribing while you record. Telegram TinyASR runs on the phone without a Telegram account.
 
@@ -196,7 +200,7 @@ The next time you open settings, the app offers to save, share or dismiss the re
 
 ## Permissions
 
-The following permissions apply to the 2.0.1 release. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
+The following permissions apply to the 2.0.2 release. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
 
 | Permission | Purpose |
 |---|---|

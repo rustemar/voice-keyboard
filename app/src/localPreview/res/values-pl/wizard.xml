@@ -7,7 +7,7 @@
     <string name="wizard_local">Dyktowanie wymaga dostępu do mikrofonu. Po zakończeniu konfiguracji nowe nagrania pozostają na tym telefonie. Wcześniejsze nagrania z trybu serwera nadal mogą zostać wysłane na serwer.</string>
     <string name="wizard_select">Wybierz Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Wybrano Voice Keyboard</string>
-    <string name="wizard_keyboard_hint">Włącz Voice Keyboard na liście klawiatur i wróć tutaj.</string>
+    <string name="wizard_keyboard_hint">Włącz przełącznik obok Voice Keyboard i wróć tutaj.</string>
     <string name="wizard_finish_hint">Model zostanie wybrany po zakończeniu konfiguracji.</string>
     <string name="wizard_skip_test">Pomiń test szybkości</string>
     <string name="wizard_modern_speed">Sprawdź szybkość · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">Zarządzaj modelami</string>
     <string name="wizard_remote">Do dyktowania wybrano serwer. Pobranie modelu nie przełączy rozpoznawania mowy na telefon.</string>
     <string name="local_download_hint">Nie zamykaj tego ekranu podczas pobierania modelu z Hugging Face.</string>
+    <string name="quick_title">Dyktuj bez internetu</string>
+    <string name="quick_recommend">Na ten telefon polecamy model %1$s z serwisu Hugging Face.</string>
+    <string name="quick_download">Pobierz i zacznij · %1$d MB</string>
+    <string name="quick_options">Inne opcje</string>
+    <string name="quick_try">Dotknij mikrofonu, powiedz kilka słów i dotknij go ponownie.</string>
+    <string name="quick_mic">Zezwól na dostęp do mikrofonu, aby dyktować. Nagrania pozostaną na telefonie.</string>
+    <string name="quick_server_notice">Jeśli później wybierzesz serwer, klawiatura będzie mogła wysyłać na niego nagrania i wskazówki, także w tle.</string>
+    <string name="quick_select">Wybierz Voice Keyboard z listy klawiatur.</string>
 </resources>

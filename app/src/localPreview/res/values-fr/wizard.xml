@@ -7,7 +7,7 @@
     <string name="wizard_local">La dictée nécessite l’accès au microphone. Une fois la configuration terminée, les nouveaux enregistrements restent sur ce téléphone. Les enregistrements effectués auparavant en mode serveur peuvent encore être envoyés au serveur.</string>
     <string name="wizard_select">Sélectionner Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard sélectionné</string>
-    <string name="wizard_keyboard_hint">Activez Voice Keyboard dans la liste des claviers et revenez ici.</string>
+    <string name="wizard_keyboard_hint">Activez l’interrupteur à côté de Voice Keyboard, puis revenez ici.</string>
     <string name="wizard_finish_hint">Votre choix de modèle prendra effet à la fin de la configuration.</string>
     <string name="wizard_skip_test">Ignorer le test de vitesse</string>
     <string name="wizard_modern_speed">Tester la vitesse · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">Gérer les modèles</string>
     <string name="wizard_remote">La dictée est traitée sur un serveur. Télécharger un modèle n’active pas la dictée sur ce téléphone.</string>
     <string name="local_download_hint">Gardez cet écran ouvert pendant le téléchargement du modèle depuis Hugging Face.</string>
+    <string name="quick_title">Dictez hors ligne</string>
+    <string name="quick_recommend">Pour votre téléphone, nous recommandons %1$s sur Hugging Face.</string>
+    <string name="quick_download">Télécharger et commencer · %1$d Mo</string>
+    <string name="quick_options">Autres options</string>
+    <string name="quick_try">Touchez le micro, dites quelques mots, puis touchez-le à nouveau.</string>
+    <string name="quick_mic">Autorisez l’accès au micro pour dicter. Vos enregistrements restent sur ce téléphone.</string>
+    <string name="quick_server_notice">Si vous choisissez un serveur plus tard, le clavier pourra lui envoyer des enregistrements et des indications, même en arrière-plan.</string>
+    <string name="quick_select">Sélectionnez Voice Keyboard dans la liste des claviers.</string>
 </resources>

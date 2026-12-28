@@ -7,7 +7,7 @@
     <string name="wizard_local">La dettatura richiede l’accesso al microfono. Dopo la configurazione, le nuove registrazioni restano sul telefono. Le registrazioni precedenti in modalità server possono ancora essere inviate al server.</string>
     <string name="wizard_select">Seleziona Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard selezionata</string>
-    <string name="wizard_keyboard_hint">Attiva Voice Keyboard nell’elenco delle tastiere e torna qui.</string>
+    <string name="wizard_keyboard_hint">Attiva l’interruttore accanto a Voice Keyboard e torna qui.</string>
     <string name="wizard_finish_hint">La scelta del modello avrà effetto al termine della configurazione.</string>
     <string name="wizard_skip_test">Salta il test di velocità</string>
     <string name="wizard_modern_speed">Verifica velocità · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">Gestisci modelli</string>
     <string name="wizard_remote">La dettatura viene elaborata su un server. Scaricare un modello non attiva la dettatura sul telefono.</string>
     <string name="local_download_hint">Tieni aperta questa schermata mentre il modello viene scaricato da Hugging Face.</string>
+    <string name="quick_title">Detta offline</string>
+    <string name="quick_recommend">Per il tuo telefono consigliamo %1$s, disponibile su Hugging Face.</string>
+    <string name="quick_download">Scarica e inizia · %1$d MB</string>
+    <string name="quick_options">Altre opzioni</string>
+    <string name="quick_try">Tocca il microfono, pronuncia qualche parola e toccalo di nuovo.</string>
+    <string name="quick_mic">Consenti l’accesso al microfono per dettare. Le registrazioni restano sul telefono.</string>
+    <string name="quick_server_notice">Se in seguito scegli un server, la tastiera potrà inviargli registrazioni e suggerimenti anche in background.</string>
+    <string name="quick_select">Seleziona Voice Keyboard nell’elenco delle tastiere.</string>
 </resources>

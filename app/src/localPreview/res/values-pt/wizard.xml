@@ -7,7 +7,7 @@
     <string name="wizard_local">O ditado requer acesso ao microfone. Após a configuração, as novas gravações ficam neste celular. As gravações anteriores feitas no modo servidor ainda podem ser enviadas ao servidor.</string>
     <string name="wizard_select">Selecionar Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard selecionado</string>
-    <string name="wizard_keyboard_hint">Ative o Voice Keyboard na lista de teclados e volte aqui.</string>
+    <string name="wizard_keyboard_hint">Ative o interruptor ao lado de Voice Keyboard e volte aqui.</string>
     <string name="wizard_finish_hint">A escolha do modelo será aplicada ao concluir a configuração.</string>
     <string name="wizard_skip_test">Pular teste de velocidade</string>
     <string name="wizard_modern_speed">Testar velocidade · %1$d</string>
@@ -15,4 +15,12 @@
     <string name="wizard_manage">Gerenciar modelos</string>
     <string name="wizard_remote">O ditado é processado em um servidor. Baixar um modelo não ativa o ditado neste celular.</string>
     <string name="local_download_hint">Mantenha esta tela aberta enquanto o modelo é baixado do Hugging Face.</string>
+    <string name="quick_title">Dite sem internet</string>
+    <string name="quick_recommend">Para seu celular, recomendamos o modelo %1$s do Hugging Face.</string>
+    <string name="quick_download">Baixar e começar · %1$d MB</string>
+    <string name="quick_options">Outras opções</string>
+    <string name="quick_try">Toque no microfone, diga algumas palavras e toque nele de novo.</string>
+    <string name="quick_mic">Permita o acesso ao microfone para ditar. As gravações ficam neste celular.</string>
+    <string name="quick_server_notice">Se você escolher um servidor depois, o teclado poderá enviar gravações e dicas para ele mesmo em segundo plano.</string>
+    <string name="quick_select">Selecione o Voice Keyboard na lista de teclados.</string>
 </resources>
