@@ -1,6 +1,6 @@
 # Voice Keyboard
 
-Voice Keyboard is an open-source Android speech-to-text keyboard. Dictate a message, correct a word with a swipe and keep typing in the same app. Choose where automatic speech recognition (ASR) runs before you start recording.
+Voice Keyboard is an open-source Android speech-to-text keyboard with offline dictation and swipe typing. On Android 10+ with 64-bit ARM, [install a speech model](https://voice.rustemar.dev/guides/offline/) to dictate without an account or API key. On Android 7.0+, you can also use your own server or a provider for automatic speech recognition (ASR).
 
 [**Download the latest stable APK**](https://github.com/rustemar/voice-keyboard/releases/latest/download/VoiceKeyboard.apk) · [Release notes](https://github.com/rustemar/voice-keyboard/releases/latest) · [F-Droid](https://f-droid.org/packages/com.tyraen.voicekeyboard/) · [Website](https://voice.rustemar.dev/) · [FAQ](#faq) · [Source and build instructions](SOURCE.md)
 
@@ -43,7 +43,7 @@ Install the signed update over your current installation. Finish any pending rec
 
 ### Offline dictation
 
-A phone with 2 GB of RAM or more is recommended. Choose a language first. The model picker covers 17 dictation languages. It shows the download size and offers compatible models, including Telegram TinyASR, GigaAM v4, GigaAM Multilingual v2, NVIDIA Parakeet v3 and Whisper. Try TinyASR for one language at a time when storage is tight, or GigaAM v4 for Russian and English together. Larger models can need more memory and take longer than the recording itself.
+A phone with 2 GB of RAM or more is recommended. [Compare models by language and download size](https://voice.rustemar.dev/guides/models/). The model picker covers [17 dictation languages](tools/local-asr/README.md#choosing-a-language). It shows the download size and offers compatible models, including Telegram TinyASR, GigaAM v4, GigaAM Multilingual v2, NVIDIA Parakeet v3 and Whisper. Try TinyASR for one language at a time when storage is tight, or GigaAM v4 for Russian and English together. Larger models can need more memory and take longer than the recording itself.
 
 Keep the screen open while the app downloads the model from Hugging Face and verifies each file. You can also [import the original files](tools/local-asr/README.md#downloading-or-importing-models). The speed test uses a bundled recording and runs offline. To compare accuracy, install two models and open **On-device models → Manage models**. Choose **Downloaded** (or **Downloads** if a transfer is incomplete), then **Compare on one recording**. Record up to 30 seconds to see both transcripts.
 
@@ -57,7 +57,7 @@ Under **On-device models**, use **Add language** to save another language and mo
 
 Tap the letter keyboard button on the voice panel and slide across a word without lifting your finger. Hold the language key to choose a layout. Look for **↝** beside English, Russian, Arabic, Hindi and Simplified Chinese (Pinyin). For example, trace **hello** across H, E, L and O, crossing the double letter once. Tap another suggestion to replace the underlined word.
 
-Gestures work offline in both dictation modes, including on devices that use a server for speech. The word lists come with the APK. In password, numeric, terminal and no-suggestions fields, type by tapping. See the [gesture guide](tools/glide/README.md) and [examples in Arabic, Hindi and Chinese](tools/glide/LANGUAGES.md).
+Gestures work offline in both dictation modes, including on devices that use a server for speech. The word lists come with the APK. In password, numeric, terminal and no-suggestions fields, type by tapping. See [how to swipe and correct a word](https://voice.rustemar.dev/guides/gesture-typing/), the [gesture guide](tools/glide/README.md) and [examples in Arabic, Hindi and Chinese](tools/glide/LANGUAGES.md).
 
 If the letter keys are missing, turn on **Keyboard and appearance → Slide to type**. In the same section, adjust **Capitalize sentences** or **Show letter keys first**. On the letter keyboard, tap the microphone to open the voice panel or hold it to dictate.
 
@@ -166,7 +166,11 @@ Switching the active profile does not redirect queued recordings. Retries use th
 
 #### Automatic backup profile
 
-If you normally dictate through your own computer, you can have another provider take over when the computer is unreachable. Configure and save both profiles, select your usual one, then open **Automatic backup profile** and choose the other one. Check both destinations and tap **Turn on**. The backup provider can receive your audio and recognition hints automatically and may charge for them. Choose **Off** to disable this for the selected primary profile.
+If you normally dictate through your own computer, you can have another provider take over when the computer is unreachable. The backup provider can receive your audio and recognition hints automatically and may charge for them.
+
+1. Save and test your usual connection. Next to **Recognition profile**, open **Manage profiles → Automatic backup profile**.
+2. If you have only one profile, tap **New profile**. Name it, then save and test its connection. Select your usual profile again.
+3. Open **Automatic backup profile**, choose the other profile, check both destinations and tap **Turn on**. Choose **Off** to disable the backup for this primary profile.
 
 - Each new keyboard dictation starts with the primary profile (green circle). If the keyboard cannot connect, it tries the backup (blue diamond). The status line shows which profile handled the recording. The connection check allows about three seconds for a direct connection.
 - A slow transcription, a rejected key, a certificate error or a server error keeps the recording with the same provider. Once an upload may have started, the keyboard never switches that recording to a different provider. If neither server can be reached, queued retries use the primary.
@@ -255,6 +259,8 @@ Apps with their own recognizer can bypass both routes. The service uses the lang
 Voice Keyboard declares Android’s `QUERY_ALL_PACKAGES` permission so the speech service can verify microphone access for any requesting app. Without this visibility, Android can reject a caller that has permission. Voice Keyboard does not enumerate, store or transmit your installed-app list.
 
 ## Installation and updates
+
+The Android package for Voice Keyboard is `com.tyraen.voicekeyboard`. Offline dictation and gesture typing require version 2.0 or later.
 
 - **[F-Droid](https://f-droid.org/packages/com.tyraen.voicekeyboard/)** manages installation and updates through your F-Droid client. New releases can take longer to appear there.
 - **[GitHub Releases](https://github.com/rustemar/voice-keyboard/releases/latest)** offers the latest stable `VoiceKeyboard.apk`. Stable versions skip previews. Automatic checks start off. Use **Check GitHub for updates** to enable them, or tap **Check for updates** in settings to check manually. GitHub updates bypass F-Droid review. You choose whether to download and install them.
