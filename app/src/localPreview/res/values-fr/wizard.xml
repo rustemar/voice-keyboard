@@ -4,7 +4,6 @@
     <string name="wizard_selected">Sélection · %1$s</string>
     <string name="wizard_download">Télécharger · %1$d Mo</string>
     <string name="wizard_access">@string/guide_input</string>
-    <string name="wizard_ready">Prêt à dicter</string>
     <string name="wizard_local">La dictée nécessite l’accès au microphone. Une fois la configuration terminée, les nouveaux enregistrements restent sur ce téléphone. Les enregistrements effectués auparavant en mode serveur peuvent encore être envoyés au serveur.</string>
     <string name="wizard_select">Sélectionner Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard sélectionné</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">Tester la vitesse · %1$d</string>
     <string name="wizard_speed">Vitesse sur ce téléphone · %1$.1f×</string>
     <string name="wizard_manage">Gérer les modèles</string>
-    <string name="wizard_remote">La dictée passe par un serveur. Pour utiliser un modèle local, choisissez « Sur ce téléphone » dans l’assistant de configuration.</string>
+    <string name="wizard_remote">La dictée est traitée sur un serveur. Télécharger un modèle n’active pas la dictée sur ce téléphone.</string>
+    <string name="local_download_hint">Gardez cet écran ouvert pendant le téléchargement du modèle depuis Hugging Face.</string>
 </resources>

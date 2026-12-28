@@ -248,7 +248,7 @@ class RecognitionActivity : AppCompatActivity() {
         button.isEnabled = true
         button.setText(R.string.recognition_start)
         val setup = message == R.string.recognition_server_only || message == R.string.guide_save
-        settings.setText(if (setup) R.string.guide_settings else R.string.settings_advanced)
+        settings.setText(if (setup) R.string.guide_settings else R.string.settings_additional_features)
         settings.setOnClickListener {
             startActivity(Intent(this, if (setup) SetupActivity::class.java else AdvancedSettingsActivity::class.java))
         }

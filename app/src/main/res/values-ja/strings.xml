@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">今回だけ録音と送信を許可</string>
     <string name="recognition_select">Android の音声入力設定</string>
     <string name="recognition_select_hint">Android で音声入力サービスを選べる場合は Voice Keyboard を選択してください。音声入力画面を直接開くアプリや、独自の音声認識を使うアプリもあります。</string>
-    <string name="recognition_disabled">他のアプリの音声入力は無効です。詳細設定で有効にしてください。</string>
+    <string name="recognition_disabled">他のアプリの音声入力は無効です。「追加機能」で有効にしてください。</string>
     <string name="recognition_start">音声入力を開始</string>
     <string name="recognition_unsupported">Voice Keyboard はこの音声入力リクエストに対応していません。音声で入力するには、キーボードの一覧から Voice Keyboard を選択してください。</string>
     <string name="recognition_failed">認識に失敗しました。音声サービスの設定を確認してください。</string>

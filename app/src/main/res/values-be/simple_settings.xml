@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">Без інтэрнэту</string>
+    <string name="simple_server_hint">Праз сэрвіс або ўласны сервер.</string>
+    <string name="simple_ready">Усё гатова да дыктоўкі</string>
+    <string name="simple_switch_phone">Дыктаваць на тэлефоне</string>
+    <string name="settings_additional_features">Дадатковыя функцыі</string>
+</resources>

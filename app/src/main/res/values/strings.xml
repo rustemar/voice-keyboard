@@ -267,7 +267,7 @@
     <string name="recognition_offline_once">Allow one recording and upload</string>
     <string name="recognition_select">Android voice input settings</string>
     <string name="recognition_select_hint">If Android lets you choose a voice input service, select Voice Keyboard. Some apps open its dictation window directly. Others use their own speech recognition.</string>
-    <string name="recognition_disabled">Voice input for other apps is off. Enable it in Advanced settings.</string>
+    <string name="recognition_disabled">Voice input for other apps is off. Turn it on in Additional features.</string>
     <string name="recognition_start">Start dictation</string>
     <string name="recognition_unsupported">Voice Keyboard can’t handle this voice input request. Try switching to Voice Keyboard to dictate.</string>
     <string name="recognition_failed">Recognition failed. Check your speech provider settings.</string>

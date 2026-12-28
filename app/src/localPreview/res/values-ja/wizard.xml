@@ -4,7 +4,6 @@
     <string name="wizard_selected">選択中 · %1$s</string>
     <string name="wizard_download">ダウンロード · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
-    <string name="wizard_ready">音声入力の準備ができました</string>
     <string name="wizard_local">音声入力にはマイクへのアクセスが必要です。設定完了後の新しい録音は、この端末内でのみ処理されます。以前サーバーモードで録音した音声は、引き続きサーバーに送信される場合があります。</string>
     <string name="wizard_select">Voice Keyboard を選択</string>
     <string name="wizard_keyboard_selected">Voice Keyboard を選択済み</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">速度をテスト · %1$d</string>
     <string name="wizard_speed">この端末での速度 · %1$.1f×</string>
     <string name="wizard_manage">モデルの管理</string>
-    <string name="wizard_remote">音声入力にサーバーを使用中です。端末上のモデルに切り替えるには設定ウィザードで「この端末で認識」を選択してください。</string>
+    <string name="wizard_remote">音声入力にはサーバーを使う設定です。モデルをダウンロードしても、この端末での認識には切り替わりません。</string>
+    <string name="local_download_hint">Hugging Face からモデルをダウンロードする間は、この画面を開いたままにしてください。</string>
 </resources>

@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">Zezwól raz na nagranie i wysłanie</string>
     <string name="recognition_select">Ustawienia wprowadzania głosowego Androida</string>
     <string name="recognition_select_hint">Jeśli Android pozwala wybrać usługę wprowadzania głosowego, wybierz Voice Keyboard. Niektóre aplikacje otwierają okno dyktowania bezpośrednio, inne same rozpoznają mowę.</string>
-    <string name="recognition_disabled">Wprowadzanie głosowe dla aplikacji jest wyłączone. Włącz je w ustawieniach zaawansowanych.</string>
+    <string name="recognition_disabled">Wprowadzanie głosowe w innych aplikacjach jest wyłączone. Włącz je w sekcji „Dodatkowe funkcje”.</string>
     <string name="recognition_start">Rozpocznij dyktowanie</string>
     <string name="recognition_unsupported">Voice Keyboard nie obsługuje tego żądania wprowadzania głosowego. Aby dyktować, wybierz Voice Keyboard z listy klawiatur.</string>
     <string name="recognition_failed">Rozpoznawanie nie powiodło się. Sprawdź ustawienia dostawcy mowy.</string>

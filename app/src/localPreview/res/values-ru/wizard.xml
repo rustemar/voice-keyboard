@@ -4,7 +4,6 @@
     <string name="wizard_selected">Выбрано · %1$s</string>
     <string name="wizard_download">Скачать · %1$d МБ</string>
     <string name="wizard_access">Включите голосовой ввод</string>
-    <string name="wizard_ready">Всё готово для диктовки</string>
     <string name="wizard_local">Для диктовки нужен доступ к микрофону. После настройки новые записи останутся на телефоне. Записи, сделанные раньше в режиме «На сервере», по-прежнему могут отправиться на сервер.</string>
     <string name="wizard_select">Выбрать Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Выбрана Voice Keyboard</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">Проверить скорость · %1$d</string>
     <string name="wizard_speed">Скорость на этом телефоне · %1$.1f×</string>
     <string name="wizard_manage">Управление моделями</string>
-    <string name="wizard_remote">Для диктовки выбран сервер. Чтобы перейти на локальное распознавание, откройте мастер настройки и выберите «На телефоне».</string>
+    <string name="wizard_remote">Для диктовки выбран сервер. Скачивание модели не переключит диктовку на телефон.</string>
+    <string name="local_download_hint">Не закрывайте этот экран, пока модель скачивается с Hugging Face.</string>
 </resources>

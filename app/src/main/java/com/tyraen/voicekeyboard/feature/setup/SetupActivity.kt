@@ -626,6 +626,32 @@ class SetupActivity : AppCompatActivity() {
         }
     }
 
+    internal fun serverLanguage() = activeLanguage
+
+    /** A quick language change does not replace the rest of the user's language list or profile. */
+    internal fun chooseServerLanguage() {
+        if (!serverTestAllowed || !guideCanContinue()) return
+        val saved = lastLoadedPreferences ?: return
+        val codes = DictationLanguages.choices(saved.languageCodes, InterfaceLanguageManager.resolveActive(this))
+        AlertDialog.Builder(this).setTitle(R.string.cd_dictation_language)
+            .setSingleChoiceItems(codes.map(DictationLanguages::name).toTypedArray(), codes.indexOf(activeLanguage)) { dialog, index ->
+                dialog.dismiss()
+                if (!serverTestAllowed || !guideCanContinue() || lastLoadedPreferences !== saved) return@setSingleChoiceItems
+                val code = codes[index]
+                val languages = DictationLanguages.edit(saved.languages, code, add = true)
+                val store = preferenceStore
+                val write = enqueueSettingsWrite { store.selectDictationLanguage(saved.languages, languages, code) }
+                    .also(store::trackEndpointWrite)
+                scope.launch {
+                    if (write.await().isFailure) {
+                        Toast.makeText(this@SetupActivity, R.string.settings_save_failed, Toast.LENGTH_LONG).show()
+                    }
+                }
+                loadCurrentPreferences()
+            }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
+
     private fun setupLanguageSpinner() {
         val locales = TranscriptionLocale.entries
         val displayNames = locales.map { "${it.displayName} (${it.code})" }
@@ -1101,6 +1127,7 @@ class SetupActivity : AppCompatActivity() {
                 privateCa = prefs.privateCa)
             bindProfiles(current.withProfile(savedProfile))
             lastLoadedPreferences = prefs
+            activeLanguage = prefs.effectiveLanguage
             if (guide != null && !prefs.speechAuthConfigured) {
                 // A user clearing the last API key must be able to save that change offline.
                 showApiStatus(getString(R.string.guide_key_removed), getColor(R.color.key_text))

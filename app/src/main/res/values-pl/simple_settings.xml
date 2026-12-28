@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">Bez internetu</string>
+    <string name="simple_server_hint">Skorzystaj z usługi dostawcy lub własnego serwera.</string>
+    <string name="simple_ready">Możesz już dyktować</string>
+    <string name="simple_switch_phone">Dyktuj na tym telefonie</string>
+    <string name="settings_additional_features">Dodatkowe funkcje</string>
+</resources>

@@ -10,6 +10,17 @@ internal data class LocalGuide(val language: String, val candidate: Model, val a
         access && installed && mic && enabled && disclosed
 
     companion object {
+        /** Reuse a compatible download before asking for another one in simple setup. */
+        fun suggested(
+            language: String, preferred: Model?, active: Model?, installed: (Model) -> Boolean
+        ): Model {
+            val choices = LanguagePlan.choices(language)
+            return preferred?.takeIf { it in choices && installed(it) }
+                ?: active?.takeIf { it in choices && installed(it) }
+                ?: choices.firstOrNull(installed)
+                ?: choices.first()
+        }
+
         fun initial(
             language: String, preferred: Model?, savedModel: String? = null, access: Boolean = false
         ): LocalGuide {

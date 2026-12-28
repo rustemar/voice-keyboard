@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">Ilman verkkoa</string>
+    <string name="simple_server_hint">Käytä puhepalvelua tai omaa palvelinta.</string>
+    <string name="simple_ready">Valmis saneluun</string>
+    <string name="simple_switch_phone">Sanele tällä puhelimella</string>
+    <string name="settings_additional_features">Lisätoiminnot</string>
+</resources>

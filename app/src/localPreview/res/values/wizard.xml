@@ -4,7 +4,6 @@
     <string name="wizard_selected">Selected · %1$s</string>
     <string name="wizard_download">Download · %1$d MB</string>
     <string name="wizard_access">Enable voice typing</string>
-    <string name="wizard_ready">Ready to dictate</string>
     <string name="wizard_local">Dictation needs microphone access. After setup, new recordings stay on this phone. Earlier server recordings can still be uploaded.</string>
     <string name="wizard_select">Select Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard selected</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">Check speed · %1$d models</string>
     <string name="wizard_speed">Speed on this phone · %1$.1f×</string>
     <string name="wizard_manage">Manage models</string>
-    <string name="wizard_remote">Server dictation is active. To switch to a model on this phone, choose On this phone in the setup wizard.</string>
+    <string name="wizard_remote">Dictation is set to use a server. Downloading a model won’t switch it to this phone.</string>
+    <string name="local_download_hint">Keep this screen open while the model downloads from Hugging Face.</string>
 </resources>

@@ -4,7 +4,6 @@
     <string name="wizard_selected">Selecionado · %1$s</string>
     <string name="wizard_download">Baixar · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
-    <string name="wizard_ready">Tudo pronto para ditar</string>
     <string name="wizard_local">O ditado requer acesso ao microfone. Após a configuração, as novas gravações ficam neste celular. As gravações anteriores feitas no modo servidor ainda podem ser enviadas ao servidor.</string>
     <string name="wizard_select">Selecionar Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard selecionado</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">Testar velocidade · %1$d</string>
     <string name="wizard_speed">Velocidade neste celular · %1$.1f×</string>
     <string name="wizard_manage">Gerenciar modelos</string>
-    <string name="wizard_remote">O ditado usa um servidor. Para usar um modelo local, escolha “Neste celular” no assistente de configuração.</string>
+    <string name="wizard_remote">O ditado é processado em um servidor. Baixar um modelo não ativa o ditado neste celular.</string>
+    <string name="local_download_hint">Mantenha esta tela aberta enquanto o modelo é baixado do Hugging Face.</string>
 </resources>

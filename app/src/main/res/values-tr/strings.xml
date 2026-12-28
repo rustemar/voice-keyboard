@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">Bir kez kaydetmeye ve göndermeye izin ver</string>
     <string name="recognition_select">Android sesli giriş ayarları</string>
     <string name="recognition_select_hint">Android sesli giriş hizmeti seçmenize izin veriyorsa Voice Keyboard’u seçin. Bazı uygulamalar dikte penceresini doğrudan açar, bazıları kendi konuşma tanıma sistemini kullanır.</string>
-    <string name="recognition_disabled">Uygulamalar için sesli giriş kapalı. Gelişmiş ayarlardan açın.</string>
+    <string name="recognition_disabled">Diğer uygulamalar için sesli giriş kapalı. “Ek özellikler” bölümünden açın.</string>
     <string name="recognition_start">Dikteyi başlat</string>
     <string name="recognition_unsupported">Voice Keyboard bu sesli giriş isteğini desteklemiyor. Dikte etmek için klavye listesinden Voice Keyboard’u seçin.</string>
     <string name="recognition_failed">Tanıma başarısız. Konuşma sağlayıcınızın ayarlarını kontrol edin.</string>

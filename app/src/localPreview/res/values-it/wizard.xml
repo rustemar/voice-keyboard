@@ -4,7 +4,6 @@
     <string name="wizard_selected">Selezione · %1$s</string>
     <string name="wizard_download">Scarica · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
-    <string name="wizard_ready">Tutto pronto per dettare</string>
     <string name="wizard_local">La dettatura richiede l’accesso al microfono. Dopo la configurazione, le nuove registrazioni restano sul telefono. Le registrazioni precedenti in modalità server possono ancora essere inviate al server.</string>
     <string name="wizard_select">Seleziona Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard selezionata</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">Verifica velocità · %1$d</string>
     <string name="wizard_speed">Velocità sul telefono · %1$.1f×</string>
     <string name="wizard_manage">Gestisci modelli</string>
-    <string name="wizard_remote">La dettatura usa un server. Per usare un modello locale, scegli «Su questo telefono» nella configurazione guidata.</string>
+    <string name="wizard_remote">La dettatura viene elaborata su un server. Scaricare un modello non attiva la dettatura sul telefono.</string>
+    <string name="local_download_hint">Tieni aperta questa schermata mentre il modello viene scaricato da Hugging Face.</string>
 </resources>

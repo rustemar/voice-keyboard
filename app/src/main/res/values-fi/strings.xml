@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">Salli tallennus ja lähetys kerran</string>
     <string name="recognition_select">Androidin puhesyötön asetukset</string>
     <string name="recognition_select_hint">Jos Android antaa valita puheensyöttöpalvelun, valitse Voice Keyboard. Jotkin sovellukset avaavat saneluikkunan suoraan, toiset tunnistavat puheen itse.</string>
-    <string name="recognition_disabled">Sovellusten puheensyöttö on pois käytöstä. Ota se käyttöön lisäasetuksissa.</string>
+    <string name="recognition_disabled">Puheensyöttö muille sovelluksille on pois käytöstä. Ota se käyttöön kohdassa Lisätoiminnot.</string>
     <string name="recognition_start">Aloita sanelu</string>
     <string name="recognition_unsupported">Voice Keyboard ei tue tätä puhesyöttöpyyntöä. Voit sanella valitsemalla näppäimistöluettelosta Voice Keyboardin.</string>
     <string name="recognition_failed">Tunnistus epäonnistui. Tarkista puhepalvelun asetukset.</string>

@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">Να επιτραπεί μία ηχογράφηση και αποστολή</string>
     <string name="recognition_select">Ρυθμίσεις φωνητικής εισαγωγής Android</string>
     <string name="recognition_select_hint">Αν το Android επιτρέπει την επιλογή υπηρεσίας φωνητικής εισαγωγής, επιλέξτε το Voice Keyboard. Μερικές εφαρμογές ανοίγουν απευθείας το παράθυρο υπαγόρευσης, άλλες αναγνωρίζουν μόνες τους την ομιλία.</string>
-    <string name="recognition_disabled">Η φωνητική εισαγωγή για εφαρμογές είναι κλειστή. Ενεργοποιήστε τη στις σύνθετες ρυθμίσεις.</string>
+    <string name="recognition_disabled">Η φωνητική εισαγωγή για άλλες εφαρμογές είναι απενεργοποιημένη. Ενεργοποιήστε τη στην ενότητα «Πρόσθετες λειτουργίες».</string>
     <string name="recognition_start">Έναρξη υπαγόρευσης</string>
     <string name="recognition_unsupported">Το Voice Keyboard δεν υποστηρίζει αυτό το αίτημα φωνητικής εισαγωγής. Για να υπαγορεύσετε κείμενο, επιλέξτε το Voice Keyboard από τη λίστα πληκτρολογίων.</string>
     <string name="recognition_failed">Η αναγνώριση απέτυχε. Ελέγξτε τις ρυθμίσεις του παρόχου ομιλίας.</string>

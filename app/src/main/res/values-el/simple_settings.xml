@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">Εκτός σύνδεσης</string>
+    <string name="simple_server_hint">Χρησιμοποιήστε πάροχο ή δικό σας διακομιστή.</string>
+    <string name="simple_ready">Έτοιμο για υπαγόρευση</string>
+    <string name="simple_switch_phone">Υπαγόρευση στο τηλέφωνο</string>
+    <string name="settings_additional_features">Πρόσθετες λειτουργίες</string>
+</resources>

@@ -4,7 +4,6 @@
     <string name="wizard_selected">Valittu · %1$s</string>
     <string name="wizard_download">Lataa · %1$d Mt</string>
     <string name="wizard_access">@string/guide_input</string>
-    <string name="wizard_ready">Valmis saneluun</string>
     <string name="wizard_local">Sanelu tarvitsee mikrofonin käyttöoikeuden. Käyttöönoton jälkeen uudet tallenteet pysyvät puhelimessa. Palvelintilassa aiemmin tehdyt tallenteet voidaan edelleen lähettää palvelimelle.</string>
     <string name="wizard_select">Valitse Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Voice Keyboard on valittu</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">Testaa nopeus · %1$d</string>
     <string name="wizard_speed">Nopeus tässä puhelimessa · %1$.1f×</string>
     <string name="wizard_manage">Hallitse malleja</string>
-    <string name="wizard_remote">Sanelu käyttää palvelinta. Jos haluat käyttää paikallista mallia, valitse ohjatussa käyttöönotossa ”Tässä puhelimessa”.</string>
+    <string name="wizard_remote">Sanelu käsitellään palvelimella. Mallin lataaminen ei siirrä tunnistusta puhelimeen.</string>
+    <string name="local_download_hint">Pidä tämä näkymä auki, kunnes malli on ladattu Hugging Facesta.</string>
 </resources>

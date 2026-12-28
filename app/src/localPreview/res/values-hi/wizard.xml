@@ -4,7 +4,6 @@
     <string name="wizard_selected">चुना गया · %1$s</string>
     <string name="wizard_download">डाउनलोड करें · %1$d एमबी</string>
     <string name="wizard_access">@string/guide_input</string>
-    <string name="wizard_ready">अब आप बोलकर लिख सकते हैं</string>
     <string name="wizard_local">बोलकर लिखने के लिए माइक्रोफ़ोन की अनुमति चाहिए। सेटअप के बाद नई रिकॉर्डिंग इसी फ़ोन पर रहेंगी। सर्वर मोड में पहले की गई रिकॉर्डिंग अब भी सर्वर पर भेजी जा सकती हैं।</string>
     <string name="wizard_select">Voice Keyboard चुनें</string>
     <string name="wizard_keyboard_selected">Voice Keyboard चुना गया</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">गति जाँचें · %1$d</string>
     <string name="wizard_speed">इस फ़ोन पर गति · %1$.1f×</string>
     <string name="wizard_manage">मॉडल प्रबंधित करें</string>
-    <string name="wizard_remote">आवाज़ की पहचान अभी सर्वर पर होती है। फ़ोन पर मॉडल इस्तेमाल करने के लिए सेटअप विज़ार्ड में “इसी फ़ोन पर” चुनें।</string>
+    <string name="wizard_remote">आवाज़ की पहचान के लिए सर्वर चुना गया है। मॉडल डाउनलोड करने पर भी आवाज़ की पहचान सर्वर पर ही होगी।</string>
+    <string name="local_download_hint">Hugging Face से मॉडल डाउनलोड होने तक यह स्क्रीन खुली रखें।</string>
 </resources>

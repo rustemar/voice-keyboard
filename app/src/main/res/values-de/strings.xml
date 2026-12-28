@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">Einmal aufnehmen und senden</string>
     <string name="recognition_select">Android-Einstellungen für die Spracheingabe</string>
     <string name="recognition_select_hint">Wenn Android die Auswahl eines Spracheingabedienstes anbietet, wählen Sie Voice Keyboard. Einige Apps öffnen das Diktierfenster direkt, andere verwenden eine eigene Spracherkennung.</string>
-    <string name="recognition_disabled">Spracheingabe für andere Apps ist aus. Aktivieren Sie sie in den erweiterten Einstellungen.</string>
+    <string name="recognition_disabled">Die Spracheingabe für andere Apps ist aus. Schalten Sie sie unter „Zusätzliche Funktionen“ ein.</string>
     <string name="recognition_start">Diktat starten</string>
     <string name="recognition_unsupported">Voice Keyboard unterstützt diese Anfrage zur Spracheingabe nicht. Wechseln Sie zum Diktieren in der Tastaturliste zu Voice Keyboard.</string>
     <string name="recognition_failed">Erkennung fehlgeschlagen. Prüfen Sie die Einstellungen Ihres Sprachanbieters.</string>

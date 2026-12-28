@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">Autoriser l’enregistrement et l’envoi une fois</string>
     <string name="recognition_select">Paramètres de saisie vocale Android</string>
     <string name="recognition_select_hint">Si Android permet de choisir un service de saisie vocale, sélectionnez Voice Keyboard. Certaines applications ouvrent directement la fenêtre de dictée, d’autres utilisent leur propre reconnaissance vocale.</string>
-    <string name="recognition_disabled">La saisie vocale pour les applications est désactivée. Activez-la dans les paramètres avancés.</string>
+    <string name="recognition_disabled">La saisie vocale pour les autres applications est désactivée. Activez-la dans « Fonctionnalités supplémentaires ».</string>
     <string name="recognition_start">Commencer la dictée</string>
     <string name="recognition_unsupported">Voice Keyboard ne prend pas en charge cette demande de saisie vocale. Pour dicter, sélectionnez Voice Keyboard dans la liste des claviers.</string>
     <string name="recognition_failed">Échec de la reconnaissance. Vérifiez les paramètres de votre service vocal.</string>

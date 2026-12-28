@@ -6,6 +6,25 @@ import org.junit.Test
 class LocalGuideTest {
     private val tiny = LanguagePlan.choices("ru").first { it.engine == Engine.TINY }
 
+    @Test fun simpleSetupOffersOneCompatibleModelInEveryLanguage() {
+        for (code in LanguagePlan.codes) {
+            val choices = LanguagePlan.choices(code)
+            assertSame(choices.first(), LocalGuide.suggested(code, null, null) { false })
+            for (installed in choices) {
+                assertSame(installed, LocalGuide.suggested(code, null, null) { it == installed })
+            }
+        }
+    }
+
+    @Test fun simpleSetupRespectsRememberedAndActiveModelsBeforeTheDefaultDownload() {
+        val giga = LanguagePlan.choices("ru").first()
+        val present = setOf(giga, tiny)
+        assertSame(tiny, LocalGuide.suggested("ru", tiny, giga, present::contains))
+        assertSame(tiny, LocalGuide.suggested("en", null, tiny, present::contains))
+        assertSame(giga, LocalGuide.suggested("ru", tiny, giga) { it == giga })
+        assertSame(LanguagePlan.choices("fr").first(), LocalGuide.suggested("fr", tiny, giga, present::contains))
+    }
+
     @Test fun chooserIsAlwaysStepTwoAndBackFromAccessKeepsTheDraft() {
         val pick = LocalGuide.initial("ru", tiny)
         assertSame(tiny, pick.candidate)

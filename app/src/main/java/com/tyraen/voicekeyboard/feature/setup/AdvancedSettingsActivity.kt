@@ -42,7 +42,7 @@ class AdvancedSettingsActivity : AppCompatActivity() {
             savedInstanceState.clear()
         }
         super.onCreate(savedInstanceState)
-        setSettingsContent(R.layout.activity_advanced_settings, R.string.settings_advanced)
+        setSettingsContent(R.layout.activity_advanced_settings, R.string.settings_additional_features)
         for (id in listOf(R.id.headingRecognition, R.id.headingExperiments, R.id.headingTerminal)) {
             ViewCompat.setAccessibilityHeading(findViewById(id), true)
         }

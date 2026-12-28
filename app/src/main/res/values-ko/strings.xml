@@ -169,7 +169,7 @@
     <string name="cd_pending_count">대기 중인 녹음</string>
     <string name="cd_record">녹음</string>
     <string name="cd_retry_failed">변환에 실패한 녹음 다시 보내기</string>
-    <string name="cd_dictation_language">받아쓰기 언어</string>
+    <string name="cd_dictation_language">음성 입력 언어</string>
     <string name="cd_send">보내기</string>
     <string name="cd_settings">설정</string>
     <string name="mic_permission_open_settings">마이크 접근이 거부되었습니다. 방금 열린 앱 설정에서 허용해 주세요.</string>
@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">이번만 녹음 및 전송 허용</string>
     <string name="recognition_select">Android 음성 입력 설정</string>
     <string name="recognition_select_hint">Android에서 음성 입력 서비스를 선택할 수 있다면 Voice Keyboard를 선택하세요. 일부 앱은 음성 입력 창을 직접 열고, 자체 음성 인식 기능을 사용하는 앱도 있습니다.</string>
-    <string name="recognition_disabled">다른 앱의 음성 입력이 꺼져 있습니다. 고급 설정에서 켜세요.</string>
+    <string name="recognition_disabled">다른 앱의 음성 입력이 꺼져 있습니다. ‘추가 기능’에서 켜세요.</string>
     <string name="recognition_start">음성 입력 시작</string>
     <string name="recognition_unsupported">Voice Keyboard에서 지원하지 않는 음성 입력 요청입니다. 받아쓰려면 키보드 목록에서 Voice Keyboard를 선택하세요.</string>
     <string name="recognition_failed">인식하지 못했습니다. 음성 서비스 설정을 확인하세요.</string>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">Çevrimdışı</string>
+    <string name="simple_server_hint">Bir hizmet sağlayıcı veya kendi sunucunuzu kullanın.</string>
+    <string name="simple_ready">Dikteye hazır</string>
+    <string name="simple_switch_phone">Bu telefonda dikte et</string>
+    <string name="settings_additional_features">Ek özellikler</string>
+</resources>

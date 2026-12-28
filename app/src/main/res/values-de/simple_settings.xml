@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">Offline</string>
+    <string name="simple_server_hint">Nutzen Sie einen Anbieter oder Ihren eigenen Server.</string>
+    <string name="simple_ready">Bereit zum Diktieren</string>
+    <string name="simple_switch_phone">Auf dem Smartphone diktieren</string>
+    <string name="settings_additional_features">Zusätzliche Funktionen</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">오프라인</string>
+    <string name="simple_server_hint">서비스 제공자나 내 서버를 사용하세요.</string>
+    <string name="simple_ready">음성 입력 준비 완료</string>
+    <string name="simple_switch_phone">이 휴대전화에서 음성 인식</string>
+    <string name="settings_additional_features">추가 기능</string>
+</resources>

@@ -169,7 +169,7 @@
     <string name="cd_pending_count">लंबित रिकॉर्डिंग</string>
     <string name="cd_record">रिकॉर्ड करें</string>
     <string name="cd_retry_failed">ट्रांसक्राइब न हो पाई रिकॉर्डिंग फिर से भेजें</string>
-    <string name="cd_dictation_language">डिक्टेशन भाषा</string>
+    <string name="cd_dictation_language">बोलकर लिखने की भाषा</string>
     <string name="cd_send">भेजें</string>
     <string name="cd_settings">सेटिंग्स</string>
     <string name="mic_permission_open_settings">माइक्रोफ़ोन की अनुमति अस्वीकार कर दी गई। अभी खुली ऐप सेटिंग में इसे अनुमति दें।</string>
@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">एक बार रिकॉर्ड करने और भेजने दें</string>
     <string name="recognition_select">Android की वॉइस इनपुट सेटिंग</string>
     <string name="recognition_select_hint">अगर Android में वॉइस इनपुट सेवा चुन सकते हैं, तो Voice Keyboard चुनें। कुछ ऐप्लिकेशन सीधे डिक्टेशन विंडो खोलते हैं और कुछ अपनी सेवा से आवाज़ पहचानते हैं।</string>
-    <string name="recognition_disabled">ऐप के लिए वॉइस इनपुट बंद है। इसे उन्नत सेटिंग्स में चालू करें।</string>
+    <string name="recognition_disabled">अन्य ऐप के लिए वॉइस इनपुट बंद है। इसे “अतिरिक्त सुविधाएँ” में चालू करें।</string>
     <string name="recognition_start">डिक्टेशन शुरू करें</string>
     <string name="recognition_unsupported">Voice Keyboard इस तरह के वॉइस इनपुट अनुरोध को स्वीकार नहीं कर सकता। बोलकर लिखने के लिए कीबोर्ड की सूची में Voice Keyboard चुनें।</string>
     <string name="recognition_failed">पहचान विफल रही। अपने वॉइस प्रदाता की सेटिंग्स जाँचें।</string>

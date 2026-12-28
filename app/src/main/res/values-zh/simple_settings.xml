@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">离线</string>
+    <string name="simple_server_hint">使用语音服务商或自己的服务器。</string>
+    <string name="simple_ready">可以开始语音输入了</string>
+    <string name="simple_switch_phone">在本机识别语音</string>
+    <string name="settings_additional_features">附加功能</string>
+</resources>

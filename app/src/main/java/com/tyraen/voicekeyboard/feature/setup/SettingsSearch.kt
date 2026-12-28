@@ -103,9 +103,9 @@ internal fun settingLinks(
     }
 
     add(SettingLink(R.string.transfer_title, R.string.guide_more, GuidePage.MORE, R.id.btnTransferSettings))
-    add(SettingLink(R.string.settings_advanced, R.string.guide_more, GuidePage.MORE, R.id.btnAdvancedSettings))
+    add(SettingLink(R.string.settings_additional_features, R.string.guide_more, GuidePage.MORE, R.id.btnAdvancedSettings))
     fun advanced(label: Int) {
-        add(SettingLink(label, R.string.settings_advanced, GuidePage.MORE, R.id.btnAdvancedSettings))
+        add(SettingLink(label, R.string.settings_additional_features, GuidePage.MORE, R.id.btnAdvancedSettings))
     }
     advanced(R.string.qc_beta_title)
     advanced(R.string.terminal_review_dictation)

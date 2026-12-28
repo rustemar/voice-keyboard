@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">Permitir gravar e enviar uma vez</string>
     <string name="recognition_select">Configurações de entrada de voz do Android</string>
     <string name="recognition_select_hint">Se o Android permitir escolher um serviço de entrada de voz, selecione Voice Keyboard. Alguns aplicativos abrem a janela de ditado diretamente, outros usam o próprio reconhecimento de voz.</string>
-    <string name="recognition_disabled">A entrada de voz para aplicativos está desativada. Ative nas configurações avançadas.</string>
+    <string name="recognition_disabled">A entrada de voz para outros aplicativos está desativada. Ative-a em “Recursos adicionais”.</string>
     <string name="recognition_start">Iniciar ditado</string>
     <string name="recognition_unsupported">O Voice Keyboard não aceita esta solicitação de entrada de voz. Para ditar, selecione Voice Keyboard na lista de teclados.</string>
     <string name="recognition_failed">Falha no reconhecimento. Verifique as configurações do provedor de voz.</string>

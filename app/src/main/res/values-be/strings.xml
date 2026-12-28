@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">Дазволіць запіс і адпраўку адзін раз</string>
     <string name="recognition_select">Налады галасавога ўводу Android</string>
     <string name="recognition_select_hint">Калі Android прапануе выбраць службу галасавога ўводу, пазначце Voice Keyboard. Адны праграмы адкрываюць акно дыктоўкі наўпрост, іншыя самі распазнаюць маўленне.</string>
-    <string name="recognition_disabled">Галасавы ўвод для праграм выключаны. Уключыце яго ў пашыраных наладах.</string>
+    <string name="recognition_disabled">Галасавы ўвод для іншых праграм выключаны. Уключыце яго ў раздзеле «Дадатковыя функцыі».</string>
     <string name="recognition_start">Пачаць дыктоўку</string>
     <string name="recognition_unsupported">Voice Keyboard не падтрымлівае такі запыт на галасавы ўвод. Каб прадыктаваць тэкст, выберыце Voice Keyboard у спісе клавіятур.</string>
     <string name="recognition_failed">Не ўдалося распазнаць маўленне. Праверце налады сэрвісу распазнавання.</string>

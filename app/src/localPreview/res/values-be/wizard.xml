@@ -4,7 +4,6 @@
     <string name="wizard_selected">Выбрана · %1$s</string>
     <string name="wizard_download">Спампаваць · %1$d МБ</string>
     <string name="wizard_access">@string/guide_input</string>
-    <string name="wizard_ready">Усё гатова да дыктоўкі</string>
     <string name="wizard_local">Для дыктоўкі патрэбны доступ да мікрафона. Пасля наладкі новыя запісы застануцца на тэлефоне. Ранейшыя запісы для сервера ўсё яшчэ могуць быць адпраўлены на яго.</string>
     <string name="wizard_select">Выбраць Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Выбрана Voice Keyboard</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">Праверыць хуткасць · %1$d</string>
     <string name="wizard_speed">Хуткасць на тэлефоне · %1$.1f×</string>
     <string name="wizard_manage">Кіраванне мадэлямі</string>
-    <string name="wizard_remote">Для дыктоўкі выбраны сервер. Каб перайсці да лакальнага распазнавання, выберыце «На гэтым тэлефоне» у майстры наладкі.</string>
+    <string name="wizard_remote">Для дыктоўкі выбраны сервер. Пасля спампоўвання мадэлі дыктоўка не пераключыцца на тэлефон аўтаматычна.</string>
+    <string name="local_download_hint">Не закрывайце гэты экран, пакуль мадэль спампоўваецца з Hugging Face.</string>
 </resources>

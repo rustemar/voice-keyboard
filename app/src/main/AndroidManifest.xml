@@ -44,7 +44,7 @@
         <activity
             android:name=".feature.setup.AdvancedSettingsActivity"
             android:exported="true"
-            android:label="@string/settings_advanced" />
+            android:label="@string/settings_additional_features" />
 
         <activity
             android:name=".feature.setup.SettingsTransferActivity"

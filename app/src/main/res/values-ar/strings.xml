@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">السماح بالتسجيل والإرسال مرة واحدة</string>
     <string name="recognition_select">إعدادات الإدخال الصوتي في Android</string>
     <string name="recognition_select_hint">اختر Voice Keyboard إذا كان Android يتيح اختيار خدمة الإدخال الصوتي. تفتح بعض التطبيقات نافذة الإملاء مباشرةً، بينما تستخدم أخرى خدمة التعرّف على الكلام الخاصة بها.</string>
-    <string name="recognition_disabled">الإدخال الصوتي للتطبيقات مغلق. فعّله في الإعدادات المتقدمة.</string>
+    <string name="recognition_disabled">الإدخال الصوتي للتطبيقات الأخرى متوقف. فعّله في «ميزات إضافية».</string>
     <string name="recognition_start">بدء الإملاء</string>
     <string name="recognition_unsupported">لا تدعم Voice Keyboard طلب الإدخال الصوتي هذا. للإملاء، اختر Voice Keyboard من قائمة لوحات المفاتيح.</string>
     <string name="recognition_failed">فشل التعرف. تحقق من إعدادات خدمة الصوت.</string>

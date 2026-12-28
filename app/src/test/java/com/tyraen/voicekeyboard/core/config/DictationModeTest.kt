@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DictationModeTest {
+    @Test fun everySpeechPresetUsesItsOwnName() {
+        for (preset in ProviderPresets.speechToText) {
+            assertEquals(preset.name, DictationMode.serverLabel(preset.endpoint))
+        }
+    }
+
     @Test fun bothRecipientsAreShownWithoutCredentialsOrPaths() {
         val primary = "https://api.groq.com/openai/v1/audio/transcriptions"
         val backup = "http://name:pass@nas.example:9090/v1?token=secret"

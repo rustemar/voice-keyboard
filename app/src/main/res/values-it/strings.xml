@@ -252,7 +252,7 @@
     <string name="recognition_offline_once">Consenti registrazione e invio una volta</string>
     <string name="recognition_select">Impostazioni di input vocale Android</string>
     <string name="recognition_select_hint">Se Android consente di scegliere un servizio di input vocale, seleziona Voice Keyboard. Alcune app aprono direttamente la finestra di dettatura, altre usano il proprio riconoscimento vocale.</string>
-    <string name="recognition_disabled">Input vocale per le app disattivato. Attivalo nelle impostazioni avanzate.</string>
+    <string name="recognition_disabled">L’input vocale per le altre app è disattivato. Attivalo in «Funzioni aggiuntive».</string>
     <string name="recognition_start">Avvia dettatura</string>
     <string name="recognition_unsupported">Voice Keyboard non supporta questa richiesta di input vocale. Per dettare, seleziona Voice Keyboard nell’elenco delle tastiere.</string>
     <string name="recognition_failed">Riconoscimento non riuscito. Controlla le impostazioni del servizio vocale.</string>

@@ -4,7 +4,6 @@
     <string name="wizard_selected">Ausgewählt · %1$s</string>
     <string name="wizard_download">Herunterladen · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
-    <string name="wizard_ready">Bereit zum Diktieren</string>
     <string name="wizard_local">Zum Diktieren ist Mikrofonzugriff erforderlich. Nach der Einrichtung bleiben neue Aufnahmen auf diesem Smartphone. Frühere Aufnahmen aus dem Servermodus können weiterhin hochgeladen werden.</string>
     <string name="wizard_select">Voice Keyboard auswählen</string>
     <string name="wizard_keyboard_selected">Voice Keyboard ausgewählt</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">Geschwindigkeit testen · %1$d</string>
     <string name="wizard_speed">Geschwindigkeit auf diesem Gerät · %1$.1f×</string>
     <string name="wizard_manage">Modelle verwalten</string>
-    <string name="wizard_remote">Diktate gehen an einen Server. Für lokale Erkennung wählen Sie im Einrichtungsassistenten „Auf diesem Smartphone“.</string>
+    <string name="wizard_remote">Für Diktate ist ein Server ausgewählt. Der Download eines Modells aktiviert die Spracherkennung auf diesem Smartphone nicht automatisch.</string>
+    <string name="local_download_hint">Lassen Sie diesen Bildschirm geöffnet, während das Modell von Hugging Face heruntergeladen wird.</string>
 </resources>

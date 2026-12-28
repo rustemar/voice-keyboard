@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">Hors ligne</string>
+    <string name="simple_server_hint">Utilisez un fournisseur ou votre propre serveur.</string>
+    <string name="simple_ready">Prêt à dicter</string>
+    <string name="simple_switch_phone">Dicter sur ce téléphone</string>
+    <string name="settings_additional_features">Fonctionnalités supplémentaires</string>
+</resources>

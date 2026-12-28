@@ -4,7 +4,6 @@
     <string name="wizard_selected">Επιλογή · %1$s</string>
     <string name="wizard_download">Λήψη · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
-    <string name="wizard_ready">Έτοιμο για υπαγόρευση</string>
     <string name="wizard_local">Η υπαγόρευση χρειάζεται πρόσβαση στο μικρόφωνο. Μετά τη ρύθμιση, οι νέες ηχογραφήσεις παραμένουν στο τηλέφωνο. Όσες έγιναν σε λειτουργία διακομιστή ενδέχεται να σταλούν ακόμη και μετά την αλλαγή.</string>
     <string name="wizard_select">Επιλογή Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Επιλέχθηκε το Voice Keyboard</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">Έλεγχος ταχύτητας · %1$d</string>
     <string name="wizard_speed">Ταχύτητα σε αυτό το τηλέφωνο · %1$.1f×</string>
     <string name="wizard_manage">Διαχείριση μοντέλων</string>
-    <string name="wizard_remote">Η υπαγόρευση χρησιμοποιεί διακομιστή. Για τοπική αναγνώριση επιλέξτε «Σε αυτό το τηλέφωνο» στον οδηγό ρύθμισης.</string>
+    <string name="wizard_remote">Για την υπαγόρευση έχει επιλεγεί διακομιστής. Η λήψη ενός μοντέλου δεν μεταφέρει την αναγνώριση στο τηλέφωνο.</string>
+    <string name="local_download_hint">Κρατήστε αυτή την οθόνη ανοιχτή όσο γίνεται λήψη του μοντέλου από το Hugging Face.</string>
 </resources>

@@ -1,12 +1,12 @@
 # Privacy Policy
 
-**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.0.0 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
+**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.0.1 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
 
 _Last updated 2026-12-28_
 
 ## At a glance
 
-- **On this phone** processes new dictations locally, using a [model](#on-device-dictation) you download or import. **Check the mode after upgrading.** A configured active server stays selected when you upgrade from 1.21.0. Upgrading from 2.0.0-alpha.3 on the same supported phone preserves your choice of mode.
+- **On this phone** processes new dictations locally, using a [model](#on-device-dictation) you download or import. **Check the mode after upgrading.** A configured active server stays selected when you upgrade from 1.21.0. Upgrading from 2.0.0 or 2.0.0-alpha.3 on the same supported phone preserves your choice of mode.
 - In server mode your [speech provider](#audio) receives the whole recording, including background sounds, and any recognition hints. The default server preset is [GroqCloud](#groqcloud). You can explicitly allow an [automatic backup profile](#automatic-backup-profile) to receive new keyboard dictations when the primary server is unreachable.
 - [Earlier server recordings](#queued-recordings-and-retries) can still upload after you close the keyboard or switch to **On this phone**. The red resend button retries eligible recordings from **both modes**.
 - The keyboard keeps [saved texts](#saved-dictations) in private storage until you insert or delete them. The app you type into receives inserted text. If you enable [Send after a pause](#transcribed-text), a chat app can send the entire draft in either mode.
@@ -27,17 +27,17 @@ In server mode your speech provider receives the entire completed audio file. Th
 
 The keyboard detects pauses and helps filter unwanted phrases during silence with Silero VAD and ONNX Runtime. Detection runs on your device even when automatic stopping is off. A flag indicating whether the recording was quiet stays with the queued recording for retries. The detector does not remove background sounds from the file.
 
-The separate microphone test in settings requires server mode. It sends audio and any recognition hints only when you tap **Stop & Transcribe**. Cancelling, switching to on-device mode, leaving the screen while recording or reaching the one-minute limit discards the unfinished test without sending it.
+In server mode, **Try dictation** opens a separate microphone test. It sends audio and any recognition hints only when you tap **Stop & Transcribe**. Cancelling, switching to on-device mode, leaving the screen while recording or reaching the one-minute limit discards the unfinished test without sending it.
 
 #### On-device dictation
 
-To dictate offline, choose **On this phone** in the setup wizard on a supported device, install a speech model and finish setup. When you update from 1.21.0 with a configured active server, the keyboard continues to use that server until you switch modes. An update from 2.0.0-alpha.3 on the same supported device keeps your existing mode. Check the destination and auto-start setting before recording.
+To dictate offline, choose **On this phone** in the setup wizard on a supported device, install a speech model and finish setup. When you update from 1.21.0 with a configured active server, the keyboard continues to use that server until you switch modes. An update from 2.0.0 or 2.0.0-alpha.3 on the same supported device keeps your existing mode. Check the destination and auto-start setting before recording.
 
 On a compatible phone, tap the phone or cloud icon on the voice keyboard to see the current mode and choose **On this phone** or **On a server**. Opening the menu leaves the current mode unchanged. Once you select an installed model and verify your server profile, you can also switch modes in one tap on the main settings screen.
 
-Switching to a server allows the keyboard to send new recordings to the active server or its [backup](#automatic-backup-profile) if you enabled one. Your saved text processing settings apply again. Downloading a model or saving a server profile does not switch modes. [Earlier recordings](#queued-recordings-and-retries) keep their original mode.
+Switching to a server allows the keyboard to send new recordings to the active server or its [backup](#automatic-backup-profile) if you enabled one. Your saved text processing settings apply again. Downloading a model or saving a server profile does not switch modes. If you use a server, tap **Use phone for dictation** on an installed model to switch. [Earlier recordings](#queued-recordings-and-retries) keep their original mode.
 
-The keyboard chooses the dictation mode before opening the microphone. For on-device dictation, it uses the selected model and language, applies local replacement rules and inserts the result or keeps it in [Saved texts](#saved-dictations). GigaAM v4 can start transcribing while you record. Telegram TinyASR runs on the phone without a Telegram account.
+In on-device mode, **Try dictation** opens a text field for ordinary keyboard dictation. The keyboard chooses the dictation mode before opening the microphone. For on-device dictation, it uses the selected model and language, applies local replacement rules and inserts the result or keeps it in [Saved texts](#saved-dictations). GigaAM v4 can start transcribing while you record. Telegram TinyASR runs on the phone without a Telegram account.
 
 On-device recognition sends no audio or transcript to a speech or text provider. Remote editing and selected-text actions are unavailable in this mode. The app where you insert text can still use or send it. If you later switch to server mode and ask the keyboard to edit that text, the [selected passage](#optional-correction-tools) goes to your text provider.
 
@@ -128,13 +128,13 @@ For later dictations, the keyboard can send this context along with the text you
 
 ### Voice input for other apps
 
-This separate integration is **off by default**. It requires server mode, a configured speech profile with no pending connection check, and microphone access. In **Other settings → Advanced settings**, you can turn on **Let apps start dictation**. Compatible apps can then request speech recognition through the Android speech service or a visible dictation window. You choose the default recognition service in Android settings. Some apps select a service themselves.
+This separate integration is **off by default**. It requires server mode, a configured speech profile with no pending connection check, and microphone access. Turn on **Advanced settings**, then open **Other settings → Additional features** to enable **Let apps start dictation**. Compatible apps can then request speech recognition through the Android speech service or a visible dictation window. You choose the default recognition service in Android settings. Some apps select a service themselves.
 
 Voice Keyboard sends the recording and a language setting to your active speech server. It uses the caller’s requested language or defaults to the device language. It returns the transcript to the requesting app. The server must be reachable. This integration skips the backup profile. Switching to **On this phone** cancels active requests from other apps and blocks new ones. It cannot recall audio already sent. To use a local model, choose Voice Keyboard in the text field.
 
 Your permission to let other apps start dictation stays on this device. It can apply again when you return to server mode or upgrade from a preview that omitted this integration. Turn off **Let apps start dictation** to revoke it in either mode.
 
-If another app requests offline recognition, the dictation window asks before recording. **Allow one recording and upload** allows Voice Keyboard to send audio to the saved provider for that attempt. Cancelling the prompt leaves the microphone off. **Skip confirmation for offline requests** in Advanced settings lets all apps that open this window skip the prompt. This option is off by default, stays on this device and resets when you disable **Let apps start dictation**. The speech service declines direct offline requests even when this option is on.
+If another app requests offline recognition, the dictation window asks before recording. **Allow one recording and upload** allows Voice Keyboard to send audio to the saved provider for that attempt. Cancelling the prompt leaves the microphone off. **Skip confirmation for offline requests** in **Additional features** lets all apps that open this window skip the prompt. This option is off by default, stays on this device and resets when you disable **Let apps start dictation**. The speech service declines direct offline requests even when this option is on.
 
 The window can return a single transcript when a keyboard asks to split speech at pauses. Both the window and the service reject requests to use an external audio source before starting microphone capture. Diagnostics can include the request category and outcome. They omit the calling app’s request data and the transcript.
 
@@ -161,6 +161,8 @@ Uninstalling the app deletes its private copy of the keys. It leaves any [export
 ### Settings
 
 Voice Keyboard stores speech profiles, dictation languages and text processing settings locally in Android’s `DataStore`. It keeps your theme, interface language, advanced options and the selected dictation mode in private `SharedPreferences`. Both are excluded from cloud backup and device transfer.
+
+The **Advanced settings** switch controls which options you see. Its position stays on this device in the private `guided_setup` preferences and is excluded from manual exports. Hiding the controls keeps your dictation mode and other settings in effect, including automatic recording, backup connections and update checks.
 
 ### Manual export and import
 
@@ -194,7 +196,7 @@ The next time you open settings, the app offers to save, share or dismiss the re
 
 ## Permissions
 
-The following permissions apply to the 2.0.0 release. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
+The following permissions apply to the 2.0.1 release. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
 
 | Permission | Purpose |
 |---|---|
@@ -235,9 +237,9 @@ You can inspect the [shared source code](app/src/main) and the [model manager an
 
 ## Updates
 
-**Stable builds** check for newer stable versions and skip previews. Automatic checks are **off by default**. Once you have acknowledged the microphone notice, the app can ask whether to check GitHub when you open settings. You can change your choice with **Check GitHub for updates** or tap **Check for updates** manually.
+**Stable builds** check for newer stable versions and skip previews. Automatic checks are **off by default**. Once you have acknowledged the microphone notice, the app can ask whether to check GitHub when you open settings. Turn on **Advanced settings** to change your choice with **Check GitHub for updates** or tap **Check for updates** manually.
 
-The 2.0.0-alpha.3 preview made manual checks only. If you enabled automatic GitHub checks in an earlier stable version, the saved preference applies again when you install 2.0.0.
+The 2.0.0-alpha.3 preview made manual checks only. If you enabled automatic GitHub checks in an earlier stable version, the saved preference applies again when you install a stable version.
 
 Each check requests `https://api.github.com/repos/rustemar/voice-keyboard/releases?per_page=100` and compares versions locally. GitHub and its file hosts can see your IP address and which release list or APK you request. Update requests include no recordings, transcripts or provider keys.
 

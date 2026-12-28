@@ -1,0 +1,5 @@
+The simpler settings screen shows where your next recording will go. Change the dictation language or try dictation here. Turn on Advanced settings for the full menu, search and update controls.
+
+On-device setup suggests one model for your language. If you use a server, downloading a model in Manage models keeps the server active. Tap Use phone for dictation to switch.
+
+Upgrading keeps your dictation mode, installed models and saved connections.

@@ -4,7 +4,6 @@
     <string name="wizard_selected">Wybrano · %1$s</string>
     <string name="wizard_download">Pobierz · %1$d MB</string>
     <string name="wizard_access">@string/guide_input</string>
-    <string name="wizard_ready">Możesz już dyktować</string>
     <string name="wizard_local">Dyktowanie wymaga dostępu do mikrofonu. Po zakończeniu konfiguracji nowe nagrania pozostają na tym telefonie. Wcześniejsze nagrania z trybu serwera nadal mogą zostać wysłane na serwer.</string>
     <string name="wizard_select">Wybierz Voice Keyboard</string>
     <string name="wizard_keyboard_selected">Wybrano Voice Keyboard</string>
@@ -14,5 +13,6 @@
     <string name="wizard_modern_speed">Sprawdź szybkość · %1$d</string>
     <string name="wizard_speed">Szybkość na tym telefonie · %1$.1f×</string>
     <string name="wizard_manage">Zarządzaj modelami</string>
-    <string name="wizard_remote">Dyktowanie korzysta z serwera. Aby użyć lokalnego modelu, wybierz „Na tym telefonie” w kreatorze konfiguracji.</string>
+    <string name="wizard_remote">Do dyktowania wybrano serwer. Pobranie modelu nie przełączy rozpoznawania mowy na telefon.</string>
+    <string name="local_download_hint">Nie zamykaj tego ekranu podczas pobierania modelu z Hugging Face.</string>
 </resources>

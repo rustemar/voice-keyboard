@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">オフライン</string>
+    <string name="simple_server_hint">音声認識サービスまたは自分のサーバーを使います。</string>
+    <string name="simple_ready">音声入力の準備ができました</string>
+    <string name="simple_switch_phone">この端末で音声を認識</string>
+    <string name="settings_additional_features">追加機能</string>
+</resources>

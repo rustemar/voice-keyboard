@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">ऑफ़लाइन</string>
+    <string name="simple_server_hint">सेवा प्रदाता या अपने सर्वर का इस्तेमाल करें।</string>
+    <string name="simple_ready">अब आप बोलकर लिख सकते हैं</string>
+    <string name="simple_switch_phone">फ़ोन पर बोलकर लिखें</string>
+    <string name="settings_additional_features">अतिरिक्त सुविधाएँ</string>
+</resources>

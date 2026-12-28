@@ -10,7 +10,7 @@ Voice Keyboard is an open-source Android speech-to-text keyboard with offline di
 | **Use a provider** | Android 7.0+ and your own API key for Groq, Google Gemini, OpenAI, Mistral or OpenRouter | Your selected service or an enabled backup receives the recording. Usage charges may apply. |
 | **Use my server** | Android 7.0+ and a compatible speech server, such as a self-hosted Whisper server | Your server or an enabled backup receives the recording. You can use a LAN, a VPN or a server running on the phone. |
 
-**Upgrading from 1.21.0?** Your configured active server stays selected. [Read the upgrade notes](#upgrading-to-200) before switching.
+**Upgrading?** The simpler settings screen opens by default. Your current dictation mode stays selected. Turn on **Advanced settings** to see all controls. [Read the upgrade notes](#upgrading-to-201).
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Voice Keyboard dictation panel" width="260">
@@ -22,32 +22,41 @@ Voice Keyboard is an open-source Android speech-to-text keyboard with offline di
 
 ## Setup
 
-1. [Install Voice Keyboard](#installation-and-updates) and open it. If you see the main settings screen, tap **Run setup wizard**.
-2. **Choose where to transcribe.** Follow one of these paths.
-   - Tap **On this phone**, select your language and [choose a model](#offline-dictation). Tap **Download** or **Import**.
+1. [Install Voice Keyboard](#installation-and-updates) and open it. To repeat setup later, turn on **Advanced settings** and tap **Run setup wizard**.
+2. **Choose where to transcribe.** For either server option, tap **On a server** first if it appears.
+   - Tap **On this phone** and choose your language. The wizard suggests a compatible model, preferring one already on your phone. If you need to download it, check the size and tap **Download**. Keep the screen open until verification finishes.
    - Tap **Use a provider**, choose the [service](#speech-providers) and enter its API key. Tap **Save and test connection**, then **Continue**.
    - Tap **Use my server** and enter [your server’s address, model and authentication settings](#your-own-server). Tap **Save and test connection**, then **Continue**.
-3. **Enable voice typing.** Continue through the wizard, review the microphone notice, grant access and enable Voice Keyboard in Android’s keyboard list. Tap **Finish setup**. You can keep your usual keyboard for typing API keys.
-4. **Try a phrase.** If auto-start is on, check the mode in settings first. Open a text field and choose Voice Keyboard in Android’s keyboard picker. Check the mode, tap the microphone, speak and tap again to stop. You can also hold the microphone and release it to finish. Tap **×** during recording to discard it.
+3. **Enable voice typing.** Continue through the wizard, review the microphone notice, grant access and enable Voice Keyboard in Android’s keyboard list. For offline setup in the simple view, tap **Use phone for dictation**. Otherwise tap **Finish setup**. You can keep your usual keyboard for typing API keys.
+4. **Try a phrase.** Check where new recordings will go, especially if auto-start is on. Tap **Try dictation** or open a text field in another app. To dictate into a text field, choose Voice Keyboard in Android’s keyboard picker. Tap the microphone, speak and tap again to stop. You can also hold the microphone and release it to finish. Tap **×** during recording to discard it.
 
-Both server paths test the connection with a short, generated silent WAV without using your microphone. Tap the search icon in settings and try a provider name, **swipe**, or a model name such as **TinyASR** on a compatible phone. Search only uses built-in labels and keywords. To dictate with Groq, see the [Groq setup guide](https://voice.rustemar.dev/guides/groq/). For translation or editing in server mode, set up a [text provider](#optional-text-provider) separately.
+Both server paths test the connection with a short, generated silent WAV without using your microphone. For a provider example, see the [Groq setup guide](https://voice.rustemar.dev/guides/groq/). For translation or editing in server mode, set up a [text provider](#optional-text-provider) separately.
 
-### Upgrading to 2.0.0
+### Simple and advanced settings
+
+The simple view opens by default. Once you finish setup, you can change the dictation language, try dictation and see where new recordings go. For a server, check the provider name or your own server’s address and any enabled backup.
+
+Turn on **Advanced settings** for the full menu, including model management, server profiles, keyboard options, search and updates. Tap the search icon and try a provider name, **swipe**, or **TinyASR** on a compatible phone. Search only uses built-in labels and keywords. Turn the switch off to hide the extra controls. Your choices still apply, including automatic recording and any enabled backup.
+
+<a id="upgrading-to-200"></a>
+
+### Upgrading to 2.0.1
 
 Install the signed update over your current installation. Finish any pending recordings first. You can [export settings](#transfer-your-dictionary-or-settings) as a precaution. Uninstalling clears private app data, including downloaded models and saved texts.
 
-- **From 1.21.0** — Your configured active speech server stays selected. To move dictation offline on a compatible phone, open **Run setup wizard → On this phone**, install a model and finish setup. Review automatic recording, backup and text processing settings before dictating.
-- **From 2.0.0-alpha.3** — The preview checks for updates only when you tap **Check for updates**. You can install the stable APK from that screen or download it separately. Your existing choice of mode and installed models carry over on the same supported phone. Stable updates skip previews. If you previously enabled automatic checks in 1.21.0, they resume. Review **Check GitHub for updates** in settings.
-- Both earlier APKs used Android version code 92. Version 2.0.0 uses 93. Android normally blocks installing either earlier APK over this update. The separate Voice Keyboard Local test app has its own data.
-- The optional [Android speech service for other apps](#voice-input-for-other-apps) is back in 2.0.0. It requires server mode. If you enabled it in 1.21.0 and then installed a preview, review **Let apps start dictation**. Your earlier permission can apply again in server mode.
+- **From 2.0.0** — Your dictation mode, models and saved connections carry over on the same supported phone. Turn on **Advanced settings** to see the full menu again.
+- **From 1.21.0** — Your configured active speech server stays selected. To move dictation offline on a compatible phone, choose **On this phone**, install a model and finish setup. Review automatic recording, backup and text processing settings before dictating.
+- **From 2.0.0-alpha.3** — The preview checks for updates only when you tap **Check for updates**. You can install the stable APK from that screen or download it separately. Your existing choice of mode and installed models carry over on the same supported phone. Stable updates skip previews. If you previously enabled automatic checks in 1.21.0, they resume. Turn on **Advanced settings** to review **Check GitHub for updates**.
+- Android version codes are 92 for both 1.21.0 and 2.0.0-alpha.3, 93 for 2.0.0 and 94 for 2.0.1. Android normally blocks installing an earlier APK over this update. The separate Voice Keyboard Local test app has its own data.
+- The optional [Android speech service for other apps](#voice-input-for-other-apps) returned in 2.0.0. It requires server mode. If you enabled it in 1.21.0 and then installed a preview, review **Let apps start dictation**. Your earlier permission can apply again in server mode.
 
 ### Offline dictation
 
-A phone with 2 GB of RAM or more is recommended. [Compare models by language and download size](https://voice.rustemar.dev/guides/models/). The model picker covers [17 dictation languages](tools/local-asr/README.md#choosing-a-language). It shows the download size and offers compatible models, including Telegram TinyASR, GigaAM v4, GigaAM Multilingual v2, NVIDIA Parakeet v3 and Whisper. Try TinyASR for one language at a time when storage is tight, or GigaAM v4 for Russian and English together. Larger models can need more memory and take longer than the recording itself.
+For the full model list, turn on **Advanced settings** and open **On-device models → Manage models**. A phone with 2 GB of RAM or more is recommended. [Compare models by language and download size](https://voice.rustemar.dev/guides/models/). The model picker covers [17 dictation languages](tools/local-asr/README.md#choosing-a-language). It shows the download size and offers compatible models, including Telegram TinyASR, GigaAM v4, GigaAM Multilingual v2, NVIDIA Parakeet v3 and Whisper. Try TinyASR for one language at a time when storage is tight, or GigaAM v4 for Russian and English together. Larger models can need more memory and take longer than the recording itself.
 
-Keep the screen open while the app downloads the model from Hugging Face and verifies each file. You can also [import the original files](tools/local-asr/README.md#downloading-or-importing-models). The speed test uses a bundled recording and runs offline. To compare accuracy, install two models and open **On-device models → Manage models**. Choose **Downloaded** (or **Downloads** if a transfer is incomplete), then **Compare on one recording**. Record up to 30 seconds to see both transcripts on your phone. The app discards the sample after comparison or cancellation and keeps the results out of **Saved texts**.
+Keep the screen open while the app downloads the model from Hugging Face and verifies each file. To [use files you already have](tools/local-asr/README.md#downloading-or-importing-models), tap **Import** in **Manage models**. The speed test uses a bundled recording and runs offline. To compare accuracy, install two models and open **On-device models → Manage models**. Choose **Downloaded** (or **Downloads** if a transfer is incomplete), then **Compare on one recording**. Record up to 30 seconds to see both transcripts on your phone. The app discards the sample after comparison or cancellation and keeps the results out of **Saved texts**.
 
-Tap the phone or cloud icon on the voice panel to see the mode. Choose **On this phone** or **On a server** before recording. You can also switch in settings once you have a selected model and a verified server profile. Saving a profile or downloading a model alone leaves the mode unchanged.
+Tap the phone or cloud icon on the voice panel to see the mode. Choose **On this phone** or **On a server** before recording. You can also switch in settings once you have a selected model and a verified server profile. If a server is active, downloading a model in **Manage models** leaves that server selected. Tap **Use phone for dictation** on the installed model to switch. Saving a server profile alone also leaves the mode unchanged.
 
 **Each recording keeps its original mode.** A failed on-device recording stays local. Earlier server recordings can still upload after you switch to **On this phone**, including when you tap the [red resend button](#background-dictation-and-recovery).
 
@@ -96,7 +105,7 @@ In server mode, choose a [text provider](#optional-text-provider) and select the
 
 **Terminal mode** keeps the result in **Saved texts** for review until you insert or delete it. The preview opens if you are still in the original field with the keyboard visible. By default, ordinary dictation also requires review in Termux, Termius, ConnectBot, JuiceSSH and Android Terminal Emulator. For other terminals, turn on Terminal mode.
 
-**Hands-free dictation in Termux and other supported terminals.** Leave Terminal mode off and turn off **Advanced settings → Review dictation in terminal apps**. The keyboard inserts a single line as dictated, without adding spaces or pressing Enter. Enable **Return to previous keyboard after dictation** to switch back after insertion. A terminal program may act on individual keystrokes immediately.
+**Hands-free dictation in Termux and other supported terminals.** Leave Terminal mode off and turn off **Other settings → Additional features → Review dictation in terminal apps**. The keyboard inserts a single line as dictated, without adding spaces or pressing Enter. Enable **Return to previous keyboard after dictation** to switch back after insertion. A terminal program may act on individual keystrokes immediately.
 
 Line breaks and control characters stay blocked in terminal results and pastes. The keyboard never auto-sends dictation in supported terminals. Results from retries or failed text processing still require review.
 
@@ -110,9 +119,9 @@ Customize the prompts for Fix, Shorten and Emoji. The modes share a temperature 
 - **Send and Enter.** The paper plane sends in supported chats, even when Enter inserts a line break. Other fields can use Ctrl+Enter. Enter follows the field’s action, such as Search, Next or Done. In chats where Enter sends, hold it for a new line.
 - **Small edits.** Hold Backspace to delete faster. Punctuation keys remove a trailing space. Dictation adds spacing after words and avoids doubling spaces. The clipboard bar stays available after pasting. It hides the preview for sensitive clips and private fields. **Cut all text** can put the entire field on the system clipboard.
 - **Password fields.** The microphone and automatic recording are disabled in password fields. [Termius terminal views](PRIVACY.md#audio) have a specific exception.
-- **Compact terminal panel.** Enable a smaller panel in **Advanced settings** for Terminal mode. Expand it during a tap-started recording to keep dictating. Narrow windows retain the full panel.
+- **Compact terminal panel.** Enable a smaller panel in **Other settings → Additional features** for Terminal mode. Expand it during a tap-started recording to keep dictating. Narrow windows retain the full panel.
 
-Open **Other settings → Advanced settings** to manage these features.
+Open **Other settings → Additional features** to manage these features.
 
 - **Keyboard for quick corrections** includes 14 direct typing layouts plus Simplified Chinese Pinyin. Use [gesture typing](#gesture-typing) on the five marked layouts. Pinyin gestures look up whole words or listed phrases. Tapping the Pinyin keys types Latin letters. For Japanese or Korean conversion, switch to your usual keyboard.
 - In server mode, **Actions on selected text** let you proofread, translate or give a custom instruction. This requires a text provider and accepts selections up to 16,000 UTF-16 code units. Some characters, such as emoji, take more than one unit. Enter the instruction with the correction keys or paste it. Choosing an action sends the selection, instruction and reference vocabulary to your text provider. The keyboard checks [surrounding text](PRIVACY.md#optional-correction-tools) locally and excludes it from the request. Review the preview before applying it. **Apply to selection** and **Undo replacement** check that the editor, selection and surrounding text still match. Closing an unapplied preview keeps it in Saved texts.
@@ -126,7 +135,7 @@ Open **Other settings → Advanced settings** to manage these features.
 
 ## Speech providers
 
-Choose **Use a provider** in the wizard or open **Servers and backup** in settings. On devices without offline speech, open **Recognition and backup**. Each preset fills in the endpoint and model. You can edit both under **Connection and recognition details**. Availability, pricing and usage limits depend on your provider and account.
+In the [setup wizard](#setup), choose **On a server** if shown, then **Use a provider**. For an existing connection, turn on **Advanced settings** and open **Servers and backup**. On devices without offline speech, open **Recognition and backup**. Each preset fills in the endpoint and model. You can edit both under **Connection and recognition details**. Availability, pricing and usage limits depend on your provider and account.
 
 | Preset | Default speech model | Get an API key |
 | --- | --- | --- |
@@ -146,7 +155,7 @@ Choose the server before entering its key. Changing the host, port or HTTP/HTTPS
 
 ### Your own server
 
-Choose **Use my server** in the setup wizard and enter the server address and model. In this step you can change **Audio format and prompt (optional)**. When editing an existing profile from the main settings screen, open **Connection and recognition details** instead. See the [self-hosted speech guide](https://voice.rustemar.dev/guides/self-hosted/) for setup instructions.
+In the [setup wizard](#setup), choose **On a server** if shown, then **Use my server**. Enter the server address and model. In this step you can change **Audio format and prompt (optional)**. When editing an existing profile from the main settings screen, open **Connection and recognition details** instead. See the [self-hosted speech guide](https://voice.rustemar.dev/guides/self-hosted/) for setup instructions.
 
 - **Transcription API** — for servers such as Speaches or LocalAI, enter a base URL like `http://192.168.1.50:8000/v1`. Voice Keyboard appends `/audio/transcriptions`. For whisper.cpp, start its server with `--inference-path /v1/audio/transcriptions`.
 - **Chat Completions API** — for servers that accept OpenAI-style `input_audio` in chat messages, enter the full URL ending in `/chat/completions`. Voice Keyboard limits chat audio files to 25 MiB, including for Gemini.
@@ -219,7 +228,7 @@ Importing **Dictionary** or **Keyboard and interface** leaves your keys in place
 
 If export stops, check the field named in the warning. Keep keys out of prompts and dictionary entries. Server addresses with embedded logins or fragments are unsupported. The default export accepts API version and language parameters. Other server query parameters can contain credentials and require **Include API keys**.
 
-The file excludes recordings, saved texts, recent dictations, logs, crash reports, private CA selections, speech models, model choices and the active dictation mode. Microphone permission, voice input for other apps, terminal review and update consent stay on each device.
+The file excludes recordings, saved texts, recent dictations, logs, crash reports, private CA selections, speech models, model choices and the active dictation mode. The **Advanced settings** switch, microphone permission, voice input for other apps, terminal review and update consent stay on each device.
 
 ### Using it with another keyboard
 
@@ -242,14 +251,14 @@ The keyboard works in text fields in either dictation mode. A separate Android i
 
 Switching to **On this phone** cancels active requests from other apps. Audio already sent remains subject to your provider’s policy. The app keeps your permission for the next time you use a server. You can turn this off in either mode.
 
-To allow requests, verify your server connection, choose **On a server** where available and open **Other settings → Advanced settings → Voice input for other apps**. Turn on **Let apps start dictation** and grant microphone access. Then choose the interface your app uses.
+To allow requests, verify your server connection, choose **On a server** where available and open **Other settings → Additional features → Voice input for other apps**. Turn on **Let apps start dictation** and grant microphone access. Then choose the interface your app uses.
 
 - **System speech service** — tap **Android voice input settings** and select **Voice Keyboard** under **Speech → Voice input**. Some manufacturers hide this selector. On some older versions, choosing **None** as the default digital assistant reveals it. This changes your assistant choice.
 - **Dictation window** — choose **Voice Keyboard** when Android asks which app to open. This works without changing your assistant, default speech service or keyboard.
 
 If an app such as SwiftKey requests offline recognition, the dictation window asks before recording. Tap **Allow one recording and upload** to send this recording to your saved speech provider, or **Cancel** to leave without recording. The requesting app receives the transcript.
 
-To skip this prompt for all apps that open the window, turn on **Other settings → Advanced settings → Skip confirmation for offline requests**. This option starts off and resets when you disable **Let apps start dictation**. Direct offline requests to the system speech service are still declined.
+To skip this prompt for all apps that open the window, turn on **Other settings → Additional features → Skip confirmation for offline requests**. This option starts off and resets when you disable **Let apps start dictation**. Direct offline requests to the system speech service are still declined.
 
 The window returns one transcript even when a keyboard asks to split speech at pauses. The calling keyboard inserts the text.
 
@@ -264,7 +273,7 @@ Voice Keyboard declares Android’s `QUERY_ALL_PACKAGES` permission so the speec
 The Android package for Voice Keyboard is `com.tyraen.voicekeyboard`. Offline dictation and gesture typing require version 2.0 or later.
 
 - **[F-Droid](https://f-droid.org/packages/com.tyraen.voicekeyboard/)** manages installation and updates through your F-Droid client. New releases can take longer to appear there.
-- **[GitHub Releases](https://github.com/rustemar/voice-keyboard/releases/latest)** offers the latest stable `VoiceKeyboard.apk`. Stable versions skip previews. Automatic checks are off on a fresh install. Use **Check GitHub for updates** to enable them, or tap **Check for updates** in settings to check manually. GitHub updates bypass F-Droid review. You choose whether to download and install them.
+- **[GitHub Releases](https://github.com/rustemar/voice-keyboard/releases/latest)** offers the latest stable `VoiceKeyboard.apk`. Stable versions skip previews. Automatic checks are off on a fresh install. Turn on **Advanced settings** to find **Check GitHub for updates** and the manual **Check for updates** button. GitHub updates bypass F-Droid review. You choose whether to download and install them.
 - **[Obtainium](https://github.com/ImranR98/Obtainium/releases)** can track the GitHub releases for you. In Obtainium, tap **Add App** and paste `https://github.com/rustemar/voice-keyboard`.
 
 If an in-app download stops or you tap **Cancel**, choose **Update** again to resume it. Clearing the app cache or choosing a different release starts a fresh download. Before opening the Android installer, Voice Keyboard checks the APK size, SHA-256, package name, version and signing certificates. If verification fails, use the same distribution channel you installed from. Keep Play Protect enabled.
@@ -304,7 +313,7 @@ If an in-app download stops or you tap **Cancel**, choose **Update** again to re
 
 ## Building from source
 
-For the complete APK, follow the [source and build instructions](SOURCE.md). The [2.0.0 application snapshot](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.0.0.zip) contains the app, build scripts and a manifest. The restoration tool verifies and extracts 128 unchanged dependency files from the [shared source archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip). It ignores the older application code in that archive.
+For the complete APK, follow the [source and build instructions](SOURCE.md). The [2.0.1 application snapshot](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.0.1.zip) contains the app, build scripts and a manifest. The restoration tool verifies and extracts 128 unchanged dependency files from the [shared source archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip). It ignores the older application code in that archive.
 
 For a quick development build of the server keyboard, use JDK 17 and Android SDK Platform 34. Set `ANDROID_HOME` or specify `sdk.dir` in `local.properties`.
 

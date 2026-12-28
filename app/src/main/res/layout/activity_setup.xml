@@ -882,7 +882,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
-            android:text="@string/settings_advanced"
+            android:text="@string/settings_additional_features"
             android:textColor="@color/text_primary"
             android:backgroundTint="@color/key_bg"
             android:layout_marginBottom="10dp" />

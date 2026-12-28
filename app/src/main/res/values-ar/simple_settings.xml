@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">بدون إنترنت</string>
+    <string name="simple_server_hint">استخدم مزوّد خدمة أو خادمك الخاص.</string>
+    <string name="simple_ready">جاهز للإملاء</string>
+    <string name="simple_switch_phone">استخدام الهاتف للإملاء</string>
+    <string name="settings_additional_features">ميزات إضافية</string>
+</resources>

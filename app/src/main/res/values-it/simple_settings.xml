@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">Offline</string>
+    <string name="simple_server_hint">Usa un provider o il tuo server.</string>
+    <string name="simple_ready">Tutto pronto per dettare</string>
+    <string name="simple_switch_phone">Detta su questo telefono</string>
+    <string name="settings_additional_features">Funzioni aggiuntive</string>
+</resources>

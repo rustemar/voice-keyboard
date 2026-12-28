@@ -101,8 +101,8 @@ android {
         applicationId = "com.tyraen.voicekeyboard"
         minSdk = 24
         targetSdk = 34
-        versionCode = 93
-        versionName = "2.0.0"
+        versionCode = 94
+        versionName = "2.0.1"
         buildConfigField("boolean", "GLIDE_PREVIEW", "false")
         buildConfigField("boolean", "COMBINED_KEYBOARD", "false")
     }
@@ -310,8 +310,7 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
 }
 
-// StringResourcesTest reads res/values*/strings.xml directly. Declare them as a test input, or an
-// edit to a translation alone leaves testDebugUnitTest UP-TO-DATE and the check never runs locally.
+// StringResourcesTest reads both resource trees directly, even for debug builds.
 tasks.withType<Test>().matching { it.name in setOf("testLocalPreviewUnitTest", "testReleaseUnitTest") }.configureEach {
     val prefix = if (name == "testReleaseUnitTest") "release" else "preview"
     dependsOn("pack${prefix.replaceFirstChar { it.uppercase() }}AssetsForKeyboard")
@@ -322,5 +321,6 @@ tasks.withType<Test>().matching { it.name in setOf("testLocalPreviewUnitTest", "
 }
 
 tasks.withType<Test>().configureEach {
+    inputs.dir("src/localPreview/res").withPropertyName("modelResources").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir("src/main/res").withPropertyName("resources").withPathSensitivity(PathSensitivity.RELATIVE)
 }

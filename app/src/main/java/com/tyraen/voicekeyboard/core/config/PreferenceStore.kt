@@ -380,6 +380,15 @@ class PreferenceStore(private val context: Context) {
         }
     }
 
+    /** A stale chooser must not overwrite edits made in another settings window. */
+    internal suspend fun selectDictationLanguage(previous: String, languages: String, code: String) {
+        context.store.edit { data ->
+            check(data[Keys.LANGUAGE] == null || data[Keys.LANGUAGE] == previous)
+            data[Keys.LANGUAGE] = languages
+            data[Keys.ACTIVE_LANGUAGE] = code
+        }
+    }
+
     suspend fun loadVocabulary(): String {
         val prefs = context.store.data.first()
         return prefs[Keys.VOCABULARY] ?: ""
