@@ -33,6 +33,7 @@ deactivate
 
 runtime=build/onnxruntime/onnxruntime-reduced.aar
 flags=("-PspeechRuntimeToolsDir=$PWD/native-sources" "-PspeechRuntimeAar=$runtime")
+./gradlew :app:clean "${flags[@]}"
 ./gradlew prepareSpeechRuntime "${flags[@]}"
 ./gradlew buildSpeechRuntime "${flags[@]}"
 ./gradlew :app:dependencies --configuration releaseRuntimeClasspath "${flags[@]}" > build/runtime.txt
@@ -42,6 +43,11 @@ python3 tools/verify_speech_apk.py --combined --aar "$runtime" \
     --model app/src/main/assets/silero_vad.ort \
     --apk app/build/outputs/apk/release/VoiceKeyboard.apk
 ```
+
+Use a fresh checkout for comparisons. The module-specific `:app:clean` above
+clears incremental Kotlin output that can change the optimized DEX and
+baseline profiles between builds. It leaves the native inputs in the root
+`build/` directory intact.
 
 The native build takes time. Gradle, Maven, Python, the SDK and Rust may need
 network access. The [runtime build](tools/onnxruntime/README.md) compiles
