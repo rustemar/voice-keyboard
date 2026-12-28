@@ -35,6 +35,7 @@ import com.tyraen.voicekeyboard.core.config.EndpointProfile
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
+import com.tyraen.voicekeyboard.core.ui.useReadableActionLabel
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.update.UpdateChannel
@@ -820,7 +821,7 @@ internal class SetupGuide(
             textSize = 14f
             setTextColor(color(R.color.key_text))
             setLineSpacing(dp(2).toFloat(), 1f)
-            breakStrategy = android.text.Layout.BREAK_STRATEGY_BALANCED
+            useReadableActionLabel()
         }
         addView(caption, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6); bottomMargin = dp(10) })
         return caption
