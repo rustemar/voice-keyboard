@@ -130,12 +130,7 @@ class InputOrchestrator(
     private val recordingFeedback = ServiceLocator.recordingSounds.newSession(onRecordingHaptic)
     private var preferences: UserPreferences? = null
 
-    /**
-     * Preference loads still running. Coming back from the settings, the panel reloads while it
-     * appears; a mic tap in that moment must not trust the old, blank key and send the user
-     * straight back to the settings.
-     */
-    private var reloadsInFlight = 0
+    private val preferenceLoader = ImePreferenceLoader(::loadPreferencesInternal)
     private var ppPreferences: PostProcessingPreferences? = null
     private var vocabulary: String = ""
     private var textDictionary = TextDictionaryPreferences()
@@ -175,7 +170,7 @@ class InputOrchestrator(
     private fun refreshExternalMode() {
         if (!viewVisible) return
         loadPreferences()
-        if (reloadsInFlight != 0) onPreferencesLoaded()
+        if (preferenceLoader.isLoading) onPreferencesLoaded()
     }
 
     // Forwards the shared queue's callbacks to this view's UI. Bound on creation, unbound on
@@ -266,15 +261,14 @@ class InputOrchestrator(
 
     fun loadPreferences() {
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            loadPreferencesInternal()
-            onPreferencesLoaded()
+            if (preferenceLoader.load()) onPreferencesLoaded()
         }
     }
 
     fun reloadAndAutoStart(allowAutoStart: Boolean = true) {
         val revision = microphoneRevision
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            loadPreferencesInternal()
+            if (!preferenceLoader.load()) return@launch
             onPreferencesLoaded()
             // Coming back from the permission prompt or from the settings: the error that sent the
             // user there is stale once the permission is granted or a key is saved.
@@ -307,30 +301,25 @@ class InputOrchestrator(
     private var disclosureReady = !MicPermission.requiresDisclosure
 
     private suspend fun loadPreferencesInternal() {
-        reloadsInFlight++
-        try {
-            val silenceRevision = silenceToggleRevision
-            silenceToggleSave?.join()
-            if (!disclosureReady) disclosureReady = preferenceStore.isMicDisclosureAccepted()
-            val loaded = withCheckedBackup(preferenceStore.load())
-            // A tap while the asynchronous load is suspended takes precedence over its snapshot.
-            preferences = if (silenceRevision == silenceToggleRevision) loaded
-                else loaded.copy(silenceAutoStopEnabled = silenceAutoStopEnabled)
-            silenceAutoStopEnabled = preferences!!.silenceAutoStopEnabled
-            if (!silenceAutoStopEnabled || preferences?.autoSendAfterSilenceEnabled != true) {
-                captureAutoSendRequest?.cancel()
-                invalidateAutoSend()
-            }
-            val now = SystemClock.elapsedRealtime()
-            speechEndpointer?.setPauseMs(preferences!!.silenceAutoStopPauseMs.toLong(), now)
-            speechEndpointer?.setEnabled(silenceAutoStopEnabled, now)
-            ppPreferences = if (isLocalEnabled()) null else preferenceStore.loadPostProcessing()
-            toggles = preferenceStore.loadToggleStates()
-            vocabulary = preferenceStore.loadVocabulary()
-            textDictionary = preferenceStore.loadTextDictionary()
-        } finally {
-            reloadsInFlight--
+        val silenceRevision = silenceToggleRevision
+        silenceToggleSave?.join()
+        if (!disclosureReady) disclosureReady = preferenceStore.isMicDisclosureAccepted()
+        val loaded = withCheckedBackup(preferenceStore.load())
+        // A tap while the asynchronous load is suspended takes precedence over its snapshot.
+        preferences = if (silenceRevision == silenceToggleRevision) loaded
+            else loaded.copy(silenceAutoStopEnabled = silenceAutoStopEnabled)
+        silenceAutoStopEnabled = preferences!!.silenceAutoStopEnabled
+        if (!silenceAutoStopEnabled || preferences?.autoSendAfterSilenceEnabled != true) {
+            captureAutoSendRequest?.cancel()
+            invalidateAutoSend()
         }
+        val now = SystemClock.elapsedRealtime()
+        speechEndpointer?.setPauseMs(preferences!!.silenceAutoStopPauseMs.toLong(), now)
+        speechEndpointer?.setEnabled(silenceAutoStopEnabled, now)
+        ppPreferences = if (isLocalEnabled()) null else preferenceStore.loadPostProcessing()
+        toggles = preferenceStore.loadToggleStates()
+        vocabulary = preferenceStore.loadVocabulary()
+        textDictionary = preferenceStore.loadTextDictionary()
         DiagnosticLog.record(TAG, if (isLocalEnabled()) "Preferences loaded, local dictation"
             else "Preferences loaded, apiKey=${if (preferences?.apiKey.isNullOrBlank()) "EMPTY" else "SET"}, pp=${ppPreferences?.enabled}")
     }
@@ -352,7 +341,7 @@ class InputOrchestrator(
     }
 
     internal fun dictationModes(): DictationModes {
-        val loaded = preferences?.takeIf { reloadsInFlight == 0 && !checkingServer }
+        val loaded = preferences?.takeIf { !preferenceLoader.isLoading && !checkingServer }
         return DictationModes(
             local = isLocalEnabled(),
             model = onDevice?.localModelTitle,
@@ -403,7 +392,7 @@ class InputOrchestrator(
                 // Read endpoints last, including any write already admitted by another window.
                 // No suspension between validating both profiles and committing the choice.
                 val latest = withCheckedBackup(preferenceStore.load())
-                if (revision == microphoneRevision && reloadsInFlight == 0 && viewVisible &&
+                if (revision == microphoneRevision && !preferenceLoader.isLoading && viewVisible &&
                     device.localEnabled && currentPhase !is InputPhase.Capturing && !capture.isActive
                 ) {
                     if (CaptureDestination.sameServer(before, latest) && serverLabel(latest) == shown.server) {
@@ -412,7 +401,7 @@ class InputOrchestrator(
                         applyMode(device, false)
                     } else {
                         // Show the new destination and wait for an explicit tap on it.
-                        loadPreferencesInternal()
+                        preferenceLoader.load()
                     }
                 }
             } catch (error: java.io.IOException) {
@@ -425,7 +414,7 @@ class InputOrchestrator(
     }
 
     /** Do not offer a provider tap until its destination is known. A running capture can always stop. */
-    fun isCaptureLoading(): Boolean = checkingServer || (combined && reloadsInFlight > 0 &&
+    fun isCaptureLoading(): Boolean = checkingServer || (combined && preferenceLoader.isLoading &&
         (!isLocalEnabled() || !disclosureReady))
 
     /** A long press scheduled on letters cannot authorize a different destination later. */
@@ -445,7 +434,7 @@ class InputOrchestrator(
 
     /** Stable reason codes for diagnostics; never include dictated text or editor contents. */
     fun autoSendReadinessReason(): String? = when {
-        reloadsInFlight != 0 -> "settings_loading"
+        preferenceLoader.isLoading -> "settings_loading"
         preferences?.autoSendAfterSilenceEnabled != true -> "option_off"
         !silenceAutoStopEnabled -> "timer_off"
         !isLocalEnabled() && toggles.terminalActive -> "terminal_mode"
@@ -583,7 +572,7 @@ class InputOrchestrator(
             if (userInitiated) onPermissionNeeded()
             return
         }
-        var loaded = preferences?.takeIf { reloadsInFlight == 0 }
+        var loaded = preferences?.takeIf { !preferenceLoader.isLoading }
         if (combined && !isLocalEnabled() && loaded != null) {
             // Saving a provider precedes its test. Never record for a pending or rejected profile.
             if (!DictationMode.serverReady(loaded, connectionChecks)) {
@@ -659,7 +648,7 @@ class InputOrchestrator(
             return
         }
         captureAutoSendRequest = createAutoSendRequest(
-            reloadsInFlight == 0 && preferences?.autoSendAfterSilenceEnabled == true &&
+            !preferenceLoader.isLoading && preferences?.autoSendAfterSilenceEnabled == true &&
                 silenceAutoStopEnabled && (route != null || !toggles.terminalActive)
         )
         lateinit var identity: ProcessingQueue.WorkIdentity
@@ -680,8 +669,8 @@ class InputOrchestrator(
         captureEditorSessionToken = editorSessionToken()
         // Keep capture immediate and intact: no delay or trimming of the user's first syllable.
         recordingFeedback.started(
-            soundsEnabled = reloadsInFlight == 0 && preferences?.recordingSoundsEnabled == true,
-            hapticsEnabled = reloadsInFlight == 0 && preferences?.microphoneHapticsEnabled == true
+            soundsEnabled = !preferenceLoader.isLoading && preferences?.recordingSoundsEnabled == true,
+            hapticsEnabled = !preferenceLoader.isLoading && preferences?.microphoneHapticsEnabled == true
         )
         moveTo(InputPhase.Capturing())
     }
@@ -718,14 +707,14 @@ class InputOrchestrator(
         val editorToken = captureEditorSessionToken
         captureEditorSessionToken = null
         val autoSendRequest = captureAutoSendRequest?.takeIf {
-            reason == FinishReason.SILENCE && silenceAutoStopEnabled && reloadsInFlight == 0 &&
+            reason == FinishReason.SILENCE && silenceAutoStopEnabled && !preferenceLoader.isLoading &&
                 preferences?.autoSendAfterSilenceEnabled == true && (route != null || !toggles.terminalActive)
         }
         if (autoSendRequest == null) captureAutoSendRequest?.cancel()
         captureAutoSendRequest = null
         val pending = capture.finalizeAsync()
         recordingFeedback.stopped()
-        val snapshot = preferences?.takeIf { reloadsInFlight == 0 }?.let { enqueueSnapshot(it) }
+        val snapshot = preferences?.takeIf { !preferenceLoader.isLoading }?.let { enqueueSnapshot(it) }
         var handoverJob: Job? = null
         if (!processingQueue.updateReservation(identity) {
                 early?.cancel()
