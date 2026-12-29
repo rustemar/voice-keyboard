@@ -1,1 +1,1 @@
-Offline speech-to-text (ASR) without an API key. Swipe to type in 5 languages
+Offline speech-to-text (ASR) without an API key. Swipe to type in 6 languages

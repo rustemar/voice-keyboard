@@ -1,4 +1,4 @@
-# Voice Keyboard 2.1.0 · On-device dictation
+# Voice Keyboard 2.2.0 · On-device dictation
 
 Server dictation and [gesture typing](../glide/README.md) work on Android 7+.
 On-device speech needs Android 10 or later and 64-bit ARM. The keyboard checks
@@ -52,8 +52,8 @@ download or import a model. Keep the screen open through verification.
 Allow microphone access, enable Voice Keyboard in Android and select it
 in the input picker. Complete the wizard, then try the test field.
 
-Use **Add language** to browse the 17 dictation languages. The order below
-shows where to find [Transcribe 2.0 Nano](#transcribe-20-nano) in 2.1.0.
+Use **Add language** to browse the 18 dictation languages. The table shows
+the suggested model order for each language.
 The first model in each row is the usual suggestion. Setup prefers
 compatible models already on your phone. On first launch, it can also
 recommend a smaller TinyASR pack based on memory, storage, CPU cores
@@ -71,11 +71,12 @@ and partial downloads.
 | Russian | GigaAM v4, TinyASR, GigaAM Multilingual v2, Parakeet v3 |
 | Belarusian | GigaAM Multilingual v2, TinyASR |
 | Finnish | TinyASR, Parakeet v3 |
-| Turkish, Hindi | TinyASR |
+| Turkish, Hindi, Persian | TinyASR |
 
-Telegram TinyASR supports each language using a single selected language
-at a time. GigaAM, NVIDIA Parakeet and Nano automatically detect
-the spoken language within their supported sets. **Whisper Base**, **Small**
+For **Persian (فارسی)**, the 30 MB `en-fa.tzf.gz` pack also supports
+English. Add each language you want to use. The two shortcuts share one
+download. TinyASR uses one selected language at a time. GigaAM, NVIDIA
+Parakeet and Nano automatically detect the spoken language within their supported sets. **Whisper Base**, **Small**
 and **Large v3 Turbo** appear at the end of each language’s list.
 
 Browsing leaves your current selection in place. In on-device mode,
@@ -92,7 +93,7 @@ of [Cohere’s speech model](https://huggingface.co/CohereLabs/cohere-transcribe
 The same files work for 12 of the keyboard’s languages — English, German,
 Spanish, French, Italian, Polish, Portuguese, Greek, Japanese, Korean,
 Chinese and Arabic. The model also supports Dutch and Vietnamese, which
-are outside the keyboard’s 17 language choices.
+are outside the keyboard’s 18 language choices.
 
 Choose a supported language, select **Transcribe 2.0 Nano** and download
 or import the model. The language choice acts as a shortcut. Nano detects
@@ -108,7 +109,7 @@ For a multi-file model, create a ZIP with only the files listed below at
 its root. Import single files in their original format.
 
 - [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR/tree/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models)
-  uses one of 13 `.tzf.gz` packs listed in [TinyCatalog.kt](../../app/src/localPreview/java/com/tyraen/voicekeyboard/local/TinyCatalog.kt).
+  uses one of 14 `.tzf.gz` packs listed in [TinyCatalog.kt](../../app/src/localPreview/java/com/tyraen/voicekeyboard/local/TinyCatalog.kt).
 - [GigaAM v4](gigaam/README.md) (254 MB) uses `encoder.int8.onnx`,
   `decoder.onnx`, `joint.onnx` and `vocab.txt`.
 - [GigaAM Multilingual v2](https://huggingface.co/DimQ1/gigaam-multilingual-v2-onnx/tree/d19885baab1ae0bfcbc7a1b6f2772767c29579ef/int4-v2)

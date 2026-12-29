@@ -1,12 +1,12 @@
 # Privacy Policy
 
-**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.1.0 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
+**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.2.0 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
 
 _Last updated 2026-12-29_
 
 ## At a glance
 
-- **On this phone** processes new dictations locally, using a [model](#on-device-dictation) you download or import. **Check the mode after upgrading.** A configured active server stays selected when you upgrade from 1.21.0. Upgrading from 2.0.2, 2.0.1, 2.0.0 or 2.0.0-alpha.3 on the same supported phone preserves your choice of mode.
+- **On this phone** processes new dictations locally, using a [model](#on-device-dictation) you download or import. **Check the mode after upgrading.** A configured active server stays selected when you upgrade from 1.21.0. Upgrading from 2.1.0, 2.0.2, 2.0.1, 2.0.0 or 2.0.0-alpha.3 on the same supported phone preserves your choice of mode.
 - In server mode your [speech provider](#audio) receives the whole recording, including background sounds, and any recognition hints. The default server preset is [GroqCloud](#groqcloud). You can explicitly allow an [automatic backup profile](#automatic-backup-profile) to receive new keyboard dictations when the primary server is unreachable.
 - [Earlier server recordings](#queued-recordings-and-retries) can still upload after you close the keyboard or switch to **On this phone**. The red resend button retries eligible recordings from **both modes**.
 - The keyboard keeps [saved texts](#saved-dictations) in private storage until you insert or delete them. The app you type into receives inserted text. If you enable [Send after a pause](#transcribed-text), a chat app can send the entire draft in either mode.
@@ -35,7 +35,7 @@ When you first open Voice Keyboard on a compatible phone, it recommends one spee
 
 After the download, the app explains how it uses the microphone and asks for access. Once you enable and select Voice Keyboard in Android, a text field opens. Tap the microphone to begin your first recording.
 
-When you update from 1.21.0 with a configured active server, the keyboard continues to use that server until you switch modes. An update from 2.0.2, 2.0.1, 2.0.0 or 2.0.0-alpha.3 on the same supported device keeps your existing mode. Check the destination and auto-start setting before recording.
+When you update from 1.21.0 with a configured active server, the keyboard continues to use that server until you switch modes. An update from 2.1.0, 2.0.2, 2.0.1, 2.0.0 or 2.0.0-alpha.3 on the same supported device keeps your existing mode. Check the destination and auto-start setting before recording.
 
 The idle voice panel shows the selected local model or primary speech provider. For a custom server, it shows **Custom server** and hides the address. On a compatible phone, tap the phone or cloud icon to review the current mode and any enabled backup, then choose **On this phone** or **On a server**. Opening the menu leaves the current mode unchanged. Once you select an installed model and verify your server profile, you can also switch modes in one tap on the main settings screen.
 
@@ -114,7 +114,7 @@ While the keyboard is visible in an editor, the clipboard bar can show a short p
 
 The letter layout types directly into the focused editor. It sends no keystrokes to a server and collects no typing history. Your layout choice is stored privately, independently of interface and dictation languages. To adjust spacing and punctuation, the keyboard can read one character on either side of the cursor locally.
 
-**Slide to type** matches gestures against bundled dictionaries for English, Russian, Arabic, Hindi and Simplified Chinese (Pinyin). This works without a speech model in either dictation mode. In eligible fields it can read up to 26 characters before the cursor to identify the previous English or Russian word and rank suggestions. **Capitalize sentences** can read the same amount to detect sentence starts. Both features process this context on the phone and keep no history of gestures or surrounding text.
+**Slide to type** matches gestures against bundled dictionaries for English, Russian, Arabic, Persian, Hindi and Simplified Chinese (Pinyin). This works without a speech model in either dictation mode. In eligible fields it can read up to 26 characters before the cursor to identify the previous English or Russian word and rank suggestions. **Capitalize sentences** can read the same amount to detect sentence starts. Both features process this context on the phone and keep no history of gestures or surrounding text.
 
 In server mode, opening selected-text actions reads the selection and requests an extract from the editor to locate it. The editor may return more than you selected. The keyboard accepts selections of up to 16,000 UTF-16 code units. It keeps up to 96 units on each side in memory to check where to apply the result. It uses the same [password-field rules](#audio) as keyboard dictation.
 
@@ -200,7 +200,7 @@ The next time you open settings, the app offers to save, share or dismiss the re
 
 ## Permissions
 
-The following permissions apply to version 2.1.0. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
+The following permissions apply to version 2.2.0. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
 
 | Permission | Purpose |
 |---|---|

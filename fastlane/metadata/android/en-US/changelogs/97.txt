@@ -1,0 +1,3 @@
+Dictate in Persian offline with Telegram TinyASR (30 MB) or Whisper. The TinyASR download also works for English. Choose your language before speaking.
+
+Switch the interface to Persian, tap or swipe on the Persian layout and use the half-space key next to the space bar. In server mode, you can select Persian for dictation or translation if your providers support it.

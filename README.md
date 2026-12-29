@@ -53,23 +53,25 @@ Turn on **Advanced settings** for the full menu, including model management, ser
 
 <a id="upgrading-to-202"></a>
 
-### Upgrading to 2.1.0
+### Upgrading to 2.2.0
 
 Install the signed update over your current installation. Finish any pending recordings first. You can [export settings](#transfer-your-dictionary-or-settings) as a precaution. Uninstalling clears private app data, including downloaded models and saved texts.
 
-- **From 2.0.2, 2.0.1 or 2.0.0** — Your dictation mode, models and saved connections carry over on the same supported phone. The new [Transcribe 2.0 Nano](tools/local-asr/README.md#transcribe-20-nano) model is optional. Turn on **Advanced settings** to see the full menu.
+- **From 2.1.0, 2.0.2, 2.0.1 or 2.0.0** — Your dictation mode, models and saved connections carry over on the same supported phone. The Persian speech pack is optional. Turn on **Advanced settings** to see the full menu.
 - **From 1.21.0** — Your configured active speech server stays selected. To move dictation offline on a compatible phone, choose **On this phone**, install a model and finish setup. Review automatic recording, backup and text processing settings before dictating.
 - **From 2.0.0-alpha.3** — The preview checks for updates only when you tap **Check for updates**. You can install the stable APK from that screen or download it separately. Your existing choice of mode and installed models carry over on the same supported phone. Stable updates skip previews. If you previously enabled automatic checks in 1.21.0, they resume. Turn on **Advanced settings** to review **Check GitHub for updates**.
-- Android version codes are 92 for both 1.21.0 and 2.0.0-alpha.3, 93 for 2.0.0, 94 for 2.0.1, 95 for 2.0.2 and 96 for 2.1.0. Android normally blocks installing an earlier APK over this update. The separate Voice Keyboard Local test app has its own data.
+- Android version codes are 92 for both 1.21.0 and 2.0.0-alpha.3, 93 for 2.0.0, 94 for 2.0.1, 95 for 2.0.2, 96 for 2.1.0 and 97 for 2.2.0. Android normally blocks installing an earlier APK over this update. The separate Voice Keyboard Local test app has its own data.
 - The optional [Android speech service for other apps](#voice-input-for-other-apps) returned in 2.0.0. It requires server mode. If you enabled it in 1.21.0 and then installed a preview, review **Let apps start dictation**. Your earlier permission can apply again in server mode.
 
 ### Offline dictation
 
 During [offline setup](https://voice.rustemar.dev/guides/offline/), the app checks your language, RAM, available CPU cores and free storage on the phone. It prefers a compatible model you already have. If you need a download, it estimates which model will suit your phone. You can measure recognition speed after installation with **Test speed**.
 
-For the full model list, turn on **Advanced settings** and open **On-device models → Manage models**. A phone with 2 GB of RAM or more is recommended. [Compare models by language and download size](https://voice.rustemar.dev/guides/models/). The model picker covers [17 dictation languages](tools/local-asr/README.md#choosing-a-language). It shows the download size and compatible models for each language. Try Telegram TinyASR for one language at a time when storage is tight, or GigaAM v4 for Russian and English together. Other options include GigaAM Multilingual v2, NVIDIA Parakeet v3 and Whisper. Larger models can need more memory and take longer than the recording itself.
+For the full model list, turn on **Advanced settings** and open **On-device models → Manage models**. A phone with 2 GB of RAM or more is recommended. [Compare models by language and download size](https://voice.rustemar.dev/guides/models/). The model picker covers [18 dictation languages](tools/local-asr/README.md#choosing-a-language). It shows the download size and compatible models for each language. Try Telegram TinyASR for one language at a time when storage is tight, or GigaAM v4 for Russian and English together. Other options include GigaAM Multilingual v2, NVIDIA Parakeet v3 and Whisper. Larger models can need more memory and take longer than the recording itself.
 
-In 2.1.0, you can choose [Cohere Transcribe 2.0 Nano](tools/local-asr/README.md#transcribe-20-nano) for automatic language detection. One 489 MB download covers 12 of the keyboard’s languages, including English, Polish, Greek, Japanese, Korean, Chinese and Arabic. You can reuse it when you add another supported language.
+**Persian (فارسی)** is available for [offline dictation](https://voice.rustemar.dev/fa/guides/offline/) in 2.2.0. Choose **فارسی** under **On-device models** and download the 30 MB Telegram TinyASR pack or use a multilingual Whisper model. TinyASR shares the download with English. Select the language before speaking. In server mode, you can also select Persian for dictation or translation if your providers support it.
+
+Choose [Cohere Transcribe 2.0 Nano](tools/local-asr/README.md#transcribe-20-nano) for automatic language detection. One 489 MB download covers 12 of the keyboard’s languages, including English, Polish, Greek, Japanese, Korean, Chinese and Arabic. You can reuse it when you add another supported language.
 
 Keep the screen open while the app downloads the model from Hugging Face and verifies each file. To [use files you already have](tools/local-asr/README.md#downloading-or-importing-models), tap **Import** in **Manage models**. The speed test uses a bundled recording and runs offline. To compare accuracy, install two models and open **On-device models → Manage models**. Choose **Downloaded** (or **Downloads** if a transfer is incomplete), then **Compare on one recording**. Record up to 30 seconds to see both transcripts on your phone. The app discards the sample after comparison or cancellation and keeps the results out of **Saved texts**.
 
@@ -81,9 +83,9 @@ Under **On-device models**, use **Add language** to save another language and mo
 
 ### Gesture typing
 
-Tap the letter keyboard button on the voice panel and slide across a word without lifting your finger. Hold the language key to choose a layout. Look for **↝** beside English, Russian, Arabic, Hindi and Simplified Chinese (Pinyin). For example, trace **hello** across H, E, L and O, crossing the double letter once. Tap another suggestion to replace the underlined word.
+Tap the letter keyboard button on the voice panel and slide across a word without lifting your finger. Hold the language key to choose a layout. Look for **↝** beside English, Russian, Arabic, Persian, Hindi and Simplified Chinese (Pinyin). For example, trace **hello** across H, E, L and O, crossing the double letter once. Tap another suggestion to replace the underlined word.
 
-Gestures work offline in both dictation modes, including on devices that use a server for speech. The word lists come with the APK. In password, numeric, terminal and no-suggestions fields, type by tapping. See [how to swipe and correct a word](https://voice.rustemar.dev/guides/gesture-typing/), the [gesture guide](tools/glide/README.md) and [examples in Arabic, Hindi and Chinese](tools/glide/LANGUAGES.md).
+Gestures work offline in both dictation modes, including on devices that use a server for speech. The word lists come with the APK. In password, numeric, terminal and no-suggestions fields, type by tapping. See [how to swipe and correct a word](https://voice.rustemar.dev/guides/gesture-typing/), the [gesture guide](tools/glide/README.md) and [examples in Arabic, Persian, Hindi and Chinese](tools/glide/LANGUAGES.md).
 
 If the letter keys are missing, turn on **Keyboard and appearance → Slide to type**. In the same section, adjust **Capitalize sentences** or **Show letter keys first**. On the letter keyboard, tap the microphone to open the voice panel or hold it to dictate.
 
@@ -140,12 +142,12 @@ Customize the prompts for Fix, Shorten and Emoji. The modes share a temperature 
 
 Open **Other settings → Additional features** to manage these features.
 
-- **Keyboard for quick corrections** includes 14 direct typing layouts plus Simplified Chinese Pinyin. Use [gesture typing](#gesture-typing) on the five marked layouts. Pinyin gestures look up whole words or listed phrases. Tapping the Pinyin keys types Latin letters. For Japanese or Korean conversion, switch to your usual keyboard.
+- **Keyboard for quick corrections** includes 15 direct typing layouts plus Simplified Chinese Pinyin. Use [gesture typing](#gesture-typing) on the six marked layouts. Pinyin gestures look up whole words or listed phrases. Tapping the Pinyin keys types Latin letters. For Japanese or Korean conversion, switch to your usual keyboard.
 - In server mode, **Actions on selected text** let you proofread, translate or give a custom instruction. This requires a text provider and accepts selections up to 16,000 UTF-16 code units. Some characters, such as emoji, take more than one unit. Enter the instruction with the correction keys or paste it. Choosing an action sends the selection, instruction and reference vocabulary to your text provider. The keyboard checks [surrounding text](PRIVACY.md#optional-correction-tools) locally and excludes it from the request. Review the preview before applying it. **Apply to selection** and **Undo replacement** check that the editor, selection and surrounding text still match. Closing an unapplied preview keeps it in Saved texts.
 
 ### General
 
-- Choose from 17 interface languages and light, dark or automatic themes. Changing the interface language preserves your dictation languages and prompts.
+- Choose from 18 interface languages, including [Persian](https://voice.rustemar.dev/fa/). Pick a light, dark or automatic theme. Changing the interface language preserves your dictation languages and prompts.
 - [Transfer your dictionary and settings](#transfer-your-dictionary-or-settings) between devices or Android users. The default export excludes API keys.
 - Use Voice Keyboard [alongside another keyboard](#using-it-with-another-keyboard) and return to it automatically after dictation.
 - In server mode, open **Try dictation** to test your connection with a recording. Tap **Stop & Transcribe** within one minute to send it. Leaving the test while recording discards the sample.
@@ -330,7 +332,7 @@ If an in-app download stops or you tap **Cancel**, choose **Update** again to re
 
 ## Building from source
 
-For the complete APK, follow the [source and build instructions](SOURCE.md). The [2.1.0 application snapshot](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.1.0.zip) contains the app, build scripts and a manifest. The restoration tool verifies and extracts 128 unchanged dependency files from the [shared source archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip). It ignores the older application code in that archive.
+For the complete APK, follow the [source and build instructions](SOURCE.md). The [2.2.0 application snapshot](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.2.0.zip) contains the app, build scripts and a manifest. The restoration tool verifies and extracts 128 unchanged dependency files from the [shared source archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip). It ignores the older application code in that archive.
 
 For a quick development build of the server keyboard, use JDK 17 and Android SDK Platform 34. Set `ANDROID_HOME` or specify `sdk.dir` in `local.properties`.
 

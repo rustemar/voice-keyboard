@@ -10,19 +10,19 @@ On Android 10+ with 64-bit ARM, your phone can turn speech into text even in air
 The idle voice panel shows your model, provider or <b>Custom server</b>. Change the language or tap <b>Try dictation</b> on the main screen. Turn on <b>Advanced settings</b> for the full menu.
 
 <ul>
-<li>Choose from 17 dictation languages. One 489 MB download of Cohere Transcribe 2.0 Nano covers 12 of them. Other models include Telegram TinyASR, GigaAM, NVIDIA Parakeet and Whisper.</li>
+<li>Choose from 18 languages. Dictate in Persian with Telegram TinyASR or Whisper. Cohere Transcribe 2.0 Nano covers 12 languages in one 489 MB download. GigaAM and NVIDIA Parakeet are also available.</li>
 <li>Check recognition speed on your phone or compare models using the same recording.</li>
 <li>Dictate for up to 10 minutes at a time. Local replacement rules can correct names and recurring mistakes.</li>
 </ul>
 
 <b>Swipe typing and keyboard controls</b>
-Open the letter keys and slide across a word without lifting your finger. Hold the language key to find the five layouts marked ↝. Gesture typing works offline on Android 7.0+ in both dictation modes, even without a speech model. If the letter keys are hidden, turn on <b>Slide to type</b> under Advanced settings → Keyboard and appearance.
+Slide across letters to type a word. Hold the language key to find the six layouts marked ↝. Gesture typing works offline on Android 7.0+ in both dictation modes, even without a speech model. If the letter keys are hidden, turn on <b>Slide to type</b> under Advanced settings → Keyboard and appearance.
 
 <ul>
-<li>Tap to type on 14 layouts. Use punctuation keys, hold Backspace to delete faster or return to your previous keyboard with one tap.</li>
+<li>Tap to type on 15 layouts, including Persian. Use punctuation keys, hold Backspace to delete faster or return to your previous keyboard with one tap.</li>
 <li>Start recording when the keyboard opens or stop after a pause. Both options are off by default.</li>
 <li>Start another recording while the first one is being transcribed. Open Saved texts for results that finish after you leave a field.</li>
-<li>Choose a light or dark theme and one of 17 interface languages.</li>
+<li>Choose a light or dark theme and one of 18 interface languages.</li>
 </ul>
 
 <b>Server dictation</b>
@@ -31,7 +31,7 @@ On Android 7.0+, use automatic speech recognition (ASR) with your own server or 
 <ul>
 <li>Save several profiles and switch between them. For a self-hosted HTTPS server, you can select a private certificate authority.</li>
 <li>Choose an optional backup provider for new recordings if the primary server is unreachable.</li>
-<li>Connect a text provider to proofread, shorten or translate your dictation. Review edits to selected text before applying them. These features require server mode.</li>
+<li>Connect a text provider to proofread, shorten or translate into Persian or another language. Review edits to selected text before applying them. These features require server mode.</li>
 <li>Let other apps request a transcript through Android’s speech service or a dictation window. This option is off by default and requires a verified server connection in server mode.</li>
 </ul>
 
