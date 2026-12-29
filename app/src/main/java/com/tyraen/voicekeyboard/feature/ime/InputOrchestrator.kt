@@ -351,14 +351,15 @@ class InputOrchestrator(
         }
     }
 
-    internal fun dictationModes(): DictationModes? {
-        val device = onDevice ?: return null
+    internal fun dictationModes(): DictationModes {
         val loaded = preferences?.takeIf { reloadsInFlight == 0 && !checkingServer }
         return DictationModes(
             local = isLocalEnabled(),
-            model = device.localModelTitle,
+            model = onDevice?.localModelTitle,
             server = loaded?.let(::serverLabel),
-            loading = loaded == null
+            loading = loaded == null,
+            provider = loaded?.let { DictationMode.providerName(it.endpoint) },
+            canSwitch = onDevice != null
         )
     }
 
@@ -366,7 +367,7 @@ class InputOrchestrator(
     internal fun selectDictationMode(wantLocal: Boolean, shown: DictationModes): DictationModes.Action {
         val device = onDevice ?: return DictationModes.Action.IGNORE
         if (!viewVisible) return DictationModes.Action.IGNORE
-        val modes = dictationModes() ?: return DictationModes.Action.IGNORE
+        val modes = dictationModes()
         val action = modes.action(wantLocal, shown, capture.isActive || currentPhase is InputPhase.Capturing)
         if (action == DictationModes.Action.IGNORE) return action
         microphoneRevision++

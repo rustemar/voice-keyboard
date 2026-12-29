@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">Elige un modelo para dictar en el teléfono</string>
     <string name="local_idle">Sin conexión · Toca el micrófono</string>
+    <string name="status_custom_server">Servidor personalizado</string>
     <string name="typing_glide">Escribir deslizando</string>
     <string name="typing_letters">Mostrar primero las teclas de letras</string>
     <string name="typing_letters_help">Si desactiva esta opción, el teclado se abrirá con el panel de dictado.</string>

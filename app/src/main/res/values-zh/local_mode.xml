@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">请选择在手机上进行语音输入的模型</string>
     <string name="local_idle">离线 · 点按麦克风</string>
+    <string name="status_custom_server">自定义服务器</string>
     <string name="typing_glide">滑行输入</string>
     <string name="typing_letters">优先显示字母键</string>
     <string name="typing_letters_help">关闭后，打开键盘时会先显示语音输入面板。</string>

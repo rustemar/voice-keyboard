@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">Escolha um modelo para ditar no telefone</string>
     <string name="local_idle">Offline · Toque no microfone</string>
+    <string name="status_custom_server">Servidor personalizado</string>
     <string name="typing_glide">Digitar deslizando</string>
     <string name="typing_letters">Mostrar primeiro as teclas com letras</string>
     <string name="typing_letters_help">Se desativar esta opção, o teclado abrirá com o painel de ditado.</string>

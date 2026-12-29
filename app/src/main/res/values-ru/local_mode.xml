@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">Выберите модель для диктовки на телефоне</string>
     <string name="local_idle">Офлайн · Нажмите на микрофон</string>
+    <string name="status_custom_server">Свой сервер</string>
     <string name="typing_glide">Набор скольжением</string>
     <string name="typing_letters">Сначала показывать клавиши с буквами</string>
     <string name="typing_letters_help">Если выключить, при открытии клавиатуры сначала появится панель диктовки.</string>

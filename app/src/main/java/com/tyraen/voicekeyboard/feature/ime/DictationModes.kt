@@ -1,13 +1,31 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+import com.tyraen.voicekeyboard.R
+
 /** Only display names cross into the panel. A missing destination offers setup. */
 internal data class DictationModes(
     val local: Boolean,
     val model: String?,
     val server: String?,
-    val loading: Boolean
+    val loading: Boolean,
+    val provider: String?,
+    val canSwitch: Boolean
 ) {
     enum class Action { IGNORE, SETUP, SWITCH }
+
+    /** The next dictation starts with the primary. The menu also identifies any backup. */
+    val idleName: String?
+        get() = if (local) model else provider?.takeIf { !loading && server != null }
+
+    fun idleLabel(text: (Int) -> String): String {
+        val name = idleName ?: return text(when {
+            local -> R.string.local_idle
+            loading || server == null -> R.string.status_idle
+            else -> R.string.status_custom_server
+        })
+        val title = text(if (local) R.string.guide_device else R.string.guide_remote)
+        return "$title · $name"
+    }
 
     /** The setup action for a missing destination must never look like an active choice. */
     val selectedIndex: Int get() = when {
@@ -19,7 +37,9 @@ internal data class DictationModes(
 
     /** A queued click must still refer to the destination the user saw. */
     fun action(wantLocal: Boolean, shown: DictationModes, recording: Boolean): Action {
-        if (recording || loading || shown.loading || local != shown.local) return Action.IGNORE
+        if (!canSwitch || !shown.canSwitch || recording || loading || shown.loading || local != shown.local) {
+            return Action.IGNORE
+        }
         val destination = if (wantLocal) model else server
         val displayed = if (wantLocal) shown.model else shown.server
         return when {

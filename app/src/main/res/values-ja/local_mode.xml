@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">端末で音声入力するためのモデルを選択してください</string>
     <string name="local_idle">オフライン · マイクをタップ</string>
+    <string name="status_custom_server">カスタムサーバー</string>
     <string name="typing_glide">なぞり入力</string>
     <string name="typing_letters">最初に文字キーを表示</string>
     <string name="typing_letters_help">オフにすると、キーボードを開いたときに音声入力パネルが先に表示されます。</string>

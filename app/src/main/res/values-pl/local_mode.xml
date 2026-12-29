@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">Wybierz model do dyktowania na telefonie</string>
     <string name="local_idle">Offline · Dotknij mikrofonu</string>
+    <string name="status_custom_server">Własny serwer</string>
     <string name="typing_glide">Pisanie gestami</string>
     <string name="typing_letters">Najpierw pokaż klawisze z literami</string>
     <string name="typing_letters_help">Po wyłączeniu tej opcji klawiatura otworzy się z panelem dyktowania.</string>

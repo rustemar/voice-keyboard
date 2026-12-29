@@ -1,13 +1,24 @@
 package com.tyraen.voicekeyboard.core.config
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DictationModeTest {
     @Test fun everySpeechPresetUsesItsOwnName() {
         for (preset in ProviderPresets.speechToText) {
+            assertEquals(preset.name, DictationMode.providerName(preset.endpoint))
             assertEquals(preset.name, DictationMode.serverLabel(preset.endpoint))
         }
+    }
+
+    @Test fun idleProviderRequiresAnExactPresetOrigin() {
+        assertEquals("Groq", DictationMode.providerName("https://api.groq.com/other?key=secret"))
+        assertNull(DictationMode.providerName("https://name:key@nas.example:9090/v1?token=secret"))
+        assertNull(DictationMode.providerName("https://api.groq.com.example"))
+        assertNull(DictationMode.providerName("https://api.groq.com:9443"))
+        assertNull(DictationMode.providerName("http://api.groq.com"))
+        assertNull(DictationMode.providerName("invalid#secret"))
     }
 
     @Test fun bothRecipientsAreShownWithoutCredentialsOrPaths() {

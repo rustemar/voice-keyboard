@@ -218,7 +218,6 @@ class DictationInputMethod : InputMethodService() {
                 // A manual recording can start while the saved setting is still loading.
                 view.keepScreenOn = orchestrator.shouldKeepScreenOn
                 panel.renderSilenceAutoStop(orchestrator.isSilenceAutoStopEnabled())
-                panel.setLocalMode(orchestrator.isLocalEnabled())
                 panel.setCaptureLoading(orchestrator.isCaptureLoading())
                 refreshPostProcessingUI()
                 refreshExperimentalControls()
@@ -239,7 +238,6 @@ class DictationInputMethod : InputMethodService() {
             }
         )
         orchestrator.viewVisible = keyboardVisible
-        panel.setLocalMode(orchestrator.isLocalEnabled())
 
         orchestrator.loadPreferences()
         panel.setCaptureLoading(orchestrator.isCaptureLoading())
@@ -549,7 +547,6 @@ class DictationInputMethod : InputMethodService() {
                 it.packageName == packageName && it.privateImeOptions == SettingsMode.QUICK_EDITOR
             } == true
             returningFromModeSetup = false
-            panel.setLocalMode(orchestrator.isLocalEnabled())
             if (orchestrator.isLocalEnabled()) {
                 refreshPostProcessingUI()
                 refreshLanguageKey()
@@ -622,10 +619,10 @@ class DictationInputMethod : InputMethodService() {
 
     private fun showDictationMenu(key: View) {
         val owner = orchestrator
-        val shown = owner.dictationModes() ?: return
+        val shown = owner.dictationModes()
         fun canChoose() = keyboardVisible && key.isShown && key.isEnabled && owner === orchestrator &&
             !isVoiceBlocked() && quickCorrectionPanel?.visible != true
-        if (!canChoose() || shown.loading) return
+        if (!canChoose() || !shown.canSwitch || shown.loading) return
         suspendAutomaticReturn()
         val setup = key.context.getString(R.string.mode_setup)
         val options = listOf(
@@ -641,7 +638,6 @@ class DictationInputMethod : InputMethodService() {
                 DictationModes.Action.SWITCH -> {
                     suspendAutomaticReturn()
                     panel.clearSpeechResult()
-                    panel.setLocalMode(owner.isLocalEnabled())
                     panel.setCaptureLoading(owner.isCaptureLoading())
                     refreshPostProcessingUI()
                     refreshExperimentalControls()

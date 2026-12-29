@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">Επιλέξτε μοντέλο για υπαγόρευση στη συσκευή</string>
     <string name="local_idle">Εκτός σύνδεσης · Πατήστε το μικρόφωνο</string>
+    <string name="status_custom_server">Προσαρμοσμένος διακομιστής</string>
     <string name="typing_glide">Πληκτρολόγηση με ολίσθηση</string>
     <string name="typing_letters">Εμφάνιση πρώτα των πλήκτρων γραμμάτων</string>
     <string name="typing_letters_help">Όταν η επιλογή είναι ανενεργή, το πληκτρολόγιο ανοίγει με τον πίνακα υπαγόρευσης.</string>

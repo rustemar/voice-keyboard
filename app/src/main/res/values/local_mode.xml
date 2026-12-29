@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">Choose a model to dictate on this phone</string>
     <string name="local_idle">Offline · Tap or hold the mic</string>
+    <string name="status_custom_server">Custom server</string>
     <string name="typing_glide">Slide to type</string>
     <string name="typing_letters">Show letter keys first</string>
     <string name="typing_letters_help">When off, the keyboard opens with the dictation panel.</string>

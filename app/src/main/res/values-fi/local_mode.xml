@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">Valitse puhelimen sanelumalli</string>
     <string name="local_idle">Offline · Napauta mikrofonia</string>
+    <string name="status_custom_server">Oma palvelin</string>
     <string name="typing_glide">Kirjoita liu’uttamalla</string>
     <string name="typing_letters">Näytä kirjainnäppäimet ensin</string>
     <string name="typing_letters_help">Kun asetus on pois päältä, näppäimistö avautuu sanelunäkymään.</string>

@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">Выберыце мадэль для дыктоўкі на тэлефоне</string>
     <string name="local_idle">Афлайн · Націсніце мікрафон</string>
+    <string name="status_custom_server">Свой сервер</string>
     <string name="typing_glide">Увод слізганнем</string>
     <string name="typing_letters">Спачатку паказваць клавішы з літарамі</string>
     <string name="typing_letters_help">Калі выключыць, пры адкрыцці клавіятуры спачатку з’явіцца панэль дыктоўкі.</string>

@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">اختر نموذجًا للإملاء على الهاتف</string>
     <string name="local_idle">بلا إنترنت · اضغط على الميكروفون</string>
+    <string name="status_custom_server">خادم مخصص</string>
     <string name="typing_glide">الكتابة بالتمرير</string>
     <string name="typing_letters">عرض مفاتيح الحروف أولًا</string>
     <string name="typing_letters_help">عند إيقاف هذا الخيار، تظهر لوحة الإملاء أولًا عند فتح لوحة المفاتيح.</string>

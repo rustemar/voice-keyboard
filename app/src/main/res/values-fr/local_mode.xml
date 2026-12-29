@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">Choisissez un modèle pour dicter sur le téléphone</string>
     <string name="local_idle">Hors ligne · Appuyez sur le micro</string>
+    <string name="status_custom_server">Serveur personnalisé</string>
     <string name="typing_glide">Saisie par glissement</string>
     <string name="typing_letters">Afficher d’abord les touches alphabétiques</string>
     <string name="typing_letters_help">Si cette option est désactivée, le clavier s’ouvre sur le panneau de dictée.</string>

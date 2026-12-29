@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">फ़ोन पर बोलकर लिखने के लिए मॉडल चुनें</string>
     <string name="local_idle">ऑफ़लाइन · माइक्रोफ़ोन पर टैप करें</string>
+    <string name="status_custom_server">कस्टम सर्वर</string>
     <string name="typing_glide">स्वाइप करके लिखें</string>
     <string name="typing_letters">पहले अक्षरों वाली कुंजियाँ दिखाएँ</string>
     <string name="typing_letters_help">यह विकल्प बंद होने पर कीबोर्ड खोलते ही बोलकर लिखने का पैनल दिखेगा।</string>

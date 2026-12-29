@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">Wähle ein Modell zum Diktieren auf diesem Gerät</string>
     <string name="local_idle">Offline · Auf das Mikrofon tippen</string>
+    <string name="status_custom_server">Eigener Server</string>
     <string name="typing_glide">Wischen zum Schreiben</string>
     <string name="typing_letters">Zuerst Buchstabentasten anzeigen</string>
     <string name="typing_letters_help">Wenn diese Option aus ist, öffnet sich die Tastatur mit der Diktieransicht.</string>

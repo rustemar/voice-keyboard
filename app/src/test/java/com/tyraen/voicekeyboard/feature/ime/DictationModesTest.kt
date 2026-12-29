@@ -1,12 +1,56 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.feature.ime.DictationModes.Action
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DictationModesTest {
-    private val phone = DictationModes(local = true, model = "GigaAM v4", server = "Groq", loading = false)
+    private val phone = DictationModes(
+        local = true, model = "GigaAM v4", server = "Groq", loading = false, provider = "Groq", canSwitch = true
+    )
     private val remote = phone.copy(local = false)
+
+    private fun label(id: Int) = when (id) {
+        R.string.guide_device -> "On this phone"
+        R.string.guide_remote -> "On a server"
+        R.string.status_custom_server -> "Custom server"
+        R.string.status_idle -> "Tap or hold the mic"
+        R.string.local_idle -> "Offline · Tap or hold the mic"
+        else -> error("Unexpected label")
+    }
+
+    @Test fun idleLabelFollowsTheModelAndPrimaryProvider() {
+        assertEquals("On this phone · GigaAM v4", phone.idleLabel(::label))
+        assertEquals("On this phone · Whisper Base", phone.copy(model = "Whisper Base").idleLabel(::label))
+        val backup = remote.copy(server = "Groq → OpenAI")
+        assertEquals("On a server · Groq", backup.idleLabel(::label))
+        assertEquals("On a server · OpenAI", backup.copy(server = "OpenAI", provider = "OpenAI").idleLabel(::label))
+    }
+
+    @Test fun privateHostsAndUnavailableProvidersStayOffTheIdlePanel() {
+        val custom = remote.copy(server = "home.example → Groq", provider = null)
+        assertEquals("Custom server", custom.idleLabel(::label))
+        assertEquals(label(R.string.status_idle), remote.copy(loading = true).idleLabel(::label))
+        assertEquals(label(R.string.status_idle), remote.copy(server = null).idleLabel(::label))
+        assertEquals(label(R.string.local_idle), phone.copy(model = null).idleLabel(::label))
+    }
+
+    @Test fun serverOnlyDevicesStillIdentifyTheProvider() {
+        val serverOnly = remote.copy(model = null, canSwitch = false)
+        assertEquals("On a server · Groq", serverOnly.idleLabel(::label))
+        assertEquals(Action.IGNORE, serverOnly.action(true, serverOnly, recording = false))
+    }
+
+    @Test fun shortLabelKeepsOnlyTheAvailableModelOrPrimaryProvider() {
+        assertEquals("GigaAM v4", phone.idleName)
+        assertEquals("Groq", remote.copy(server = "Groq → OpenAI").idleName)
+        assertNull(phone.copy(model = null).idleName)
+        assertNull(remote.copy(loading = true).idleName)
+        assertNull(remote.copy(server = null).idleName)
+        assertNull(remote.copy(server = "home.example", provider = null).idleName)
+    }
 
     @Test fun popupMarksOnlyAnAvailableActiveDestination() {
         assertEquals(0, phone.selectedIndex)

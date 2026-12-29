@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.doOnLayout
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 
@@ -51,7 +52,6 @@ class InputPanelController(rootView: View) {
     private val languageSpacer: View = rootView.findViewById(R.id.languageSpacer)
     private val btnEnter: ImageButton = rootView.findViewById(R.id.btnEnter)
     private var voiceBlocked = false
-    private var localMode = false
     private var captureLoading = false
 
     val animator = InputPanelAnimator(
@@ -173,20 +173,15 @@ class InputPanelController(rootView: View) {
         }
     }
 
-    /** The idle hint describes the next dictation. Queued work has its own destination. */
-    fun setLocalMode(enabled: Boolean) {
-        if (localMode == enabled) return
-        localMode = enabled
+    internal fun renderDictationMode(options: DictationModes) {
+        if (modes == options) return
+        modes = options
+        // A language shortcut can change the model without changing the mode.
         if (currentPhase is InputPhase.Ready && currentQueueCount == 0 && noticeReset == null) {
             applyQueueState()
         }
-    }
-
-    internal fun renderDictationMode(options: DictationModes?) {
-        if (modes == options) return
-        modes = options
-        modeKey.visibility = if (options == null) View.GONE else View.VISIBLE
-        if (options == null) return
+        modeKey.visibility = if (options.canSwitch) View.VISIBLE else View.GONE
+        if (!options.canSwitch) return
 
         // The icon always describes the current destination. Only the menu can change it.
         val context = modeKey.context
@@ -221,12 +216,24 @@ class InputPanelController(rootView: View) {
             })
         } else if (result != null && !voiceBlocked && statusText.isShown) {
             showNotice(routeText(result), durationMs = 1800L, kind = Notice.SPEECH_RESULT)
+        } else if (voiceBlocked) {
+            statusText.setText(R.string.status_password_field)
         } else {
-            statusText.setText(when {
-                voiceBlocked -> R.string.status_password_field
-                localMode -> R.string.local_idle
-                else -> R.string.status_idle
-            })
+            showIdleLabel()
+        }
+    }
+
+    private fun showIdleLabel() {
+        val options = modes ?: return statusText.setText(R.string.status_idle)
+        val label = options.idleLabel(statusText.context::getString)
+        statusText.text = label
+        val name = options.idleName ?: return
+        // On narrow screens or with large type, keep the name if the prefix would crowd it out.
+        statusText.doOnLayout {
+            val layout = statusText.layout ?: return@doOnLayout
+            if (statusText.text == label && (0 until layout.lineCount).any { layout.getEllipsisCount(it) > 0 }) {
+                statusText.text = name
+            }
         }
     }
 

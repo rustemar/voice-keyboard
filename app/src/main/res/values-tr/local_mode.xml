@@ -1,6 +1,7 @@
 <resources>
     <string name="local_missing_model">Telefonda dikte için bir model seçin</string>
     <string name="local_idle">Çevrimdışı · Mikrofona dokunun</string>
+    <string name="status_custom_server">Özel sunucu</string>
     <string name="typing_glide">Kaydırarak yaz</string>
     <string name="typing_letters">Önce harf tuşlarını göster</string>
     <string name="typing_letters_help">Bu seçenek kapalıyken klavye açıldığında önce dikte paneli görünür.</string>
