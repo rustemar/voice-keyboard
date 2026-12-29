@@ -348,7 +348,8 @@ class InputOrchestrator(
             server = loaded?.let(::serverLabel),
             loading = loaded == null,
             provider = loaded?.let { DictationMode.providerName(it.endpoint) },
-            canSwitch = onDevice != null
+            canSwitch = onDevice != null,
+            route = onDevice?.selectedRoute()
         )
     }
 

@@ -26,8 +26,8 @@ internal object TinyCatalog {
         }
     }
 
-    // The first code is the fallback for a pack. Keep previous defaults and the three
-    // existing English choices even though the Khmer and Uzbek packs also decode English.
+    // Keep the first code as the pack fallback. Khmer can reuse its download for English.
+    // The Uzbek pack's optional English decoder often returned no text in English trials.
     private val packs = listOf(
         Pack("en-ru-uk", 33_400_935L, 38_257_705,
             "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53", "en", "ru", "uk"),
@@ -64,7 +64,7 @@ internal object TinyCatalog {
         Pack("bn", 35_834_382L, 40_115_488,
             "acf676cdf33b97072f83224a5af7af105f1a4d86d7e448b6a4afc5d387cba791", "bn"),
         Pack("en-km", 30_127_841L, 34_618_350,
-            "3c967ecf85208ef859f8610084df306b844f01a82f072aeda1413f960774d590", "km"),
+            "3c967ecf85208ef859f8610084df306b844f01a82f072aeda1413f960774d590", "km", "en"),
         Pack("fa", 35_815_690L, 40_114_515,
             "88dce8f9af55e337f325834222808017fe5764a35e5a8ac52375b4779808e71f", "fa"),
         Pack("gu-bn-pa-si-or-as", 38_290_793L, 42_788_832,

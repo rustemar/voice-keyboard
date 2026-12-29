@@ -641,13 +641,12 @@ internal class SetupGuide(
             heading.item(label(R.string.guide_new), primary = true) { navigate(GuidePage.START) }
         }
         if (configured) {
-            val code = if (mode.onDevice) {
-                device?.shortcuts()?.firstOrNull { it.active }?.code
-            } else host.serverLanguage()
+            val local = if (mode.onDevice) device?.shortcuts()?.firstOrNull { it.active } else null
+            val code = if (mode.onDevice) local?.code else host.serverLanguage()
             val locale = host.resources.configuration.locales[0]
             val language = if (code.isNullOrBlank() || code == "auto") {
                 label(R.string.dictation_auto)
-            } else if (mode.onDevice) LocalLanguageNames.display(locale, code)
+            } else if (local != null) LocalLanguageNames.display(locale, code, local.explicitScript)
             else TranscriptionLocale.displayNameIn(code, locale).replaceFirstChar { it.titlecase(locale) }
             heading.item(label(R.string.cd_dictation_language), language, icon = R.drawable.ic_guide_languages) {
                 if (mode.onDevice) openLocal(wizard = true, pickLanguage = true)

@@ -13,7 +13,10 @@ interface OnDeviceSpeech : SpeechToTextClient {
     fun observeMode(onChange: () -> Unit): () -> Unit = {}
 
     /** Display language of a saved choice can differ from the engine language ("auto"). */
-    data class Shortcut(val code: String, val model: String, val title: String, val active: Boolean)
+    data class Shortcut(
+        val code: String, val model: String, val title: String, val active: Boolean,
+        val explicitScript: Boolean = false
+    )
 
     fun shortcuts(): List<Shortcut> = emptyList()
     fun useShortcut(shortcut: Shortcut): Boolean = false

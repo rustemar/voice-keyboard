@@ -268,14 +268,15 @@ class LocalSetupActivity : AppCompatActivity() {
         val active = LocalModels.selected(this)?.takeIf { app.localEnabled && LocalModels.installed(this, it) }
             ?: return
         val current = LanguagePlan.activeCode(active, app.preferredLanguage(), app.language(active))
-        val codes = if (active.engine == Engine.WHISPER) listOf("auto") + LanguagePlan.codes else LanguagePlan.codes
+        val automatic = active.takeIf { it.engine == Engine.WHISPER } ?: app.remembered("auto")
+        val codes = if (automatic != null) listOf("auto") + LanguagePlan.codes else LanguagePlan.codes
         val revision = app.choiceRevision
         languageDialog(codes, current, onCancel = { finish() }) { code ->
             if (!app.localEnabled || revision != app.choiceRevision || current == code) {
                 finish()
                 return@languageDialog
             }
-            val candidate = if (code == "auto") active else preferredFor(code)
+            val candidate = if (code == "auto") automatic else preferredFor(code)
             if (candidate != null && LocalModels.installed(this, candidate) &&
                 (code == "auto" || (micDisclosed && MicPermission.isGranted(this) && keyboardEnabled()))) {
                 if (app.activate(candidate, code)) setResult(RESULT_OK) else toast(R.string.local_missing)
@@ -496,7 +497,7 @@ class LocalSetupActivity : AppCompatActivity() {
         if (!installed && model.engine.largeEncoder) {
             wizard.label(getString(R.string.local_large), 14).gravity = Gravity.CENTER
         }
-        wizard.link(getString(R.string.local_for_language, languageName(state.language))) {
+        wizard.link(getString(R.string.local_for_language, languageName(state.language, model))) {
             changeWizardLanguage(state.language)
         }
         if (!installed) wizard.showTransferProblem(model)
@@ -537,7 +538,7 @@ class LocalSetupActivity : AppCompatActivity() {
 
     private fun showCandidates(state: LocalGuide) {
         header.setTitle(if (simple) R.string.guide_device else R.string.wizard_model)
-        wizard.button(getString(R.string.local_for_language, languageName(state.language)),
+        wizard.button(getString(R.string.local_for_language, languageName(state.language, state.candidate)),
             secondary = true) { changeWizardLanguage(state.language) }
         val model = state.candidate
         val installed = LocalModels.installed(this, model)
@@ -685,7 +686,7 @@ class LocalSetupActivity : AppCompatActivity() {
         val card = wizard.card(true)
         card.label(model.title, 19, true)
         card.label(if (model.engine == Engine.TINY || simple)
-            getString(R.string.local_current_language, languageName(state.language)) else description(model))
+            getString(R.string.local_current_language, languageName(state.language, model)) else description(model))
         if (!simple) SpeechBenchmark.saved(this, model)?.let {
             card.label(getString(R.string.wizard_speed, it.speed), 14)
         }
@@ -812,18 +813,28 @@ class LocalSetupActivity : AppCompatActivity() {
 
     private fun currentModels() = LanguagePlan.current(installedModels())
 
-    private fun languageName(code: String) = if (code == "auto") getString(R.string.local_auto)
-        else LocalLanguageNames.display(this, code)
+    private fun languageName(code: String, model: Model? = null) = if (code == "auto") getString(R.string.local_auto)
+        else LocalLanguageNames.display(this, code, model?.engine == Engine.TINY)
 
     private fun languageDialog(
         codes: List<String>, current: String, title: Int = R.string.cd_dictation_language,
-        showAvailability: Boolean = false, onCancel: (() -> Unit)? = null, pick: (String) -> Unit
+        showAvailability: Boolean = false, model: Model? = null, onCancel: (() -> Unit)? = null, pick: (String) -> Unit
     ) {
         val installed = installedModels()
         val available = if (showAvailability) installed.flatMap(LanguagePlan::languages).toSet() else emptySet()
-        val suggested = listOfNotNull(current, "auto", app.systemLanguage()) + app.shortcuts().map { it.code } +
+        val system = app.systemLanguage()
+        val suggested = listOfNotNull(current, LocalLanguageNames.otherScript(current), "auto", system,
+            system?.let(LocalLanguageNames::otherScript)) + app.shortcuts().map { it.code } +
             listOf(app.preferredLanguage(), "en") + installed.filter { it.engine == Engine.TINY }.flatMap(LanguagePlan::languages)
-        showLanguagePicker(title, codes, current, suggested, onCancel, detail = { code ->
+        // Only TinyASR actually selects a script. Other engines accept a base language or detect it.
+        showLanguagePicker(title, codes, current, suggested, onCancel, explicitScript = { code ->
+            when {
+                model != null -> model.engine == Engine.TINY
+                '-' in code -> true
+                simple -> preferredFor(code)?.engine == Engine.TINY
+                else -> false
+            }
+        }, detail = { code ->
             if (code in available) getString(R.string.local_available) else null
         }, pick = pick)
     }
@@ -877,7 +888,7 @@ class LocalSetupActivity : AppCompatActivity() {
         }
         val codes = LanguagePlan.selectableLanguages(model)
         if (codes.size > 1) {
-            languageDialog(codes, app.language(model)) { selectFor(model, it, switchToPhone) }
+            languageDialog(codes, app.language(model), model = model) { selectFor(model, it, switchToPhone) }
         } else {
             val supported = LanguagePlan.languages(model)
             selectFor(model, lookingAt.takeIf { it in supported } ?: supported.first(), switchToPhone)
@@ -925,7 +936,7 @@ class LocalSetupActivity : AppCompatActivity() {
             }
         } else {
             card.label(if (app.language(active) == "auto" && active.engine != Engine.WHISPER) description(active)
-                else getString(R.string.local_current_language, languageName(app.language(active))), 15)
+                else getString(R.string.local_current_language, languageName(app.language(active), active)), 15)
             if (!local) {
                 card.button(getString(R.string.simple_switch_phone)) { selectInstalled(active, switchToPhone = true) }
             } else if (LanguagePlan.selectableLanguages(active).size > 1) {
@@ -942,11 +953,12 @@ class LocalSetupActivity : AppCompatActivity() {
             .apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(10) }
         if (local && installed.isNotEmpty()) {
             val current = active?.let { LanguagePlan.activeCode(it, code, app.language(it)) }
-            val remembered = LanguagePlan.codes.filter { it != current }
-                .mapNotNull { key -> app.remembered(key)?.let { key to it.title } }.toMap()
+            val remembered = app.shortcuts().filterNot { it.active }.associateBy { it.code }
             if (remembered.isNotEmpty()) {
                 summary.button(getString(R.string.local_quick), secondary = true) {
-                    showLanguagePicker(R.string.local_quick, remembered.keys.toList(), current.orEmpty(), detail = remembered::get) { next ->
+                    showLanguagePicker(R.string.local_quick, remembered.keys.toList(), current.orEmpty(),
+                        explicitScript = { remembered[it]?.explicitScript == true },
+                        detail = { remembered[it]?.title }) { next ->
                         app.remembered(next)?.let { selectFor(it, next) }
                     }
                 }
@@ -970,7 +982,7 @@ class LocalSetupActivity : AppCompatActivity() {
             Engine.MULTI, Engine.PARAKEET, Engine.NANO -> getString(R.string.local_multilingual, codes.size,
                 codes.joinToString(", ") { it.uppercase() })
             Engine.TINY -> getString(if (codes.size == 1) R.string.local_tiny_one else R.string.local_tiny,
-                codes.joinToString(", ") { languageName(it) })
+                codes.joinToString(", ") { languageName(it, model) })
             Engine.WHISPER -> getString(when (model.id) {
                 "base" -> R.string.local_whisper_base
                 "small" -> R.string.local_whisper_small
@@ -1242,6 +1254,7 @@ class LocalSetupActivity : AppCompatActivity() {
     private fun removeModel(model: Model) = startOperation {
         try {
             LocalRecognition.delete(app, model)
+            clearDownloadLanguage(model)
             speedProblems.remove(model)
             transferProblems.remove(model)
         } catch (e: CancellationException) {
@@ -1267,9 +1280,29 @@ class LocalSetupActivity : AppCompatActivity() {
     // A server-side user requested only a download. A later mode change must not reinterpret it.
     private fun selectionRevision() = if (app.localEnabled) app.choiceRevision else -1L
 
+    private fun clearDownloadLanguage(model: Model) {
+        app.options.edit().remove("downloadLanguage.${model.id}").remove("downloadRevision.${model.id}").apply()
+    }
+
+    /** A language chosen in the catalog belongs to that download, even across process death. */
+    private fun downloadLanguage(model: Model, revision: Long, downloading: Boolean): String? {
+        val key = "downloadLanguage.${model.id}"
+        val version = "downloadRevision.${model.id}"
+        if (installedOnly) {
+            if (LocalModels.partialBytes(this, model) == 0L) return null
+            return LanguagePlan.resumedLanguage(model, app.options.getString(key, null),
+                app.options.getLong(version, -1L), revision)
+        }
+        val code = guide?.language ?: lookingAt
+        if (code !in LanguagePlan.languages(model)) return null
+        if (downloading) app.options.edit().putString(key, code).putLong(version, revision).apply()
+        return code
+    }
+
     private fun transfer(
         model: Model, uri: Uri? = null, revision: Long = selectionRevision(), restoring: Boolean = isRecovery(model)
     ) = startOperation {
+        val target = if (restoring) null else downloadLanguage(model, revision, uri == null)
         transferProblems.remove(model)
         render(model, uri != null)
         val progress = bar
@@ -1298,6 +1331,7 @@ class LocalSetupActivity : AppCompatActivity() {
             transferFailed(model, if (uri == null) R.string.local_network else R.string.local_io)
             return@startOperation
         }
+        clearDownloadLanguage(model)
         if (restoring) {
             // A retry uses its saved route. Leave the user's current model and language alone.
             installedOnly = true
@@ -1319,10 +1353,8 @@ class LocalSetupActivity : AppCompatActivity() {
             checkSpeed(listOf(model))
             return@startOperation
         }
-        val codes = LanguagePlan.languages(model)
-        val code = lookingAt.takeIf { it in codes } ?: codes.first()
-        if (app.activate(model, code)) {
-            lookingAt = code
+        if (target != null && app.activate(model, target)) {
+            lookingAt = target
             checkSpeed(listOf(model))
         }
     }
@@ -1365,7 +1397,7 @@ class LocalSetupActivity : AppCompatActivity() {
     private fun toast(id: Int, vararg args: Any) =
         Toast.makeText(this, getString(id, *args), Toast.LENGTH_LONG).show()
 
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
+    internal fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
     private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     private fun surface(chosen: Boolean = false) = GradientDrawable().apply {
         cornerRadius = dp(16).toFloat()

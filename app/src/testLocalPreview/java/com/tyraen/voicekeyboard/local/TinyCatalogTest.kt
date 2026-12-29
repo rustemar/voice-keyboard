@@ -13,7 +13,7 @@ class TinyCatalogTest {
         val codes = TinyCatalog.all.flatMap(TinyCatalog::languages)
         assertTrue(codes.containsAll(TranscriptionLocale.entries.map { it.code }))
         assertEquals(78, codes.toSet().size)
-        assertEquals(mapOf("en" to 3, "fa" to 2, "bn" to 2),
+        assertEquals(mapOf("en" to 4, "fa" to 2, "bn" to 2),
             codes.groupingBy { it }.eachCount().filterValues { it > 1 })
         assertEquals(listOf("en", "ru", "uk"), TinyCatalog.languages(legacy))
         assertEquals(listOf("es", "it", "pt", "en"),

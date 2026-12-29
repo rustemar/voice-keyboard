@@ -5,6 +5,7 @@ import android.content.Context
 /** Setup navigation and presentation are independent of the selected speech engine. */
 internal object SettingsMode {
     const val QUICK_EDITOR = "com.tyraen.voicekeyboard.quickStart"
+    const val LANGUAGE_SEARCH = "com.tyraen.voicekeyboard.languageSearch"
     private const val SEEN = "seen"
     private const val ADVANCED = "advanced_settings"
 

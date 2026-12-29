@@ -63,6 +63,12 @@ class QuickStartModelTest {
         }
     }
 
+    @Test fun khmerAndEnglishNeedOnlyOneDownload() {
+        val khmer = LanguagePlan.choices("km").first()
+        assertEquals(listOf("km", "en"), LanguagePlan.selectableLanguages(khmer))
+        assertSame(khmer, QuickStartModel.suggest("en", null, khmer, capable, { it == khmer }, { 0L }))
+    }
+
     @Test fun englishKeepsItsCompactDefaultButCanReuseThePersianDownload() {
         val english = LanguagePlan.choices("es").single { it.engine == Engine.TINY }
         val persian = LanguagePlan.choices("fa").first()

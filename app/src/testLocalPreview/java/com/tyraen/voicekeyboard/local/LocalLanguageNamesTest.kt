@@ -13,7 +13,8 @@ class LocalLanguageNamesTest {
             "uz-UZ" to "uz", "uz-Cyrl-UZ" to "uz-Cyrl", "zh-Hant" to "zh-Hant",
             "zh-TW" to "zh-Hant", "zh-HK" to "zh-Hant", "zh-Hans-HK" to "zh",
             "zh-CN" to "zh", "id-ID" to "id", "he-IL" to "he", "no-NO" to "nb",
-            "nn-NO" to "nn", "uk-UA" to "uk", "fa-IR" to "fa", "yue-HK" to "yue"
+            "nn-NO" to "nn", "uk-UA" to "uk", "fa-IR" to "fa", "yue-HK" to "yue",
+            "ku-Arab-IQ" to "ckb", "kmr-Latn-TR" to "ku"
         )
         for ((tag, code) in samples) {
             assertEquals(tag, code, LocalLanguageNames.deviceCode(Locale.forLanguageTag(tag)))
@@ -39,6 +40,25 @@ class LocalLanguageNamesTest {
         assertEquals(setOf("zh-Hant"), results("繁體"))
         assertEquals(setOf("uz-Cyrl"), results("Ўзбекча (кирилл)"))
         assertTrue(results("nonsense query").isEmpty())
+    }
+
+    @Test fun searchAcceptsCommonNamesEvenWhenTheyDifferFromAndroidLocaleData() {
+        for ((term, code) in mapOf("Bengali" to "bn", "Bangla" to "bn", "Башҡорт" to "ba",
+            "粵語" to "yue", "广东话" to "yue", "Kurdî" to "ku", "Oriya" to "or")) {
+            assertTrue(term, code in results(term, "en"))
+        }
+        assertTrue(results("\u0301").isEmpty())
+    }
+
+    @Test fun onlyScriptAwareModelsPromiseAnOutputScript() {
+        for ((code, language) in mapOf("sr" to "Serbian", "uz" to "Uzbek", "zh" to "Chinese")) {
+            assertEquals(language, LocalLanguageNames.display(Locale.ENGLISH, code, false))
+            assertNotEquals(language, LocalLanguageNames.display(Locale.ENGLISH, code, true))
+            val other = requireNotNull(LocalLanguageNames.otherScript(code))
+            assertEquals(code, LocalLanguageNames.otherScript(other))
+            assertTrue(other in LanguagePlan.codes)
+        }
+        assertNull(LocalLanguageNames.otherScript("en"))
     }
 
     @Test fun allChoicesHaveDistinctKeysAndAreSearchableInEveryInterfaceLocale() {

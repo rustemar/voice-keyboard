@@ -10,6 +10,8 @@ internal object LocalLanguageNames {
     fun deviceCode(locale: Locale): String = when (val language = locale.language) {
         "iw" -> "he"
         "in" -> "id"
+        "kmr" -> "ku"
+        "ku" -> if (locale.script == "Arab") "ckb" else "ku"
         "no" -> if (locale.variant == "NY") "nn" else "nb"
         "sr" -> if (locale.script == "Latn") "sr-Latn" else "sr"
         "uz" -> if (locale.script == "Cyrl") "uz-Cyrl" else "uz"
@@ -26,24 +28,36 @@ internal object LocalLanguageNames {
         else -> code
     }
 
-    fun display(context: Context, code: String) = display(context.resources.configuration.locales[0], code)
+    fun otherScript(code: String): String? = when (code) {
+        "sr" -> "sr-Latn"
+        "sr-Latn" -> "sr"
+        "uz" -> "uz-Cyrl"
+        "uz-Cyrl" -> "uz"
+        "zh" -> "zh-Hant"
+        "zh-Hant" -> "zh"
+        else -> null
+    }
 
-    fun display(ui: Locale, code: String): String {
-        val locale = Locale.forLanguageTag(tag(code))
+    fun display(context: Context, code: String, explicitScript: Boolean = true) =
+        display(context.resources.configuration.locales[0], code, explicitScript)
+
+    fun display(ui: Locale, code: String, explicitScript: Boolean = true): String {
+        val locale = Locale.forLanguageTag(if (explicitScript) tag(code) else code)
         val name = locale.getDisplayName(ui)
-        return if (name.isBlank() || name.equals(locale.language, ignoreCase = true)) nativeName(code)
+        return if (name.isBlank() || name.equals(locale.language, ignoreCase = true)) nativeName(code, explicitScript)
         else name.replaceFirstChar { it.titlecase(ui) }
     }
 
-    fun nativeName(code: String): String = when (code) {
-        "sr" -> "Српски (ћирилица)"
+    fun nativeName(code: String, explicitScript: Boolean = true): String = when (code) {
+        "sr" -> if (explicitScript) "Српски (ћирилица)" else "Српски"
         "sr-Latn" -> "Srpski (latinica)"
-        "uz" -> "Oʻzbekcha (lotin)"
+        "uz" -> if (explicitScript) "Oʻzbekcha (lotin)" else "Oʻzbekcha"
         "uz-Cyrl" -> "Ўзбекча (кирилл)"
-        "zh" -> "简体中文"
+        "zh" -> if (explicitScript) "简体中文" else "中文"
         "zh-Hant" -> "繁體中文"
         "ku" -> "Kurmancî"
         "ckb" -> "کوردیی ناوەندی"
+        "ba" -> "Башҡорт теле"
         "yue" -> "廣東話"
         else -> TranscriptionLocale.resolve(code)?.displayName ?: Locale.forLanguageTag(code).let {
             it.getDisplayLanguage(it).replaceFirstChar { ch -> ch.titlecase(it) }
@@ -66,15 +80,18 @@ internal object LocalLanguageNames {
     fun searchText(code: String, name: String): String {
         val aliases = when (code) {
             "sr", "sr-Latn" -> "српски srpski"
-            "uz", "uz-Cyrl" -> "ўзбекча oʻzbekcha ozbek"
+            "uz", "uz-Cyrl" -> "ўзбекча oʻzbekcha o‘zbek o'zbek ozbek"
             "zh", "zh-Hant" -> "中文"
-            "ku" -> "Kurdish Kurmanji"
+            "ku" -> "Kurdish Kurmanji Kurdî kmr"
             "ckb" -> "Kurdish Sorani"
+            "bn" -> "Bengali Bangla"
+            "or" -> "Oriya Odia"
+            "yue" -> "粵語 粤语 广东话"
             "nb", "nn" -> "no norsk"
             else -> ""
         }
         return fold("$code ${tag(code)} $name ${nativeName(code)} ${display(Locale.ENGLISH, code)} $aliases")
     }
 
-    fun matches(searchText: String, query: String) = searchText.contains(fold(query))
+    fun matches(searchText: String, query: String) = fold(query).let { it.isNotBlank() && searchText.contains(it) }
 }

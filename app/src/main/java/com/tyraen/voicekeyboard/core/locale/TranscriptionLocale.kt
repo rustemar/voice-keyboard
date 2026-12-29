@@ -54,6 +54,11 @@ object TranscriptionLocale {
     /** Region tags are still sent to the server verbatim. Only local presentation uses the base. */
     fun primaryCode(code: String): String = code.substringBefore('-').substringBefore('_').lowercase()
 
+    fun questionMark(code: String) = when (primaryCode(code)) {
+        "fa", "ar", "ur", "ckb" -> "؟"
+        else -> "?"
+    }
+
     fun positionOf(code: String): Int = entries.indexOfFirst { it.code == code }.coerceAtLeast(0)
 
     /**

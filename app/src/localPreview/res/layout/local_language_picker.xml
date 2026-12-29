@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- Keep both script choices visible above the letter keyboard on a short screen. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@id/searchQuery"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="16dp"
+            android:minHeight="48dp"
+            android:maxLength="128"
+            android:hint="@string/cd_dictation_language"
+            android:textColorHint="@color/status_text"
+            android:drawableStart="@drawable/ic_action_search"
+            android:drawablePadding="8dp"
+            android:inputType="text|textNoSuggestions"
+            android:importantForAutofill="no"
+            android:imeOptions="actionDone|flagNoExtractUi"
+            android:saveEnabled="false" />
+
+        <ImageButton
+            android:id="@+id/dismissLanguages"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@android:string/cancel"
+            app:srcCompat="@drawable/ic_close"
+            app:tint="@color/text_primary" />
+    </LinearLayout>
+
+    <ListView
+        android:id="@id/searchResults"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@color/divider"
+        android:dividerHeight="1dp" />
+
+    <TextView
+        android:id="@id/searchEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/local_language_empty"
+        android:padding="20dp" />
+
+    <Button
+        android:id="@+id/allLanguages"
+        style="?attr/buttonBarButtonStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/local_all_languages"
+        android:textColor="@color/settings_accent"
+        android:textAllCaps="false" />
+</LinearLayout>

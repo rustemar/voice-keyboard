@@ -1,6 +1,5 @@
 package com.tyraen.voicekeyboard.local
 
-import android.content.DialogInterface
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
@@ -40,13 +39,15 @@ internal class LanguagePickerItems(sorted: List<String>, suggested: List<String>
 /** Browse without opening the keyboard, including during setup before voice input is available. */
 internal fun LocalSetupActivity.showLanguagePicker(
     title: Int, codes: List<String>, current: String, suggested: List<String> = emptyList(),
-    onCancel: (() -> Unit)? = null, detail: (String) -> String?, pick: (String) -> Unit
+    onCancel: (() -> Unit)? = null, explicitScript: (String) -> Boolean = { true },
+    detail: (String) -> String?, pick: (String) -> Unit
 ) {
     val locale = resources.configuration.locales[0]
     val collator = Collator.getInstance(locale)
     val bidi = BidiFormatter.getInstance(locale)
+    val scripts = codes.filter { LocalLanguageNames.otherScript(it) != null && explicitScript(it) }.toSet()
     val names = codes.associateWith {
-        if (it == "auto") getString(R.string.local_auto) else LocalLanguageNames.display(this, it)
+        if (it == "auto") getString(R.string.local_auto) else LocalLanguageNames.display(this, it, it in scripts)
     }
     val search = names.mapValues { (code, name) ->
         if (code == "auto") name else LocalLanguageNames.searchText(code, name)
@@ -55,7 +56,7 @@ internal fun LocalSetupActivity.showLanguagePicker(
     val items = LanguagePickerItems(sorted, suggested)
     val labels = codes.associateWith { code ->
         val name = names.getValue(code)
-        val native = if (code == "auto") null else LocalLanguageNames.nativeName(code)
+        val native = if (code == "auto") null else LocalLanguageNames.nativeName(code, code in scripts)
         val secondary = listOfNotNull(native?.takeUnless { it.equals(name, ignoreCase = true) }, detail(code))
         buildSpannedString {
             append(bidi.unicodeWrap(name))
@@ -66,27 +67,21 @@ internal fun LocalSetupActivity.showLanguagePicker(
         }
     }
 
-    val content = layoutInflater.inflate(R.layout.settings_search, null)
+    val content = layoutInflater.inflate(R.layout.local_language_picker, null)
     ViewCompat.setAccessibilityPaneTitle(content, getString(title))
     val query = content.findViewById<EditText>(R.id.searchQuery)
     query.setHint(title)
-    // As in the quick setup editor, opening our own IME must not start a recording.
-    query.privateImeOptions = SettingsMode.QUICK_EDITOR
+    query.privateImeOptions = SettingsMode.LANGUAGE_SEARCH
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         query.imeOptions = query.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
-        query.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
     }
     val results = content.findViewById<ListView>(R.id.searchResults)
-    val fullHeight = results.layoutParams.height
     val empty = content.findViewById<TextView>(R.id.searchEmpty)
-    empty.setText(R.string.local_language_empty)
     results.emptyView = empty
     results.choiceMode = ListView.CHOICE_MODE_SINGLE
     val rows = ArrayAdapter<CharSequence>(this, R.layout.settings_choice_option)
     results.adapter = rows
     val dialog = AlertDialog.Builder(this).setView(content)
-        .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
-        .setNeutralButton(R.string.local_all_languages, null)
         .setOnCancelListener { onCancel?.invoke() }.create()
     val closeOnDestroy = object : DefaultLifecycleObserver {
         override fun onDestroy(owner: LifecycleOwner) = dialog.dismiss()
@@ -96,7 +91,8 @@ internal fun LocalSetupActivity.showLanguagePicker(
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
         WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN)
     dialog.show()
-    val more = dialog.getButton(DialogInterface.BUTTON_NEUTRAL)
+    content.findViewById<View>(R.id.dismissLanguages).setOnClickListener { dialog.cancel() }
+    val more = content.findViewById<View>(R.id.allLanguages)
     var expanded = false
     var visible = emptyList<String>()
     fun filter() {
@@ -107,7 +103,7 @@ internal fun LocalSetupActivity.showLanguagePicker(
         }
         more.isVisible = items.canExpand && !expanded && input.isBlank()
         results.layoutParams.height = if (visible.size <= 5)
-            ViewGroup.LayoutParams.WRAP_CONTENT else fullHeight
+            ViewGroup.LayoutParams.WRAP_CONTENT else dp(320)
         results.clearChoices()
         rows.setNotifyOnChange(false)
         rows.clear()

@@ -6,6 +6,11 @@ import org.junit.Test
 import java.util.Locale
 
 class TranscriptionLocaleTest {
+    @Test fun questionMarkUsesTheDictationLanguage() {
+        for (code in listOf("FA", "ar-EG", "UR", "ckb_IQ")) assertEquals("؟", TranscriptionLocale.questionMark(code))
+        for (code in listOf("en", "ku", "uz-Cyrl", "auto")) assertEquals("?", TranscriptionLocale.questionMark(code))
+    }
+
 
     // --- parseCodes ---
 

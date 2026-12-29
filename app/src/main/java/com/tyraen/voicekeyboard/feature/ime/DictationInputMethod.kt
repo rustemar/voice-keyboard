@@ -545,16 +545,16 @@ class DictationInputMethod : InputMethodService() {
 
         if (::orchestrator.isInitialized) {
             orchestrator.viewVisible = true
-            // Quick setup opens this field automatically. Only a mic gesture starts its first recording.
-            val skipAutoStart = returningFromModeSetup || currentInputEditorInfo?.let {
-                it.packageName == packageName && it.privateImeOptions == SettingsMode.QUICK_EDITOR
-            } == true
+            // Both setup editors require a mic gesture. Search starts on letters when enabled.
+            val ownEditor = currentInputEditorInfo?.takeIf { it.packageName == packageName }?.privateImeOptions
+            val searching = ownEditor == SettingsMode.LANGUAGE_SEARCH
+            val skipAutoStart = returningFromModeSetup || searching || ownEditor == SettingsMode.QUICK_EDITOR
             returningFromModeSetup = false
             if (orchestrator.isLocalEnabled()) {
                 refreshPostProcessingUI()
                 refreshLanguageKey()
             }
-            if (advancedPreferences.lettersFirst && advancedPreferences.quickCorrectionEnabled) {
+            if ((searching || advancedPreferences.lettersFirst) && advancedPreferences.quickCorrectionEnabled) {
                 // Starting on letters must never open the microphone behind the keyboard.
                 orchestrator.loadPreferences()
                 quickCorrectionPanel?.show()
@@ -972,7 +972,8 @@ class DictationInputMethod : InputMethodService() {
 
     private fun OnDeviceSpeech.Shortcut.label(): String {
         val ui = panel.btnLanguage.context
-        val language = if (code == "auto") ui.getString(R.string.dictation_auto) else LocalLanguageNames.display(ui, code)
+        val language = if (code == "auto") ui.getString(R.string.dictation_auto)
+            else LocalLanguageNames.display(ui, code, explicitScript)
         return "$language · $title"
     }
 

@@ -2,6 +2,7 @@ package com.tyraen.voicekeyboard.feature.ime
 
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.feature.ime.DictationModes.Action
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Route
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -83,6 +84,13 @@ class DictationModesTest {
             assertEquals(Action.IGNORE, loading.action(!current.local, current, recording = false))
             assertEquals(Action.IGNORE, current.action(!current.local, loading, recording = false))
         }
+    }
+
+    @Test fun aDelayedClickCannotEnableAnotherPackWithTheSameLabel() {
+        val shown = remote.copy(model = "Telegram TinyASR · EN", route = Route("tinyasr", "en"))
+        val changed = shown.copy(route = Route("tinyasr-en-fa", "en"))
+        assertEquals(Action.IGNORE, changed.action(true, shown, recording = false))
+        assertEquals(Action.SWITCH, shown.action(true, shown, recording = false))
     }
 
     @Test fun aDelayedClickCannotEnableAnotherProviderOrModel() {

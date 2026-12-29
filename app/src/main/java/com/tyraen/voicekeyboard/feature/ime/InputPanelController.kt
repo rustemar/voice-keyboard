@@ -438,10 +438,7 @@ class InputPanelController(rootView: View) {
         val visibility = if (visible) View.VISIBLE else View.GONE
         btnLanguage.visibility = visibility
         languageSpacer.visibility = visibility
-        btnQuestion.text = when (TranscriptionLocale.primaryCode(code)) {
-            "fa", "ar" -> "؟"
-            else -> "?"
-        }
+        btnQuestion.text = TranscriptionLocale.questionMark(code)
         if (visible) btnLanguage.text = TranscriptionLocale.shortLabel(code)
     }
 

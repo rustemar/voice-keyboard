@@ -5,6 +5,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LanguagePlanTest {
+    @Test fun resumingAnUnfilteredDownloadNeverGuessesTheFirstLanguage() {
+        for (code in listOf("sr-Latn", "uz-Cyrl", "zh-Hant")) {
+            val model = LanguagePlan.choices(code).first()
+            assertEquals(code, LanguagePlan.resumedLanguage(model, code, 1, 1))
+            assertNull(LanguagePlan.resumedLanguage(model, null, 1, 1))
+            assertNull(LanguagePlan.resumedLanguage(model, "ru", 1, 1))
+            assertNull(LanguagePlan.resumedLanguage(model, code, 1, 2))
+            assertNull(LanguagePlan.resumedLanguage(model, code, -1, -1))
+        }
+    }
+
     @Test fun persianKeepsTheBilingualPackFirst() {
         val choices = LanguagePlan.choices("fa")
         assertEquals(listOf("tinyasr-en-fa", "tinyasr-fa", "base", "small", "large-v3-turbo"), choices.map { it.id })
@@ -119,7 +130,7 @@ class LanguagePlanTest {
         assertEquals("fr", LanguagePlan.route(tiny("de"), "fr"))
         assertEquals("fr", LanguagePlan.route(tiny("de"), "ru"))
         assertEquals("en", LanguagePlan.route(tiny("ru"), "en"))
-        assertEquals(listOf("tinyasr-en-fa", "tinyasr-en-es-it-pt", "tinyasr"),
+        assertEquals(listOf("tinyasr-en-fa", "tinyasr-en-km", "tinyasr-en-es-it-pt", "tinyasr"),
             LanguagePlan.choices("en").filter { it.engine == Engine.TINY }.map { it.id })
     }
 

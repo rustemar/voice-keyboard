@@ -44,6 +44,11 @@ internal object LanguagePlan {
     fun supportsShortcut(model: Model, code: String) =
         if (code == "auto") model.engine == Engine.WHISPER else code in languages(model)
 
+    // The Downloads tab has no language filter. A partial file may predate language tracking
+    // or the user may have picked a different route since pausing the download.
+    fun resumedLanguage(model: Model, saved: String?, savedRevision: Long, revision: Long): String? =
+        saved?.takeIf { revision >= 0 && savedRevision == revision && it in languages(model) }
+
     /** Only user-selected pairs belong on the IME. One download can serve several shortcuts. */
     fun shortcuts(
         active: Model, preferred: String, engineLanguage: String,
@@ -55,7 +60,8 @@ internal object LanguagePlan {
         return keys.mapNotNull { code ->
             val selected = code == current
             val model = if (selected) active else remembered(code) ?: return@mapNotNull null
-            Shortcut(code, model.id, if (model.engine == Engine.TINY) "TinyASR" else model.title, selected)
+            val tiny = model.engine == Engine.TINY
+            Shortcut(code, model.id, if (tiny) "TinyASR" else model.title, selected, explicitScript = tiny)
         }
     }
 

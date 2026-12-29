@@ -1,15 +1,17 @@
 package com.tyraen.voicekeyboard.feature.ime
 
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 
-/** Only display names cross into the panel. A missing destination offers setup. */
+/** Keep the local route separate from the compact label shared by several packs. */
 internal data class DictationModes(
     val local: Boolean,
     val model: String?,
     val server: String?,
     val loading: Boolean,
     val provider: String?,
-    val canSwitch: Boolean
+    val canSwitch: Boolean,
+    val route: OnDeviceSpeech.Route? = null
 ) {
     enum class Action { IGNORE, SETUP, SWITCH }
 
@@ -44,6 +46,7 @@ internal data class DictationModes(
         val displayed = if (wantLocal) shown.model else shown.server
         return when {
             destination == null -> Action.SETUP
+            wantLocal && route != shown.route -> Action.IGNORE
             destination != displayed || wantLocal == local -> Action.IGNORE
             else -> Action.SWITCH
         }
