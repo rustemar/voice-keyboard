@@ -20,10 +20,10 @@ object DictationSpacing {
      * the straight quotes `"` `'`, which are as often opening as closing) hugs the text that
      * follows, so an address, a handle, a hyphenated word or a quotation is not torn apart.
      */
-    private const val SPACE_AFTER = ".,;:!?…)]}»”’%"
+    private const val SPACE_AFTER = ".,;:!?،؛؟…)]}»”’%٪"
 
     /** Closers and sentence punctuation that should hug the text before them. */
-    private const val NO_SPACE_BEFORE = ".,;:!?)]}»\"'”’…"
+    private const val NO_SPACE_BEFORE = ".,;:!?،؛؟٪\u200C)]}»\"'”’…"
 
     fun decide(before: CharSequence?, after: CharSequence?, wantTrailing: Boolean): Padding {
         val prev = before?.lastOrNull()

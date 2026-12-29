@@ -48,6 +48,7 @@ class InputPanelController(rootView: View) {
 
     // Dictation language key (bottom row, left of space) — only shown when the user configured
     // more than one language to dictate in.
+    val btnQuestion: Button = rootView.findViewById(R.id.btnQuestion)
     val btnLanguage: Button = rootView.findViewById(R.id.btnLanguage)
     private val languageSpacer: View = rootView.findViewById(R.id.languageSpacer)
     private val btnEnter: ImageButton = rootView.findViewById(R.id.btnEnter)
@@ -437,6 +438,10 @@ class InputPanelController(rootView: View) {
         val visibility = if (visible) View.VISIBLE else View.GONE
         btnLanguage.visibility = visibility
         languageSpacer.visibility = visibility
+        btnQuestion.text = when (TranscriptionLocale.primaryCode(code)) {
+            "fa", "ar" -> "؟"
+            else -> "?"
+        }
         if (visible) btnLanguage.text = TranscriptionLocale.shortLabel(code)
     }
 

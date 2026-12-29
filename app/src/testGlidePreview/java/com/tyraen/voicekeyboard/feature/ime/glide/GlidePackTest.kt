@@ -11,7 +11,7 @@ class GlidePackTest {
     private val packed = File(System.getProperty("glide.packed") ?: "build/generated/previewSpeechAssets/glide")
 
     @Test fun dictionariesKeepTheirOrderSpellingsAndCounts() {
-        for (code in listOf("en", "ru", "ar", "hi", "zh", "en-pairs", "ru-pairs")) {
+        for (code in listOf("en", "ru", "ar", "fa", "hi", "zh", "en-pairs", "ru-pairs")) {
             val text = GlidePack.read(File(packed, "$code.gld").inputStream()).use { it.readText() }
             assertArrayEquals(code, File(source, "$code.tsv").readBytes(), text.toByteArray())
         }

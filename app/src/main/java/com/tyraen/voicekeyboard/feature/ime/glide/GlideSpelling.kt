@@ -4,6 +4,8 @@ import com.tyraen.voicekeyboard.feature.ime.QuickCorrectionLayout
 
 /** Index dictionary spellings by the physical keys of the same layout shown by the panel. */
 internal class GlideSpelling(layout: QuickCorrectionLayout) {
+    private val persian = layout.code == "fa"
+
     // All glide layouts have exactly one BMP character per key, including dependent signs.
     private val alphabet = buildString {
         for (row in layout.rows) for (key in row) append(key.single())
@@ -20,6 +22,12 @@ internal class GlideSpelling(layout: QuickCorrectionLayout) {
         for (c in text) {
             val letter = when (c) {
                 '\'', '-' -> continue
+                // Keep the written half-space and hamza in the suggested word.
+                '\u200C' -> if (persian) continue else return null
+                'ؤ' -> if (persian) 'و' else c
+                'ئ' -> if (persian) 'ی' else c
+                'ۀ' -> if (persian) 'ه' else c
+                'ء' -> if (persian) 'ع' else c
                 'ё' -> 'е'
                 'ъ' -> 'ь'
                 'أ', 'إ', 'آ' -> 'ا'

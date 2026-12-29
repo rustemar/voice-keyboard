@@ -12,6 +12,14 @@ The bottom row has a dedicated **ذ** key for words such as **هذا**. For
 displayed](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-9/#G7480).
 The one-tap **لا** shortcut is in the additional character palette.
 
+## Persian · فارسی
+
+For **سلام**, start on **س**, then touch **ل**, **ا** and **م** in one
+stroke. Swipe **میروم** to enter **می‌روم**. The dictionary supplies the
+half-space in familiar words. When tapping, use **نیم‌فاصله** beside
+the space bar to insert it yourself. Hold **ا** for **آ**. The number
+row uses Persian digits. Tap **?123** for ASCII digits.
+
 ## Hindi · हिन्दी
 
 Use Devanagari spelling. The top letter row contains independent vowels.

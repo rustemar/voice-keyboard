@@ -75,7 +75,7 @@ if __name__ == '__main__':
     source, target = map(Path, sys.argv[1:])
     target.mkdir(exist_ok=True, parents=True)
     paths = sorted(source.glob('*.tsv'))
-    required = {'en', 'ru', 'zh', 'hi', 'ar', 'en-pairs', 'ru-pairs'}
+    required = {'en', 'ru', 'zh', 'hi', 'ar', 'fa', 'en-pairs', 'ru-pairs'}
     if {p.stem for p in paths} != required:
         raise ValueError("Check the gesture dictionary set")
     for path in paths:

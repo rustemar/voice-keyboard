@@ -5,9 +5,9 @@ listed here and in zh-NOTICE.txt to a lossless .gld file with the same
 base name. The source archive includes the original TSV files. The
 licenses below apply to the corresponding packed files as well.
 
-English, Russian, Arabic and Hindi dictionaries
+English, Russian, Arabic, Persian and Hindi dictionaries
 
-en.tsv, ru.tsv, ar.tsv and hi.tsv adapt the corresponding word counts in
+en.tsv, ru.tsv, ar.tsv, fa.tsv and hi.tsv adapt the corresponding counts in
 FrequencyWords by Hermit Dave (content/2018/{language}/{language}_full.txt).
 https://github.com/hermitdave/FrequencyWords/tree/525f9b560de45753a5ea01069454e72e9aa541c6
 
@@ -29,6 +29,10 @@ merged after expanding presentation forms and removing vocalization
 marks and tatweel. English and Arabic each retain 75,000 forms. Russian
 retains 75,064 forms including words beginning with вв and additional
 keyboard vocabulary.
+
+The 75,000 Persian entries merge spelling variants of yeh and kaf, remove
+vowel marks and tatweel, and restore half-spaces in selected forms.
+The Persian list includes additional keyboard vocabulary.
 
 Hindi also uses the following source.
 
@@ -63,7 +67,7 @@ Shiberu source credits
   https://hi.wikipedia.org/
   https://www.wiktionary.org/
 
-These notices apply to the four word lists. The app code is separately
+These notices apply to the five word lists. The app code is separately
 licensed.
 
 Local word-pair ranking

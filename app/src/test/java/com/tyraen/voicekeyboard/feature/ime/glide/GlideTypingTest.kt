@@ -358,6 +358,8 @@ class GlideTypingTest {
         assertEquals(" ", GlideTyping.prefix("hi", "।"))
         assertEquals(" ", GlideTyping.prefix("ar", "؟"))
         assertEquals(" ", GlideTyping.prefix("ar", "،"))
+        assertEquals(" ", GlideTyping.prefix("fa", "سلام"))
+        assertEquals("", GlideTyping.prefix("fa", "می\u200C"))
         assertEquals("", GlideTyping.prefix("en", " "))
     }
 

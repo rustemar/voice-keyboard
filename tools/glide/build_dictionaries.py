@@ -23,11 +23,12 @@ HASHES = {
     "en": "7fea67ab954e2c01df6c608c9826e594cf36f8823b3243554f88245fb75dc506",
     "ru": "32dfd94138aea2667ec455dcc8512029e39bd4b8ea70b09410d569b69d511a30",
     "ar": "ebb36aeae78e609adc552b32ec91ff2490e1170f8b244d22eef9952d2096d610",
+    "fa": "e46be953c3a0b3db74ea307c6f6a21ce2c72217bde0ab1d79b3809209ab52501",
     "hi": "7ea1238ba983a3aae456c73d14e5f031ec59a1316d665af9b120d0c0fee61a8c",
 }
 SHIBERU_URL = "https://shiberu.app/data/frequency/hi-frequency-2026.tsv"
 SHIBERU_HASH = "fff0ddc484b701b459af0da0caaae12cef0cbddb466ad490aa61b63d07c0495f"
-LIMIT = {"en": 75_000, "ru": 75_064, "ar": 75_000, "hi": 54_000}
+LIMIT = {"en": 75_000, "ru": 75_064, "ar": 75_000, "fa": 75_000, "hi": 54_000}
 
 # Keep the vowel signs on their own Hindi keys. Reject broken subtitle text
 # with detached or stacked matras and allow a single internal hyphen.
@@ -35,10 +36,12 @@ HI_UNIT = (
     r"(?:[अआइईउऊऋएऐओऔऑ][ंँ]?|"
     r"[कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह]़?(?:्|[ािीुूृेैोौॉ]?[ंँ]?))"
 )
+FA_LETTERS = "[ءآأؤإئابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهۀی]"
 TOKEN = {
     "en": re.compile("[a-z]+(?:[-'][a-z]+)?"),
     "ru": re.compile("[а-яё]+(?:-[а-яё]+)?"),
     "ar": re.compile("[ء-غف-ي]+"),
+    "fa": re.compile(rf"{FA_LETTERS}+(?:\u200c{FA_LETTERS}+)*"),
     "hi": re.compile(rf"{HI_UNIT}+(?:-{HI_UNIT}+)?"),
 }
 
@@ -54,6 +57,31 @@ SHORT = {
 }
 
 AR_MARKS = str.maketrans("", "", "ًٌٍَُِّْـ")
+FA_FORMS = str.maketrans("يكى", "یکی")
+FA_KEYS = str.maketrans("أإآؤئۀء", "اااویهع", "\u200c")
+# The source drops half-spaces. Restore them only in known forms, preserving
+# unrelated words like میز (table) that happen to start with the same letters.
+FA_VERBS = set("""
+    کنم کنی کند کنه کنیم کنید کنین کنند کنن کردم کردی کرد کردیم کردید کردند
+    دانم دانی داند دانیم دانید دانند دونم دونی دونه دونیم دونین دونن
+    خواهم خواهی خواهد خواهیم خواهید خواهند خوام خوای خواد خوایم خواین خوان
+    توانم توانی تواند توانیم توانید توانند تونم تونی تونه تونیم تونین تونن
+    گویم گویی گوید گوییم گویید گویند گم گی گه گیم گین گن
+    شود شوم شوی شویم شوید شوند شم شی شه شیم شین شن
+    روم روی رود رویم روید روند رم ری ره ریم رین رن
+    آیم آیی آید آییم آیید آیند آم آی آد آین آن
+    بینم بینی بیند بینیم بینید بینند بینن بینه
+    نویسم نویسی نویسد نویسیم نویسید نویسند
+    دهم دهی دهد دهیم دهید دهند دم دی ده دیم دین دن
+    گیرم گیری گیرد گیریم گیرید گیرند گیره
+""".split())
+FA_SPELLINGS = {
+    prefix + verb: prefix + "\u200c" + verb
+    for prefix in ("می", "نمی") for verb in FA_VERBS
+}
+for form in ("خانه‌ها", "کتاب‌ها", "بچه‌ها", "پیام‌ها", "زبان‌ها", "کلمه‌ها", "نیم‌فاصله", "صفحه‌کلید", "نرم‌افزار"):
+    FA_SPELLINGS[form.replace("\u200c", "")] = form
+
 KEYS = str.maketrans("ёъأإآ", "еьااا", "'-")
 
 # The English source splits contractions at apostrophes, e.g. "didn" and "'t".
@@ -94,6 +122,10 @@ EXTRAS = {
     "ar": {
         500: "إملاء أندرويد ميكروفون المفاتيح كتابة هاتف التطبيق الحاسوب الإنترنت",
     },
+    "fa": {
+        2_000: "سلام ممنون فارسی ایران پیام می‌روم می‌نویسم می‌توانم",
+        500: "خانه‌ها بچه‌ها کلمه‌ها نرم‌افزار صفحه‌کلید نیم‌فاصله برنامه تلفن اینترنت اندروید آفلاین تایپ دیکته تشخیص گفتار صدا میکروفون",
+    },
     "hi": {
         20_000: "हिन्दी स्मार्टफोन सन्देश माइक्रोफ़ोन कम्प्यूटर शुभसंध्या",
     },
@@ -131,7 +163,7 @@ def eligible(language: str, word: str) -> bool:
         2 <= len(word) <= 24
         and TOKEN[language].fullmatch(word) is not None
         and not re.search(r"(.)\1\1", word)
-        and len(set(word.translate(KEYS))) >= 2
+        and len(set(word.translate(FA_KEYS if language == "fa" else KEYS))) >= 2
     )
 
 
@@ -144,11 +176,14 @@ def counts(language: str) -> dict[str, int]:
             # Expand presentation forms, then strip vowel marks and tatweel.
             # Preserve the written hamza even when a glide uses the alif key.
             word = normalize("NFKC", word).translate(AR_MARKS)
+        elif language == "fa":
+            word = normalize("NFKC", word).translate(AR_MARKS).translate(FA_FORMS)
+            word = FA_SPELLINGS.get(word, word)
         elif language == "hi":
             word = normalize("NFC", word)
         if not eligible(language, word):
             continue
-        if language in ("ar", "hi"):
+        if language in ("ar", "fa", "hi"):
             # Merge all normalized variants before choosing the top words.
             words[word] = words.get(word, 0) + int(count)
             continue

@@ -575,7 +575,9 @@ class QuickCorrectionPanel(
             }
         } else {
             if (!omitDigits) {
-                val digits = "1234567890".map { it.toString() }
+                // Keep ASCII digits on the symbols page for addresses and numeric codes.
+                val digits = if (layout.code == "fa") QuickCorrectionLayouts.persianDigits
+                    else QuickCorrectionLayouts.symbols.first()
                 addBodyRow(digits.map { digit -> keyButton(digit, size = 19f, references = digits) { commit(digit) } },
                     10, rowId = R.id.quickCorrectionNumberRow)
             }
@@ -661,6 +663,7 @@ class QuickCorrectionPanel(
             imageTintList = ContextCompat.getColorStateList(context, R.color.white)
         }
         val commaText = when {
+            layout.code == "fa" -> "،"
             glide == null -> ","
             layout.code == "zh" -> "，"
             layout.code == "ar" -> "،"
@@ -675,10 +678,23 @@ class QuickCorrectionPanel(
         val comma = keyButton(commaText, size = 20f) { commit(commaText) }
         val period = keyButton(periodText, size = 20f) { commit(periodText) }
         val needsBackspace = symbols || layout.rows.size > 3 || compactHeight
-        val keys = if (needsBackspace) listOf(toggle, comma, space, period, backspaceButton(), enter)
-            else listOf(toggle, comma, space, period, enter)
-        val units = if (needsBackspace) listOf(1.5f, 1f, 3.75f, 1f, 1.25f, 1.5f)
-            else listOf(1.5f, 1f, 5f, 1f, 1.5f)
+        val keys = mutableListOf<View>(toggle, comma, space)
+        val units = mutableListOf(1.5f, 1f, 5f)
+        if (layout.code == "fa" && !symbols) {
+            // The Persian half-space is a zero-width non-joiner, e.g. می‌روم.
+            keys.add(keyButton("نیم‌فاصله", size = 13f) { commit("\u200C") })
+            units.add(1.75f)
+            units[2] -= 1.75f
+        }
+        keys.add(period)
+        units.add(1f)
+        if (needsBackspace) {
+            keys.add(backspaceButton())
+            units.add(1.25f)
+            units[2] -= 1.25f
+        }
+        keys.add(enter)
+        units.add(1.5f)
         footer.addView(KeyboardRow(keys, 10, units, 0).apply { id = R.id.quickCorrectionBottomRow },
             FrameLayout.LayoutParams(-1, keyHeight))
     }

@@ -11,6 +11,18 @@ class QuickCorrectionLayoutsTest {
         it.rows.flatten().joinToString("") + it.extraCharacters.joinToString("")
     }
 
+    @Test fun `Persian letters use Persian yeh and kaf and have no uppercase`() {
+        val fa = QuickCorrectionLayouts.initial(null, "fa")
+        val letters = fa.rows.flatten().joinToString("")
+        assertEquals("فارسی", fa.nativeName)
+        assertFalse(fa.hasCase)
+        assertEquals("ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی".toSet(), letters.toSet())
+        assertEquals(32, letters.length)
+        assertTrue(fa.extraCharacters.containsAll(QuickCorrectionLayouts.persianDigits))
+        for (c in "آأؤئء؟،؛٫") assertTrue("$c", c in fa.extraCharacters.joinToString(""))
+        assertEquals("en", QuickCorrectionLayouts.initial("en", "fa").code)
+    }
+
     @Test fun `initial language follows the interface only until user chooses a layout`() {
         assertEquals("fr", QuickCorrectionLayouts.initial(null, "fr").code)
         assertEquals("ru", QuickCorrectionLayouts.initial("ru", "fr").code)
@@ -20,7 +32,7 @@ class QuickCorrectionLayoutsTest {
 
     @Test fun `unsupported language engines are not presented as available layouts`() {
         val codes = QuickCorrectionLayouts.all.map { it.code }
-        assertEquals(14, codes.size)
+        assertEquals(15, codes.size)
         assertEquals(codes.size, codes.distinct().size)
         for (unsupported in listOf("zh", "ja", "ko")) assertFalse(codes.contains(unsupported))
     }

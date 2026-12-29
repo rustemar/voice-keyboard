@@ -18,8 +18,18 @@ class GlideSpellingTest {
         return path.joinToString("") { keys[it.toInt()] }
     }
 
+    @Test fun persianPathsSkipHalfSpacesAndUseTheBaseLetterForHeldKeys() {
+        val fa = layout("fa")
+        assertEquals("میروم", path(fa, "می‌روم"))
+        assertEquals("اب", path(fa, "آب"))
+        assertEquals("مسیول", path(fa, "مسئول"))
+        assertEquals("سوال", path(fa, "سؤال"))
+        assertNull(GlideSpelling(fa).encode("كتاب"))
+        assertNull(GlideSpelling(layout("en")).encode("a\u200Cb"))
+    }
+
     @Test fun previewLayoutsAreIndependentAndHaveOneUnambiguousCharacterPerKey() {
-        for (code in listOf("hi", "ar")) {
+        for (code in listOf("hi", "ar", "fa")) {
             val variant = layout(code)
             val keys = variant.rows.flatten()
             assertTrue(keys.all { it.length == 1 })

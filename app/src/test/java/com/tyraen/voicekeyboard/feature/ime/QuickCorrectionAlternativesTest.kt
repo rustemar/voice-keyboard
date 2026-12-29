@@ -31,6 +31,8 @@ class QuickCorrectionAlternativesTest {
         assertEquals(listOf("ड़"), alternatives("hi", "ड"))
         assertEquals("◌ि", QuickCorrectionLayouts.label(alternatives("hi", "इ").single()))
         assertEquals(listOf("أ", "إ", "آ"), alternatives("ar", "ا"))
+        assertEquals(listOf("آ", "أ", "إ"), alternatives("fa", "ا"))
+        assertEquals(listOf("ئ", "ي"), alternatives("fa", "ی"))
     }
 
     @Test fun `every layout has alternatives for keys it actually displays`() {

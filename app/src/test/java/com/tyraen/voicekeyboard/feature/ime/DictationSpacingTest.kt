@@ -10,6 +10,14 @@ class DictationSpacingTest {
     private fun pad(before: String?, after: String?, trailing: Boolean = true) =
         DictationSpacing.decide(before, after, trailing)
 
+    @Test fun `Persian punctuation hugs the previous word and a half space joins both sides`() {
+        for (mark in listOf("،", "؛", "؟", "٪")) {
+            assertTrue(pad(mark, "").leading)
+            assertFalse(pad("", mark).trailing)
+        }
+        assertEquals(DictationSpacing.Padding(false, false), pad("می\u200C", "\u200Cها"))
+    }
+
     @Test fun `empty field gets no leading space and the configured trailing one`() {
         assertEquals(DictationSpacing.Padding(leading = false, trailing = true), pad("", ""))
         assertEquals(DictationSpacing.Padding(leading = false, trailing = false), pad("", "", trailing = false))

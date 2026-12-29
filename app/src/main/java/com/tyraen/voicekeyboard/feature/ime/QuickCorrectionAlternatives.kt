@@ -30,7 +30,9 @@ object QuickCorrectionAlternatives {
             "ए" to listOf("े"), "ऐ" to listOf("ै"), "ओ" to listOf("ो"), "औ" to listOf("ौ"),
             "ड" to listOf("ड़"), "ढ" to listOf("ढ़")
         ),
-        "ar" to groups("ا" to "أإآ", "د" to "ذ", "و" to "ؤ", "ي" to "ئى", "ه" to "ة")
+        "ar" to groups("ا" to "أإآ", "د" to "ذ", "و" to "ؤ", "ي" to "ئى", "ه" to "ة"),
+        "fa" to groups("ا" to "آأإ", "و" to "ؤ", "ی" to "ئي", "ه" to "ۀة", "ک" to "ك",
+            "ز" to "ژ", "ع" to "ء")
     )
 
     fun forKey(layout: QuickCorrectionLayout, key: String, uppercase: Boolean): List<String> =

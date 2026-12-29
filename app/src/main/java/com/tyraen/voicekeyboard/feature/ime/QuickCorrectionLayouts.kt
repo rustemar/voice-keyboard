@@ -20,6 +20,8 @@ object QuickCorrectionLayouts {
         middle: String = "asdfghjkl", bottom: String = "zxcvbnm", extras: String = "") =
         QuickCorrectionLayout(code, name, listOf(keys(top), keys(middle), keys(bottom)), keys(extras))
 
+    val persianDigits = keys("۱۲۳۴۵۶۷۸۹۰")
+
     val all: List<QuickCorrectionLayout> = listOf(
         latin("en", "English · QWERTY", extras = "áàâäæçéèêëíìîïñóòôöœúùûüÿ"),
         latin("fr", "Français · AZERTY", "azertyuiop", "qsdfghjklm", "wxcvbn", "éèêëàâæçîïôœùûüÿ"),
@@ -39,7 +41,10 @@ object QuickCorrectionLayouts {
         QuickCorrectionLayout("ar", "العربية", listOf(
             keys("ضصثقفغعهخحجد"), keys("شسيبلاتنمكط"),
             listOf("ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ")
-        ), keys("ذأإآؤئءىةًٌٍَُِّْـ؟،؛"), hasCase = false)
+        ), keys("ذأإآؤئءىةًٌٍَُِّْـ؟،؛"), hasCase = false),
+        QuickCorrectionLayout("fa", "فارسی", listOf(
+            keys("ضصثقفغعهخحجچ"), keys("شسیبلاتنمکگ"), keys("ظطزرذدپوژ")
+        ), keys("آأإؤئءۀيكةًٌٍَُِّْٔـ؟،؛٪«»٫") + persianDigits, hasCase = false)
     )
 
     fun resolve(code: String?): QuickCorrectionLayout? = all.firstOrNull { it.code == code }

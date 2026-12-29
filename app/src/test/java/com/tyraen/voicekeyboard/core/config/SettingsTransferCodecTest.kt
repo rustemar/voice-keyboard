@@ -41,6 +41,15 @@ class SettingsTransferCodecTest {
         postProcessing = postProcessing.copy(apiKey = TransferApiKey("pp-secret"))
     ))
 
+    @Test fun `Persian interface layout dictation and translation survive transfer`() {
+        val settings = all.copy(
+            keyboard = keyboard.copy(interfaceLanguage = "fa", quickCorrectionLayout = "fa"),
+            connections = connections.copy(languages = "fa, en", activeLanguage = "fa",
+                postProcessing = postProcessing.copy(translateLang = "fa"))
+        )
+        assertEquals(settings, SettingsTransferCodec.decode(encode(settings)))
+    }
+
     @Test fun `a transfer can neither carry nor grant backup permission even with credentials`() {
         val backup = profiles.first().newProfile()
         val primary = profiles.last().newProfile().copy(backupProfileId = backup.id, apiKey = "speech-secret")

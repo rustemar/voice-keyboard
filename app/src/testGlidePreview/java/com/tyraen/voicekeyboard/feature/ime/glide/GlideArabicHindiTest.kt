@@ -8,6 +8,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GlideArabicHindiTest {
+    @Test fun persian() {
+        val keyboard = Keyboard("fa", 75_000)
+        for (word in listOf("سلام", "خوبی", "فارسی", "پیام", "دوست", "ایران", "کتاب", "چطور", "ممنون")) {
+            keyboard.expect(word, word)
+        }
+        keyboard.expect("میروم", "می‌روم")
+        keyboard.expect("میکنم", "می‌کنم")
+    }
+
     @Test fun arabic() {
         val keyboard = Keyboard("ar", 75_000)
         keyboard.expect("لا", "لا")

@@ -12,7 +12,7 @@ internal object GlideLayouts {
     fun resolve(code: String): QuickCorrectionLayout? = if (code == "zh") pinyin
         else QuickCorrectionLayouts.resolve(code)?.let(GlideSpelling::layoutFor)
 
-    private val supported = setOf("en", "ru", "ar", "hi", "zh")
+    private val supported = setOf("en", "ru", "ar", "fa", "hi", "zh")
     val count get() = supported.size
     fun supports(code: String) = code in supported
 

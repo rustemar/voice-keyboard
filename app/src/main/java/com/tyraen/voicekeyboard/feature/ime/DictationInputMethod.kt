@@ -275,7 +275,7 @@ class DictationInputMethod : InputMethodService() {
             getInputConnection = { currentInputConnection },
             getInputType = { currentInputEditorInfo?.inputType ?: InputType.TYPE_NULL },
             getImeOptions = { currentInputEditorInfo?.imeOptions ?: 0 },
-            getDictationLanguages = { orchestrator.getLanguageCodes() },
+            getDictationLanguages = { orchestrator.getLanguageCodes().map(TranscriptionLocale::primaryCode).distinct() },
             isTerminalTarget = ::isTerminalTarget,
             onEnter = { keystrokes.pressEnter(enterFor(currentInputEditorInfo)) },
             onShown = { shown -> if (shown) suspendAutomaticReturn() },
@@ -779,7 +779,6 @@ class DictationInputMethod : InputMethodService() {
         val btnSpace: Button = view.findViewById(R.id.btnSpace)
         val btnEnter: ImageButton = view.findViewById(R.id.btnEnter)
         val btnPeriod: Button = view.findViewById(R.id.btnPeriod)
-        val btnQuestion: Button = view.findViewById(R.id.btnQuestion)
         val btnExclamation: Button = view.findViewById(R.id.btnExclamation)
         val btnCutAll: ImageButton = view.findViewById(R.id.btnCutAll)
         val btnSettings: ImageButton = view.findViewById(R.id.btnSettings)
@@ -884,7 +883,10 @@ class DictationInputMethod : InputMethodService() {
             true
         }
         btnPeriod.setOnClickListener { invalidateAutoSend(); keystrokes.insertPunctuation(".") }
-        btnQuestion.setOnClickListener { invalidateAutoSend(); keystrokes.insertPunctuation("?") }
+        panel.btnQuestion.setOnClickListener {
+            invalidateAutoSend()
+            keystrokes.insertPunctuation(panel.btnQuestion.text.toString())
+        }
         btnExclamation.setOnClickListener { invalidateAutoSend(); keystrokes.insertPunctuation("!") }
 
         btnSettings.setOnClickListener { openSettings() }
@@ -932,12 +934,12 @@ class DictationInputMethod : InputMethodService() {
         refreshModeKey()
         val local = orchestrator.isLocalEnabled()
         val pairs = if (local) orchestrator.localShortcuts() else emptyList()
-        val active = pairs.firstOrNull { it.active }?.takeIf { pairs.size > 1 }
-        val code = if (local) active?.code else orchestrator.getActiveLanguage()
-            .takeIf { orchestrator.getLanguageCodes().size > 1 }
+        val active = pairs.firstOrNull { it.active }
+        val current = if (local) active?.code else orchestrator.getActiveLanguage()
+        val code = current?.takeIf { if (local) pairs.size > 1 else orchestrator.getLanguageCodes().size > 1 }
         val language = active?.label() ?: code?.let(TranscriptionLocale::longLabel)
         val description = getString(R.string.cd_dictation_language) + (language?.let { ", $it" } ?: "")
-        panel.updateLanguageKey(code.orEmpty(), visible = code != null)
+        panel.updateLanguageKey(current.orEmpty(), visible = code != null)
         panel.btnLanguage.isEnabled = !local || orchestrator.currentPhase !is InputPhase.Capturing
         panel.btnLanguage.contentDescription = description
         quickCorrectionPanel?.setDictationKey(code, description)

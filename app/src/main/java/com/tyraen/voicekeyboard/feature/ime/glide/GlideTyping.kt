@@ -253,7 +253,7 @@ internal class GlideTyping(
                 Character.NON_SPACING_MARK.toInt(), Character.COMBINING_SPACING_MARK.toInt() -> true
                 else -> false
             }
-            return if (mark || last in "،؛؟।॥" || DictationSpacing.decide(before, null, false).leading) " " else ""
+            return if (mark || last in "।॥" || DictationSpacing.decide(before, null, false).leading) " " else ""
         }
 
         fun accepts(inputType: Int, terminal: Boolean): Boolean =
