@@ -6,7 +6,7 @@
     <string name="local_bilingual">Russisch und Englisch · Automatisch</string>
     <string name="local_tiny">Jeweils eine Sprache · %1$s</string>
     <string name="local_tiny_one">Kompaktes Modell · %1$s</string>
-    <string name="local_multilingual">Automatisch · %1$d Tastatursprachen\n%2$s</string>
+    <string name="local_multilingual">Automatisch · %1$d Sprachen\n%2$s</string>
     <string name="local_large">Experimentelles Modell mit erhöhtem Speicherbedarf.</string>
     <string name="local_source">Die Modelle stammen von Hugging Face. Lassen Sie diesen Bildschirm bis zum Abschluss von Download und Prüfung geöffnet. Sie können auch Dateien importieren.</string>
     <string name="local_import">Importieren</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">Mikrofonnutzung prüfen</string>
     <string name="local_confirm_large">%1$s (%2$d MB) herunterladen? Das Modell benötigt mehr Arbeitsspeicher und kann langsam sein. Lassen Sie diesen Bildschirm während des Downloads geöffnet.</string>
     <string name="local_add_language">Sprache hinzufügen</string>
+    <string name="local_all_languages">Alle Sprachen</string>
+    <string name="local_language_empty">Keine passenden Sprachen gefunden</string>
     <string name="local_add_language_hint">Wählen Sie eine Sprache und dann ein passendes Modell. Sie können auch ein bereits installiertes Modell verwenden.</string>
     <string name="local_quick">Diktiersprache wechseln</string>
     <string name="local_manual">Sprache für dieses Modell</string>

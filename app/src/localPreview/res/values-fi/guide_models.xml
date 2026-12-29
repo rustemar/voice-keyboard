@@ -6,7 +6,7 @@
     <string name="local_bilingual">Venäjä ja englanti · Automaattinen</string>
     <string name="local_tiny">Yksi kieli kerrallaan · %1$s</string>
     <string name="local_tiny_one">Pieni malli · %1$s</string>
-    <string name="local_multilingual">Automaattinen tunnistus · %1$d näppäimistön kieltä\n%2$s</string>
+    <string name="local_multilingual">Automaattinen tunnistus · %1$d kieltä\n%2$s</string>
     <string name="local_large">Kokeellinen malli. Vaatii enemmän muistia.</string>
     <string name="local_source">Mallit ladataan Hugging Facesta. Pidä tämä näkymä auki, kunnes lataus ja tarkistus valmistuvat. Voit myös tuoda tiedostoja.</string>
     <string name="local_import">Tuo tiedostosta</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">Tarkista mikrofonin käyttö</string>
     <string name="local_confirm_large">Ladataanko %1$s (%2$d Mt)? Tämä malli vaatii enemmän muistia ja voi olla hidas. Pidä tämä näkymä auki latauksen ajan.</string>
     <string name="local_add_language">Lisää kieli</string>
+    <string name="local_all_languages">Kaikki kielet</string>
+    <string name="local_language_empty">Hakuasi vastaavia kieliä ei löytynyt</string>
     <string name="local_add_language_hint">Valitse kieli ja sitten sopiva malli. Voit käyttää jo lataamaasi mallia.</string>
     <string name="local_quick">Vaihda sanelukieltä</string>
     <string name="local_manual">Tämän mallin kieli</string>

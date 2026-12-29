@@ -6,7 +6,7 @@
     <string name="local_bilingual">러시아어 및 영어 · 자동</string>
     <string name="local_tiny">한 번에 한 언어 · %1$s</string>
     <string name="local_tiny_one">소형 모델 · %1$s</string>
-    <string name="local_multilingual">자동 감지 · 키보드 언어 %1$d개\n%2$s</string>
+    <string name="local_multilingual">자동 감지 · 언어 %1$d개\n%2$s</string>
     <string name="local_large">실험용 모델입니다. 메모리가 더 필요합니다.</string>
     <string name="local_source">모델은 Hugging Face에서 다운로드합니다. 다운로드 및 검증이 끝날 때까지 이 화면을 열어 두세요. 파일을 가져올 수도 있습니다.</string>
     <string name="local_import">가져오기</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">마이크 사용 안내 확인</string>
     <string name="local_confirm_large">%1$s(%2$d MB) 모델을 다운로드할까요? 이 모델은 메모리가 더 필요하며 느리게 작동할 수 있습니다. 다운로드 중에는 이 화면을 열어 두세요.</string>
     <string name="local_add_language">언어 추가</string>
+    <string name="local_all_languages">모든 언어</string>
+    <string name="local_language_empty">일치하는 언어가 없습니다</string>
     <string name="local_add_language_hint">언어를 선택한 후 호환되는 모델을 선택하세요. 이미 다운로드한 모델도 사용할 수 있습니다.</string>
     <string name="local_quick">받아쓰기 언어 변경</string>
     <string name="local_manual">이 모델의 언어</string>

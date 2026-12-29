@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">もう一度長押しすると処理待ちの録音が削除されます</string>
     <string name="notice_discard_failed_done">処理待ちの録音を %d 件削除しました</string>
-    <string name="local_speed_help">インストール後、短い録音を使ってマイクなしでオフラインの速度テストを行います。20× は実時間の 20 倍の速さを表します。同じ言語の録音で結果を比較してください。</string>
+    <string name="local_speed_help">サンプル音声が付属するモデルは、マイクを使わずにオフラインで速度を測定できます。20× は実時間の 20 倍の速さを表します。同じ言語の録音で結果を比較してください。</string>
     <string name="local_speed">速度をテスト</string>
     <string name="local_speed_again">再テスト</string>
     <string name="local_speed_stop">テストを停止 · %1$s</string>

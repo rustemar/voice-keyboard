@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">Maintenez à nouveau le bouton pour supprimer les enregistrements en attente</string>
     <string name="notice_discard_failed_done">%d enregistrements en attente supprimés</string>
-    <string name="local_speed_help">Après l’installation, un court enregistrement permet de mesurer la vitesse hors ligne et sans micro. 20× signifie 20 fois plus vite qu’en temps réel. Comparez les enregistrements dans la même langue.</string>
+    <string name="local_speed_help">Le test de vitesse est disponible pour les modèles qui disposent d’un extrait audio intégré. Il fonctionne hors ligne et sans micro. 20× signifie 20 fois plus vite qu’en temps réel. Comparez les enregistrements dans la même langue.</string>
     <string name="local_speed">Tester la vitesse</string>
     <string name="local_speed_again">Refaire le test</string>
     <string name="local_speed_stop">Arrêter le test · %1$s</string>

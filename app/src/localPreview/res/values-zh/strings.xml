@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">再次长按可删除待处理的录音</string>
     <string name="notice_discard_failed_done">已删除 %d 条待处理录音</string>
-    <string name="local_speed_help">安装后会使用一段短录音离线测速，无需麦克风。20× 表示处理速度为实时的 20 倍。请比较相同语言的录音结果。</string>
+    <string name="local_speed_help">对于有内置音频样本的模型，可以离线测速，无需麦克风。20× 表示处理速度为实时的 20 倍。请比较相同语言的录音结果。</string>
     <string name="local_speed">测速</string>
     <string name="local_speed_again">重新测速</string>
     <string name="local_speed_stop">停止测试 · %1$s</string>

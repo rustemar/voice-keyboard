@@ -6,7 +6,7 @@
     <string name="local_bilingual">الروسية والإنجليزية · تلقائي</string>
     <string name="local_tiny">لغة واحدة في كل مرة · %1$s</string>
     <string name="local_tiny_one">نموذج صغير · %1$s</string>
-    <string name="local_multilingual">كشف تلقائي · %1$d من لغات لوحة المفاتيح\n%2$s</string>
+    <string name="local_multilingual">كشف تلقائي · %1$d لغة\n%2$s</string>
     <string name="local_large">نموذج تجريبي يتطلّب ذاكرة أكبر.</string>
     <string name="local_source">تُنزَّل النماذج من Hugging Face. أبقِ هذه الشاشة مفتوحة حتى انتهاء التنزيل والتحقق. يمكنك أيضًا استيراد الملفات.</string>
     <string name="local_import">استيراد</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">مراجعة استخدام الميكروفون</string>
     <string name="local_confirm_large">هل تريد تنزيل %1$s بحجم %2$d ميغابايت؟ يحتاج هذا النموذج إلى ذاكرة أكبر وقد يعمل ببطء. أبقِ هذه الشاشة مفتوحة أثناء التنزيل.</string>
     <string name="local_add_language">إضافة لغة</string>
+    <string name="local_all_languages">كل اللغات</string>
+    <string name="local_language_empty">لم يتم العثور على لغات مطابقة</string>
     <string name="local_add_language_hint">اختر لغة ثم نموذجًا متوافقًا معها. يمكنك استخدام نموذج موجود على هاتفك.</string>
     <string name="local_quick">تغيير لغة الإملاء</string>
     <string name="local_manual">لغة هذا النموذج</string>

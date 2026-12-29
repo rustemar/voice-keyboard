@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">Przytrzymaj ponownie, aby usunąć nagrania z kolejki</string>
     <string name="notice_discard_failed_done">Liczba nagrań usuniętych z kolejki — %d</string>
-    <string name="local_speed_help">Po zainstalowaniu modelu krótka próbka nagrania służy do pomiaru szybkości bez internetu i mikrofonu. 20× oznacza 20 razy szybciej niż w czasie rzeczywistym. Porównuj nagrania w tym samym języku.</string>
+    <string name="local_speed_help">Szybkość można sprawdzić w modelach, dla których aplikacja zawiera próbkę nagrania. Test działa bez internetu i mikrofonu. 20× oznacza 20 razy szybciej niż w czasie rzeczywistym. Porównuj nagrania w tym samym języku.</string>
     <string name="local_speed">Sprawdź szybkość</string>
     <string name="local_speed_again">Powtórz test</string>
     <string name="local_speed_stop">Zatrzymaj test · %1$s</string>

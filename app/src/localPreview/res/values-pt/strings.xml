@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">Mantenha pressionado de novo para excluir as gravações pendentes</string>
     <string name="notice_discard_failed_done">Gravações pendentes excluídas %d</string>
-    <string name="local_speed_help">Após a instalação, a velocidade é medida com uma gravação curta, sem internet nem microfone. 20× significa 20 vezes mais rápido que em tempo real. Compare gravações no mesmo idioma.</string>
+    <string name="local_speed_help">Você pode medir a velocidade dos modelos que têm uma gravação de teste no aplicativo. O teste funciona sem internet nem microfone. 20× significa 20 vezes mais rápido que em tempo real. Compare gravações no mesmo idioma.</string>
     <string name="local_speed">Testar velocidade</string>
     <string name="local_speed_again">Testar de novo</string>
     <string name="local_speed_stop">Parar teste · %1$s</string>

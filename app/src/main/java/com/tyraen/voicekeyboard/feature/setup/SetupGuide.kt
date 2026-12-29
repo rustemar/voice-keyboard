@@ -32,6 +32,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.core.config.DictationMode
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
 import com.tyraen.voicekeyboard.core.config.ConnectionChecks
 import com.tyraen.voicekeyboard.core.config.EndpointProfile
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
@@ -646,7 +647,8 @@ internal class SetupGuide(
             val locale = host.resources.configuration.locales[0]
             val language = if (code.isNullOrBlank() || code == "auto") {
                 label(R.string.dictation_auto)
-            } else TranscriptionLocale.displayNameIn(code, locale).replaceFirstChar { it.titlecase(locale) }
+            } else if (mode.onDevice) LocalLanguageNames.display(locale, code)
+            else TranscriptionLocale.displayNameIn(code, locale).replaceFirstChar { it.titlecase(locale) }
             heading.item(label(R.string.cd_dictation_language), language, icon = R.drawable.ic_guide_languages) {
                 if (mode.onDevice) openLocal(wizard = true, pickLanguage = true)
                 else host.chooseServerLanguage()

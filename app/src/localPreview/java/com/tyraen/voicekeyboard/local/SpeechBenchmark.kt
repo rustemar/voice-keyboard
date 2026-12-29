@@ -19,6 +19,11 @@ internal object SpeechBenchmark {
     private const val TIMEOUT_MS = 60_000L
     private val active = AtomicReference<Job?>()
 
+    // Only offer the built-in speed test when the APK contains the matching recording.
+    private val clips = setOf("ar", "be", "el", "es", "fa", "fi", "fr", "hi", "ja", "ko", "pl", "ru", "tr", "zh")
+
+    fun supports(model: Model) = LanguagePlan.benchmarkCode(model) in clips
+
     enum class Rating { EXCELLENT, FAST, FAIR, SLOW }
 
     data class Result(val durationMs: Long, val coldMs: Long, val repeatMs: Long) {
@@ -55,6 +60,7 @@ internal object SpeechBenchmark {
 
     /** Null denotes a timeout. Cancellation must never replace a previous successful result. */
     suspend fun run(context: Context, model: Model): Result? = withContext(Dispatchers.IO) {
+        require(supports(model))
         val job = currentCoroutineContext().job
         check(active.compareAndSet(null, job))
         try {

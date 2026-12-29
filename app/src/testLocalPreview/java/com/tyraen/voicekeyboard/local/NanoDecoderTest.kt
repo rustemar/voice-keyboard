@@ -49,7 +49,7 @@ class NanoDecoderTest {
             assertEquals("https://huggingface.co/istupakov/cohere-transcribe-2.0-nano-onnx/resolve/" +
                 "6ce832f4e483165db459b89e41fddb5fa764778f/" + file.filename, nano.url(file))
         }
-        val supported = "en de es fr it pl pt el ja ko zh ar".split(' ')
+        val supported = "en de es fr it pl pt el ja ko zh ar nl vi".split(' ')
         assertEquals(supported, LanguagePlan.languages(nano))
         for (code in LanguagePlan.codes) {
             assertEquals(code in supported, nano in LanguagePlan.choices(code))

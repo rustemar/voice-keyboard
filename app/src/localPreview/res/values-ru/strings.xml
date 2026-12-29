@@ -2,7 +2,7 @@
     <string name="notice_discard_failed_confirm">Удерживайте ещё раз, чтобы удалить записи из очереди</string>
     <string name="notice_discard_failed_done">Удалено записей из очереди: %d</string>
     <string name="local_source">Модели скачиваются с Hugging Face. Держите экран открытым до конца загрузки и проверки. Можно установить модель из файла.</string>
-    <string name="local_speed_help">После установки скорость проверяется на короткой записи без микрофона и интернета. 20× означает, что распознавание в 20 раз быстрее речи. Сравнивайте результаты на записях одного языка.</string>
+    <string name="local_speed_help">Проверить скорость можно у моделей, для которых в приложении есть тестовая запись. Микрофон и интернет для этого не нужны. 20× означает, что распознавание в 20 раз быстрее речи. Сравнивайте результаты на записях одного языка.</string>
     <string name="local_speed">Проверить скорость</string>
     <string name="local_speed_again">Повторить тест</string>
     <string name="local_speed_running">Проверяем скорость распознавания…</string>
@@ -74,6 +74,8 @@
     <string name="local_current_language">Язык диктовки · %1$s</string>
     <string name="local_for_language">Язык · %1$s ▾</string>
     <string name="local_add_language">Добавить язык</string>
+    <string name="local_all_languages">Все языки</string>
+    <string name="local_language_empty">Языки не найдены</string>
     <string name="local_add_language_hint">Выберите язык, затем подходящую модель. Можно использовать уже скачанную.</string>
     <string name="local_add_english">Добавить английский отдельно</string>
     <string name="local_available">На устройстве</string>
@@ -86,7 +88,7 @@
     <string name="local_suggest">Рекомендуем для этого языка</string>
     <string name="local_install">Скачать и выбрать</string>
     <string name="local_tiny_one">Компактная модель · %1$s</string>
-    <string name="local_multilingual">Автоопределение · %1$d языков клавиатуры\n%2$s</string>
+    <string name="local_multilingual">Автоопределение · Языки (%1$d)\n%2$s</string>
     <string name="local_large">Экспериментальная модель. Требует много оперативной памяти.</string>
     <string name="local_whisper_section">Whisper для сравнения</string>
     <string name="local_whisper_base">Самая компактная из трёх моделей Whisper. Проверьте скорость на своём телефоне.</string>

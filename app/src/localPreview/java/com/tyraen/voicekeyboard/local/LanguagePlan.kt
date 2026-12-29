@@ -6,10 +6,26 @@ import com.tyraen.voicekeyboard.local.LocalModels.Model
 
 /** A language is a catalog filter. Only selecting an installed model changes the route. */
 internal object LanguagePlan {
-    val codes = TranscriptionLocale.entries.map { it.code }
-    private val multi = listOf("en", "de", "es", "fr", "it", "pl", "pt", "be", "ru")
-    private val nano = listOf("en", "de", "es", "fr", "it", "pl", "pt", "el", "ja", "ko", "zh", "ar")
-    private val parakeet = listOf("en", "de", "es", "fr", "it", "pl", "pt", "fi", "el", "ru")
+    // Keep the existing shortcut order. A UI translation alone cannot enable a dictation language.
+    val codes = buildList {
+        val remaining = TinyCatalog.all.flatMap(TinyCatalog::languages).toMutableSet()
+        for (locale in TranscriptionLocale.entries) if (remaining.remove(locale.code)) add(locale.code)
+        addAll(remaining)
+    }
+
+    // The pinned ONNX exports use automatic detection. Keep English first for unmatched devices.
+    private val multi = "en de es fr it pl pt be ru kk ky uz ba ka hy ro tk az tg nl tt".split(' ')
+    private val nano = "en de es fr it pl pt el ja ko zh ar nl vi".split(' ')
+    private val parakeet = "en de es fr it pl pt fi el ru bg hr cs da nl et hu lv lt ro sk sl sv uk".split(' ')
+
+    // Exact language tokens shared by the catalog and whisper.cpp v1.9.6. Base and Small
+    // have 99 language tokens. Only Large v3 Turbo has the additional Cantonese token.
+    private val whisper = codes.intersect(
+        ("af am ar as az ba be bg bn bs cs da de el en es et fa fi fr gu he hi hr hu hy id is it " +
+            "ja ka kk km kn ko lo lt lv mk ml mn mr ms my nl nn pa pl pt ro ru si sk sl sq sr sv " +
+            "ta te tg th tk tr tt uk ur uz vi zh").split(' ')
+    ).toList()
+    private val whisperTurbo = whisper + "yue"
 
     fun languages(model: Model): List<String> = when (model.engine) {
         Engine.GIGA -> listOf("en", "ru")
@@ -17,7 +33,7 @@ internal object LanguagePlan {
         Engine.MULTI -> multi
         Engine.PARAKEET -> parakeet
         Engine.NANO -> nano
-        Engine.WHISPER -> codes
+        Engine.WHISPER -> if (model.id == "large-v3-turbo") whisperTurbo else whisper
     }
 
     fun activeCode(model: Model, preferred: String, engineLanguage: String): String =
@@ -39,13 +55,13 @@ internal object LanguagePlan {
         return keys.mapNotNull { code ->
             val selected = code == current
             val model = if (selected) active else remembered(code) ?: return@mapNotNull null
-            Shortcut(code, model.id, model.title, selected)
+            Shortcut(code, model.id, if (model.engine == Engine.TINY) "TinyASR" else model.title, selected)
         }
     }
 
     /** Whisper also supports automatic detection for installed models. */
     fun selectableLanguages(model: Model): List<String> = when (model.engine) {
-        Engine.WHISPER -> listOf("auto") + codes
+        Engine.WHISPER -> listOf("auto") + languages(model)
         Engine.TINY -> languages(model)
         else -> emptyList()
     }
@@ -64,7 +80,8 @@ internal object LanguagePlan {
             "ru" -> listOf(Engine.GIGA, Engine.TINY, Engine.MULTI, Engine.PARAKEET)
             "be" -> listOf(Engine.MULTI, Engine.TINY)
             "fi" -> listOf(Engine.TINY, Engine.PARAKEET)
-            else -> listOf(Engine.TINY)
+            // Without reference trials, suggest the compact pack, then automatic models by size.
+            else -> listOf(Engine.TINY, Engine.NANO, Engine.MULTI, Engine.PARAKEET)
         } + Engine.WHISPER
         return LocalModels.all.filter { code in languages(it) }
             .sortedWith(compareBy<Model> { order.indexOf(it.engine).takeIf { rank -> rank >= 0 } ?: order.size }
@@ -79,14 +96,14 @@ internal object LanguagePlan {
 
     /** A UI locale alone should never pin Whisper to a single language. */
     fun storedRoute(model: Model, saved: String?, legacyLanguage: String?, device: String): String {
-        if (model.engine == Engine.WHISPER) return saved ?: "auto"
-        if (model.id == "tinyasr" && saved == "uk") return saved
+        // All Whisper sizes share a preference. A saved Turbo language may be unavailable.
+        if (model.engine == Engine.WHISPER) return route(model, saved ?: "auto")
         return route(model, saved ?: legacyLanguage?.takeIf { it in languages(model) } ?: device)
     }
 
     fun route(model: Model, preferred: String): String = when (model.engine) {
         Engine.TINY -> preferred.takeIf { it in languages(model) } ?: languages(model).first()
-        Engine.WHISPER -> preferred.takeIf { it in codes } ?: "auto"
+        Engine.WHISPER -> preferred.takeIf { it in languages(model) } ?: "auto"
         else -> "auto"
     }
 

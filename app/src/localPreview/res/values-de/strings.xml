@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">Erneut gedrückt halten, um ausstehende Aufnahmen zu löschen</string>
     <string name="notice_discard_failed_done">%d ausstehende Aufnahmen gelöscht</string>
-    <string name="local_speed_help">Nach der Installation wird die Geschwindigkeit mit einer kurzen Aufnahme offline und ohne Mikrofon getestet. 20× bedeutet 20-mal so schnell wie Echtzeit. Vergleichen Sie nur Aufnahmen derselben Sprache.</string>
+    <string name="local_speed_help">Für Modelle mit einer mitgelieferten Aufnahme ist ein Geschwindigkeitstest verfügbar. Er läuft offline und ohne Mikrofon. 20× bedeutet 20-mal so schnell wie Echtzeit. Vergleichen Sie nur Aufnahmen derselben Sprache.</string>
     <string name="local_speed">Geschwindigkeit testen</string>
     <string name="local_speed_again">Erneut testen</string>
     <string name="local_speed_stop">Test stoppen · %1$s</string>

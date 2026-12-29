@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">대기 중인 녹음을 삭제하려면 한 번 더 길게 누르세요</string>
     <string name="notice_discard_failed_done">대기 중인 녹음 %d개 삭제됨</string>
-    <string name="local_speed_help">설치 후 짧은 녹음으로 마이크나 인터넷 없이 속도를 측정합니다. 20×는 실시간보다 20배 빠르다는 뜻입니다. 같은 언어의 녹음끼리 비교하세요.</string>
+    <string name="local_speed_help">앱에 테스트용 녹음이 있는 모델은 마이크나 인터넷 없이 속도를 측정할 수 있습니다. 20×는 실시간보다 20배 빠르다는 뜻입니다. 같은 언어의 녹음끼리 비교하세요.</string>
     <string name="local_speed">속도 테스트</string>
     <string name="local_speed_again">다시 테스트</string>
     <string name="local_speed_stop">테스트 중지 · %1$s</string>

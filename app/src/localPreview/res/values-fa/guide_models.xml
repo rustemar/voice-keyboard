@@ -6,7 +6,7 @@
     <string name="local_bilingual">روسی و انگلیسی · خودکار</string>
     <string name="local_tiny">هر بار یک زبان · %1$s</string>
     <string name="local_tiny_one">مدل کم‌حجم · %1$s</string>
-    <string name="local_multilingual">تشخیص خودکار · %1$d زبان صفحه‌کلید\n%2$s</string>
+    <string name="local_multilingual">تشخیص خودکار · %1$d زبان\n%2$s</string>
     <string name="local_large">آزمایشی است و به حافظهٔ بیشتری نیاز دارد. در صورت نیاز برنامه‌های دیگر را ببندید.</string>
     <string name="local_source">مدل‌ها از Hugging Face دانلود می‌شوند. تا پایان دانلود و بررسی فایل‌ها این صفحه را باز نگه دارید. می‌توانید فایل‌های اصلی را هم وارد کنید.</string>
     <string name="local_import">وارد کردن</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">بررسی نحوهٔ استفاده از میکروفون</string>
     <string name="local_confirm_large">مدل %1$s با حجم %2$d مگابایت دانلود شود؟ این مدل به حافظهٔ بیشتری نیاز دارد و ممکن است کند اجرا شود. هنگام دانلود این صفحه را باز نگه دارید.</string>
     <string name="local_add_language">افزودن زبان</string>
+    <string name="local_all_languages">همهٔ زبان‌ها</string>
+    <string name="local_language_empty">هیچ زبانی با این جستجو پیدا نشد</string>
     <string name="local_add_language_hint">یک زبان و سپس مدلی سازگار با آن را انتخاب کنید. می‌توانید از مدلی که از قبل روی گوشی دارید استفاده کنید.</string>
     <string name="local_quick">تغییر زبان تایپ صوتی</string>
     <string name="local_manual">زبان این مدل</string>

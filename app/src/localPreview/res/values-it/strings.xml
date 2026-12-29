@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">Tieni premuto di nuovo per eliminare le registrazioni in coda</string>
     <string name="notice_discard_failed_done">Eliminate %d registrazioni in coda</string>
-    <string name="local_speed_help">Dopo l’installazione si misura la velocità con una breve registrazione, senza rete né microfono. 20× indica una velocità 20 volte superiore al tempo reale. Confronta registrazioni nella stessa lingua.</string>
+    <string name="local_speed_help">Puoi misurare la velocità dei modelli per cui l’app include una registrazione di prova. Il test funziona senza rete né microfono. 20× indica una velocità 20 volte superiore al tempo reale. Confronta registrazioni nella stessa lingua.</string>
     <string name="local_speed">Verifica velocità</string>
     <string name="local_speed_again">Ripeti test</string>
     <string name="local_speed_stop">Ferma test · %1$s</string>

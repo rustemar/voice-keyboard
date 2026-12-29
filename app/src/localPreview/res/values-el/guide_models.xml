@@ -6,7 +6,7 @@
     <string name="local_bilingual">Ρωσικά και αγγλικά · Αυτόματα</string>
     <string name="local_tiny">Μία γλώσσα κάθε φορά · %1$s</string>
     <string name="local_tiny_one">Μικρό μοντέλο · %1$s</string>
-    <string name="local_multilingual">Αυτόματος εντοπισμός · %1$d γλώσσες πληκτρολογίου\n%2$s</string>
+    <string name="local_multilingual">Αυτόματος εντοπισμός · %1$d γλώσσες\n%2$s</string>
     <string name="local_large">Πειραματικό μοντέλο. Απαιτεί περισσότερη μνήμη.</string>
     <string name="local_source">Τα μοντέλα προέρχονται από το Hugging Face. Κρατήστε αυτή την οθόνη ανοιχτή μέχρι να ολοκληρωθούν η λήψη και η επαλήθευση. Μπορείτε επίσης να εισαγάγετε αρχεία.</string>
     <string name="local_import">Εισαγωγή</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">Χρήση μικροφώνου</string>
     <string name="local_confirm_large">Λήψη του %1$s (%2$d MB); Το μοντέλο απαιτεί περισσότερη μνήμη και ίσως λειτουργεί αργά. Κρατήστε αυτή την οθόνη ανοιχτή κατά τη λήψη.</string>
     <string name="local_add_language">Προσθήκη γλώσσας</string>
+    <string name="local_all_languages">Όλες οι γλώσσες</string>
+    <string name="local_language_empty">Δεν βρέθηκαν γλώσσες που να ταιριάζουν</string>
     <string name="local_add_language_hint">Επιλέξτε γλώσσα και έπειτα ένα συμβατό μοντέλο. Μπορείτε να χρησιμοποιήσετε ένα μοντέλο που έχετε ήδη κατεβάσει.</string>
     <string name="local_quick">Αλλαγή γλώσσας υπαγόρευσης</string>
     <string name="local_manual">Γλώσσα αυτού του μοντέλου</string>

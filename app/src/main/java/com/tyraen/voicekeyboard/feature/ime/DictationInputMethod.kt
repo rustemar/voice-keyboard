@@ -35,6 +35,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
 import com.tyraen.voicekeyboard.core.config.ThemeManager
@@ -940,11 +941,13 @@ class DictationInputMethod : InputMethodService() {
         val current = if (local) active?.code else orchestrator.getActiveLanguage()
         val code = current?.takeIf { if (local) pairs.size > 1 else orchestrator.getLanguageCodes().size > 1 }
         val language = active?.label() ?: code?.let(TranscriptionLocale::longLabel)
-        val description = getString(R.string.cd_dictation_language) + (language?.let { ", $it" } ?: "")
-        panel.updateLanguageKey(current.orEmpty(), visible = code != null)
+        val description = panel.btnLanguage.context.getString(R.string.cd_dictation_language) +
+            (language?.let { ", $it" } ?: "")
+        val key = if (local && current != null) LocalLanguageNames.key(current) else current.orEmpty()
+        panel.updateLanguageKey(key, visible = code != null)
         panel.btnLanguage.isEnabled = !local || orchestrator.currentPhase !is InputPhase.Capturing
         panel.btnLanguage.contentDescription = description
-        quickCorrectionPanel?.setDictationKey(code, description)
+        quickCorrectionPanel?.setDictationKey(code?.let { key }, description)
     }
 
     private fun suspendAutomaticReturn() {
@@ -967,8 +970,11 @@ class DictationInputMethod : InputMethodService() {
         }
     }
 
-    private fun OnDeviceSpeech.Shortcut.label() =
-        (TranscriptionLocale.resolve(code)?.displayName ?: code.uppercase()) + " · " + title
+    private fun OnDeviceSpeech.Shortcut.label(): String {
+        val ui = panel.btnLanguage.context
+        val language = if (code == "auto") ui.getString(R.string.dictation_auto) else LocalLanguageNames.display(ui, code)
+        return "$language · $title"
+    }
 
     private fun bindLanguageKey(key: Button) {
         val owner = orchestrator

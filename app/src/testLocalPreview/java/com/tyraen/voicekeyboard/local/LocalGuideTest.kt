@@ -25,6 +25,15 @@ class LocalGuideTest {
         assertSame(LanguagePlan.choices("fr").first(), LocalGuide.suggested("fr", tiny, giga, present::contains))
     }
 
+    @Test fun returningFromWhisperAutoReusesTheSavedTinyLanguage() {
+        val whisper = LocalModels.all.single { it.id == "base" }
+        val serbian = LanguagePlan.choices("sr").first()
+        val installed = setOf(whisper, serbian)
+        assertEquals("auto", LanguagePlan.activeCode(whisper, "sr", "auto"))
+        assertSame(serbian, LocalGuide.suggested("sr", serbian, whisper, installed::contains))
+        assertSame(serbian, LocalGuide.suggested("sr-Latn", null, whisper, installed::contains))
+    }
+
     @Test fun chooserIsAlwaysStepTwoAndBackFromAccessKeepsTheDraft() {
         val pick = LocalGuide.initial("ru", tiny)
         assertSame(tiny, pick.candidate)
@@ -41,10 +50,12 @@ class LocalGuideTest {
             val initial = LocalGuide.initial(code, null)
             assertNotEquals(Engine.WHISPER, initial.candidate.engine)
             for (model in whisper) {
-                assertSame(model, LocalGuide.initial(code, model).candidate)
+                val supported = code in LanguagePlan.languages(model)
+                val expected = if (supported) model else initial.candidate
+                assertSame(expected, LocalGuide.initial(code, model).candidate)
                 val restored = LocalGuide.initial(code, initial.candidate, model.id, access = true)
-                assertEquals(3, restored.step)
-                assertSame(model, restored.candidate)
+                assertEquals(if (supported) 3 else 2, restored.step)
+                assertSame(expected, restored.candidate)
             }
         }
     }

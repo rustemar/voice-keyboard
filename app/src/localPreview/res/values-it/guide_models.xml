@@ -6,7 +6,7 @@
     <string name="local_bilingual">Russo e inglese · Automatico</string>
     <string name="local_tiny">Una lingua per volta · %1$s</string>
     <string name="local_tiny_one">Modello compatto · %1$s</string>
-    <string name="local_multilingual">Rilevamento automatico · %1$d lingue della tastiera\n%2$s</string>
+    <string name="local_multilingual">Rilevamento automatico · %1$d lingue\n%2$s</string>
     <string name="local_large">Modello sperimentale. Richiede più memoria.</string>
     <string name="local_source">I modelli provengono da Hugging Face. Tieni aperta questa schermata fino al termine del download e della verifica. Puoi anche importare i file.</string>
     <string name="local_import">Importa</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">Come viene usato il microfono</string>
     <string name="local_confirm_large">Scaricare %1$s (%2$d MB)? Questo modello richiede più memoria e potrebbe essere lento. Tieni aperta questa schermata durante il download.</string>
     <string name="local_add_language">Aggiungi lingua</string>
+    <string name="local_all_languages">Tutte le lingue</string>
+    <string name="local_language_empty">Nessuna lingua trovata</string>
     <string name="local_add_language_hint">Scegli una lingua e poi un modello compatibile. Puoi usarne uno già scaricato.</string>
     <string name="local_quick">Cambia lingua di dettatura</string>
     <string name="local_manual">Lingua di questo modello</string>

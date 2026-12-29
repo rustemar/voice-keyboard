@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">برای حذف صداهای در انتظار، دوباره لمس کنید و نگه دارید</string>
     <string name="notice_discard_failed_done">تعداد صداهای حذف‌شده از صف: %d</string>
-    <string name="local_speed_help">پس از نصب، سرعت با یک نمونه صدای کوتاه، بدون اینترنت و بدون استفاده از میکروفون سنجیده می‌شود. \u200E۲۰×\u200E یعنی پردازش صدا ۲۰ برابر سریع‌تر از پخش آن است. نتایج را برای نمونه‌های هم‌زبان مقایسه کنید.</string>
+    <string name="local_speed_help">آزمون سرعت برای مدل‌هایی در دسترس است که نمونهٔ صوتی آن‌ها در برنامه وجود دارد. این آزمون به اینترنت یا میکروفون نیاز ندارد. \u200E۲۰×\u200E یعنی پردازش صدا ۲۰ برابر سریع‌تر از پخش آن است. نتایج را برای نمونه‌های هم‌زبان مقایسه کنید.</string>
     <string name="local_speed">آزمایش سرعت</string>
     <string name="local_speed_again">آزمایش دوباره</string>
     <string name="local_speed_stop">توقف آزمایش · %1$s</string>

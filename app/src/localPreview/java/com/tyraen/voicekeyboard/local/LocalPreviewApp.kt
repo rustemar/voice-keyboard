@@ -6,6 +6,7 @@ import com.tyraen.voicekeyboard.feature.setup.KeyboardNotices
 import android.os.SystemClock
 import androidx.core.app.LocaleManagerCompat
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
 import com.tyraen.voicekeyboard.app.DictationApp
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
@@ -40,7 +41,11 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     }
 
     override val localModelTitle: String?
-        get() = LocalModels.selected(this)?.takeIf { LocalModels.installed(this, it) }?.title
+        get() = LocalModels.selected(this)?.takeIf { LocalModels.installed(this, it) }?.let { model ->
+            // The voice panel has room for the active language, not an entire shared pack.
+            if (model.engine == Engine.TINY) "Telegram TinyASR · " + LocalLanguageNames.key(language(model))
+            else model.title
+        }
 
     private val earlyScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     internal val liveProgress = MutableStateFlow<Int?>(null)
@@ -75,21 +80,25 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
 
     // Android 13+ can change the per-app locale after the base application
     // context has been attached. Explicit dictation choices still take priority.
+    internal fun systemLanguage(): String? = LocaleManagerCompat.getSystemLocales(this)[0]
+        ?.let(LocalLanguageNames::deviceCode)?.takeIf { it in LanguagePlan.codes }
+
     private fun defaultLanguage(): String =
-        LocaleManagerCompat.getApplicationLocales(this)[0]?.language
-            ?: resources.configuration.locales[0].language
+        LocaleManagerCompat.getApplicationLocales(this)[0]?.let(LocalLanguageNames::deviceCode)
+            ?.takeIf { it in LanguagePlan.codes } ?: systemLanguage() ?: "en"
 
     fun preferredLanguage(): String {
-        val device = defaultLanguage()
+        options.getString("preferredLanguage", null)?.takeIf { it in LanguagePlan.codes }?.let { return it }
         val selected = LocalModels.selected(this)
-        val fallback = if (selected?.engine == Engine.TINY) language(selected) else device
-        return options.getString("preferredLanguage", null)?.takeIf { it in LanguagePlan.codes }
-            ?: fallback.takeIf { it in LanguagePlan.codes } ?: "en"
+        return if (selected?.engine == Engine.TINY) language(selected) else defaultLanguage()
     }
 
-    fun language(model: Model): String = LanguagePlan.storedRoute(
-        model, options.getString(languageKey(model), null), options.getString("language", null), defaultLanguage()
-    )
+    fun language(model: Model): String {
+        val saved = options.getString(languageKey(model), null)
+        // Avoid a system locale service call on every refresh of a configured keyboard.
+        if (saved != null) return LanguagePlan.route(model, saved)
+        return LanguagePlan.storedRoute(model, null, options.getString("language", null), defaultLanguage())
+    }
 
     val choiceRevision get() = options.getLong("choiceRevision", 0L)
 
@@ -113,7 +122,7 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     }
 
     fun remembered(code: String): Model? {
-        val id = options.getString("choice.$code", null)
+        val id = options.getString("choice.$code", null) ?: return null
         return LocalModels.all.find { it.id == id && LanguagePlan.supportsShortcut(it, code) && LocalModels.installed(this, it) }
     }
 

@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">कतार की रिकॉर्डिंग मिटाने के लिए फिर दबाकर रखें</string>
     <string name="notice_discard_failed_done">कतार से मिटाई गई रिकॉर्डिंग %d</string>
-    <string name="local_speed_help">इंस्टॉलेशन के बाद एक छोटी रिकॉर्डिंग से बिना इंटरनेट या माइक्रोफ़ोन के गति मापी जाती है। 20× यानी बोलने की गति से 20 गुना तेज़। एक ही भाषा की रिकॉर्डिंग के नतीजों की तुलना करें।</string>
+    <string name="local_speed_help">जिन मॉडल के लिए ऐप में ऑडियो नमूना है, उनकी गति जाँची जा सकती है। इस जाँच के लिए इंटरनेट या माइक्रोफ़ोन की ज़रूरत नहीं होती। 20× यानी बोलने की गति से 20 गुना तेज़। एक ही भाषा की रिकॉर्डिंग के नतीजों की तुलना करें।</string>
     <string name="local_speed">गति जाँचें</string>
     <string name="local_speed_again">फिर जाँचें</string>
     <string name="local_speed_stop">टेस्ट रोकें · %1$s</string>

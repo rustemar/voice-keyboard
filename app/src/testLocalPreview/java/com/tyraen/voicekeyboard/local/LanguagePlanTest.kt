@@ -1,12 +1,13 @@
 package com.tyraen.voicekeyboard.local
 
+import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 import org.junit.Assert.*
 import org.junit.Test
 
 class LanguagePlanTest {
-    @Test fun persianOffersBilingualTinyAndMultilingualWhisperOnly() {
+    @Test fun persianKeepsTheBilingualPackFirst() {
         val choices = LanguagePlan.choices("fa")
-        assertEquals(listOf("tinyasr-en-fa", "base", "small", "large-v3-turbo"), choices.map { it.id })
+        assertEquals(listOf("tinyasr-en-fa", "tinyasr-fa", "base", "small", "large-v3-turbo"), choices.map { it.id })
         val tiny = choices.first()
         assertEquals(listOf("fa", "en"), LanguagePlan.selectableLanguages(tiny))
         assertEquals("fa", LanguagePlan.benchmarkCode(tiny))
@@ -17,12 +18,17 @@ class LanguagePlanTest {
         assertEquals("fa", shortcuts.single { it.active }.code)
     }
 
-    @Test fun eachKeyboardLanguageHasAnAffordableOfflineChoice() {
-        assertEquals(18, LanguagePlan.codes.size)
-        assertFalse("uk" in LanguagePlan.codes)
+    @Test fun dictationExtendsTheExistingLanguageOrderAndEveryCodeHasACompactPack() {
+        val original = TranscriptionLocale.entries.map { it.code }
+        assertEquals(18, original.size)
+        assertEquals(original, LanguagePlan.codes.take(original.size))
+        assertEquals(78, LanguagePlan.codes.size)
+        assertEquals(TinyCatalog.all.flatMap(TinyCatalog::languages).toSet(), LanguagePlan.codes.toSet())
         for (code in LanguagePlan.codes) {
             val choices = LanguagePlan.choices(code)
             assertTrue(choices.any { it.engine == Engine.TINY && it.size < 40_000_000 })
+            if (code !in original) assertEquals(code, Engine.TINY, choices.first().engine)
+            assertEquals(choices.distinct(), choices)
             for (model in choices) {
                 assertTrue(code in LanguagePlan.languages(model))
                 val explicit = model.engine == Engine.TINY || model.engine == Engine.WHISPER
@@ -31,16 +37,26 @@ class LanguagePlanTest {
         }
     }
 
-    @Test fun whisperIsLastForEveryLanguageAndKeepsTheChosenLanguage() {
-        val ids = listOf("base", "small", "large-v3-turbo")
+    @Test fun whisperIsLastOnlyWhereTheSelectedModelHasThatLanguageToken() {
+        val unavailable = setOf("ky", "uz-Cyrl", "zh-Hant", "sr-Latn", "or", "ku", "ckb", "nb")
         for (code in LanguagePlan.codes) {
             val choices = LanguagePlan.choices(code)
             val whisper = choices.filter { it.engine == Engine.WHISPER }
+            val ids = when (code) {
+                in unavailable -> emptyList()
+                "yue" -> listOf("large-v3-turbo")
+                else -> listOf("base", "small", "large-v3-turbo")
+            }
             assertEquals(code, ids, whisper.map { it.id })
             assertEquals(code, whisper, choices.takeLast(ids.size))
-            for (model in whisper) {
-                assertTrue(LanguagePlan.supportsShortcut(model, code))
-                assertEquals(code, LanguagePlan.activeCode(model, "ru", LanguagePlan.route(model, code)))
+            for (model in LocalModels.all.filter { it.engine == Engine.WHISPER }) {
+                val supported = model.id in ids
+                assertEquals(code, supported, LanguagePlan.supportsShortcut(model, code))
+                assertEquals(code, supported, code in LanguagePlan.selectableLanguages(model))
+                val token = if (supported) code else "auto"
+                assertEquals(token, LanguagePlan.route(model, code))
+                assertEquals(token, LanguagePlan.storedRoute(model, code, null, "ru"))
+                assertEquals(token, LanguagePlan.activeCode(model, "ru", token))
             }
         }
     }
@@ -65,7 +81,35 @@ class LanguagePlanTest {
         }
         assertFalse(ParakeetCatalog.model in LanguagePlan.choices("ja"))
         assertTrue(ParakeetCatalog.model in LanguagePlan.choices("ru"))
-        assertEquals(10, LanguagePlan.languages(ParakeetCatalog.model).size)
+    }
+
+    @Test fun automaticModelsUseOnlyTheirPublishedLanguagesInTheCatalog() {
+        val exported = mapOf(
+            Engine.MULTI to "ru en kk ky uz be fr es ba ka hy ro tk az tg de it nl pl pt tt",
+            Engine.PARAKEET to "bg hr cs da nl en et fi fr de el hu it lv lt pl pt ro sk sl es sv ru uk"
+        )
+        for ((engine, languages) in exported) {
+            val model = LocalModels.all.single { it.engine == engine }
+            val codes = languages.split(' ').toSet()
+            assertEquals(codes, LanguagePlan.languages(model).toSet())
+            for (code in LanguagePlan.codes) {
+                assertEquals(code, code in codes, model in LanguagePlan.choices(code))
+                assertEquals(code, code in codes, LanguagePlan.supportsShortcut(model, code))
+            }
+        }
+        assertEquals(listOf(Engine.TINY, Engine.NANO, Engine.MULTI, Engine.PARAKEET, Engine.WHISPER),
+            LanguagePlan.choices("nl").map { it.engine }.distinct())
+        assertEquals(listOf(Engine.TINY, Engine.MULTI), LanguagePlan.choices("ky").map { it.engine })
+    }
+
+    @Test fun sharedSerbianPackKeepsTheTwoScriptChoicesIndependent() {
+        val tiny = LanguagePlan.choices("sr-Latn").single()
+        assertSame(tiny, LanguagePlan.choices("sr").first())
+        assertEquals("sr-Latn", LanguagePlan.route(tiny, "sr-Latn"))
+        assertEquals("sr", LanguagePlan.route(tiny, "sr"))
+        val active = LanguagePlan.shortcuts(tiny, "sr-Latn", "sr-Latn") { if (it == "sr") tiny else null }
+        assertEquals("sr-Latn", active.single { it.active }.code)
+        assertEquals("sr", active.single { !it.active }.code)
     }
 
     @Test fun sharedWeightsAreNotDownloadedTwice() {
@@ -110,7 +154,7 @@ class LanguagePlanTest {
             val options = LanguagePlan.selectableLanguages(model)
             when (model.engine) {
                 Engine.WHISPER -> {
-                    assertEquals(listOf("auto") + LanguagePlan.codes, options)
+                    assertEquals(listOf("auto") + LanguagePlan.languages(model), options)
                     assertEquals("auto", LanguagePlan.route(model, options.first()))
                 }
                 Engine.TINY -> assertEquals(LanguagePlan.languages(model), options)
@@ -120,11 +164,14 @@ class LanguagePlanTest {
         }
     }
 
-    @Test fun benchmarkIsAlwaysInASupportedLanguage() {
+    @Test fun benchmarkRequiresASupportedBundledRecording() {
         val clips = setOf("ru", "es", "fr", "pl", "fi", "tr", "el", "be", "hi", "ja", "ko", "zh", "ar", "fa")
-        assertEquals(clips, LocalModels.all.map { LanguagePlan.benchmarkCode(it) }.toSet())
+        val available = LocalModels.all.filter(SpeechBenchmark::supports)
+        assertEquals(clips, available.map { LanguagePlan.benchmarkCode(it) }.toSet())
         for (model in LocalModels.all) {
-            assertTrue(LanguagePlan.benchmarkCode(model) in LanguagePlan.languages(model))
+            val code = LanguagePlan.benchmarkCode(model)
+            assertTrue(code in LanguagePlan.languages(model))
+            assertEquals(model.id, code in clips, SpeechBenchmark.supports(model))
         }
     }
 

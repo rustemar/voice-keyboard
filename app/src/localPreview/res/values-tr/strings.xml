@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">Bekleyen kayıtları silmek için tekrar basılı tutun</string>
     <string name="notice_discard_failed_done">Bekleyen kayıtlardan %d tanesi silindi</string>
-    <string name="local_speed_help">Kurulumdan sonra hız, kısa bir kayıtla internet ve mikrofon kullanılmadan ölçülür. 20× gerçek zamandan 20 kat hızlı demektir. Aynı dildeki kayıtların sonuçlarını karşılaştırın.</string>
+    <string name="local_speed_help">Uygulamada ses örneği bulunan modellerin hızını internet veya mikrofon olmadan test edebilirsiniz. 20× gerçek zamandan 20 kat hızlı demektir. Aynı dildeki kayıtların sonuçlarını karşılaştırın.</string>
     <string name="local_speed">Hızı test et</string>
     <string name="local_speed_again">Yeniden test et</string>
     <string name="local_speed_stop">Testi durdur · %1$s</string>

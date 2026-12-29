@@ -6,7 +6,7 @@
     <string name="local_bilingual">Rusça ve İngilizce · Otomatik</string>
     <string name="local_tiny">Her seferinde tek dil · %1$s</string>
     <string name="local_tiny_one">Küçük model · %1$s</string>
-    <string name="local_multilingual">Otomatik algılama · %1$d klavye dili\n%2$s</string>
+    <string name="local_multilingual">Otomatik algılama · %1$d dil\n%2$s</string>
     <string name="local_large">Deneysel model. Daha fazla bellek gerektirir.</string>
     <string name="local_source">Modeller Hugging Face üzerinden indirilir. İndirme ve doğrulama bitene kadar bu ekranı açık tutun. Dosyaları içe de aktarabilirsiniz.</string>
     <string name="local_import">İçe aktar</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">Mikrofon kullanımını incele</string>
     <string name="local_confirm_large">%1$s (%2$d MB) indirilsin mi? Bu model daha fazla bellek gerektirir ve yavaş çalışabilir. İndirme sırasında bu ekranı açık tutun.</string>
     <string name="local_add_language">Dil ekle</string>
+    <string name="local_all_languages">Tüm diller</string>
+    <string name="local_language_empty">Eşleşen dil bulunamadı</string>
     <string name="local_add_language_hint">Bir dil ve ardından uyumlu bir model seçin. Daha önce indirdiğiniz bir modeli de kullanabilirsiniz.</string>
     <string name="local_quick">Dikte dilini değiştir</string>
     <string name="local_manual">Bu modelin dili</string>

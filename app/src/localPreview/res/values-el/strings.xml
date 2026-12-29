@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">Πατήστε ξανά παρατεταμένα για διαγραφή των εγγραφών σε αναμονή</string>
     <string name="notice_discard_failed_done">Διαγράφηκαν %d εγγραφές σε αναμονή</string>
-    <string name="local_speed_help">Μετά την εγκατάσταση, η ταχύτητα ελέγχεται με μια σύντομη εγγραφή χωρίς μικρόφωνο ή σύνδεση. Το 20× σημαίνει 20 φορές ταχύτερα από τον πραγματικό χρόνο. Συγκρίνετε εγγραφές στην ίδια γλώσσα.</string>
+    <string name="local_speed_help">Η δοκιμή ταχύτητας είναι διαθέσιμη για μοντέλα με ενσωματωμένο δείγμα ήχου. Εκτελείται χωρίς μικρόφωνο ή σύνδεση. Το 20× σημαίνει 20 φορές ταχύτερα από τον πραγματικό χρόνο. Συγκρίνετε εγγραφές στην ίδια γλώσσα.</string>
     <string name="local_speed">Έλεγχος ταχύτητας</string>
     <string name="local_speed_again">Νέα δοκιμή</string>
     <string name="local_speed_stop">Διακοπή δοκιμής · %1$s</string>

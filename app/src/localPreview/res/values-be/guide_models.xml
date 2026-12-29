@@ -6,7 +6,7 @@
     <string name="local_bilingual">Руская і англійская · Аўта</string>
     <string name="local_tiny">Па адной мове на выбар · %1$s</string>
     <string name="local_tiny_one">Кампактная мадэль · %1$s</string>
-    <string name="local_multilingual">Аўтавызначэнне · %1$d моў клавіятуры\n%2$s</string>
+    <string name="local_multilingual">Аўтавызначэнне · Мовы (%1$d)\n%2$s</string>
     <string name="local_large">Эксперыментальная мадэль. Патрабуе шмат аператыўнай памяці.</string>
     <string name="local_source">Мадэлі спампоўваюцца з Hugging Face. Не закрывайце гэты экран да завяршэння загрузкі і праверкі. Таксама можна імпартаваць з файла.</string>
     <string name="local_import">З файла</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">Як выкарыстоўваецца мікрафон</string>
     <string name="local_confirm_large">Спампаваць %1$s (%2$d МБ)? Мадэль патрабуе больш памяці і можа працаваць павольна. Не закрывайце гэты экран падчас загрузкі.</string>
     <string name="local_add_language">Дадаць мову</string>
+    <string name="local_all_languages">Усе мовы</string>
+    <string name="local_language_empty">Мовы не знойдзены</string>
     <string name="local_add_language_hint">Выберыце мову, а затым адпаведную мадэль. Можна скарыстацца ўжо спампаванай.</string>
     <string name="local_quick">Змяніць мову дыктоўкі</string>
     <string name="local_manual">Мова гэтай мадэлі</string>

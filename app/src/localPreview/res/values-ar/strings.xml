@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">اضغط مطولًا مرة أخرى لحذف التسجيلات المعلّقة</string>
     <string name="notice_discard_failed_done">عدد التسجيلات المعلّقة المحذوفة %d</string>
-    <string name="local_speed_help">بعد التثبيت يُختبر الأداء بمقطع قصير دون ميكروفون أو اتصال بالإنترنت. تعني 20× أن المعالجة أسرع من مدة التسجيل بعشرين مرة. قارن النتائج للغة التسجيل نفسها.</string>
+    <string name="local_speed_help">يمكن اختبار سرعة النماذج التي يتوفر لها تسجيل صوتي مضمّن. يعمل الاختبار دون ميكروفون أو اتصال بالإنترنت. تعني 20× أن المعالجة أسرع من مدة التسجيل بعشرين مرة. قارن النتائج للغة التسجيل نفسها.</string>
     <string name="local_speed">اختبار السرعة</string>
     <string name="local_speed_again">إعادة الاختبار</string>
     <string name="local_speed_stop">إيقاف الاختبار · %1$s</string>

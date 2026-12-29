@@ -1,7 +1,7 @@
 <resources>
     <string name="notice_discard_failed_confirm">Poista jonossa olevat tallenteet painamalla uudelleen pitkään</string>
     <string name="notice_discard_failed_done">Jonosta poistettiin %d tallennetta</string>
-    <string name="local_speed_help">Asennuksen jälkeen nopeus mitataan lyhyellä tallenteella ilman verkkoyhteyttä tai mikrofonia. 20× tarkoittaa 20-kertaista nopeutta reaaliaikaan verrattuna. Vertaa samankielisiä tallenteita.</string>
+    <string name="local_speed_help">Voit testata nopeuden malleilla, joille sovelluksessa on ääninäyte. Testi toimii ilman verkkoyhteyttä tai mikrofonia. 20× tarkoittaa 20-kertaista nopeutta reaaliaikaan verrattuna. Vertaa samankielisiä tallenteita.</string>
     <string name="local_speed">Testaa nopeus</string>
     <string name="local_speed_again">Testaa uudelleen</string>
     <string name="local_speed_stop">Lopeta testi · %1$s</string>

@@ -3,7 +3,7 @@
     <string name="notice_discard_failed_confirm">Hold again to delete pending audio</string>
     <string name="notice_discard_failed_done">Deleted %d pending recordings</string>
     <string name="local_source">Models come from Hugging Face. Keep this screen open until the download and verification finish. You can also import the original files.</string>
-    <string name="local_speed_help">After installation a short recording tests speed offline, without the microphone. 20× means 20 times faster than real time. Compare results for the same recording language.</string>
+    <string name="local_speed_help">You can test speed for models with a built-in audio sample. The test runs offline without the microphone. 20× means 20 times faster than real time. Compare results for the same recording language.</string>
     <string name="local_speed">Test speed</string>
     <string name="local_speed_again">Test again</string>
     <string name="local_speed_running">Testing recognition speed…</string>
@@ -75,6 +75,8 @@
     <string name="local_current_language">Dictation language · %1$s</string>
     <string name="local_for_language">Language · %1$s ▾</string>
     <string name="local_add_language">Add language</string>
+    <string name="local_all_languages">All languages</string>
+    <string name="local_language_empty">No matching languages</string>
     <string name="local_add_language_hint">Choose a language, then a compatible model. You can use one already on your phone.</string>
     <string name="local_add_english">Add English separately</string>
     <string name="local_available">On device</string>
@@ -87,7 +89,7 @@
     <string name="local_suggest">Suggested for this language</string>
     <string name="local_install">Download and use</string>
     <string name="local_tiny_one">Compact model · %1$s</string>
-    <string name="local_multilingual">Auto-detect · %1$d keyboard languages\n%2$s</string>
+    <string name="local_multilingual">Auto-detect · %1$d languages\n%2$s</string>
     <string name="local_large">Experimental. Needs more memory. Close other apps if needed.</string>
     <string name="local_whisper_section">Whisper for comparison</string>
     <string name="local_whisper_base">The smallest Whisper model. Test its speed on your phone.</string>

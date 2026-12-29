@@ -6,7 +6,7 @@
     <string name="local_bilingual">Russe et anglais · Automatique</string>
     <string name="local_tiny">Une langue à la fois · %1$s</string>
     <string name="local_tiny_one">Modèle compact · %1$s</string>
-    <string name="local_multilingual">Détection automatique · %1$d langues du clavier\n%2$s</string>
+    <string name="local_multilingual">Détection automatique · %1$d langues\n%2$s</string>
     <string name="local_large">Modèle expérimental. Nécessite plus de mémoire.</string>
     <string name="local_source">Les modèles proviennent de Hugging Face. Gardez cet écran ouvert jusqu’à la fin du téléchargement et de la vérification. Vous pouvez aussi importer les fichiers.</string>
     <string name="local_import">Importer</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">Consulter les informations sur le micro</string>
     <string name="local_confirm_large">Télécharger %1$s (%2$d Mo) ? Ce modèle demande plus de mémoire et peut être lent. Gardez cet écran ouvert pendant le téléchargement.</string>
     <string name="local_add_language">Ajouter une langue</string>
+    <string name="local_all_languages">Toutes les langues</string>
+    <string name="local_language_empty">Aucune langue trouvée</string>
     <string name="local_add_language_hint">Choisissez la langue, puis un modèle compatible. Vous pouvez utiliser un modèle déjà téléchargé.</string>
     <string name="local_quick">Changer la langue de dictée</string>
     <string name="local_manual">Langue de ce modèle</string>

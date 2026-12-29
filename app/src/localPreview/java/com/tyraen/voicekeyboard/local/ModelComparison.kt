@@ -4,6 +4,7 @@ import android.content.DialogInterface
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
 import com.tyraen.voicekeyboard.feature.audio.MicrophoneCaptureSession
 import com.tyraen.voicekeyboard.local.LocalModels.Model
 import kotlinx.coroutines.CancellationException
@@ -30,7 +31,7 @@ internal class ModelComparison(
         val choices = models.map { model ->
             val code = app.language(model)
             val language = if (model.engine == Engine.GIGA) "RU + EN"
-                else if (code == "auto") activity.getString(R.string.local_auto) else code.uppercase()
+                else if (code == "auto") activity.getString(R.string.local_auto) else LocalLanguageNames.display(activity, code)
             "${model.title} · $language"
         }
         val picker = AlertDialog.Builder(activity)

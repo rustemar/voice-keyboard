@@ -6,7 +6,7 @@
     <string name="local_bilingual">रूसी और अंग्रेज़ी · अपने आप</string>
     <string name="local_tiny">एक बार में एक भाषा · %1$s</string>
     <string name="local_tiny_one">छोटा मॉडल · %1$s</string>
-    <string name="local_multilingual">अपने आप पहचान · कीबोर्ड की %1$d भाषाएँ\n%2$s</string>
+    <string name="local_multilingual">अपने आप पहचान · %1$d भाषाएँ\n%2$s</string>
     <string name="local_large">प्रयोगात्मक मॉडल। ज़्यादा मेमोरी चाहिए।</string>
     <string name="local_source">मॉडल Hugging Face से डाउनलोड होते हैं। डाउनलोड और जाँच पूरी होने तक यह स्क्रीन खुली रखें। आप फ़ाइलें इंपोर्ट भी कर सकते हैं।</string>
     <string name="local_import">इंपोर्ट करें</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">माइक्रोफ़ोन का इस्तेमाल समझें</string>
     <string name="local_confirm_large">%1$s (%2$d एमबी) डाउनलोड करें? इस मॉडल को ज़्यादा मेमोरी चाहिए और यह धीमा चल सकता है। डाउनलोड के दौरान यह स्क्रीन खुली रखें।</string>
     <string name="local_add_language">भाषा जोड़ें</string>
+    <string name="local_all_languages">सभी भाषाएँ</string>
+    <string name="local_language_empty">कोई मिलती-जुलती भाषा नहीं मिली</string>
     <string name="local_add_language_hint">भाषा चुनें और फिर उसके लिए सही मॉडल चुनें। पहले से डाउनलोड किए गए मॉडल का भी उपयोग कर सकते हैं।</string>
     <string name="local_quick">डिक्टेशन की भाषा बदलें</string>
     <string name="local_manual">इस मॉडल की भाषा</string>

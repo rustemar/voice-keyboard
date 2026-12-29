@@ -6,7 +6,7 @@
     <string name="local_bilingual">俄语和英语 · 自动</string>
     <string name="local_tiny">每次使用一种语言 · %1$s</string>
     <string name="local_tiny_one">小型模型 · %1$s</string>
-    <string name="local_multilingual">自动检测 · 支持 %1$d 种键盘语言\n%2$s</string>
+    <string name="local_multilingual">自动检测 · 支持 %1$d 种语言\n%2$s</string>
     <string name="local_large">实验性模型。需要更多内存。</string>
     <string name="local_source">模型来自 Hugging Face。下载和验证完成之前，请保持此页面打开。您也可以导入文件。</string>
     <string name="local_import">导入</string>
@@ -27,6 +27,8 @@
     <string name="local_review_mic">查看麦克风使用说明</string>
     <string name="local_confirm_large">要下载 %1$s（%2$d MB）吗？此模型需要更多内存，运行速度可能较慢。下载期间请保持此页面打开。</string>
     <string name="local_add_language">添加语言</string>
+    <string name="local_all_languages">所有语言</string>
+    <string name="local_language_empty">未找到匹配的语言</string>
     <string name="local_add_language_hint">先选择语言，再选择支持该语言的模型。您也可以使用已下载的模型。</string>
     <string name="local_quick">切换听写语言</string>
     <string name="local_manual">此模型的语言</string>
