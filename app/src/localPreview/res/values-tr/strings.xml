@@ -44,9 +44,9 @@
     <string name="local_cold">Kayıt · %1$.1f sn. Sürelere her modelin belleğe yüklenmesi dahildir.</string>
     <string name="local_capture_error">Kayıt yok. Mikrofon iznini kontrol edip tekrar deneyin.</string>
     <string name="local_giga">Rusça ve İngilizce birlikte. INT8 ONNX dışa aktarımı Valeriy-P tarafından yapıldı.</string>
-    <string name="local_giga_early_help">Etkinleştirildiğinde kaydın 25. saniyesinde metne dönüştürme başlar. Kaydı durdurduğunuzda metin görünür.</string>
-    <string name="local_giga_starting">GigaAM v4 · İlk bölüm metne dönüştürülüyor…</string>
-    <string name="local_giga_progress">GigaAM v4 · %1$.1f sn. ses işlendi…</string>
+    <string name="local_giga_early_help">Bu seçenek açıkken GigaAM v4 ve Transcribe 2.0 Nano, kayıt başladıktan 25 saniye sonra konuşmayı metne dönüştürmeye başlayabilir. Kaydı durdurduğunuzda metin görünür.</string>
+    <string name="local_giga_starting">İlk bölüm metne dönüştürülüyor…</string>
+    <string name="local_giga_progress">%1$.1f sn. ses işlendi…</string>
     <string name="local_giga_recording">%1$s · %2$.1f sn. ses</string>
     <string name="local_giga_ready">Durdurmadan önce %1$.1f sn. işlendi</string>
     <string name="local_giga_after">Metne dönüştürme kayıttan sonra başladı</string>

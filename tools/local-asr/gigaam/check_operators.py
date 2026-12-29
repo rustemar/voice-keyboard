@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""Audit the preview CPU operator profile for six to twelve pinned graphs."""
+"""Audit the ARM64 CPU operator profile for six to fourteen pinned graphs."""
 import argparse
 import hashlib
 from pathlib import Path
 import tempfile
-
-import onnxruntime as rt
-from onnxruntime.tools.ort_format_model import OrtFormatModelProcessor
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -34,6 +31,11 @@ PARAKEET = {
     "decoder.int8.onnx": "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5",
     "joiner.int8.onnx": "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98",
 }
+# Nano shares the bundled parakeet_v3.onnx feature extractor.
+NANO = {
+    "encoder-model.int8.onnx": "6dbf416a67c1fd426b4b14af46351da7ab04d6068db56160cd56c5e515dd9534",
+    "decoder-model.int8.onnx": "294c0e8cbedd6e4a1dca5b35fb9a01e76ece91e398ca434f2ac2cbeef1a88598",
+}
 
 
 def verified_graphs(groups):
@@ -53,11 +55,12 @@ def verified_graphs(groups):
     return graphs
 
 
-def check(directory, multi=None, parakeet=None):
+def graph_operators(graphs):
+    import onnxruntime as rt
+    from onnxruntime.tools.ort_format_model import OrtFormatModelProcessor
+
     if rt.__version__ != "1.24.3":
         raise RuntimeError("Use onnxruntime 1.24.3 for this profile")
-    graphs = verified_graphs([(ROOT, BUNDLED), (directory, GIGAAM), (multi, MULTI),
-                              (parakeet, PARAKEET)])
     ops = {}
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "graph.ort"
@@ -70,15 +73,20 @@ def check(directory, multi=None, parakeet=None):
             rt.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
             OrtFormatModelProcessor(str(output), ops, None).process()
             output.unlink()
+    return {(domain, version, name) for domain, versions in ops.items()
+            for version, names in versions.items() for name in names}
 
+
+def check(directory, multi=None, parakeet=None, nano=None):
+    groups = [(ROOT, BUNDLED), (directory, GIGAAM), (multi, MULTI), (parakeet, PARAKEET), (nano, NANO)]
+    graphs = verified_graphs(groups)
+    actual = graph_operators(graphs)
     expected = set()
     for line in (HERE / "required_operators.config").read_text().splitlines():
         if line and not line.startswith("#"):
             domain, version, names = line.split(";")
             expected.update((domain, int(version), name) for name in names.split(","))
-    actual = {(domain, version, name) for domain, versions in ops.items()
-              for version, names in versions.items() for name in names}
-    full = all(path is not None for path in (multi, parakeet))
+    full = all(path is not None for path, _ in groups)
     if actual - expected or (full and expected - actual):
         raise RuntimeError(f"Missing from profile: {sorted(actual - expected)}"
                            + (f"\nUnused in profile: {sorted(expected - actual)}" if full else ""))
@@ -91,4 +99,5 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path, help="GigaAM v4 ONNX directory")
     parser.add_argument("--multi", type=Path, help="GigaAM Multilingual v2 INT4 directory")
     parser.add_argument("--parakeet", type=Path, help="Parakeet TDT 0.6B v3 INT8 directory")
+    parser.add_argument("--nano", type=Path, help="Cohere Transcribe 2.0 Nano INT8 directory")
     check(**vars(parser.parse_args()))

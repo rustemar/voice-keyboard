@@ -29,7 +29,7 @@ internal object GigaSegments {
 
     /** Recheck each proposed piece against the finalized WAV, including after a queue rename. */
     fun finish(
-        source: PcmUploadSource, ready: List<Piece>, checkActive: () -> Unit,
+        source: PcmUploadSource, ready: List<Piece>, checkActive: () -> Unit, nano: Boolean = false,
         decode: (FloatBuffer) -> String
     ): String {
         val total = source.sampleCount.toInt()
@@ -44,15 +44,22 @@ internal object GigaSegments {
                 val piece = ready.getOrNull(index++)
                 val phrase = if (piece != null && piece.start == offset && piece.end == offset + count &&
                     piece.digest.contentEquals(window.digest(count))
-                ) piece.text else decode(window.signal(count)).trim()
+                ) piece.text else decode(window.signal(count, padToSecond = !nano)).trim()
                 if (phrase.isNotEmpty()) {
-                    if (text.isNotEmpty()) text.append(' ')
+                    if (text.isNotEmpty() && (!nano || needsSpace(text, phrase))) text.append(' ')
                     text.append(phrase)
                 }
                 offset += count
             }
         }
         return text.toString()
+    }
+
+    // Nano detects the language itself, so the selected keyboard shortcut cannot decide spacing.
+    private fun needsSpace(text: StringBuilder, phrase: String): Boolean {
+        if (text.last() in "。、！？；，：「」『』" || phrase.first() in "。、！？；，：」』") return false
+        fun unspaced(cp: Int) = Character.isIdeographic(cp) || cp in 0x3040..0x30ff // Hiragana and Katakana
+        return !unspaced(text.codePointBefore(text.length)) || !unspaced(phrase.codePointAt(0))
     }
 
     private class Window(capacity: Int) {
@@ -72,11 +79,11 @@ internal object GigaSegments {
             update(bytes, 0, count * 2)
         }.digest()
 
-        fun signal(count: Int): FloatBuffer {
+        fun signal(count: Int, padToSecond: Boolean = true): FloatBuffer {
             val result = floats
             result.clear()
             for (i in 0 until count) result.put(pcm[i] / 32768f)
-            for (i in count until RATE) result.put(0f)
+            if (padToSecond) for (i in count until RATE) result.put(0f)
             result.flip()
             return result
         }

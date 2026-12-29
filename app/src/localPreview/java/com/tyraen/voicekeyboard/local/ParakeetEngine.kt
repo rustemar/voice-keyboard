@@ -20,13 +20,11 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
-import java.security.MessageDigest
 
 /** Parakeet TDT v3 recognizes all its languages with one head. */
 internal object ParakeetEngine {
     private const val ENCODED = 1024
     private const val HIDDEN = 640
-    private const val FEATURES_SHA256 = "52a876971ab68a567d3654ae5790234601146ca2808381204e00fdc5b99a3c07"
 
     private val lock = Mutex()
     private val cleanup = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -93,7 +91,7 @@ internal object ParakeetEngine {
 
     private class Sessions(val directory: File, checkActive: () -> Unit) : AutoCloseable {
         private val env = OrtEnvironment.getEnvironment()
-        private val sessions = mutableListOf<OrtSession>()
+        private val sessions = NemoSessions(directory)
         private val pieces = File(directory, "tokens.txt").readLines().mapIndexed { i, line ->
             ParakeetTdt.piece(line, i)
         }
@@ -105,45 +103,19 @@ internal object ParakeetEngine {
         init {
             check(pieces.size == ParakeetTdt.BLANK + 1)
             try {
-                features = session { opts ->
-                    val graph = checkNotNull(ParakeetEngine::class.java.getResourceAsStream("/parakeet_v3.onnx"))
-                        .use { it.readBytes() }
-                    val digest = MessageDigest.getInstance("SHA-256").digest(graph)
-                        .joinToString("") { "%02x".format(it.toInt() and 0xff) }
-                    check(digest == FEATURES_SHA256) { "Unexpected Parakeet feature extractor" }
-                    env.createSession(graph, opts)
-                }
+                features = sessions.features()
                 checkActive()
-                decoder = session { env.createSession(File(directory, "decoder.int8.onnx").path, it) }
-                joiner = session { env.createSession(File(directory, "joiner.int8.onnx").path, it) }
+                decoder = sessions.open("decoder.int8.onnx")
+                joiner = sessions.open("joiner.int8.onnx")
                 checkActive()
-                encoder = session(Runtime.getRuntime().availableProcessors().coerceIn(1, 4)) {
-                    // Avoid an additional prepacked copy of the large weights at load time.
-                    it.addConfigEntry("session.disable_prepacking", "1")
-                    env.createSession(File(directory, "encoder.int8.onnx").path, it)
-                }
+                encoder = sessions.open("encoder.int8.onnx", encoder = true)
             } catch (error: Throwable) {
                 close()
                 throw error
             }
         }
 
-        private fun session(threads: Int = 1, create: (OrtSession.SessionOptions) -> OrtSession): OrtSession =
-            OrtSession.SessionOptions().use { options ->
-                // The reduced CPU build includes the operators from the unoptimized graphs.
-                options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT)
-                options.setIntraOpNumThreads(threads)
-                options.setInterOpNumThreads(1)
-                options.setMemoryPatternOptimization(false)
-                options.setCPUArenaAllocator(false)
-                options.addConfigEntry("session.intra_op.allow_spinning", "0")
-                create(options).also { sessions += it }
-            }
-
-        override fun close() {
-            sessions.asReversed().forEach { runCatching { it.close() } }
-            sessions.clear()
-        }
+        override fun close() = sessions.close()
 
         fun segment(samples: FloatBuffer, options: OrtSession.RunOptions, checkActive: () -> Unit): String {
             val count = samples.remaining().toLong()

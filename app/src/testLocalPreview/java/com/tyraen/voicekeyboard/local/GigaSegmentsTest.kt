@@ -52,7 +52,7 @@ class GigaSegmentsTest {
         val moved = folder.newFolder().resolve("parked.wav")
         assertTrue(file.renameTo(moved))
         val source = PcmUploadSource.read(moved)
-        assertEquals("part 1. part 3. part 4.", GigaSegments.finish(source, early, {}, ::decode))
+        assertEquals("part 1. part 3. part 4.", GigaSegments.finish(source, early, {}, decode = ::decode))
         assertEquals(4, frames.size)
         var index = 0
         val ordinary = GigaSegments.finish(source, emptyList(), {}) { actual ->
@@ -80,6 +80,23 @@ class GigaSegmentsTest {
         assertEquals("new new", GigaSegments.finish(source, listOf(piece), {}) { "new" })
     }
 
+    @Test fun nanoJoinsByScriptEvenWhenTheLanguageShortcutDoesNotMatchTheSpokenLanguage() {
+        val audio = ShortArray(26 * rate)
+        val spool = PcmCaptureFile(folder.newFile())
+        spool.append(audio, audio.size)
+        val source = PcmUploadSource.read(checkNotNull(spool.finish(0)))
+        fun join(a: String, b: String, nano: Boolean = true): String {
+            val first = GigaSegments.next(source.file, 0, audio.size) { a }
+            return GigaSegments.finish(source, listOf(first), {}, nano) { b }
+        }
+        assertEquals("大家好。pH值", join("大家好。", "pH值"))
+        assertEquals("你好世界", join("你好", "世界"))
+        assertEquals("おはようございます。", join("おはよう", "ございます。"))
+        assertEquals("안녕 세상", join("안녕", "세상"))
+        assertEquals("Hello. World!", join("Hello.", "World!"))
+        assertEquals("你好 世界", join("你好", "世界", nano = false))
+    }
+
     @Test fun shortPcmIsDecodedOnceWithOriginalZeroPadding() {
         val spool = PcmCaptureFile(folder.newFile())
         val audio = ShortArray(rate / 3) { Short.MIN_VALUE }
@@ -94,5 +111,12 @@ class GigaSegmentsTest {
             "ok"
         }
         assertEquals(1, calls)
+        GigaSegments.finish(source, emptyList(), {}, nano = true) {
+            calls++
+            assertEquals(audio.size, it.remaining())
+            assertEquals(-1f, it[audio.lastIndex], 0f)
+            "ok"
+        }
+        assertEquals(2, calls)
     }
 }

@@ -60,9 +60,9 @@
     <string name="local_bilingual">Russian and English · Automatic</string>
     <string name="local_giga">Russian and English together. INT8 ONNX export by Valeriy-P.</string>
     <string name="local_giga_early">Transcribe while recording</string>
-    <string name="local_giga_early_help">When enabled, transcription starts after 25 seconds of recording. Text appears after you stop.</string>
-    <string name="local_giga_starting">GigaAM v4 · Transcribing the first part…</string>
-    <string name="local_giga_progress">GigaAM v4 · Processed %1$.1f s of audio…</string>
+    <string name="local_giga_early_help">With this setting on, GigaAM v4 and Transcribe 2.0 Nano can start transcribing after 25 seconds of recording. Text appears when you stop.</string>
+    <string name="local_giga_starting">Transcribing the first part…</string>
+    <string name="local_giga_progress">Processed %1$.1f s of audio…</string>
     <string name="local_giga_recording">%1$s · %2$.1f s of audio</string>
     <string name="local_giga_ready">%1$.1f s processed before you stopped</string>
     <string name="local_giga_after">Transcription started after recording</string>

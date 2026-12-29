@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a CPU-only ARM64 runtime for the private GigaAM, Parakeet and Silero preview."""
+"""Build a CPU-only ARM64 runtime for the private GigaAM, Parakeet, Nano and Silero preview."""
 
 import argparse
 import os
@@ -16,7 +16,7 @@ import build as ort
 ABI = "arm64-v8a"
 NDK = "29.0.14206865"
 OPS = HERE / "required_operators.config"
-OPS_SHA = "fd1447952502f3a9b06bae182d185a5863510fceee8ea4233a94a814e45b180b"
+OPS_SHA = "4418df75a7d5ae0591dd182f119d03fb84a58b67956e462e5e7a7e9a74731cd8"
 PROTOC_SHA = "e6a75cf6660945fbfec0d321808442ce3649cd7820079eece1098c881b315f55"
 
 
@@ -70,7 +70,7 @@ def main():
         protoc = ort.build_protoc(args, lock, cmake, env)
     headers = ort.generate_headers(args, env)
     source = args.work_dir / "source/onnxruntime"
-    # Separate objects, flags and toolchain from the stable Silero-only build.
+    # Keep the API 29 preview objects separate from the API 24 release build.
     out = args.work_dir / "build/combined"
     ort.prepare_native_build_tree(out, dict(identity=ort.identity(lock), ndk=toolchain,
                                            recipe=ort.digest(Path(__file__)), operators=OPS_SHA,

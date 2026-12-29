@@ -1,0 +1,5 @@
+Transcribe 2.0 Nano can now recognize speech offline in 12 languages with one optional 489 MB download. It detects the spoken language on your phone.
+
+For longer dictations, Nano can start transcribing while you speak. The text appears when you stop.
+
+The voice panel now shows the active model or speech provider before you record. Your current model and saved connections stay in place when you update.

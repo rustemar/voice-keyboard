@@ -1,4 +1,4 @@
-# GigaAM v4 and ONNX Runtime for Voice Keyboard 2.0.0
+# GigaAM v4 and ONNX Runtime for Voice Keyboard
 
 Voice Keyboard runs the [GigaAM v4](https://huggingface.co/ai-sage/GigaAM-v4)
 E2E RNN-T head using ONNX Runtime Android on the CPU. Russian
@@ -38,11 +38,14 @@ Use the [release build](../../../SOURCE.md) for the universal APK.
 The ARM64 library targets API 24 so pause detection works in server
 mode even on Android 7–9. The on-device engines require Android 10+.
 The [operator list](required_operators.config) covers GigaAM v4, GigaAM
-Multilingual v2, Parakeet v3, the feature extractors and Silero.
-The CPU build keeps the ONNX reader and selected contrib kernels,
-including DynamicQuantizeLSTM, MatMulNBits and RotaryEmbedding.
-It disables ML operators and runs the GigaAM v4 and Silero graphs
-with BASIC optimization.
+Multilingual v2, Parakeet v3, Cohere Transcribe 2.0 Nano, the feature
+extractors and Silero. The CPU build keeps the ONNX reader and selected
+contrib kernels, including DynamicQuantizeLSTM, MatMulNBits and
+RotaryEmbedding. It disables ML operators.
+
+GigaAM v4 and Silero use BASIC graph optimization. Nano uses BASIC for
+its decoder to fold constant operations on the output weights. Its encoder
+and feature extractor use `NO_OPT`, as do GigaAM Multilingual and Parakeet.
 
 The standalone `build_runtime.py` targets API 29 for the ARM64-only
 test variant. It does not produce the four-ABI release AAR.
@@ -54,33 +57,40 @@ to rebuild a previous preview.
 Use Python 3.11 with `onnxruntime==1.24.3` and local copies of the pinned
 exports. Run from the repository root. The first command checks the three
 GigaAM v4 networks, both bundled feature extractors and Silero. The second
-checks all twelve graphs.
+checks all fourteen graphs.
 
 ```sh
 checker=tools/local-asr/gigaam/check_operators.py
 python3 "$checker" /path/to/gigaam-v4
 python3 "$checker" /path/to/gigaam-v4 \
   --multi /path/to/gigamulti \
-  --parakeet /path/to/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8
+  --parakeet /path/to/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8 \
+  --nano /path/to/cohere-transcribe-2.0-nano-onnx
 ```
 
-Each optional directory adds three graphs. Keep external weights beside
-their encoders with the original filenames.
+Keep external weights beside their encoders with the original filenames.
+The [pinned Nano export](https://huggingface.co/istupakov/cohere-transcribe-2.0-nano-onnx/tree/6ce832f4e483165db459b89e41fddb5fa764778f)
+adds two graphs. Nano shares the bundled `parakeet_v3.onnx` feature
+extractor with Parakeet. GigaAM Multilingual uses a different
+`nemo128.onnx` with its own digest.
 
 | Option | Export | Files for the audit |
 | --- | --- | --- |
 | `--multi` | GigaAM Multilingual v2 INT4 | `nemo128.onnx`, `encoder-model.onnx`, `encoder-model.onnx.data`, `decoder_joint-model.onnx` |
 | `--parakeet` | Parakeet TDT 0.6B v3 INT8 | `encoder.int8.onnx`, `decoder.int8.onnx`, `joiner.int8.onnx` |
+| `--nano` | Cohere Transcribe 2.0 Nano INT8 | `encoder-model.int8.onnx`, `decoder-model.int8.onnx` |
 
 Before opening the first session, the checker verifies the SHA-256 of
 every selected graph and the external weights for GigaAM Multilingual v2 when
 selected. The pinned Parakeet export embeds its weights. The checker
 converts one graph at a time to temporary ORT format
 using `CPUExecutionProvider` and `ORT_DISABLE_ALL` to inventory the original
-operators. For 6 or 9 graphs, every required domain, operator and version
-must be in `required_operators.config`. With all 12 graphs, the union must
-match exactly. After a profile change, test session creation and inference
-on ARM64 with the runtime and optimization levels used by the app.
+operators. Every required domain, operator and version must be in
+`required_operators.config`. With all fourteen graphs, the union must
+match the 75 entries exactly. When changing this profile, update
+`arm64_operators_sha256` in the [release lock](../../onnxruntime/source-lock.json)
+and `OPS_SHA` in [the preview builder](build_runtime.py), then test session
+creation and inference on ARM64 with the app's optimization levels.
 
 ## Verify the bundled feature extractors
 

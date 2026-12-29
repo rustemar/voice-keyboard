@@ -1,0 +1,20 @@
+Cohere Transcribe 2.0 Nano
+
+Original speech recognition model by Cohere
+https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano
+
+INT8 ONNX conversion by Ilya Stupakov
+https://huggingface.co/istupakov/cohere-transcribe-2.0-nano-onnx/tree/6ce832f4e483165db459b89e41fddb5fa764778f
+Voice Keyboard downloads the encoder, decoder, vocabulary and configuration
+from this revision on request, without further modifications.
+
+The original model and ONNX conversion use the Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+The license text is included in the Android · Kotlin · JNI entry in this
+list (third_party/dependencies.txt). The LLVM exceptions apply only to LLVM.
+
+The keyboard uses the same NeMo 128-channel feature extractor as Parakeet.
+The feature extractor and the reference decoder in onnx-asr by Ilya Stupakov
+use the MIT License. See the NVIDIA Parakeet v3 entry in this list
+(third_party/parakeet.txt) for the bundled file’s checksum and MIT notice.
+https://github.com/istupakov/onnx-asr

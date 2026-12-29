@@ -19,7 +19,7 @@ class SettingsSearchTest {
         val models = settingKeywords(R.string.guide_models) { "Офлайн на телефоне" }
         val gestures = settingKeywords(R.string.typing_glide) { "свайп жесты" }
         val providers = settingKeywords(R.string.preset_label) { error("Only built-in names") }
-        for (engine in listOf("Whisper", "GigaAM", "Parakeet", "TinyASR")) {
+        for (engine in listOf("Whisper", "GigaAM", "Parakeet", "TinyASR", "Transcribe", "Nano")) {
             assertTrue(matchesSetting("офлайн $engine", "Модели", "Язык", models))
             assertFalse(matchesSetting(engine, "Набор", "Клавиатура", gestures))
         }

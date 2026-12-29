@@ -44,9 +44,9 @@
     <string name="local_cold">रिकॉर्डिंग · %1$.1f सेकंड। समय में हर मॉडल को लोड करना शामिल है।</string>
     <string name="local_capture_error">रिकॉर्डिंग नहीं हुई। माइक्रोफ़ोन की अनुमति जाँचें और फिर कोशिश करें।</string>
     <string name="local_giga">रूसी और अंग्रेज़ी साथ में। Valeriy-P का INT8 ONNX एक्सपोर्ट।</string>
-    <string name="local_giga_early_help">चालू करने पर रिकॉर्डिंग के 25 सेकंड बाद आवाज़ को टेक्स्ट में बदलना शुरू होता है। टेक्स्ट रिकॉर्डिंग रोकने के बाद दिखाई देता है।</string>
-    <string name="local_giga_starting">GigaAM v4 · पहला हिस्सा टेक्स्ट में बदल रहा है…</string>
-    <string name="local_giga_progress">GigaAM v4 · %1$.1f सेकंड का ऑडियो प्रोसेस हुआ…</string>
+    <string name="local_giga_early_help">यह विकल्प चालू होने पर GigaAM v4 और Transcribe 2.0 Nano रिकॉर्डिंग शुरू होने के 25 सेकंड बाद आवाज़ को टेक्स्ट में बदलना शुरू कर सकते हैं। टेक्स्ट रिकॉर्डिंग रोकने पर दिखाई देता है।</string>
+    <string name="local_giga_starting">पहला हिस्सा टेक्स्ट में बदल रहा है…</string>
+    <string name="local_giga_progress">%1$.1f सेकंड का ऑडियो प्रोसेस हुआ…</string>
     <string name="local_giga_recording">%1$s · %2$.1f सेकंड का ऑडियो</string>
     <string name="local_giga_ready">रोकने से पहले %1$.1f सेकंड प्रोसेस हुए</string>
     <string name="local_giga_after">रिकॉर्डिंग खत्म होने पर टेक्स्ट में बदलना शुरू हुआ</string>

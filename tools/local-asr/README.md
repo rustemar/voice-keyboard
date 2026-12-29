@@ -1,4 +1,4 @@
-# Voice Keyboard 2.0.0 · On-device dictation
+# Voice Keyboard 2.1.0 · On-device dictation
 
 Server dictation and [gesture typing](../glide/README.md) work on Android 7+.
 On-device speech needs Android 10 or later and 64-bit ARM. The keyboard checks
@@ -8,7 +8,8 @@ On other devices the wizard offers your own server or a provider.
 **Check the dictation mode before recording.** Installing the signed
 update over a matching 1.21.0 installation keeps the configured active server.
 To set up offline dictation, choose **On this phone** and finish setup.
-On the voice keyboard, tap the phone or cloud icon and choose a mode.
+The idle voice panel shows the selected model, the primary provider or
+**Custom server**. Tap the phone or cloud icon to choose a mode.
 Once you have a selected model and verified server, you can also switch modes
 on the main settings screen. Downloading a model alone leaves server mode
 active if you were using a server.
@@ -51,18 +52,31 @@ download or import a model. Keep the screen open through verification.
 Allow microphone access, enable Voice Keyboard in Android and select it
 in the input picker. Complete the wizard, then try the test field.
 
-| Dictation languages | First suggestion |
-| --- | --- |
-| Russian, English | GigaAM v4 |
-| German, Spanish, Italian, Portuguese, Belarusian | GigaAM Multilingual v2 |
-| French, Polish | NVIDIA Parakeet v3 |
-| Finnish, Turkish, Greek, Hindi, Japanese, Korean, Chinese, Arabic | Telegram TinyASR |
+Use **Add language** to browse the 17 dictation languages. The order below
+shows where to find [Transcribe 2.0 Nano](#transcribe-20-nano) in 2.1.0.
+The first model in each row is the usual suggestion. Setup prefers
+compatible models already on your phone. On first launch, it can also
+recommend a smaller TinyASR pack based on memory, storage, CPU cores
+and partial downloads.
 
-Use **Add language** to browse the 17 languages. TinyASR supports each
-one using a single selected language at a time. GigaAM and Parakeet
-detect languages automatically within their supported sets. You can
-reuse a compatible installed model. **Whisper Base**, **Small** and
-**Large v3 Turbo** appear at the end of each language's model list.
+| Dictation languages | Model order before Whisper |
+| --- | --- |
+| English | GigaAM v4, Parakeet v3, GigaAM Multilingual v2, Nano, TinyASR |
+| German, Spanish, Portuguese | GigaAM Multilingual v2, Nano, Parakeet v3, TinyASR |
+| French | Parakeet v3, GigaAM Multilingual v2, Nano, TinyASR |
+| Italian | GigaAM Multilingual v2, TinyASR, Parakeet v3, Nano |
+| Polish | Nano, Parakeet v3, GigaAM Multilingual v2, TinyASR |
+| Greek | Nano, TinyASR, Parakeet v3 |
+| Japanese, Korean, Chinese, Arabic | Nano, TinyASR |
+| Russian | GigaAM v4, TinyASR, GigaAM Multilingual v2, Parakeet v3 |
+| Belarusian | GigaAM Multilingual v2, TinyASR |
+| Finnish | TinyASR, Parakeet v3 |
+| Turkish, Hindi | TinyASR |
+
+Telegram TinyASR supports each language using a single selected language
+at a time. GigaAM, NVIDIA Parakeet and Nano automatically detect
+the spoken language within their supported sets. **Whisper Base**, **Small**
+and **Large v3 Turbo** appear at the end of each language’s list.
 
 Browsing leaves your current selection in place. In on-device mode,
 tap the language code beside the microphone to switch saved choices
@@ -70,6 +84,21 @@ or hold it to pick a language and model. A newer choice made during
 a download takes precedence when the transfer finishes. Each local
 recording can last up to ten minutes and retains its model and language
 for retries. If you deleted the model, reinstall it before retrying.
+
+## Transcribe 2.0 Nano
+
+New in 2.1.0, **Transcribe 2.0 Nano** is an optional 489 MB download
+of [Cohere’s speech model](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano).
+The same files work for 12 of the keyboard’s languages — English, German,
+Spanish, French, Italian, Polish, Portuguese, Greek, Japanese, Korean,
+Chinese and Arabic. The model also supports Dutch and Vietnamese, which
+are outside the keyboard’s 17 language choices.
+
+Choose a supported language, select **Transcribe 2.0 Nano** and download
+or import the model. The language choice acts as a shortcut. Nano detects
+the spoken language on your phone. To reuse the download, add another
+supported language and select the installed model. For Russian, choose a
+compatible model such as GigaAM v4.
 
 ## Downloading or importing models
 
@@ -88,6 +117,10 @@ its root. Import single files in their original format.
 - [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/tree/1b9656b62082e659d631466eedad15e7fa75b2e0)
   (672 MB) uses `encoder.int8.onnx`, `decoder.int8.onnx`,
   `joiner.int8.onnx` and `tokens.txt`.
+- [Cohere Transcribe 2.0 Nano](https://huggingface.co/istupakov/cohere-transcribe-2.0-nano-onnx/tree/6ce832f4e483165db459b89e41fddb5fa764778f)
+  (489 MB) uses `encoder-model.int8.onnx`, `decoder-model.int8.onnx`,
+  `config.json` and `vocab.txt`. Include only those four files in the ZIP.
+  The APK supplies the feature extractor. See the [model and export licenses](../../app/src/localPreview/assets/third_party/cohere-nano.txt).
 - [Whisper](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1)
   uses `ggml-base-q5_1.bin`, `ggml-small-q5_1.bin` or
   `ggml-large-v3-turbo-q5_0.bin`. See the [model catalog](../../app/src/localPreview/java/com/tyraen/voicekeyboard/local/LocalModels.kt).
@@ -114,12 +147,16 @@ one recording**. Record up to 30 seconds. Each model starts cold and
 transcribes the same private WAV. The app discards the sample after the
 comparison or cancellation. The selected keyboard model stays unchanged.
 
-## Long GigaAM v4 dictation
+<a id="long-gigaam-v4-dictation"></a>
 
-**Transcribe while recording** is on by default for GigaAM v4. Dictate
-for 45–60 seconds into the test field. Check how much audio was processed
-before you stopped and the time until text appeared. Turn the option off
-and repeat. The keyboard reads this setting when recording starts.
+## Long dictation with GigaAM v4 and Transcribe 2.0 Nano
+
+**Transcribe while recording** lets either model start work while you speak.
+Both models share one setting. It is on by default and keeps your choice when you upgrade.
+To test it, enable the option and dictate for 45–60 seconds into the test
+field. Check how much audio was processed before you stopped and the time
+until text appeared. Turn the option off and repeat. The keyboard reads
+this setting when recording starts.
 
 Each [processing window](gigaam/README.md#processing-during-capture)
 needs 25 seconds of audio from the previous cut. Short recordings run

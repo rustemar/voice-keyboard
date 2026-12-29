@@ -15,7 +15,7 @@
   },
   "ndk_version": "29.0.14206865",
   "android_api": 24,
-  "arm64_operators_sha256": "fd1447952502f3a9b06bae182d185a5863510fceee8ea4233a94a814e45b180b",
+  "arm64_operators_sha256": "4418df75a7d5ae0591dd182f119d03fb84a58b67956e462e5e7a7e9a74731cd8",
   "source_date_epoch": 1772686090,
   "abis": [
     "arm64-v8a",

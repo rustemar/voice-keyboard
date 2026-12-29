@@ -24,7 +24,7 @@ import java.nio.LongBuffer
 import java.nio.ShortBuffer
 import java.security.MessageDigest
 
-/** The verified GigaAM v4 E2E export has one bilingual RU/EN head and no language selector. */
+/** Own one segmented recognizer at a time, including cancellation and idle cleanup. */
 object GigaAmEngine {
     private const val RATE = PcmUploadSource.SAMPLE_RATE
     private const val LIMIT = GigaSegments.LIMIT
@@ -45,21 +45,23 @@ object GigaAmEngine {
     }
 
     internal suspend fun transcribe(
-        model: File, audio: File, ready: List<GigaSegments.Piece>, multilingual: Boolean = false
-    ): String = runModel(model, multilingual) { session, options, checkActive ->
+        model: File, audio: File, ready: List<GigaSegments.Piece>, engine: Engine
+    ): String = runModel(model, engine) { session, options, checkActive ->
         val source = PcmUploadSource.read(audio)
         require(source.sampleCount <= OnDeviceSpeech.MAX_SECONDS * RATE)
-        GigaSegments.finish(source, ready, checkActive) { session.segment(it, options, checkActive) }
+        GigaSegments.finish(source, ready, checkActive, nano = engine == Engine.NANO) {
+            session.segment(it, options, checkActive)
+        }
     }
 
     internal suspend fun next(
-        model: File, audio: File, offset: Int, available: Int
-    ): GigaSegments.Piece = runModel(model) { session, options, checkActive ->
+        model: File, audio: File, offset: Int, available: Int, engine: Engine
+    ): GigaSegments.Piece = runModel(model, engine) { session, options, checkActive ->
         GigaSegments.next(audio, offset, available) { session.segment(it, options, checkActive) }
     }
 
     private suspend fun <T> runModel(
-        model: File, multilingual: Boolean = false, run: (Decoder, OrtSession.RunOptions, () -> Unit) -> T
+        model: File, engine: Engine, run: (Decoder, OrtSession.RunOptions, () -> Unit) -> T
     ): T = withContext(Dispatchers.Default) {
         lock.withLock {
             val directory = model.absoluteFile
@@ -68,7 +70,12 @@ object GigaAmEngine {
             try {
                 if (cached?.directory != directory) {
                     unload()
-                    cached = if (multilingual) MultiDecoder(directory) else Sessions(directory)
+                    cached = when (engine) {
+                        Engine.GIGA -> Sessions(directory)
+                        Engine.MULTI -> MultiDecoder(directory)
+                        Engine.NANO -> NanoDecoder(directory) { ensureActive() }
+                        else -> error("Unsupported segmented recognizer")
+                    }
                 }
                 ensureActive()
                 val sessions = checkNotNull(cached)

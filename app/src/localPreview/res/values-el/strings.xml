@@ -44,9 +44,9 @@
     <string name="local_cold">Εγγραφή · %1$.1f δευτ. Οι χρόνοι περιλαμβάνουν τη φόρτωση κάθε μοντέλου.</string>
     <string name="local_capture_error">Δεν έγινε εγγραφή. Ελέγξτε την πρόσβαση στο μικρόφωνο και δοκιμάστε ξανά.</string>
     <string name="local_giga">Ρωσικά και αγγλικά μαζί. Εξαγωγή INT8 ONNX από τον Valeriy-P.</string>
-    <string name="local_giga_early_help">Αν ενεργοποιηθεί, η μεταγραφή ξεκινά μετά από 25 δευτερόλεπτα εγγραφής. Το κείμενο εμφανίζεται όταν σταματήσετε.</string>
-    <string name="local_giga_starting">GigaAM v4 · Μεταγραφή πρώτου μέρους…</string>
-    <string name="local_giga_progress">GigaAM v4 · Έγινε επεξεργασία %1$.1f δευτ. ήχου…</string>
+    <string name="local_giga_early_help">Με αυτή την επιλογή, τα μοντέλα GigaAM v4 και Transcribe 2.0 Nano μπορούν να ξεκινήσουν τη μεταγραφή μετά από 25 δευτερόλεπτα εγγραφής. Το κείμενο εμφανίζεται όταν σταματήσετε την εγγραφή.</string>
+    <string name="local_giga_starting">Μεταγραφή πρώτου μέρους…</string>
+    <string name="local_giga_progress">Έγινε επεξεργασία %1$.1f δευτ. ήχου…</string>
     <string name="local_giga_recording">%1$s · Ήχος %2$.1f δευτ.</string>
     <string name="local_giga_ready">Έγινε επεξεργασία %1$.1f δευτ. πριν τη διακοπή</string>
     <string name="local_giga_after">Η μεταγραφή άρχισε μετά την εγγραφή</string>

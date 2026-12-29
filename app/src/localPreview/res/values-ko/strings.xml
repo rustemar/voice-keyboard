@@ -44,9 +44,9 @@
     <string name="local_cold">녹음 · %1$.1f초. 각 모델을 불러오는 시간도 포함됩니다.</string>
     <string name="local_capture_error">녹음되지 않았습니다. 마이크 권한을 확인하고 다시 시도하세요.</string>
     <string name="local_giga">러시아어와 영어 동시 지원. Valeriy-P가 INT8 ONNX로 내보냈습니다.</string>
-    <string name="local_giga_early_help">사용 설정하면 녹음을 시작한 지 25초 후에 텍스트 변환이 시작됩니다. 녹음을 중지하면 텍스트가 표시됩니다.</string>
-    <string name="local_giga_starting">GigaAM v4 · 첫 부분을 텍스트로 변환 중…</string>
-    <string name="local_giga_progress">GigaAM v4 · 오디오 %1$.1f초 처리됨…</string>
+    <string name="local_giga_early_help">이 옵션을 켜면 GigaAM v4와 Transcribe 2.0 Nano에서 녹음을 시작한 지 25초 후부터 텍스트 변환을 시작할 수 있습니다. 녹음을 중지하면 텍스트가 표시됩니다.</string>
+    <string name="local_giga_starting">첫 부분을 텍스트로 변환 중…</string>
+    <string name="local_giga_progress">오디오 %1$.1f초 처리됨…</string>
     <string name="local_giga_recording">%1$s · 오디오 %2$.1f초</string>
     <string name="local_giga_ready">중지 전 %1$.1f초 처리됨</string>
     <string name="local_giga_after">녹음 후 텍스트 변환 시작됨</string>

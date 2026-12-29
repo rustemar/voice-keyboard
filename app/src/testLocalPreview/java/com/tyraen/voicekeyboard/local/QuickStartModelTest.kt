@@ -36,7 +36,7 @@ class QuickStartModelTest {
         val six = four.copy(totalMemory = 4_800_000_000L)
         assertSame(giga, suggest("ru", four))
         assertSame(tiny, suggest("ru", four.copy(totalMemory = four.totalMemory - 1)))
-        for (code in listOf("fr", "de")) {
+        for (code in listOf("fr", "de", "pl", "ja")) {
             assertEquals(Engine.TINY, suggest(code, four).engine)
             assertSame(LanguagePlan.choices(code).first(), suggest(code, six))
         }

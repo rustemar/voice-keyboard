@@ -59,9 +59,9 @@
     <string name="local_bilingual">Русский и английский · Авто</string>
     <string name="local_giga">Русский и английский вместе. Версия ONNX INT8 от Valeriy-P.</string>
     <string name="local_giga_early">Распознавать во время записи</string>
-    <string name="local_giga_early_help">Если включить, модель начнёт работу через 25 секунд записи. Текст появится после остановки.</string>
-    <string name="local_giga_starting">GigaAM v4 · Обработка первого фрагмента…</string>
-    <string name="local_giga_progress">GigaAM v4 · Обработано %1$.1f с записи…</string>
+    <string name="local_giga_early_help">С этой настройкой GigaAM v4 и Transcribe 2.0 Nano могут начать распознавание через 25 секунд записи. Текст появится после остановки.</string>
+    <string name="local_giga_starting">Обработка первого фрагмента…</string>
+    <string name="local_giga_progress">Обработано %1$.1f с записи…</string>
     <string name="local_giga_recording">%1$s · Запись %2$.1f с</string>
     <string name="local_giga_ready">К остановке обработано %1$.1f с записи</string>
     <string name="local_giga_after">Распознавание началось после записи</string>

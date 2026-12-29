@@ -10,10 +10,16 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 
-internal enum class Engine { TINY, GIGA, MULTI, PARAKEET, WHISPER }
+internal enum class Engine {
+    TINY, GIGA, MULTI, PARAKEET, NANO, WHISPER;
+
+    val supportsEarly get() = this == GIGA || this == NANO
+    val largeEncoder get() = this == PARAKEET || this == MULTI || this == NANO
+}
 
 internal val Model.engine: Engine
     get() = when (id) {
+        "cohere-transcribe-2.0-nano" -> Engine.NANO
         "parakeet-v3" -> Engine.PARAKEET
         "gigaam-multi-v2" -> Engine.MULTI
         "gigaam-v4" -> Engine.GIGA
@@ -34,7 +40,7 @@ internal object LocalRecognition {
         when (loaded?.engine) {
             Engine.TINY -> TinyAsrEngine.release()
             Engine.PARAKEET -> ParakeetEngine.release()
-            Engine.GIGA, Engine.MULTI -> GigaAmEngine.release()
+            Engine.GIGA, Engine.MULTI, Engine.NANO -> GigaAmEngine.release()
             Engine.WHISPER -> WhisperEngine.release()
             null -> return
         }
@@ -57,8 +63,8 @@ internal object LocalRecognition {
     suspend fun next(
         context: Context, model: Model, file: File, offset: Int, available: Int
     ): GigaSegments.Piece = lock.withLock {
-        require(model.engine == Engine.GIGA)
-        GigaAmEngine.next(select(context, model, false), file, offset, available)
+        require(model.engine.supportsEarly)
+        GigaAmEngine.next(select(context, model, false), file, offset, available, model.engine)
     }
 
     suspend fun run(
@@ -70,8 +76,7 @@ internal object LocalRecognition {
         val text = when (model.engine) {
             Engine.TINY -> TinyAsrEngine.transcribe(path, audio, language)
             Engine.PARAKEET -> ParakeetEngine.transcribe(path, audio)
-            Engine.MULTI -> GigaAmEngine.transcribe(path, audio, emptyList(), multilingual = true)
-            Engine.GIGA -> GigaAmEngine.transcribe(path, audio, ready)
+            Engine.GIGA, Engine.MULTI, Engine.NANO -> GigaAmEngine.transcribe(path, audio, ready, model.engine)
             Engine.WHISPER -> WhisperEngine.transcribe(path, audio, language)
         }
         currentCoroutineContext().ensureActive()

@@ -44,9 +44,9 @@
     <string name="local_cold">Запіс · %1$.1f с. Час улічвае загрузку кожнай мадэлі ў памяць.</string>
     <string name="local_capture_error">Няма запісу. Праверце доступ да мікрафона і паспрабуйце зноў.</string>
     <string name="local_giga">Руская і англійская разам. Экспарт у INT8 ONNX ад Valeriy-P.</string>
-    <string name="local_giga_early_help">Калі ўключыць, распазнаванне пачнецца праз 25 секунд запісу. Тэкст з’явіцца пасля спынення запісу.</string>
-    <string name="local_giga_starting">GigaAM v4 · Распазнаванне першай часткі…</string>
-    <string name="local_giga_progress">GigaAM v4 · Апрацавана %1$.1f с запісу…</string>
+    <string name="local_giga_early_help">Калі ўключыць гэту функцыю, GigaAM v4 і Transcribe 2.0 Nano змогуць пачаць распазнаванне праз 25 секунд запісу. Тэкст з’явіцца пасля спынення запісу.</string>
+    <string name="local_giga_starting">Распазнаванне першай часткі…</string>
+    <string name="local_giga_progress">Апрацавана %1$.1f с запісу…</string>
     <string name="local_giga_recording">%1$s · Запіс %2$.1f с</string>
     <string name="local_giga_ready">Да спынення апрацавана %1$.1f с</string>
     <string name="local_giga_after">Распазнаванне пачалося пасля запісу</string>

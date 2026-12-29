@@ -43,8 +43,9 @@ class LanguagePlanTest {
         val groups = mapOf(
             Engine.GIGA to "ru en",
             Engine.MULTI to "be de es it pt",
-            Engine.PARAKEET to "fr pl",
-            Engine.TINY to "fi tr el hi ja ko zh ar"
+            Engine.PARAKEET to "fr",
+            Engine.NANO to "pl el ja ko zh ar",
+            Engine.TINY to "fi tr hi"
         )
         for ((engine, codes) in groups) for (code in codes.split(' ')) {
             assertEquals(engine, LanguagePlan.choices(code).first().engine)

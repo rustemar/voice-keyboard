@@ -44,16 +44,16 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
 
     private val earlyScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     internal val liveProgress = MutableStateFlow<Int?>(null)
-    internal var earlyGiga: Boolean
+    internal var transcribeWhileRecording: Boolean
         get() = options.getBoolean("earlyGiga", true)
         set(value) { options.edit().putBoolean("earlyGiga", value).apply() }
 
     override fun beginEarly(route: OnDeviceSpeech.Route): OnDeviceSpeech.Early? {
         SpeechBenchmark.interruptForDictation()
         val model = LocalModels.all.find { it.id == route.model } ?: return null
-        if (model.engine != Engine.GIGA) return null
+        if (!model.engine.supportsEarly) return null
         return GigaCapture(
-            earlyScope, earlyGiga, SystemClock::elapsedRealtime,
+            earlyScope, transcribeWhileRecording, SystemClock::elapsedRealtime,
             display = { liveProgress.value = it },
             recognize = { file, offset, available -> LocalRecognition.next(this, model, file, offset, available) },
             finish = { file, config, capture ->

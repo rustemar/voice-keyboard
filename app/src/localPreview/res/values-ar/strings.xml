@@ -44,9 +44,9 @@
     <string name="local_cold">مدة التسجيل %1$.1f ثانية. تشمل الأوقات تحميل كل نموذج في الذاكرة.</string>
     <string name="local_capture_error">لا يوجد تسجيل. تحقّق من إذن الميكروفون وحاول مجددًا.</string>
     <string name="local_giga">الروسية والإنجليزية معًا. صدّر Valeriy-P النموذج بتنسيق INT8 ONNX.</string>
-    <string name="local_giga_early_help">عند التفعيل يبدأ تحويل الكلام إلى نص بعد 25 ثانية من التسجيل. يظهر النص بعد إيقاف التسجيل.</string>
-    <string name="local_giga_starting">GigaAM v4 · جارٍ تحويل الجزء الأول إلى نص…</string>
-    <string name="local_giga_progress">GigaAM v4 · تمت معالجة %1$.1f ثانية من الصوت…</string>
+    <string name="local_giga_early_help">عند تفعيل هذا الخيار، يمكن لنموذج GigaAM v4 أو Transcribe 2.0 Nano بدء تحويل الكلام إلى نص بعد 25 ثانية من التسجيل. يظهر النص عند إيقاف التسجيل.</string>
+    <string name="local_giga_starting">جارٍ تحويل الجزء الأول إلى نص…</string>
+    <string name="local_giga_progress">تمت معالجة %1$.1f ثانية من الصوت…</string>
     <string name="local_giga_recording">%1$s · مدة الصوت %2$.1f ث</string>
     <string name="local_giga_ready">تمت معالجة %1$.1f ثانية قبل إيقاف التسجيل</string>
     <string name="local_giga_after">بدأ تحويل الكلام إلى نص بعد انتهاء التسجيل</string>

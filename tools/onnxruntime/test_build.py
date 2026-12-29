@@ -351,8 +351,9 @@ class RuntimeBuildTests(unittest.TestCase):
         lock["runtime_asset"]["sha256"] = "f" * 64
         lock["runtime_asset"]["selection"] = "same config, approved 16 kHz asset"
         self.assertEqual(build.identity(lock), first)
-        lock["operators_sha256"] = "0" * 64
-        self.assertNotEqual(build.identity(lock), first)
+        for key in ("operators_sha256", "arm64_operators_sha256"):
+            with self.subTest(key=key):
+                self.assertNotEqual(build.identity({**lock, key: "0" * 64}), first)
 
     def test_profile_refuses_exception_or_type_reduction_changes(self):
         lock = copy.deepcopy(build.read_lock())

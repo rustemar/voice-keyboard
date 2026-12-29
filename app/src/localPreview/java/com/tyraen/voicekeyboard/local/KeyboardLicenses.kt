@@ -16,6 +16,7 @@ internal fun Activity.showLicenses() {
         "Shiberu · हिन्दी" to "glide/Shiberu.txt",
         "AOSP PinyinIME · Apache 2.0" to "glide/zh-NOTICE.txt",
         "Google FLEURS · CC BY 4.0" to "third_party/fleurs.txt",
+        "Cohere Transcribe 2.0 Nano · Apache 2.0" to "third_party/cohere-nano.txt",
         "NVIDIA Parakeet v3" to "third_party/parakeet.txt",
         "GigaAM Multilingual v2" to "third_party/gigaam-multi.txt",
         "GigaAM v4" to "third_party/gigaam.txt",

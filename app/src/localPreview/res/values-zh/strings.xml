@@ -44,9 +44,9 @@
     <string name="local_cold">录音 · %1$.1f 秒。用时包含加载各模型的时间。</string>
     <string name="local_capture_error">未录到音频。请检查麦克风权限后重试。</string>
     <string name="local_giga">同时支持俄语和英语。INT8 ONNX 模型由 Valeriy-P 导出。</string>
-    <string name="local_giga_early_help">开启后，录音满 25 秒即开始转写。停止录音后会显示文字。</string>
-    <string name="local_giga_starting">GigaAM v4 · 正在转写第一部分…</string>
-    <string name="local_giga_progress">GigaAM v4 · 已处理 %1$.1f 秒音频…</string>
+    <string name="local_giga_early_help">开启后，GigaAM v4 和 Transcribe 2.0 Nano 可在录音满 25 秒后开始转写。停止录音后会显示文字。</string>
+    <string name="local_giga_starting">正在转写第一部分…</string>
+    <string name="local_giga_progress">已处理 %1$.1f 秒音频…</string>
     <string name="local_giga_recording">%1$s · %2$.1f 秒音频</string>
     <string name="local_giga_ready">停止前已处理 %1$.1f 秒</string>
     <string name="local_giga_after">录音结束后开始转写</string>

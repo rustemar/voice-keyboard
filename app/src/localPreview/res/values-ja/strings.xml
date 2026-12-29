@@ -44,9 +44,9 @@
     <string name="local_cold">録音 · %1$.1f 秒。所要時間には各モデルの読み込み時間が含まれます。</string>
     <string name="local_capture_error">録音できませんでした。マイクへのアクセス権を確認して、もう一度お試しください。</string>
     <string name="local_giga">ロシア語と英語の併用に対応。INT8 ONNX への変換は Valeriy-P が担当。</string>
-    <string name="local_giga_early_help">有効にすると録音開始から 25 秒後に文字起こしが始まります。テキストは録音停止後に表示されます。</string>
-    <string name="local_giga_starting">GigaAM v4 · 最初の部分を文字起こし中…</string>
-    <string name="local_giga_progress">GigaAM v4 · 音声を %1$.1f 秒分処理しました…</string>
+    <string name="local_giga_early_help">有効にすると、GigaAM v4 と Transcribe 2.0 Nano では録音開始から 25 秒後に文字起こしを開始できます。テキストは録音停止後に表示されます。</string>
+    <string name="local_giga_starting">最初の部分を文字起こし中…</string>
+    <string name="local_giga_progress">音声を %1$.1f 秒分処理しました…</string>
     <string name="local_giga_recording">%1$s · 音声 %2$.1f 秒</string>
     <string name="local_giga_ready">停止前に %1$.1f 秒分を処理済み</string>
     <string name="local_giga_after">録音終了後に文字起こしを開始しました</string>

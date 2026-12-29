@@ -1,20 +1,28 @@
 # Speech runtime build
 
 The release uses ONNX Runtime 1.24.3 on four Android ABIs. ARM64 includes
-an ONNX reader for GigaAM, Parakeet and Silero. The other three ABIs use
-a minimal CPU build for Silero VAD.
-The runtime contains the operators required by the pinned model, with C++
-exceptions enabled. Model parameters remain float32; quantization and operator
-type reduction are disabled. All four Android ABIs and 16 KB pages are supported.
+an ONNX reader for GigaAM, Parakeet, Cohere Transcribe 2.0 Nano and Silero.
+The [ARM64 operator audit](../local-asr/gigaam/README.md#audit-the-operator-profile)
+covers the pinned graphs, including the quantized speech exports.
+The other three ABIs use a minimal CPU build for Silero VAD. Silero
+parameters remain float32. All builds keep C++ exceptions, disable
+operator type reduction and support 16 KB pages.
 
-`source-lock.json` pins every source archive, upstream patch, build tool and model.
+`source-lock.json` pins the runtime source archives, upstream patches, build
+tools, both Silero assets and the two operator profiles. The ARM64 build
+reads `arm64_operators_sha256`. The minimal builds use `operators_sha256`,
+which also ties the ORT asset to the Silero profile. The app downloads
+optional speech packs separately. The build never needs their weights.
 If the Microsoft ONNX Runtime source download fails, preparation retries the same
 commit from AMD's fork. The archive from either source must match the pinned
 SHA-256 before entering the cache. A checksum mismatch stops preparation immediately.
 The generated AAR keeps the Java API and metadata from the matching trusted
 Maven Central artifact and replaces its native libraries with source-built ones.
 The source trees are checked before compilation. Verified per-ABI cache receipts
-bind the recipe, compiler/toolchain and native hashes; changed inputs rebuild.
+bind the recipe, toolchain and native hashes. Changing either operator
+profile changes the shared build identity. Use a fresh `speechRuntimeWorkDir`
+for both preparation and compilation after a profile change. Packaging
+checks that the receipts for all four ABIs match that identity.
 
 Use Linux x86_64, JDK 17, Python 3.10 or newer and Android NDK 29.0.14206865.
 `prepareSpeechRuntime` downloads and checks the sources. `buildSpeechRuntime`

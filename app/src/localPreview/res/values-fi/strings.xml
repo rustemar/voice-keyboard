@@ -44,9 +44,9 @@
     <string name="local_cold">Tallenne · %1$.1f s. Ajat sisältävät kunkin mallin lataamisen muistiin.</string>
     <string name="local_capture_error">Ei tallennetta. Tarkista mikrofonin käyttöoikeus ja yritä uudelleen.</string>
     <string name="local_giga">Venäjä ja englanti yhdessä. INT8 ONNX -viennin teki Valeriy-P.</string>
-    <string name="local_giga_early_help">Kun toiminto on käytössä, litterointi alkaa 25 sekunnin tallennuksen jälkeen. Teksti näkyy, kun lopetat tallennuksen.</string>
-    <string name="local_giga_starting">GigaAM v4 · Litteroidaan ensimmäistä osaa…</string>
-    <string name="local_giga_progress">GigaAM v4 · Ääntä käsitelty %1$.1f s…</string>
+    <string name="local_giga_early_help">Kun asetus on käytössä, GigaAM v4 ja Transcribe 2.0 Nano voivat aloittaa litteroinnin 25 sekuntia tallennuksen alusta. Teksti näkyy, kun lopetat tallennuksen.</string>
+    <string name="local_giga_starting">Litteroidaan ensimmäistä osaa…</string>
+    <string name="local_giga_progress">Ääntä käsitelty %1$.1f s…</string>
     <string name="local_giga_recording">%1$s · Ääntä %2$.1f s</string>
     <string name="local_giga_ready">Ennen lopetusta käsitelty %1$.1f s</string>
     <string name="local_giga_after">Litterointi alkoi tallennuksen päätyttyä</string>

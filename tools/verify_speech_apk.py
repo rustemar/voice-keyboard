@@ -54,6 +54,7 @@ def verify(apk: Path, aar: Path, model: Path, combined: Path | None = None) -> d
             for path, source in (
                 ("assets/silero_vad.onnx", "tools/onnxruntime/models/silero_vad.onnx"),
                 ("assets/third_party/tinyasr-LICENSE.txt", "COPYING"),
+                ("assets/third_party/cohere-nano.txt", "app/src/localPreview/assets/third_party/cohere-nano.txt"),
                 ("gigaam_v4.onnx", "app/src/localPreview/resources/gigaam_v4.onnx"),
                 ("parakeet_v3.onnx", "app/src/localPreview/resources/parakeet_v3.onnx"),
             ):

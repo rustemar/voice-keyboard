@@ -44,9 +44,9 @@
     <string name="local_cold">Registrazione · %1$.1f s. I tempi includono il caricamento di ciascun modello.</string>
     <string name="local_capture_error">Nessuna registrazione. Controlla l’accesso al microfono e riprova.</string>
     <string name="local_giga">Russo e inglese insieme. Esportazione INT8 ONNX di Valeriy-P.</string>
-    <string name="local_giga_early_help">Se attivo, la trascrizione inizia dopo 25 secondi di registrazione. Il testo appare quando interrompi la registrazione.</string>
-    <string name="local_giga_starting">GigaAM v4 · Trascrizione della prima parte…</string>
-    <string name="local_giga_progress">GigaAM v4 · Elaborati %1$.1f s di audio…</string>
+    <string name="local_giga_early_help">Con questa opzione, GigaAM v4 e Transcribe 2.0 Nano possono iniziare a trascrivere dopo 25 secondi di registrazione. Il testo appare quando interrompi la registrazione.</string>
+    <string name="local_giga_starting">Trascrizione della prima parte…</string>
+    <string name="local_giga_progress">Elaborati %1$.1f s di audio…</string>
     <string name="local_giga_recording">%1$s · %2$.1f s di audio</string>
     <string name="local_giga_ready">%1$.1f s elaborati prima dell’arresto</string>
     <string name="local_giga_after">Trascrizione iniziata dopo la registrazione</string>

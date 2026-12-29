@@ -32,7 +32,7 @@ import java.util.zip.ZipException
 import java.util.zip.ZipInputStream
 import kotlin.coroutines.CoroutineContext
 
-/** Preview-only model catalogue. Selection never starts a download or changes a speech profile. */
+/** On-device model catalogue. Selection never starts a download or changes a speech profile. */
 object LocalModels {
     class InvalidModel : IOException()
     class NoSpace : IOException()
@@ -59,6 +59,12 @@ object LocalModels {
     val all: List<Model> by lazy {
         TinyCatalog.all + listOf(
             ParakeetCatalog.model,
+            Model("cohere-transcribe-2.0-nano", "Transcribe 2.0 Nano",
+                "https://huggingface.co/istupakov/cohere-transcribe-2.0-nano-onnx/resolve/6ce832f4e483165db459b89e41fddb5fa764778f",
+                Asset("config.json", 503L, "eb91ef4310ed2d7d7e3ec712c4c36c8cd5ac4abe832db1d67e0c8b2f3529402e"),
+                Asset("vocab.txt", 207_432L, "21ab6cd6f8e45f78021764f2e904e66434ff3a82508463a7f0a218eada320899"),
+                Asset("decoder-model.int8.onnx", 93_081_543L, "294c0e8cbedd6e4a1dca5b35fb9a01e76ece91e398ca434f2ac2cbeef1a88598"),
+                Asset("encoder-model.int8.onnx", 395_566_171L, "6dbf416a67c1fd426b4b14af46351da7ab04d6068db56160cd56c5e515dd9534")),
             Model("gigaam-multi-v2", "GigaAM Multilingual v2",
                 "https://huggingface.co/DimQ1/gigaam-multilingual-v2-onnx/resolve/d19885baab1ae0bfcbc7a1b6f2772767c29579ef/int4-v2",
                 Asset("nemo128.onnx", 458_462L, "8f0270087db16a0adb69ea09af561e3e2cf3b609ac3f08b1e1f23be8240df99f"),

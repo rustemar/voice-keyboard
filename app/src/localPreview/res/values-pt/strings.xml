@@ -44,9 +44,9 @@
     <string name="local_cold">Gravação · %1$.1f s. Os tempos incluem o carregamento de cada modelo.</string>
     <string name="local_capture_error">Nenhuma gravação. Verifique o acesso ao microfone e tente de novo.</string>
     <string name="local_giga">Russo e inglês juntos. Exportação INT8 ONNX por Valeriy-P.</string>
-    <string name="local_giga_early_help">Quando ativada, a transcrição começa após 25 segundos de gravação. O texto aparece quando você para de gravar.</string>
-    <string name="local_giga_starting">GigaAM v4 · Transcrevendo a primeira parte…</string>
-    <string name="local_giga_progress">GigaAM v4 · %1$.1f s de áudio processados…</string>
+    <string name="local_giga_early_help">Com essa opção, GigaAM v4 e Transcribe 2.0 Nano podem começar a transcrever após 25 segundos de gravação. O texto aparece quando você para de gravar.</string>
+    <string name="local_giga_starting">Transcrevendo a primeira parte…</string>
+    <string name="local_giga_progress">%1$.1f s de áudio processados…</string>
     <string name="local_giga_recording">%1$s · %2$.1f s de áudio</string>
     <string name="local_giga_ready">%1$.1f s processados antes do fim da gravação</string>
     <string name="local_giga_after">A transcrição começou após a gravação</string>

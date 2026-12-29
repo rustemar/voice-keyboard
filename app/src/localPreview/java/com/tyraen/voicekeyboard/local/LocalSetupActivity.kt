@@ -490,7 +490,7 @@ class LocalSetupActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             useReadableActionLabel()
         }
-        if (!installed && (model.engine == Engine.PARAKEET || model.engine == Engine.MULTI)) {
+        if (!installed && model.engine.largeEncoder) {
             wizard.label(getString(R.string.local_large), 14).gravity = Gravity.CENTER
         }
         wizard.link(getString(R.string.local_for_language, languageName(state.language))) {
@@ -544,7 +544,7 @@ class LocalSetupActivity : AppCompatActivity() {
             card.label(if (installed) model.title else model.title + " · " +
                 getString(R.string.local_size, megabytes(model)), 19, true)
             if (model.engine == Engine.GIGA) card.label(description(model))
-            if (model.engine == Engine.PARAKEET || model.engine == Engine.MULTI)
+            if (model.engine.largeEncoder)
                 card.label(getString(R.string.local_large), 14)
         } else showModelChoices(state)
         if (!installed) {
@@ -602,7 +602,7 @@ class LocalSetupActivity : AppCompatActivity() {
             val lines = mutableListOf<String>()
             if (entry == choices.first()) lines.add(getString(R.string.local_suggest))
             lines.add(description(entry))
-            if (entry.engine == Engine.PARAKEET || entry.engine == Engine.MULTI) {
+            if (entry.engine.largeEncoder) {
                 lines.add(getString(R.string.local_large))
             }
             if (installed && !simple) SpeechBenchmark.saved(this, entry)?.let {
@@ -938,8 +938,8 @@ class LocalSetupActivity : AppCompatActivity() {
             } else if (LanguagePlan.selectableLanguages(active).size > 1) {
                 card.button(getString(R.string.local_manual), secondary = true) { selectInstalled(active) }
             }
-            if (local && active.engine == Engine.GIGA) {
-                card.option(R.string.local_giga_early, app.earlyGiga) { app.earlyGiga = it }
+            if (local && active.engine.supportsEarly) {
+                card.option(R.string.local_giga_early, app.transcribeWhileRecording) { app.transcribeWhileRecording = it }
                 card.label(getString(R.string.local_giga_early_help), 14)
             }
         }
@@ -975,7 +975,7 @@ class LocalSetupActivity : AppCompatActivity() {
         val codes = LanguagePlan.languages(model)
         return when (model.engine) {
             Engine.GIGA -> getString(R.string.local_bilingual)
-            Engine.MULTI, Engine.PARAKEET -> getString(R.string.local_multilingual, codes.size,
+            Engine.MULTI, Engine.PARAKEET, Engine.NANO -> getString(R.string.local_multilingual, codes.size,
                 codes.joinToString(" · ") { it.uppercase() })
             Engine.TINY -> getString(if (codes.size == 1) R.string.local_tiny_one else R.string.local_tiny,
                 codes.joinToString(", ") { languageName(it) })
@@ -1016,7 +1016,7 @@ class LocalSetupActivity : AppCompatActivity() {
         val model = prefs.getString("lastModel", "")
         val duration = prefs.getLong("recording", 0) / 1000.0
         val latency = prefs.getLong("stopLatency", -1)
-        if (latency < 0 || LocalModels.all.none { it.engine == Engine.GIGA && it.title == model }) {
+        if (latency < 0 || LocalModels.all.none { it.engine.supportsEarly && it.title == model }) {
             return if (result == "empty") getString(R.string.local_empty)
             else getString(R.string.local_time, model, duration, prefs.getLong("inference", 0) / 1000.0)
         }
@@ -1094,7 +1094,7 @@ class LocalSetupActivity : AppCompatActivity() {
             ViewCompat.setAccessibilityHeading(card.label("${model.title}  ·  $size", 17, bold = true), true)
             if (model in missing) card.label(getString(R.string.local_missing), 14, bold = true)
             card.label(description(model), 14)
-            if (model.engine == Engine.PARAKEET || model.engine == Engine.MULTI) {
+            if (model.engine.largeEncoder) {
                 card.label(getString(R.string.local_large), 13)
             }
             if (installed && model != active) {
@@ -1155,7 +1155,7 @@ class LocalSetupActivity : AppCompatActivity() {
     }
 
     private fun confirmDownload(model: Model) {
-        if (model.engine !in listOf(Engine.PARAKEET, Engine.MULTI) && model.id != "large-v3-turbo") {
+        if (!model.engine.largeEncoder && model.id != "large-v3-turbo") {
             transfer(model)
             return
         }
