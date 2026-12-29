@@ -25,6 +25,7 @@ a45ae9ceefd835f445129186d305162ee40a2c7603b2c8bd762e4a51cbb303d7  ja.tzf.gz
 90628502ceb88b0d06f7d47a0d01f2a2c5be7ff5df940050c8a58837396a24f0  ko.tzf.gz
 533cd1ccf30fc6f4e0308dfa81f80f0323bacc51a927c1850a24e7a8e176bb59  zh.tzf.gz
 ab77dcb6a17fd2b4b0d0ecf1534f6b1147ab28dbabcd6e5a4c4340bdd5eeb4e3  ar.tzf.gz
+026ec5da9f9eede7619f2c18e1fe2766a389dd6368f998572d2edc7cb9e36411  en-fa.tzf.gz
 
 The model authors credit the YODAS v3 dataset from ESPnet.
 https://huggingface.co/datasets/espnet/yodas3

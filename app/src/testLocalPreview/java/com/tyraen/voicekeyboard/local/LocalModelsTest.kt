@@ -74,7 +74,7 @@ class LocalModelsTest {
 
     @Test fun cataloguePinsEveryModelAndPreservesLegacyPaths() {
         val catalogue = LocalModels.all
-        assertEquals(20, catalogue.size)
+        assertEquals(21, catalogue.size)
         assertEquals(catalogue.size, catalogue.map { it.storageKey }.distinct().size)
         assertEquals(catalogue.size, catalogue.map { it.id }.distinct().size)
         val all = catalogue.filter { it.id in setOf("tinyasr", "gigaam-v4", "base", "small", "large-v3-turbo") }

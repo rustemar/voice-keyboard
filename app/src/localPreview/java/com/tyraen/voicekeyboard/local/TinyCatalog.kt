@@ -46,7 +46,9 @@ internal object TinyCatalog {
         Pack("zh", 37_248_428L, 49_852_403,
             "533cd1ccf30fc6f4e0308dfa81f80f0323bacc51a927c1850a24e7a8e176bb59", "zh"),
         Pack("ar", 31_288_180L, 47_732_701,
-            "ab77dcb6a17fd2b4b0d0ecf1534f6b1147ab28dbabcd6e5a4c4340bdd5eeb4e3", "ar")
+            "ab77dcb6a17fd2b4b0d0ecf1534f6b1147ab28dbabcd6e5a4c4340bdd5eeb4e3", "ar"),
+        Pack("en-fa", 30_111_631L, 34_619_127,
+            "026ec5da9f9eede7619f2c18e1fe2766a389dd6368f998572d2edc7cb9e36411", "fa", "en")
     )
 
     val all: List<Model> = packs.map { it.model }

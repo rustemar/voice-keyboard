@@ -12,7 +12,7 @@ class TinyCatalogTest {
     @Test fun everyKeyboardLanguageHasAPackAndOnlyEnglishIsShared() {
         val codes = TinyCatalog.all.flatMap(TinyCatalog::languages)
         assertEquals(TranscriptionLocale.entries.map { it.code }.toSet(), codes.toSet())
-        assertEquals(mapOf("en" to 2), codes.groupingBy { it }.eachCount().filterValues { it > 1 })
+        assertEquals(mapOf("en" to 3), codes.groupingBy { it }.eachCount().filterValues { it > 1 })
         assertEquals(listOf("ru", "en"), TinyCatalog.languages(legacy))
         assertEquals(listOf("es", "it", "pt", "en"),
             TinyCatalog.languages(TinyCatalog.all.single { it.filename == "en-es-it-pt.tzf.gz" }))
@@ -20,10 +20,10 @@ class TinyCatalogTest {
 
     @Test fun eachPackHasOnePinnedDownloadAndAnExactInflationBound() {
         val models = TinyCatalog.all
-        assertEquals(13, models.size)
-        assertEquals(13, models.distinctBy { it.id }.size)
-        assertEquals(13, models.distinctBy { it.storageKey }.size)
-        assertEquals(448_314_311L, models.sumOf { it.size })
+        assertEquals(14, models.size)
+        assertEquals(models.size, models.distinctBy { it.id }.size)
+        assertEquals(models.size, models.distinctBy { it.storageKey }.size)
+        assertEquals(478_425_942L, models.sumOf { it.size })
         for (model in models) {
             val file = model.files.single()
             val name = file.filename.removeSuffix(".tzf.gz")
@@ -37,6 +37,20 @@ class TinyCatalogTest {
                 assertEquals(if (code == "zh") "zh-Hans" else code, decoder.language)
                 assertTrue(decoder.expandedBytes in (file.size.toInt() + 1)..(48 * 1024 * 1024))
             }
+        }
+    }
+
+    @Test fun persianAndEnglishShareWeightsButUseDifferentDecoderLanguages() {
+        val model = TinyCatalog.all.single { "fa" in TinyCatalog.languages(it) }
+        assertEquals("en-fa.tzf.gz", model.filename)
+        assertEquals(listOf("fa", "en"), TinyCatalog.languages(model))
+        val file = "026ec5da9f9eede7619f2c18e1fe2766a389dd6368f998572d2edc7cb9e36411.bin"
+        val decoder = TinyCatalog.decoder(file, 30_111_631L, "fa")
+        assertEquals("fa", decoder.language)
+        assertEquals("en", TinyCatalog.decoder(file, model.size, "en").language)
+        assertEquals(34_619_127, decoder.expandedBytes)
+        assertThrows(IllegalArgumentException::class.java) {
+            TinyCatalog.decoder(file, model.size, "ar")
         }
     }
 

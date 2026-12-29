@@ -24,6 +24,7 @@ class HallucinationFilterTest {
         assertEquals("", HallucinationFilter.clean("..."))
         assertEquals("", HallucinationFilter.clean(". , !"))
         assertEquals("", HallucinationFilter.clean("—"))
+        assertEquals("", HallucinationFilter.clean("،؛؟"))
     }
 
     private fun quiet(text: String, duration: Long = 5_000) = HallucinationFilter.clean(
@@ -34,6 +35,7 @@ class HallucinationFilterTest {
         val phrases = listOf(
             "شكراً للمشاهدة!", "Дзякуй за прагляд!", "Danke fürs Zuschauen.",
             "Ευχαριστώ που παρακολουθήσατε!", "Thanks for watching!", "Gracias por ver el vídeo.",
+            "ممنون از تماشای شما!", "از تماشای شما متشکرم.",
             "Kiitos kun katsoit videon.", "Merci d’avoir regardé cette vidéo.",
             "वीडियो देखने के लिए धन्यवाद।", "Grazie per la visione!", "ご視聴ありがとうございました。",
             "시청해 주셔서 감사합니다.", "Dziękuję za oglądanie!", "Obrigado por assistir.",

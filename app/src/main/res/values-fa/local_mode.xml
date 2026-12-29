@@ -1,0 +1,15 @@
+<resources>
+    <string name="local_missing_model">برای تایپ صوتی روی گوشی، یک مدل انتخاب کنید</string>
+    <string name="local_idle">آفلاین · روی میکروفون بزنید یا آن را نگه دارید</string>
+    <string name="status_custom_server">سرور سفارشی</string>
+    <string name="typing_glide">تایپ با کشیدن انگشت</string>
+    <string name="typing_letters">نمایش کلیدهای حروف در آغاز</string>
+    <string name="typing_letters_help">اگر این گزینه خاموش باشد، با باز شدن صفحه‌کلید ابتدا پنل تایپ صوتی را می‌بینید.</string>
+    <string name="typing_glide_help">برای تایپ یک کلمه، انگشتتان را روی حروف آن بکشید. برای تغییر چیدمان، کلید زبان را نگه دارید. علامت ↝ چیدمان‌هایی را نشان می‌دهد که از این قابلیت پشتیبانی می‌کنند.</string>
+    <string name="qc_hold_mic">برای باز کردن پنل تایپ صوتی، روی میکروفون بزنید. برای تایپ صوتی، میکروفون را نگه دارید و در پایان رها کنید.</string>
+    <string name="typing_voice_language_help">برای تغییر زبان تایپ صوتی، روی کد کنار میکروفون بزنید. برای انتخاب زبان و مدل ذخیره‌شده، کد را نگه دارید.</string>
+    <string name="typing_capitalize">شروع جمله با حرف بزرگ</string>
+    <string name="typing_capitalize_help">در زبان‌هایی که حروف بزرگ و کوچک دارند، هنگام تایپ با ضربه یا کشیدن انگشت، جمله با حرف بزرگ شروع می‌شود. برای تغییر حالت حروف، یک بار روی Shift بزنید.</string>
+    <string name="search_model_terms">آفلاین افلاین بدون اینترنت روی گوشی دستگاه محلی تشخیص گفتار تبدیل صدا به متن دانلود بارگیری وارد کردن زبان</string>
+    <string name="search_glide_terms">تایپ کشیدن انگشت حرکتی سوایپ لغزشی</string>
+</resources>

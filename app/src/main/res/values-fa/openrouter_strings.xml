@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stt_openrouter_model_summary">مدل: %1$s</string>
+    <string name="stt_openrouter_choose_model">انتخاب مدل…</string>
+    <string name="stt_openrouter_custom_model">مدل دیگر…</string>
+    <string name="stt_openrouter_model_hint">شناسهٔ کامل مدل را از OpenRouter وارد کنید. پیشوند ارائه‌دهنده را هم بنویسید.</string>
+    <string name="stt_openrouter_models_link">مدل‌های تبدیل گفتار به متن ← OpenRouter</string>
+    <string name="stt_openrouter_key_link">دریافت کلید API از OpenRouter\u200F ← openrouter.ai</string>
+    <string name="stt_openrouter_prompt_notice">سرویس OpenRouter هنگام تشخیص گفتار، راهنمای قالب‌بندی و واژگان شخصی را نادیده می‌گیرد.</string>
+</resources>

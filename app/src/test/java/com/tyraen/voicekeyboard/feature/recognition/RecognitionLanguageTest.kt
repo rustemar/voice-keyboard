@@ -6,6 +6,7 @@ import org.junit.Test
 class RecognitionLanguageTest {
     @Test fun `client language overrides saved keyboard language`() {
         assertEquals("en", RecognitionLanguage.resolve("en-US", "ru"))
+        assertEquals("fa", RecognitionLanguage.resolve("fa-IR", "en"))
         assertEquals("pt", RecognitionLanguage.resolve("pt-BR", "en"))
         assertEquals("zh", RecognitionLanguage.resolve("zh-Hant-TW", "ru"))
         assertEquals("en", RecognitionLanguage.resolve("EN_us", "ru"))

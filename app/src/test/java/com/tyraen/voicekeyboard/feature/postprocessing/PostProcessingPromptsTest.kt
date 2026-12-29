@@ -11,6 +11,13 @@ class PostProcessingPromptsTest {
 
     private val prefs = PostProcessingPreferences()
 
+    @Test fun `Persian translation names the target and preserves mixed input`() {
+        val text = "Voice Keyboard را امتحان می‌کنم."
+        val prompt = PostProcessingPrompts.buildTranslate(text, "fa")
+        assertTrue(prompt.systemInstruction.contains("Translate the text into فارسی (fa)."))
+        assertEquals(text, prompt.userText)
+    }
+
     @Test fun `every prompt embeds the guard against the model replying to user text`() {
         val build = PostProcessingPrompts.build(fix = true, shorten = false, emoji = false, text = "test", prefs = prefs)
         assertTrue(build.systemInstruction.contains("NEVER reply"))

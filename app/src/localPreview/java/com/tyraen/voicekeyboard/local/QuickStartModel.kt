@@ -29,9 +29,17 @@ internal object QuickStartModel {
         // Advisory only. The encoders use up to four CPU threads. Allow 20% for
         // reserved memory on nominal 4 GB (GigaAM v4) and 6 GB (larger model) phones.
         val nominalRam = if (first.engine == Engine.GIGA) 4_000_000_000L else 6_000_000_000L
-        // Two packs support English. Prefer the smaller remaining download.
-        val compact = TinyCatalog.all.filter { language in TinyCatalog.languages(it) }
-            .minBy { it.size - partialBytes(it) }
+        val remaining = TinyCatalog.all.filter { language in TinyCatalog.languages(it) }
+            .associateWith { it.size - partialBytes(it) }
+        // Resume a pack that fits. For a fresh English download the existing pack
+        // transcribed more of the test clips than the slightly smaller FA/EN pack.
+        val compact = remaining.filter { (pack, bytes) ->
+            bytes < pack.size && ModelStore.hasSpace(device.usableSpace, bytes)
+        }.minByOrNull { it.value }?.key
+            ?: remaining.keys.firstOrNull {
+                it.id == "tinyasr-en-es-it-pt" && ModelStore.hasSpace(device.usableSpace, it.size)
+            }
+            ?: remaining.minBy { it.value }.key
         if (device.lowRam || device.totalMemory < nominalRam * 4 / 5 || device.processors < 4) return compact
 
         // A paused download can itself account for much of the space in use.

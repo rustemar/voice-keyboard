@@ -2,7 +2,7 @@ package com.tyraen.voicekeyboard.feature.transcription
 
 object HallucinationFilter {
 
-    private val tokenSplitter = Regex("[\\s,;.!?…]+")
+    private val tokenSplitter = Regex("[\\s,;.!?،؛؟…]+")
 
     /** Need at least this many distinct tokens before we consider a
      *  vocab-echo. One- or two-word answers (a contact's name) must
@@ -31,7 +31,7 @@ object HallucinationFilter {
         quietRecording: Boolean = false
     ): String {
         val stripped = HallucinationPhrases.filter(rawText.trim(), quietRecording, recordingDurationMs)
-        if (stripped.all { it in ".,;:!?…·•–—-~​ " }) return ""
+        if (stripped.all { it in ".,;:!?،؛؟…·•–—-~​ " }) return ""
         if (isVocabEcho(stripped, vocabulary)) return ""
         return stripped
     }

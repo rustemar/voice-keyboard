@@ -9,6 +9,20 @@ class TranscriptionLocaleTest {
 
     // --- parseCodes ---
 
+    @Test fun `Persian prompts and codes follow the dictation language`() {
+        val fa = TranscriptionLocale.resolve("fa")!!
+        assertEquals("فارسی (fa)", TranscriptionLocale.longLabel("fa"))
+        assertEquals("Persian", TranscriptionLocale.displayNameIn("fa", Locale.ENGLISH))
+        assertEquals(listOf("fa", "en", "ar"), TranscriptionLocale.parseCodes("FA،en؛ ar،fa"))
+        val en = TranscriptionLocale.resolve("en")!!.defaultPrompt
+        assertEquals(fa.defaultPrompt, TranscriptionLocale.promptFor("fa", en))
+        assertEquals(fa.defaultPrompt, TranscriptionLocale.promptFor("fa-IR", en))
+        assertEquals("fa", TranscriptionLocale.primaryCode("fa_IR"))
+        assertEquals(listOf("fa-ir", "en"), TranscriptionLocale.parseCodes("fa-IR،en"))
+        assertEquals(en, TranscriptionLocale.promptFor("en", fa.defaultPrompt))
+        assertEquals("my prompt", TranscriptionLocale.promptFor("fa", "my prompt"))
+    }
+
     @Test fun `a single code parses to a one element list`() {
         assertEquals(listOf("ru"), TranscriptionLocale.parseCodes("ru"))
     }

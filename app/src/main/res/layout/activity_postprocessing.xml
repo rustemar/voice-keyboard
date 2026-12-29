@@ -202,7 +202,9 @@
             android:id="@+id/editPpTemperature"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:digits="0123456789۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩.,٫"
             android:inputType="numberDecimal"
+            android:textDirection="ltr"
             android:textColor="@color/text_primary"
             android:backgroundTint="@color/mic_idle"
             android:layout_marginBottom="24dp" />

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">نشانی سرور (الزامی)</string>
+    <string name="server_invalid_address">نشانی سرور را بررسی کنید.</string>
+    <string name="server_provider_address">این نشانی متعلق به یک ارائه‌دهندهٔ سرویس است. برگردید و «%1$s» را انتخاب کنید.</string>
+    <string name="server_model_required">مدل (الزامی)</string>
+    <string name="server_key_required">کلید API (الزامی)</string>
+    <string name="server_key_conditional">کلید API (اگر سرور به آن نیاز دارد)</string>
+    <string name="server_key_guidance">اگر سرورتان درخواست‌های بدون کلید API را می‌پذیرد، نشانی را وارد و گزینهٔ «%1$s» را روشن کنید.</string>
+    <string name="server_key_choice">کلید API را وارد کنید یا «%1$s» را روشن کنید.</string>
+    <string name="server_optional_details">قالب صدا و متن راهنما (اختیاری)</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

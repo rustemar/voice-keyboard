@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictation_add">+ افزودن زبان</string>
+    <string name="dictation_remove">حذف %1$s</string>
+    <string name="dictation_code">کد زبان</string>
+    <string name="dictation_auto">زبان به‌طور خودکار تشخیص داده می‌شود.</string>
+    <string name="dictation_switch_hint">چند زبان اضافه کنید تا بتوانید روی صفحه‌کلید بین آن‌ها جابه‌جا شوید. برای تشخیص خودکار زبان، همهٔ زبان‌ها را حذف کنید.</string>
+    <string name="dictation_optional">زبان‌های تایپ صوتی (اختیاری)</string>
+</resources>

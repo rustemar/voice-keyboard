@@ -54,13 +54,25 @@ class QuickStartModelTest {
         assertSame(tiny, suggest("ru", full))
     }
 
-    @Test fun bothEnglishPacksAreEligibleForResume() {
+    @Test fun allEnglishPacksAreEligibleForResume() {
         val limited = capable.copy(processors = 2)
         val packs = LanguagePlan.choices("en").filter { it.engine == Engine.TINY }
-        assertSame(packs.minBy { it.size }, suggest("en", limited))
         for (pack in packs) {
+            assertSame(pack, suggest("en", limited, mapOf(pack to 1L)))
             assertSame(pack, suggest("en", limited, mapOf(pack to pack.size / 2)))
         }
+    }
+
+    @Test fun englishKeepsItsCompactDefaultButCanReuseThePersianDownload() {
+        val english = LanguagePlan.choices("es").single { it.engine == Engine.TINY }
+        val persian = LanguagePlan.choices("fa").first()
+        val limited = capable.copy(processors = 2, usableSpace = english.size + 16L * 1024 * 1024)
+        assertSame(english, suggest("en", limited))
+        val tight = limited.copy(usableSpace = limited.usableSpace - 1)
+        assertSame(persian, suggest("en", tight))
+        assertSame(english, suggest("en", tight, mapOf(english to 1L)))
+        assertSame(persian, suggest("en", capable, mapOf(persian to 1L)))
+        assertSame(persian, QuickStartModel.suggest("en", null, null, capable, { it == persian }, { 0L }))
     }
 
     @Test fun aCompatibleExistingChoiceAlwaysWinsEvenWithoutSpaceForAnotherDownload() {

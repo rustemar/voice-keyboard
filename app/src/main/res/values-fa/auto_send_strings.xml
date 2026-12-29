@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_auto_send_after_silence">ارسال پس از مکث (آزمایشی)</string>
+    <string name="settings_auto_send_after_silence_hint">باید «توقف خودکار هنگام سکوت» روشن باشد. پس از پایان تشخیص گفتار و پردازش متن، کل پیام، از جمله متنی که از قبل در کادر بوده، فرستاده می‌شود. این قابلیت فقط در برنامه‌هایی کار می‌کند که گزینهٔ ارسال دارند و ممکن است در بعضی از آن‌ها هم کار نکند. به‌طور پیش‌فرض خاموش است.</string>
+</resources>

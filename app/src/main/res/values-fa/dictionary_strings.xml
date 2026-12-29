@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictionary_section_recognition">راهنمای تشخیص گفتار</string>
+    <string name="dictionary_section_postprocessing">واژگان پردازش متن</string>
+    <string name="dictionary_section_replacements">جایگزینی روی گوشی</string>
+    <string name="dictionary_recognition_hint">نام‌ها و اصطلاحات کوتاهی که به سرویس تشخیص گفتار فرستاده می‌شوند. همین فهرست به پردازش متن هم کمک می‌کند. محدودیت طول راهنمای تشخیص گفتار همچنان برقرار است.</string>
+    <string name="dictionary_postprocessing_hint">نام‌ها و اصطلاحات اضافی فقط هنگام استفاده از یکی از حالت‌های پردازش، به سرویس پردازش متن فرستاده می‌شوند. این موارد از ظرفیت راهنمای تشخیص گفتار کم نمی‌کنند. فهرست‌های طولانی حجم درخواست را بیشتر می‌کنند و باید در محدودهٔ متن قابل پردازش مدل جا شوند.</string>
+    <string name="dictionary_postprocessing_input_hint">در هر خط یک نام یا اصطلاح</string>
+    <string name="dictionary_postprocessing_counter">%1$d از %2$d نویسه</string>
+    <string name="dictionary_save">ذخیره</string>
+    <string name="dictionary_replacements_hint">این قواعد، واژه‌ها یا عبارت‌های کامل را در متن تشخیص داده‌شده، بدون توجه به بزرگی و کوچکی حروف، اصلاح می‌کنند. قواعد یک بار روی گوشی و پیش از پردازش اختیاری متن اعمال می‌شوند. فهرست قواعد به سرویس تشخیص گفتار فرستاده نمی‌شود.</string>
+    <string name="dictionary_replacement_from">متن تشخیص داده‌شده</string>
+    <string name="dictionary_replacement_to">متن جایگزین</string>
+    <string name="dictionary_replacement_add">افزودن جایگزینی</string>
+    <string name="dictionary_replacements_counter">%1$d قاعده · %2$d از %3$d نویسه</string>
+    <string name="dictionary_remove_replacement">حذف جایگزینی</string>
+    <string name="dictionary_replacement_invalid">دو متن متفاوت و تک‌خطی وارد کنید. هیچ‌یک از کادرها نباید خالی باشد.</string>
+    <string name="dictionary_replacement_limit">تعداد قواعد یا نویسه‌ها از حد مجاز بیشتر است. ابتدا چند قاعده را حذف کنید.</string>
+    <string name="dictionary_replacements_empty">هنوز جایگزینی تعریف نکرده‌اید. فقط اصلاحاتی را اضافه کنید که می‌خواهید خودکار انجام شوند.</string>
+    <string name="dictionary_unsaved_title">تغییرات واژگان ذخیره شود؟</string>
+    <string name="dictionary_unsaved_message">تغییرات واژگان پردازش متن هنوز ذخیره نشده است.</string>
+    <string name="dictionary_discard">صرف‌نظر</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_recognition">تشخیص گفتار</string>
+    <string name="settings_section_manual">جزئیات اتصال و تشخیص گفتار</string>
+    <string name="settings_section_keyboard">صفحه‌کلید و ظاهر برنامه</string>
+    <string name="settings_section_diagnostics">آزمایش و عیب‌یابی</string>
+    <string name="settings_section_about">به‌روزرسانی‌ها و دربارهٔ برنامه</string>
+    <string name="settings_section_experiments">قابلیت‌های آزمایشی</string>
+    <string name="settings_section_expand">نمایش %1$s</string>
+    <string name="settings_section_collapse">پنهان کردن %1$s</string>
+    <string name="settings_active_keyboard_hint">برای تایپ در این صفحه، با دکمهٔ تغییر صفحه‌کلید، صفحه‌کلید همیشگی‌تان را انتخاب کنید.</string>
+    <string name="settings_manage_keyboards">مدیریت صفحه‌کلیدها</string>
+</resources>

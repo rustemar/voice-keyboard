@@ -8,6 +8,16 @@ import org.junit.Test
 
 class PostProcessingPreferencesTest {
 
+    @Test fun `temperature accepts Persian decimal input and preserves the numeric limits`() {
+        for (input in listOf("۰٫۷", "٠٫٧", " ۰.۷ ", "0.7", "0,7")) {
+            assertEquals(input, 0.7f, PostProcessingPreferences.parseTemperature(input), 0f)
+        }
+        assertEquals(2f, PostProcessingPreferences.parseTemperature("۲٫۵"), 0f)
+        for (input in listOf("۰٫۷٫۵", "NaN", "")) {
+            assertEquals(0.3f, PostProcessingPreferences.parseTemperature(input), 0f)
+        }
+    }
+
     @Test fun `blank model on direct OpenAI resolves to Luna and preserves the translation default`() {
         for (endpoint in listOf("", "api.openai.com/v1", PostProcessingPreferences.DEFAULT_OPENAI_ENDPOINT)) {
             val prefs = PostProcessingPreferences(provider = PROVIDER_OPENAI, endpoint = endpoint)

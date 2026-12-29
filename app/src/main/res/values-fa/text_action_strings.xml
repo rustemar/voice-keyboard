@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_actions_open">ابزارهای متن</string>
+    <string name="text_actions_beta_title">ابزارهای متن انتخاب‌شده</string>
+    <string name="text_actions_beta_hint">متن انتخاب‌شده را ترجمه یا اصلاح کنید. متن انتخاب‌شده، دستورها و راهنمای واژه‌نامه از طریق شبکه به سرویس پردازش متن شما فرستاده می‌شوند. پیش از اعمال تغییرات می‌توانید آن‌ها را مرور کنید.</string>
+    <string name="text_actions_close">بستن ابزارهای متن</string>
+    <string name="text_actions_instruction">دستور ویرایش</string>
+    <string name="text_actions_instruction_hint">این پیام را رسمی‌تر کن.</string>
+    <string name="text_actions_select_first">ابتدا بخشی از متن را در برنامه انتخاب کنید.</string>
+    <string name="text_actions_too_long">بخش کوتاه‌تری را انتخاب کنید (حداکثر ۱۶٬۰۰۰ نویسه).</string>
+    <string name="text_actions_unavailable">ابزارهای متن در این کادر در دسترس نیستند.</string>
+    <string name="text_actions_selection">متن انتخاب‌شده</string>
+    <string name="text_actions_configure">برای استفاده از ابزارهای متن، پردازش متن را فعال و تنظیم کنید.</string>
+    <string name="text_actions_provider_notice">با انتخاب یکی از ابزارها، برنامه متن انتخاب‌شده، دستورها و راهنمای واژه‌نامه را از طریق شبکه به سرویس پردازش متن شما می‌فرستد.</string>
+    <string name="text_actions_fix">اصلاح املا و دستور زبان</string>
+    <string name="text_actions_translate">ترجمه به %1$s</string>
+    <string name="text_actions_custom">دستور دلخواه</string>
+    <string name="text_actions_type_instruction">تایپ دستور</string>
+    <string name="text_actions_preview">پیش‌نمایش نتیجه</string>
+    <string name="text_actions_processing">در حال پردازش متن انتخاب‌شده…</string>
+    <string name="text_actions_result">نتیجه</string>
+    <string name="text_actions_preview_hint">نتیجه را مرور کنید. اگر پیش‌نمایش را بدون اعمال تغییرات ببندید، نتیجه در «متن‌های ذخیره‌شده» می‌ماند.</string>
+    <string name="text_actions_selection_changed">ویرایشگر، متن یا بخش انتخاب‌شده تغییر کرده است. بخش اصلی را دوباره انتخاب کنید و ابزار را از نو اجرا کنید.</string>
+    <string name="text_actions_apply">اعمال روی متن انتخاب‌شده</string>
+    <string name="text_actions_copy">کپی نتیجه</string>
+    <string name="text_actions_save">ذخیره برای بعد</string>
+    <string name="text_actions_applied">متن انتخاب‌شده جایگزین شد. تا وقتی متن جدید در حالت انتخاب بماند و تغییری نکند، می‌توانید جایگزینی را لغو کنید.</string>
+    <string name="text_actions_undo">لغو جایگزینی</string>
+    <string name="text_actions_copied">نتیجه کپی شد.</string>
+    <string name="text_actions_saved">نتیجه در «متن‌های ذخیره‌شده» ذخیره شد.</string>
+    <string name="text_actions_save_failed">نتیجه ذخیره نشد.</string>
+    <string name="text_actions_failed">پردازش متن انتخاب‌شده ناموفق بود. تنظیمات پردازش متن و اتصال خود را بررسی کنید.</string>
+    <string name="text_actions_open_settings">تنظیمات پردازش متن</string>
+</resources>

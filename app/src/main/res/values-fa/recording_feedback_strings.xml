@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_recording_sounds">صداهای شروع و پایان ضبط</string>
+    <string name="settings_recording_sounds_hint">هنگام شروع و پایان ضبط، صدای کوتاهی پخش می‌شود.</string>
+    <string name="settings_recording_sounds_preview">پخش نمونهٔ صداها</string>
+    <string name="settings_microphone_haptics">لرزش دکمهٔ میکروفون</string>
+    <string name="settings_microphone_haptics_hint">هنگام شروع و پایان ضبط، گوشی مطابق تنظیمات لرزش سیستم، کمی می‌لرزد.</string>
+</resources>

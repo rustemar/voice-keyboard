@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">آفلاین</string>
+    <string name="simple_server_hint">از یک سرویس یا سرور خودتان استفاده کنید.</string>
+    <string name="simple_ready">آمادهٔ تایپ صوتی</string>
+    <string name="simple_switch_phone">تایپ صوتی روی گوشی</string>
+    <string name="settings_additional_features">قابلیت‌های بیشتر</string>
+</resources>

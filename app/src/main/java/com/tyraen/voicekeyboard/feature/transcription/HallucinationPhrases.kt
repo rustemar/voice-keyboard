@@ -29,6 +29,7 @@ internal object HallucinationPhrases {
         "thanks for watching", "thank you for watching", "thanks for listening",
         "like and subscribe", "please subscribe",
         "gracias por ver el vídeo", "gracias por ver el video", "suscríbete al canal",
+        "ممنون از تماشای شما", "از تماشای شما متشکرم",
         "kiitos kun katsoit", "kiitos kun katsoit videon",
         "merci d'avoir regardé", "merci d'avoir regardé cette vidéo",
         "वीडियो देखने के लिए धन्यवाद",

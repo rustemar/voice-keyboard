@@ -47,6 +47,18 @@ data class PostProcessingPreferences(
 
         const val DEFAULT_TEMPERATURE = 0.3f
 
+        /** The field accepts Persian, Arabic and ASCII digits, including pasted settings. */
+        fun parseTemperature(input: String): Float {
+            val normalized = buildString {
+                for (ch in input.trim()) when (ch) {
+                    ',', '٫' -> append('.')
+                    else -> append(ch.digitToIntOrNull()?.digitToChar() ?: ch)
+                }
+            }
+            return normalized.toFloatOrNull()?.takeIf { it.isFinite() }?.coerceIn(0f, 2f)
+                ?: DEFAULT_TEMPERATURE
+        }
+
         const val DEFAULT_PROMPT_FIX =
             "Fix punctuation, spelling, and obvious transcription errors. " +
             "Remove filler and hesitation sounds (um, uh, like, you know, ммм, э, ну, типа, euh, えーと). " +

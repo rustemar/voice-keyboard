@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qc_beta_title">صفحه‌کلید برای اصلاح سریع</string>
+    <string name="qc_beta_hint">دکمه‌ای به پنل تایپ صوتی اضافه می‌کند تا بتوانید بدون تغییر صفحه‌کلید، کلمه‌ای را تایپ یا اصلاح کنید.</string>
+    <string name="qc_open">باز کردن صفحه‌کلید اصلاح متن</string>
+    <string name="qc_return_to_voice">بازگشت به پنل تایپ صوتی</string>
+    <string name="qc_choose_layout">انتخاب چیدمان. چیدمان فعلی: %1$s</string>
+    <string name="qc_layouts">چیدمان صفحه‌کلید</string>
+    <string name="qc_layout_limits">فقط تایپ مستقیم حروف ممکن است. تبدیل ورودی برای زبان‌های چینی، ژاپنی و کره‌ای در دسترس نیست.</string>
+    <string name="qc_more_characters">نویسه‌های بیشتر</string>
+    <string name="qc_letters">حروف</string>
+    <string name="qc_symbols">اعداد و نمادها</string>
+    <string name="qc_shift">حروف بزرگ. برای قفل کردن حالت حروف بزرگ نگه دارید</string>
+    <string name="qc_backspace">حذف نویسهٔ قبلی</string>
+    <string name="qc_space">فاصله</string>
+    <string name="qc_enter">اینتر</string>
+    <string name="qc_done">انجام شد</string>
+    <string name="qc_editor_unavailable">کادر متن در دسترس نیست. آن را دوباره باز کنید و از نو امتحان کنید.</string>
+    <string name="qc_space_switch_hint">فاصله. برای تغییر چیدمان نگه دارید</string>
+</resources>

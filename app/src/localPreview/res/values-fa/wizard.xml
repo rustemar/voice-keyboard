@@ -1,0 +1,26 @@
+<resources>
+    <string name="wizard_model">@string/guide_choose_model</string>
+    <string name="wizard_more">مدل‌های بیشتر · %1$d</string>
+    <string name="wizard_selected">انتخاب‌شده · %1$s</string>
+    <string name="wizard_download">دانلود · %1$d مگابایت</string>
+    <string name="wizard_access">@string/guide_input</string>
+    <string name="wizard_local">تایپ صوتی به دسترسی به میکروفون نیاز دارد. پس از راه‌اندازی، صداهای جدید روی همین گوشی می‌مانند. صداهای قبلی که قرار بود به سرور فرستاده شوند ممکن است همچنان بارگذاری شوند.</string>
+    <string name="wizard_select">انتخاب Voice Keyboard</string>
+    <string name="wizard_keyboard_selected">برنامهٔ Voice Keyboard انتخاب شد</string>
+    <string name="wizard_keyboard_hint">کلید کنار Voice Keyboard را روشن کنید و به این صفحه برگردید.</string>
+    <string name="wizard_finish_hint">مدل انتخابی شما پس از پایان راه‌اندازی فعال می‌شود.</string>
+    <string name="wizard_skip_test">رد شدن از آزمایش سرعت</string>
+    <string name="wizard_modern_speed">سنجش سرعت · %1$d مدل</string>
+    <string name="wizard_speed">سرعت روی این گوشی · \u200E%1$.1f×\u200E</string>
+    <string name="wizard_manage">مدیریت مدل‌ها</string>
+    <string name="wizard_remote">تایپ صوتی اکنون از سرور استفاده می‌کند. با دانلود مدل، تشخیص گفتار به گوشی منتقل نمی‌شود.</string>
+    <string name="local_download_hint">تا پایان دانلود مدل از Hugging Face این صفحه را باز نگه دارید.</string>
+    <string name="quick_title">تایپ صوتی آفلاین</string>
+    <string name="quick_recommend">برای گوشی شما مدل %1$s از Hugging Face را پیشنهاد می‌کنیم.</string>
+    <string name="quick_download">دانلود و شروع · %1$d مگابایت</string>
+    <string name="quick_options">گزینه‌های دیگر</string>
+    <string name="quick_try">روی میکروفون بزنید، چند کلمه بگویید و دوباره روی آن بزنید.</string>
+    <string name="quick_mic">برای تایپ صوتی، اجازهٔ دسترسی به میکروفون را بدهید. صدای ضبط‌شده روی همین گوشی می‌ماند.</string>
+    <string name="quick_server_notice">اگر بعداً سرور را انتخاب کنید، صفحه‌کلید می‌تواند صداهای ضبط‌شده و راهنمای تشخیص گفتار را حتی در پس‌زمینه به آن بفرستد.</string>
+    <string name="quick_select">از فهرست صفحه‌کلیدها، Voice Keyboard را انتخاب کنید.</string>
+</resources>

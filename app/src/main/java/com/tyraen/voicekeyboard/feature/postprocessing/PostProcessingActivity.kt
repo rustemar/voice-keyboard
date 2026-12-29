@@ -327,8 +327,6 @@ class PostProcessingActivity : AppCompatActivity() {
         val endpoint = ApiEndpoint.complete(rawEndpoint, PostProcessingPreferences.defaultPath(provider))
         if (endpoint != rawEndpoint) editEndpoint.setText(endpoint)
 
-        val tempText = editTemperature.text.toString().trim()
-        val temperature = tempText.toFloatOrNull() ?: PostProcessingPreferences.DEFAULT_TEMPERATURE
 
         val prefs = PostProcessingPreferences(
             enabled = switchEnabled.isChecked,
@@ -336,7 +334,7 @@ class PostProcessingActivity : AppCompatActivity() {
             apiKey = apiKeyField.valueFor(endpoint.ifBlank { PostProcessingPreferences.defaultEndpoint(provider) }).trim(),
             endpoint = endpoint,
             model = editModel.text.toString().trim(),
-            temperature = temperature.coerceIn(0f, 2f),
+            temperature = PostProcessingPreferences.parseTemperature(editTemperature.text.toString()),
             // The fields are prefilled with the defaults; saving that text verbatim would pin the
             // user to this version's wording. Blank means "follow the shipped default".
             promptFix = PostProcessingPreferences.normalizePrompt(editPromptFix.text.toString(), PostProcessingPreferences.DEFAULT_PROMPT_FIX),

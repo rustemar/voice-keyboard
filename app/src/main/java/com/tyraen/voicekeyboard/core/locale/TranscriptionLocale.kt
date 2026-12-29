@@ -44,10 +44,15 @@ object TranscriptionLocale {
         LocaleEntry("zh", "中文",
             "你好，你好吗？我很好。这是一个格式正确的句子，包含标点符号。"),
         LocaleEntry("ar", "العربية",
-            "مرحباً، كيف حالك؟ أنا بخير. هذه جملة منسقة بشكل صحيح، مع علامات الترقيم والأحرف الكبيرة.")
+            "مرحباً، كيف حالك؟ أنا بخير. هذه جملة منسقة بشكل صحيح، مع علامات الترقيم والأحرف الكبيرة."),
+        LocaleEntry("fa", "فارسی",
+            "سلام، حال شما چطور است؟ من خوبم. در این جمله، نشانه‌گذاری و نیم‌فاصله‌ها به‌درستی رعایت شده‌اند.")
     )
 
     fun resolve(code: String): LocaleEntry? = entries.find { it.code == code }
+
+    /** Region tags are still sent to the server verbatim. Only local presentation uses the base. */
+    fun primaryCode(code: String): String = code.substringBefore('-').substringBefore('_').lowercase()
 
     fun positionOf(code: String): Int = entries.indexOfFirst { it.code == code }.coerceAtLeast(0)
 
@@ -61,7 +66,7 @@ object TranscriptionLocale {
      * working unchanged.
      */
     fun parseCodes(raw: String): List<String> =
-        raw.split(',', ';', ' ', '\n')
+        raw.split(',', ';', '،', '؛', ' ', '\n')
             .map { it.trim().lowercase() }
             .filter { it.isNotEmpty() }
             .distinct()
@@ -87,7 +92,7 @@ object TranscriptionLocale {
     fun promptFor(code: String, storedPrompt: String): String {
         val isBuiltIn = entries.any { it.defaultPrompt == storedPrompt }
         if (!isBuiltIn) return storedPrompt
-        return resolve(code)?.defaultPrompt ?: storedPrompt
+        return resolve(primaryCode(code))?.defaultPrompt ?: storedPrompt
     }
 
     /** Short label for the keyboard key: the code itself, uppercased ("ru" -> "RU"). */
