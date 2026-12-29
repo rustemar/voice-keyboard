@@ -1,0 +1,1 @@
+Fixed a problem with Auto-start recording in server mode. Tapping the microphone in HeliBoard or another compatible keyboard sometimes opened Voice Keyboard but required a second tap to start recording.
