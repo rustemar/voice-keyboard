@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.2.1 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
+**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.2.2 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
 
 _Last updated 2026-12-29_
 
@@ -112,7 +112,7 @@ The keyboard temporarily saves the result in private storage before delivery. A 
 
 While the keyboard is visible in an editor, the clipboard bar can show a short plain-text preview of the first clipboard item. It shows a generic paste action for clips marked sensitive, password fields and fields requesting no personalized learning. Building the preview does not open linked documents. **Paste** reads the current clipboard. **Cut all text** requests an extract from the editor, then asks it to select and cut the whole field. This can put the entire field on the system clipboard.
 
-The letter layout types directly into the focused editor. It sends no keystrokes to a server and collects no typing history. Your layout choice is stored privately, independently of interface and dictation languages. To adjust spacing and punctuation, the keyboard can read one character on either side of the cursor locally.
+The letter layout types directly into the focused editor. It sends no keystrokes to a server and collects no typing history. The keyboard saves your current and previous layouts privately on this device. The previous layout stays out of settings exports. To adjust spacing and punctuation, the keyboard can read one character on either side of the cursor locally.
 
 **Slide to type** matches gestures against bundled dictionaries for English, Russian, Arabic, Persian, Hindi and Simplified Chinese (Pinyin). This works without a speech model in either dictation mode. In eligible fields it can read up to 26 characters before the cursor to identify the previous English or Russian word and rank suggestions. **Capitalize sentences** can read the same amount to detect sentence starts. Both features process this context on the phone and keep no history of gestures or surrounding text.
 
@@ -200,7 +200,7 @@ The next time you open settings, the app offers to save, share or dismiss the re
 
 ## Permissions
 
-The following permissions apply to version 2.2.1. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
+The following permissions apply to version 2.2.2. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
 
 | Permission | Purpose |
 |---|---|

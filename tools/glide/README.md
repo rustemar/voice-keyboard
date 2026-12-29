@@ -1,4 +1,4 @@
-# Gesture typing in Voice Keyboard 2.2.1
+# Gesture typing in Voice Keyboard 2.2.2
 
 The [release build](../../SOURCE.md) includes six offline layouts.
 **Slide to type** works in both dictation modes without a microphone,
@@ -8,9 +8,13 @@ Open **Voice Keyboard**, enable it and select it as your keyboard in
 Android. Open an ordinary text field. Tap the keyboard icon to open
 letters. To start on letters by default, turn on **Show letter keys first**.
 Follow the letters of **hello** or **привет** in one stroke.
-The space bar shows the current layout. Hold the language code to
-choose a layout or tap it to switch to the one shown. The last two
-layouts are available by tapping again during this session.
+The space bar shows the current layout. Hold the layout key to choose
+a layout. Tap it to switch between your last two layouts. This pair
+survives a restart. Before you form a pair, the key looks for another
+layout among your dictation languages, the interface language and English.
+If none applies, it opens the list. In Arabic and Persian, long lists of
+suggestions start on the right. The best of three short suggestions
+stays in the middle.
 See [Arabic, Persian, Hindi and Simplified Chinese examples](LANGUAGES.md).
 
 Tap the microphone to open the voice panel. Holding it starts dictation

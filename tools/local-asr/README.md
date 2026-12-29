@@ -1,4 +1,4 @@
-# Voice Keyboard 2.2.1 · On-device dictation
+# Voice Keyboard 2.2.2 · On-device dictation
 
 Server dictation and [gesture typing](../glide/README.md) work on Android 7+.
 On-device speech needs Android 10 or later and 64-bit ARM. The keyboard checks

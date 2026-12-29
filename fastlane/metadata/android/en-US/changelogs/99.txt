@@ -1,0 +1,3 @@
+Switch between your last two layouts, even after a restart. The English layout key now follows your language settings or opens the layout list. Whisper uses automatic detection unless you choose a language.
+
+In Arabic and Persian, saved text buttons default to the left and scrolling suggestions start on the right. Fixed Arabic navigation arrows and missing spaces after vowel marks and accents. You can still choose either side for the buttons.

@@ -10,7 +10,7 @@ Voice Keyboard is an open-source Android speech-to-text keyboard with offline di
 | **Use a provider** | Android 7.0+ and your own API key for Groq, Google Gemini, OpenAI, Mistral or OpenRouter | Your selected service or an enabled backup receives the recording. Usage charges may apply. |
 | **Use my server** | Android 7.0+ and a compatible speech server, such as a self-hosted Whisper server | Your server or an enabled backup receives the recording. You can use a LAN, a VPN or a server running on the phone. |
 
-**Upgrading?** Your current dictation mode stays selected. Turn on **Advanced settings** to see all controls. [Read the upgrade notes](#upgrading-to-221).
+**Upgrading?** Your current dictation mode stays selected. Turn on **Advanced settings** to see all controls. [Read the upgrade notes](#upgrading-to-222).
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Voice Keyboard dictation panel" width="260">
@@ -57,14 +57,17 @@ Turn on **Advanced settings** for the full menu, including model management, ser
 
 <a id="upgrading-to-220"></a>
 
-### Upgrading to 2.2.1
+<a id="upgrading-to-221"></a>
+
+### Upgrading to 2.2.2
 
 Install the signed update over your current installation. Finish any pending recordings first. You can [export settings](#transfer-your-dictionary-or-settings) as a precaution. Uninstalling clears private app data, including downloaded models and saved texts.
 
+- **From 2.2.1** — Your current layout and any saved choice of left or right for the **Saved texts** buttons carry over. Choose **Keyboard and appearance → Saved text button position → Automatic** to follow the interface language.
 - **From 2.2.0, 2.1.0, 2.0.2, 2.0.1 or 2.0.0** — Your dictation mode, models and saved connections carry over on the same supported phone. If **Auto-start recording** is on in server mode, the [microphone key in HeliBoard](#using-it-with-another-keyboard) now starts dictation without a second tap. Turn on **Advanced settings** to see the full menu.
 - **From 1.21.0** — Your configured active speech server stays selected. To move dictation offline on a compatible phone, choose **On this phone**, install a model and finish setup. Review automatic recording, backup and text processing settings before dictating.
 - **From 2.0.0-alpha.3** — The preview checks for updates only when you tap **Check for updates**. You can install the stable APK from that screen or download it separately. Your existing choice of mode and installed models carry over on the same supported phone. Stable updates skip previews. If you previously enabled automatic checks in 1.21.0, they resume. Turn on **Advanced settings** to review **Check GitHub for updates**.
-- Android version codes are 92 for both 1.21.0 and 2.0.0-alpha.3, 93 for 2.0.0, 94 for 2.0.1, 95 for 2.0.2, 96 for 2.1.0, 97 for 2.2.0 and 98 for 2.2.1. Android normally blocks installing an earlier APK over this update. The separate Voice Keyboard Local test app has its own data.
+- Android version codes are 92 for both 1.21.0 and 2.0.0-alpha.3, 93 for 2.0.0, 94 for 2.0.1, 95 for 2.0.2, 96 for 2.1.0, 97 for 2.2.0, 98 for 2.2.1 and 99 for 2.2.2. Android normally blocks installing an earlier APK over this update. The separate Voice Keyboard Local test app has its own data.
 - The optional [Android speech service for other apps](#voice-input-for-other-apps) returned in 2.0.0. It requires server mode. If you enabled it in 1.21.0 and then installed a preview, review **Let apps start dictation**. Your earlier permission can apply again in server mode.
 
 ### Offline dictation
@@ -85,7 +88,9 @@ Under **On-device models**, use **Add language** to save another language and mo
 
 ### Gesture typing
 
-Tap the letter keyboard button on the voice panel and slide across a word without lifting your finger. Hold the language key to choose a layout. Look for **↝** beside English, Russian, Arabic, Persian, Hindi and Simplified Chinese (Pinyin). For example, trace **hello** across H, E, L and O, crossing the double letter once. Tap another suggestion to replace the underlined word.
+Tap the letter keyboard button on the voice panel and slide across a word without lifting your finger. Hold the language key to choose a layout. Tap it to switch between your last two layouts, even after restarting the app. If there is no second layout yet, the key uses your language settings or opens the layout list.
+
+Look for **↝** beside English, Russian, Arabic, Persian, Hindi and Simplified Chinese (Pinyin). For example, trace **hello** across H, E, L and O, crossing the double letter once. Tap another suggestion to replace the underlined word.
 
 Gestures work offline in both dictation modes, including on devices that use a server for speech. The word lists come with the APK. In password, numeric, terminal and no-suggestions fields, type by tapping. See [how to swipe and correct a word](https://voice.rustemar.dev/guides/gesture-typing/), the [gesture guide](tools/glide/README.md) and [examples in Arabic, Persian, Hindi and Chinese](tools/glide/LANGUAGES.md).
 
@@ -110,6 +115,7 @@ If the letter keys are missing, turn on **Keyboard and appearance → Slide to t
 - **Tap the red resend button** to retry all eligible waiting recordings from both modes. This can send earlier server recordings even in **On this phone** mode. Correct any rejected key or reinstall a missing model first.
 - **Hold the red resend button twice** to delete waiting recordings from both modes. Active retries continue. If more than 50 recordings are waiting after failures, the app can remove the oldest ones, including those that had no connection on the first attempt. See [how the queue works](PRIVACY.md#queued-recordings-and-retries).
 - If the original text field is unavailable or the app recovers a recording after a restart, open **Saved texts** from the keyboard counter. Results appear newest first and survive restarts. Inserting or deleting a result removes it. **Copy** puts it on the system clipboard and leaves the saved entry in place.
+- **Saved text button position** defaults to **Automatic**. Insert, copy and delete appear on the left in Arabic and Persian interfaces and on the right in other interfaces. Choose **Left** or **Right** to keep the buttons on that side.
 
 ### Post-processing
 
@@ -243,6 +249,8 @@ From 1.20.0, you can move settings between devices or Android user profiles. All
 2. Tap **Export selected** and choose a private location. The readable JSON file can contain names, custom prompts and server addresses.
 3. On the destination, open **Export and import → Choose file to import**. Check the listed servers and uncheck any sections you want to keep unchanged. Review whether the file enables automatic recording, **Send after a pause** or **Use recent dictations as context**. Tap **Import selected** and confirm. Each selected section replaces its current contents, including empty lists.
 
+If **Saved text button position** is **Automatic**, files that include **Keyboard and interface** require version 2.2.2 or later to import. To send a file to an older version, choose **Left** or **Right** before exporting, or omit that section. The previous typing layout stays on this device.
+
 **API keys are excluded by default.** With version 1.20.2 or later on both devices, select **Recognition and post-processing → Include API keys** to transfer them too. The JSON file is unencrypted. Anyone who gets a copy can use the keys, including those for inactive profiles. A key saved in a keyless profile stays out of the export. Save the file in a private local folder that does not sync, transfer it securely and delete unneeded copies.
 
 Importing **Dictionary** or **Keyboard and interface** leaves your keys in place. Finish or discard pending **server** recordings before importing **Recognition and post-processing**. This replaces all speech profiles and text provider settings. Pending server recordings cannot use the new profiles, even at the same address. The [import](PRIVACY.md#manual-export-and-import) restores keys from the file if included and clears the old keys otherwise.
@@ -334,7 +342,7 @@ If an in-app download stops or you tap **Cancel**, choose **Update** again to re
 
 ## Building from source
 
-For the complete APK, follow the [source and build instructions](SOURCE.md). The [2.2.1 application snapshot](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.2.1.zip) contains the app, build scripts and a manifest. The restoration tool verifies and extracts 128 unchanged dependency files from the [shared source archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip). It ignores the older application code in that archive.
+For the complete APK, follow the [source and build instructions](SOURCE.md). The [2.2.2 application snapshot](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.2.2.zip) contains the app, build scripts and a manifest. The restoration tool verifies and extracts 128 unchanged dependency files from the [shared source archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip). It ignores the older application code in that archive.
 
 For a quick development build of the server keyboard, use JDK 17 and Android SDK Platform 34. Set `ANDROID_HOME` or specify `sdk.dir` in `local.properties`.
 
