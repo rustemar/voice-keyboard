@@ -73,9 +73,7 @@ During [offline setup](https://voice.rustemar.dev/guides/offline/), the app chec
 
 For the full model list, turn on **Advanced settings** and open **On-device models → Manage models**. A phone with 2 GB of RAM or more is recommended. [Compare models by language and download size](https://voice.rustemar.dev/guides/models/). The model picker covers [18 dictation languages](tools/local-asr/README.md#choosing-a-language). It shows the download size and compatible models for each language. Try Telegram TinyASR for one language at a time when storage is tight, or GigaAM v4 for Russian and English together. Other options include GigaAM Multilingual v2, NVIDIA Parakeet v3 and Whisper. Larger models can need more memory and take longer than the recording itself.
 
-**Persian (فارسی)** has been available for [offline dictation](https://voice.rustemar.dev/fa/guides/offline/) since 2.2.0. Choose **فارسی** under **On-device models** and download the 30 MB Telegram TinyASR pack or use a multilingual Whisper model. TinyASR shares the download with English. Select the language before speaking. In server mode, you can also select Persian for dictation or translation if your providers support it.
-
-Choose [Cohere Transcribe 2.0 Nano](tools/local-asr/README.md#transcribe-20-nano) for automatic language detection. One 489 MB download covers 12 of the keyboard’s languages, including English, Polish, Greek, Japanese, Korean, Chinese and Arabic. You can reuse it when you add another supported language.
+Choose [Cohere Transcribe 2.0 Nano](tools/local-asr/README.md#transcribe-20-nano) for automatic language detection. One 489 MB download covers 12 of the keyboard’s languages. You can reuse it when you add another supported language.
 
 Keep the screen open while the app downloads the model from Hugging Face and verifies each file. To [use files you already have](tools/local-asr/README.md#downloading-or-importing-models), tap **Import** in **Manage models**. The speed test uses a bundled recording and runs offline. To compare accuracy, install two models and open **On-device models → Manage models**. Choose **Downloaded** (or **Downloads** if a transfer is incomplete), then **Compare on one recording**. Record up to 30 seconds to see both transcripts on your phone. The app discards the sample after comparison or cancellation and keeps the results out of **Saved texts**.
 
@@ -151,7 +149,7 @@ Open **Other settings → Additional features** to manage these features.
 
 ### General
 
-- Choose from 18 interface languages, including [Persian](https://voice.rustemar.dev/fa/). Pick a light, dark or automatic theme. Changing the interface language preserves your dictation languages and prompts.
+- Choose from 18 interface languages. Pick a light, dark or automatic theme. Changing the interface language preserves your dictation languages and prompts.
 - [Transfer your dictionary and settings](#transfer-your-dictionary-or-settings) between devices or Android users. The default export excludes API keys.
 - Use Voice Keyboard [alongside another keyboard](#using-it-with-another-keyboard) and return to it automatically after dictation.
 - In server mode, open **Try dictation** to test your connection with a recording. Tap **Stop & Transcribe** within one minute to send it. Leaving the test while recording discards the sample.

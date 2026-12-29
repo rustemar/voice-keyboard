@@ -73,11 +73,12 @@ and partial downloads.
 | Finnish | TinyASR, Parakeet v3 |
 | Turkish, Hindi, Persian | TinyASR |
 
-For **Persian (فارسی)**, the 30 MB `en-fa.tzf.gz` pack also supports
-English. Add each language you want to use. The two shortcuts share one
-download. TinyASR uses one selected language at a time. GigaAM, NVIDIA
-Parakeet and Nano automatically detect the spoken language within their supported sets. **Whisper Base**, **Small**
-and **Large v3 Turbo** appear at the end of each language’s list.
+Some Telegram TinyASR packs support multiple languages. You can add a
+shortcut for each language without downloading the pack again.
+TinyASR uses one selected language at a time. GigaAM, NVIDIA Parakeet
+and Nano automatically detect the spoken language within their supported
+sets. **Whisper Base**, **Small** and **Large v3 Turbo** appear at the
+end of each language’s list.
 
 Browsing leaves your current selection in place. In on-device mode,
 tap the language code beside the microphone to switch saved choices
