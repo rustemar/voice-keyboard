@@ -87,14 +87,9 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
             ?: fallback.takeIf { it in LanguagePlan.codes } ?: "en"
     }
 
-    fun language(model: Model): String {
-        val device = defaultLanguage()
-        val saved = options.getString(languageKey(model), null)
-        if (model.engine == Engine.WHISPER) return saved ?: if (device == "ru") "ru" else "auto"
-        if (model.id == "tinyasr" && saved == "uk") return saved
-        return LanguagePlan.route(model, saved ?: options.getString("language", null)
-            ?.takeIf { it in LanguagePlan.languages(model) } ?: device)
-    }
+    fun language(model: Model): String = LanguagePlan.storedRoute(
+        model, options.getString(languageKey(model), null), options.getString("language", null), defaultLanguage()
+    )
 
     val choiceRevision get() = options.getLong("choiceRevision", 0L)
 

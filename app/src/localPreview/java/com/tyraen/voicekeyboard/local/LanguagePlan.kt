@@ -12,7 +12,7 @@ internal object LanguagePlan {
     private val parakeet = listOf("en", "de", "es", "fr", "it", "pl", "pt", "fi", "el", "ru")
 
     fun languages(model: Model): List<String> = when (model.engine) {
-        Engine.GIGA -> listOf("ru", "en")
+        Engine.GIGA -> listOf("en", "ru")
         Engine.TINY -> TinyCatalog.languages(model)
         Engine.MULTI -> multi
         Engine.PARAKEET -> parakeet
@@ -75,6 +75,13 @@ internal object LanguagePlan {
     fun current(installed: List<Model>): List<Model> {
         val (whisper, others) = installed.partition { it.engine == Engine.WHISPER }
         return others + whisper.sortedBy { it.size }
+    }
+
+    /** A UI locale alone should never pin Whisper to a single language. */
+    fun storedRoute(model: Model, saved: String?, legacyLanguage: String?, device: String): String {
+        if (model.engine == Engine.WHISPER) return saved ?: "auto"
+        if (model.id == "tinyasr" && saved == "uk") return saved
+        return route(model, saved ?: legacyLanguage?.takeIf { it in languages(model) } ?: device)
     }
 
     fun route(model: Model, preferred: String): String = when (model.engine) {

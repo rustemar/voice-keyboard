@@ -22,7 +22,7 @@ internal object TinyCatalog {
 
     private val packs = listOf(
         Pack("en-ru-uk", 33_400_935L, 38_257_705,
-            "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53", "ru", "en"),
+            "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53", "en", "ru"),
         Pack("en-es-it-pt", 32_201_841L, 36_923_569,
             "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20", "es", "it", "pt", "en"),
         Pack("fr-de", 32_274_593L, 37_013_290,

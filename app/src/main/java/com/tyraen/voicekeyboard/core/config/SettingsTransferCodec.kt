@@ -269,7 +269,8 @@ internal object SettingsTransferCodec {
         put("silenceAutoStopEnabled", value.silenceAutoStopEnabled)
         put("silenceAutoStopPauseMs", value.silenceAutoStopPauseMs)
         put("autoSendAfterSilenceEnabled", value.autoSendAfterSilenceEnabled)
-        put("savedActionsLeft", value.savedActionsLeft)
+        // Preserve the choice across interface changes. Only manual overrides have a physical side.
+        value.savedActionsPosition.leftOverride?.let { put("savedActionsLeft", it) }
         put("compactTerminal", value.compactTerminal)
         put("quickCorrectionEnabled", value.quickCorrectionEnabled)
         put("textActionsEnabled", value.textActionsEnabled)
@@ -290,7 +291,9 @@ internal object SettingsTransferCodec {
             silenceAutoStopEnabled = take("silenceAutoStopEnabled"),
             silenceAutoStopPauseMs = take("silenceAutoStopPauseMs"),
             autoSendAfterSilenceEnabled = take("autoSendAfterSilenceEnabled"),
-            savedActionsLeft = take("savedActionsLeft"),
+            savedActionsPosition = if (has("savedActionsLeft")) {
+                SavedActionsPosition.fromOverride(take<Boolean>("savedActionsLeft"))
+            } else SavedActionsPosition.AUTO,
             compactTerminal = take("compactTerminal"),
             quickCorrectionEnabled = take("quickCorrectionEnabled"),
             textActionsEnabled = take("textActionsEnabled"),

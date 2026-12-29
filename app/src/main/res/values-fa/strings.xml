@@ -282,6 +282,9 @@
     <string name="silence_auto_stop_seconds">%1$s ثانیه</string>
     <string name="cd_silence_auto_stop_on">توقف خودکار هنگام سکوت روشن است. برای خاموش کردن ضربه بزنید.</string>
     <string name="cd_silence_auto_stop_off">توقف خودکار هنگام سکوت خاموش است. برای روشن کردن ضربه بزنید.</string>
-    <string name="settings_saved_actions_left">دکمه‌های متن‌های ذخیره‌شده در سمت چپ</string>
-    <string name="settings_saved_actions_left_hint">دکمه‌های درج، کپی و حذف را در سمت چپ کارت‌های متن ذخیره‌شده قرار می‌دهد. این گزینه به‌طور پیش‌فرض خاموش است.</string>
+    <string name="settings_saved_actions_position">جای دکمه‌های متن‌های ذخیره‌شده</string>
+    <string name="settings_saved_actions_auto">خودکار</string>
+    <string name="settings_saved_actions_left">سمت چپ</string>
+    <string name="settings_saved_actions_right">سمت راست</string>
+    <string name="settings_saved_actions_hint">در حالت خودکار، دکمه‌ها در رابط‌های راست‌به‌چپ در سمت چپ و در رابط‌های چپ‌به‌راست در سمت راست قرار می‌گیرند.</string>
 </resources>

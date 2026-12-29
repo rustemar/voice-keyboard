@@ -17,6 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.config.SavedActionsPosition
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.ui.useReadableActionLabel
 import kotlinx.coroutines.CancellationException
@@ -38,7 +39,7 @@ internal fun List<PendingTranscript>.inPanelOrder(): List<PendingTranscript> = a
 class PendingTranscriptsPanel(
     private val root: FrameLayout,
     private val store: PendingTranscriptStore,
-    private val savedActionsLeft: Flow<Boolean>,
+    private val savedActionsPosition: Flow<SavedActionsPosition>,
     private val isTerminalTarget: () -> Boolean,
     private val onInsert: (PendingTranscript) -> Boolean,
     private val onNotice: (String) -> Unit
@@ -72,7 +73,7 @@ class PendingTranscriptsPanel(
     private var transcripts = emptyList<PendingTranscript>()
     private var reviewId: String? = null
     private var confirmingDelete: String? = null
-    private var actionsOnLeft = false
+    private var actionsPosition = SavedActionsPosition.AUTO
     private val accessibilityState = HashMap<View, Int>()
     private var destroyed = false
 
@@ -118,9 +119,9 @@ class PendingTranscriptsPanel(
             }
         }
         scope.launch {
-            savedActionsLeft.collect { left ->
-                if (actionsOnLeft != left) {
-                    actionsOnLeft = left
+            savedActionsPosition.collect { position ->
+                if (actionsPosition != position) {
+                    actionsPosition = position
                     if (overlay.visibility == View.VISIBLE) render()
                 }
             }
@@ -260,7 +261,11 @@ class PendingTranscriptsPanel(
             }
             val actions = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
-                gravity = if (actionsOnLeft) Gravity.LEFT else Gravity.RIGHT
+                gravity = when (actionsPosition) {
+                    SavedActionsPosition.AUTO -> Gravity.END
+                    SavedActionsPosition.LEFT -> Gravity.LEFT
+                    SavedActionsPosition.RIGHT -> Gravity.RIGHT
+                }
                 setPadding(0, dp(8), 0, 0)
             }
             if (confirmingDelete == transcript.id) {

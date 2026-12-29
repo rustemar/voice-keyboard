@@ -6,4 +6,6 @@
     <item type="id" name="quickCorrectionKeys" />
     <item type="id" name="btnQuickCorrectionInlineBackspace" />
     <item type="id" name="btnLetterDictationLanguage" />
+    <item type="id" name="btnQuickCorrectionSwitchLayout" />
+    <item type="id" name="quickCorrectionSuggestions" />
 </resources>

@@ -81,6 +81,19 @@ class StringResourcesTest {
         }
     }
 
+    @Test fun `setup and provider link arrows follow the interface reading direction`() {
+        val links = listOf("settings_enable_instructions", "stt_openrouter_models_link",
+            "stt_openrouter_key_link", "settings_get_api_key", "settings_get_api_key_alt", "settings_get_api_key_gemini")
+        for ((dir, strings) in locales + ("values" to base)) {
+            val rtl = dir == "values-ar" || dir == "values-fa"
+            for (key in links) {
+                val arrows = strings.getValue(key).text.filter { it == '→' || it == '←' }
+                val expected = if (rtl) "←" else "→"
+                assertEquals("$dir/$key", expected.repeat(if (key == "settings_enable_instructions") 3 else 1), arrows)
+            }
+        }
+    }
+
     @Test fun `model management and local dictation have complete formatted translations`() {
         val local = File("src/localPreview/res")
         val expected = load(File(local, "values")).filterValues { it.translatable }

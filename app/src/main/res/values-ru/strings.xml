@@ -282,6 +282,9 @@
     <string name="silence_auto_stop_seconds">%1$s с</string>
     <string name="cd_silence_auto_stop_on">Автостоп по тишине включён. Нажмите, чтобы выключить.</string>
     <string name="cd_silence_auto_stop_off">Автостоп по тишине выключен. Нажмите, чтобы включить.</string>
-    <string name="settings_saved_actions_left">Кнопки сохранённых текстов слева</string>
-    <string name="settings_saved_actions_left_hint">Переместить влево кнопки вставки, копирования и удаления в сохранённых текстах.</string>
+    <string name="settings_saved_actions_position">Расположение кнопок в сохранённых текстах</string>
+    <string name="settings_saved_actions_auto">Автоматически</string>
+    <string name="settings_saved_actions_left">Слева</string>
+    <string name="settings_saved_actions_right">Справа</string>
+    <string name="settings_saved_actions_hint">В режиме «Автоматически» кнопки находятся слева, если интерфейс читается справа налево, и справа в остальных случаях.</string>
 </resources>

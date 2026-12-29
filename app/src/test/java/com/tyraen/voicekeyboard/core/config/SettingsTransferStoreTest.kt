@@ -66,6 +66,32 @@ class SettingsTransferStoreTest {
         )
     }
 
+    private val keyboard = TransferKeyboard(
+        theme = "dark", interfaceLanguage = "ru", autoRecord = true, keepScreenOnWhileRecording = false,
+        recordingSoundsEnabled = false, microphoneHapticsEnabled = true, addTrailingSpace = false,
+        singleWordStripPunctuation = true, returnToPreviousKeyboard = true, silenceAutoStopEnabled = true,
+        silenceAutoStopPauseMs = 900, autoSendAfterSilenceEnabled = false, savedActionsPosition = SavedActionsPosition.LEFT,
+        compactTerminal = false, quickCorrectionEnabled = true, textActionsEnabled = true, quickCorrectionLayout = "de"
+    )
+
+    @Test fun `automatic placement clears a previous physical override and partial transfers leave it alone`() {
+        val key = booleanPreferencesKey("saved_actions_left")
+        val data = mutablePreferencesOf()
+        assertEquals(SavedActionsPosition.AUTO, SavedActionsPosition.fromOverride(data[key]))
+        for ((left, side) in listOf(false to SavedActionsPosition.RIGHT, true to SavedActionsPosition.LEFT)) {
+            data[key] = left
+            assertEquals(side, SavedActionsPosition.fromOverride(data[key]))
+            PreferenceStore.writeTransfer(data, SettingsTransfer(dictionary = dictionary))
+            assertEquals(left, data[key])
+            PreferenceStore.writeTransfer(data, SettingsTransfer(keyboard = keyboard.copy(
+                savedActionsPosition = SavedActionsPosition.AUTO
+            )))
+            assertNull(data[key])
+            PreferenceStore.writeTransfer(data, SettingsTransfer(keyboard = keyboard.copy(savedActionsPosition = side)))
+            assertEquals(left, data[key])
+        }
+    }
+
     @Test fun `dictionary and keyboard imports preserve unselected values and local consent`() {
         val data = mutablePreferencesOf(speechKey to "legacy", registry to "untouched", ppKey to "pp",
             update to false, booleanPreferencesKey("mic_disclosure_accepted") to true)
@@ -80,13 +106,6 @@ class SettingsTransferStoreTest {
         assertEquals(initial, data.asMap().filterKeys { it in initial })
         assertNull(data[booleanPreferencesKey("auto_record")])
 
-        val keyboard = TransferKeyboard(
-            theme = "dark", interfaceLanguage = "ru", autoRecord = true, keepScreenOnWhileRecording = false,
-            recordingSoundsEnabled = false, microphoneHapticsEnabled = true, addTrailingSpace = false,
-            singleWordStripPunctuation = true, returnToPreviousKeyboard = true, silenceAutoStopEnabled = true,
-            silenceAutoStopPauseMs = 900, autoSendAfterSilenceEnabled = false, savedActionsLeft = true,
-            compactTerminal = false, quickCorrectionEnabled = true, textActionsEnabled = true, quickCorrectionLayout = "de"
-        )
         val afterDictionary = data.asMap().toMap()
         PreferenceStore.writeTransfer(data, SettingsTransfer(keyboard = keyboard))
         assertEquals(afterDictionary, data.asMap().filterKeys { it in afterDictionary })

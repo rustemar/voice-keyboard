@@ -16,7 +16,6 @@ import android.view.inputmethod.InputConnection
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -58,12 +57,10 @@ class QuickCorrectionPanel(
     private fun savedLayout(): QuickCorrectionLayout {
         val ui = InterfaceLanguageManager.resolveActive(context)
         if (!BuildConfig.GLIDE_PREVIEW) return QuickCorrectionLayouts.initial(preferences.quickCorrectionLayout, ui)
-        if (preferences.glidePinyin) return GlideLayouts.pinyin
-        return GlideLayouts.resolve(preferences.quickCorrectionLayout)
+        return GlideLayouts.resolve(preferences.typingLayouts.currentCode)
             ?: GlideLayouts.resolve(if (GlideLayouts.supports(ui)) ui else "en")!!
     }
     private var layout = savedLayout()
-    private var previousLayout: QuickCorrectionLayout? = null
     private val shift = LetterShift()
     private val uppercase get() = shift.uppercase
     private val letterKeys = mutableListOf<Pair<Button, String>>()
@@ -104,11 +101,14 @@ class QuickCorrectionPanel(
         unavailable = { onNotice(context.getString(R.string.qc_editor_unavailable)) }
     ) else null
     private val choices = LinearLayout(context).apply {
+        id = R.id.quickCorrectionSuggestions
         orientation = LinearLayout.HORIZONTAL
         visibility = View.GONE
-        layoutDirection = View.LAYOUT_DIRECTION_LTR
     }
-    private val switchLanguage = KeyButton(14f)
+    private val switchLanguage = KeyButton(14f).apply {
+        id = R.id.btnQuickCorrectionSwitchLayout
+        setOnLongClickListener { showLayouts(); true }
+    }
     val dictationKey: Button = KeyButton(14f).apply {
         id = R.id.btnLetterDictationLanguage
         visibility = View.GONE
@@ -326,23 +326,31 @@ class QuickCorrectionPanel(
         dictationKey.text = code?.uppercase()
         dictationKey.contentDescription = description
         updateDictationControls()
+        if (visible) footer.findViewById<Button>(R.id.btnQuickCorrectionSpace)?.let(::bindSpaceSwitch)
     }
 
     private fun updateDictationControls() {
         val show = voiceCode != null && !isInstructionMode
         dictationKey.visibility = if (show) View.VISIBLE else View.GONE
+        if (glide == null || !visible || isInstructionMode) return
+        // Language preferences can arrive after the initial render. Refresh the target with its label.
+        val next = GlideLayouts.quickSwitch(layout.code, preferences.typingLayouts.previousCode,
+            getDictationLanguages(), InterfaceLanguageManager.resolveActive(context))
+        switchLanguage.setOnClickListener {
+            if (next != null) selectLayout(next)
+            else if (page == Page.LAYOUTS) render() else showLayouts()
+        }
+        switchLanguage.contentDescription = if (next == null) context.getString(R.string.qc_choose_layout, layout.nativeName)
+            else context.getString(R.string.qc_layouts) + " · " + next.nativeName
         // Don't put two unrelated two-letter abbreviations next to one another.
-        if (show) {
+        if (show || next == null) {
             switchLanguage.text = ""
             switchLanguage.setBackgroundResource(R.drawable.layout_switch_key)
         } else {
-            switchLanguage.text = nextLayout().code.uppercase()
+            switchLanguage.text = next.code.uppercase()
             switchLanguage.setBackgroundResource(R.drawable.correction_control_key)
         }
     }
-
-    private fun nextLayout() = previousLayout?.takeIf { it.code != layout.code }
-        ?: GlideLayouts.resolve(if (layout.code == "en") "ru" else "en")!!
 
     private var transcribing = false
 
@@ -387,25 +395,26 @@ class QuickCorrectionPanel(
             (if (voiceCode == null) 0 else dictationKey.width) - dp(22)) / 3
         if (words.isEmpty()) return
         val measure = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = dp(14).toFloat() }
-        if (layout.code == "zh" || words.any { measure.measureText(it) > cell }) {
-            val strip = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-            measure.textSize = dp(18).toFloat()
-            for ((index, word) in words.withIndex()) {
-                val button = keyButton(word, size = 18f, control = index == 0) { glide?.replace(word) }
-                if (index == 0) button.setTypeface(button.typeface, Typeface.BOLD)
-                strip.addView(button, LinearLayout.LayoutParams((dp(20) + measure.measureText(word).toInt()).coerceAtLeast(dp(54)), -1)
-                    .apply { marginEnd = dp(3) })
-            }
-            choices.addView(HorizontalScrollView(context).apply {
+        // Follow the typing language even when the interface and the letter keys use different scripts.
+        choices.layoutDirection = if (GlideLayouts.rightToLeft(layout.code)) View.LAYOUT_DIRECTION_RTL
+            else View.LAYOUT_DIRECTION_LTR
+        val scrolling = layout.code == "zh" || words.any { measure.measureText(it) > cell }
+        val strip = if (scrolling) LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL } else choices
+        measure.textSize = dp(18).toFloat()
+        for (index in GlideLayouts.suggestionOrder(words.size, scrolling)) {
+            val word = words[index]
+            val button = keyButton(word, size = if (scrolling) 18f else 16f, control = index == 0) { glide?.replace(word) }
+            if (index == 0) button.setTypeface(button.typeface, Typeface.BOLD)
+            val params = if (scrolling) {
+                val width = (dp(20) + measure.measureText(word).toInt()).coerceAtLeast(dp(54))
+                LinearLayout.LayoutParams(width, -1).apply { marginEnd = dp(3) }
+            } else LinearLayout.LayoutParams(0, -1, 1f).apply { marginEnd = dp(2) }
+            strip.addView(button, params)
+        }
+        if (scrolling) {
+            choices.addView(LogicalStartHorizontalScrollView(context).apply {
                 addView(strip, FrameLayout.LayoutParams(-2, -1))
             }, LinearLayout.LayoutParams(-1, -1))
-            return
-        }
-        for (index in listOf(1, 0, 2)) {
-            val word = words.getOrNull(index) ?: continue
-            val button = keyButton(word, size = 16f, control = index == 0) { glide?.replace(word) }
-            if (index == 0) button.setTypeface(button.typeface, Typeface.BOLD)
-            choices.addView(button, LinearLayout.LayoutParams(0, -1, 1f).apply { marginEnd = dp(2) })
         }
     }
 
@@ -542,11 +551,7 @@ class QuickCorrectionPanel(
         dismissAlternatives()
         page = Page.KEYS
         if (glide != null) {
-            val next = nextLayout()
-            switchLanguage.setOnClickListener { selectLayout(next) }
-            switchLanguage.setOnLongClickListener { showLayouts(); true }
             updateDictationControls()
-            switchLanguage.contentDescription = context.getString(R.string.qc_choose_layout, layout.nativeName)
             switchLanguage.visibility = if (isInstructionMode) View.GONE else View.VISIBLE
             close.setImageResource(if (isInstructionMode) R.drawable.ic_close else R.drawable.ic_mic)
             if (visible && !symbols && !isInstructionMode && preferences.gestureTyping && GlideLayouts.supports(layout.code)) glide.prepare(layout)
@@ -623,6 +628,25 @@ class QuickCorrectionPanel(
         scroll.scrollTo(0, 0)
     }
 
+    private fun bindSpaceSwitch(space: Button) {
+        val languages = getDictationLanguages()
+        val next = if (glide != null) GlideLayouts.nextForDictation(layout.code, languages)
+            else QuickCorrectionLayouts.nextForDictation(layout.code, languages)
+        if (next != null) {
+            space.contentDescription = context.getString(R.string.qc_space_switch_hint)
+            ViewCompat.setTooltipText(space, space.contentDescription)
+            space.setOnLongClickListener {
+                selectLayout(next)
+                true
+            }
+        } else {
+            space.contentDescription = context.getString(R.string.qc_space)
+            ViewCompat.setTooltipText(space, null)
+            space.setOnLongClickListener(null)
+            space.isLongClickable = false
+        }
+    }
+
     private fun renderFooter() {
         val toggle = if (symbols) iconButton(R.drawable.ic_quick_correction, R.string.qc_letters) {
             symbols = false
@@ -633,20 +657,11 @@ class QuickCorrectionPanel(
             render()
         }
         toggle.id = R.id.btnQuickCorrectionSymbols
-        fun nextSpaceLayout() = if (glide != null) GlideLayouts.nextForDictation(layout.code, getDictationLanguages())
-            else QuickCorrectionLayouts.nextForDictation(layout.code, getDictationLanguages())
         val space = keyButton(layout.nativeName.substringBefore(" ·"), R.string.qc_space, size = 14f) {
             commit(" ")
         }.apply {
             id = R.id.btnQuickCorrectionSpace
-            if (nextSpaceLayout() != null) {
-                contentDescription = context.getString(R.string.qc_space_switch_hint)
-                ViewCompat.setTooltipText(this, contentDescription)
-                setOnLongClickListener {
-                    nextSpaceLayout()?.let(::selectLayout)
-                    true
-                }
-            }
+            bindSpaceSwitch(this)
         }
         val enter = iconButton(
             if (instructionEditor != null) R.drawable.ic_action_done else R.drawable.ic_enter,
@@ -839,10 +854,8 @@ class QuickCorrectionPanel(
 
     private fun selectLayout(candidate: QuickCorrectionLayout) {
         leaveKeys()
-        if (glide != null && candidate.code != layout.code) previousLayout = layout
+        preferences.typingLayouts = preferences.typingLayouts.select(layout.code, candidate.code)
         layout = if (glide != null) GlideLayouts.resolve(candidate.code)!! else candidate
-        if (glide != null && candidate.code == "zh") preferences.glidePinyin = true
-        else preferences.quickCorrectionLayout = candidate.code
         shift.reset()
         symbols = false
         render()

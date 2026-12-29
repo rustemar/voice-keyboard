@@ -39,7 +39,7 @@ internal data class TransferKeyboard(
     val silenceAutoStopEnabled: Boolean,
     val silenceAutoStopPauseMs: Int,
     val autoSendAfterSilenceEnabled: Boolean,
-    val savedActionsLeft: Boolean,
+    val savedActionsPosition: SavedActionsPosition,
     val compactTerminal: Boolean,
     val quickCorrectionEnabled: Boolean,
     val textActionsEnabled: Boolean,

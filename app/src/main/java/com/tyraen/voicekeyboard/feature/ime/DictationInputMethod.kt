@@ -161,6 +161,8 @@ class DictationInputMethod : InputMethodService() {
         val fullPanel = LayoutInflater.from(themedContext).inflate(R.layout.input_panel, null) as ConstraintLayout
         compactTerminalPanel = CompactTerminalPanel(fullPanel)
         val view = compactTerminalPanel.root
+        // The IME window can retain its original direction after an in-app language change.
+        view.layoutDirection = themedContext.resources.configuration.layoutDirection
         matchNavigationBarToPanel(themedContext)
 
         panel = InputPanelController(view)
@@ -246,7 +248,7 @@ class DictationInputMethod : InputMethodService() {
         pendingTranscriptsPanel = PendingTranscriptsPanel(
             view,
             ServiceLocator.pendingTranscriptStore,
-            savedActionsLeft = ServiceLocator.preferenceStore.savedActionsLeft,
+            savedActionsPosition = ServiceLocator.preferenceStore.savedActionsPosition,
             isTerminalTarget = ::isTerminalTarget,
             onInsert = { transcript ->
                 invalidateAutoSend()

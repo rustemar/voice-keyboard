@@ -7,6 +7,19 @@ import org.junit.Test
 
 class DictationInsertionTest {
 
+    @Test fun `dictation after Arabic vowel marks separates words and keeps punctuation attached`() {
+        for (suffix in listOf("", "،", "؟", " ")) {
+            val before = "كتابٌ"
+            val committed = mutableListOf<String>()
+            val inserted = DictationInsertion.insert("جديد", true,
+                readBefore = { before.takeLast(1) }, readAfter = { suffix }, canCommit = { true },
+                commit = { committed += before + it + suffix; true })
+
+            assertTrue(inserted)
+            assertEquals(listOf("كتابٌ جديد" + suffix.ifEmpty { " " }), committed)
+        }
+    }
+
     @Test fun `cancelled before-cursor read never attempts an acknowledged but ignored commit`() {
         var commits = 0
         val inserted = DictationInsertion.insert("kept result", true,

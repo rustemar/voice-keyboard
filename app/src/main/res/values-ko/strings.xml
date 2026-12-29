@@ -281,6 +281,9 @@
     <string name="silence_auto_stop_seconds">%1$s초</string>
     <string name="cd_silence_auto_stop_on">무음 시 자동 중지가 켜져 있습니다. 탭하여 끕니다.</string>
     <string name="cd_silence_auto_stop_off">무음 시 자동 중지가 꺼져 있습니다. 탭하여 켭니다.</string>
-    <string name="settings_saved_actions_left">저장된 텍스트 버튼을 왼쪽에 배치</string>
-    <string name="settings_saved_actions_left_hint">저장된 텍스트 카드의 삽입, 복사, 삭제 버튼을 왼쪽에 배치합니다. 기본적으로 꺼져 있습니다.</string>
+    <string name="settings_saved_actions_position">저장된 텍스트의 버튼 위치</string>
+    <string name="settings_saved_actions_auto">자동</string>
+    <string name="settings_saved_actions_left">왼쪽</string>
+    <string name="settings_saved_actions_right">오른쪽</string>
+    <string name="settings_saved_actions_hint">자동으로 설정하면 오른쪽에서 왼쪽으로 읽는 인터페이스에서는 버튼이 왼쪽에, 그 외에는 오른쪽에 표시됩니다.</string>
 </resources>

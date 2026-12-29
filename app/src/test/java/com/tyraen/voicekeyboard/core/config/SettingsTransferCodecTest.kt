@@ -17,7 +17,7 @@ class SettingsTransferCodecTest {
         keepScreenOnWhileRecording = true, recordingSoundsEnabled = false, microphoneHapticsEnabled = true,
         addTrailingSpace = false, singleWordStripPunctuation = true, returnToPreviousKeyboard = false,
         silenceAutoStopEnabled = true, silenceAutoStopPauseMs = 900, autoSendAfterSilenceEnabled = false,
-        savedActionsLeft = true, compactTerminal = false, quickCorrectionEnabled = true,
+        savedActionsPosition = SavedActionsPosition.LEFT, compactTerminal = false, quickCorrectionEnabled = true,
         textActionsEnabled = false, quickCorrectionLayout = "be"
     )
     private val profiles = listOf(
@@ -40,6 +40,24 @@ class SettingsTransferCodecTest {
             profiles[1].copy(apiKey = TransferApiKey("speech-\"key\\value"))),
         postProcessing = postProcessing.copy(apiKey = TransferApiKey("pp-secret"))
     ))
+
+    @Test fun `saved button side is optional but both legacy booleans remain explicit in both formats`() {
+        for (source in listOf(all, withKeys)) {
+            for ((position, expected) in listOf(
+                SavedActionsPosition.AUTO to null, SavedActionsPosition.LEFT to true, SavedActionsPosition.RIGHT to false
+            )) {
+                val settings = source.copy(keyboard = keyboard.copy(interfaceLanguage = "fa", savedActionsPosition = position))
+                val bytes = encode(settings)
+                val section = JSONObject(bytes.decodeToString()).getJSONObject("keyboard")
+                assertEquals(expected != null, section.has("savedActionsLeft"))
+                if (expected != null) assertEquals(expected, section.get("savedActionsLeft"))
+                assertEquals(settings, SettingsTransferCodec.decode(bytes))
+            }
+        }
+        for (invalid in listOf("false", "auto", 0, JSONObject.NULL)) {
+            rejectImport { getJSONObject("keyboard").put("savedActionsLeft", invalid) }
+        }
+    }
 
     @Test fun `Persian interface layout dictation and translation survive transfer`() {
         val settings = all.copy(

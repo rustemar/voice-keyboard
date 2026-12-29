@@ -55,18 +55,24 @@ class AdvancedPreferences(private val context: Context) {
 
     private val layoutPreferences get() = context.getSharedPreferences("quick_correction", Context.MODE_PRIVATE)
 
-    internal var quickCorrectionLayout: String
-        get() = layoutPreferences.getString("layout", null).orEmpty()
-        set(value) { layoutPreferences.edit().putString("layout", value.ifEmpty { null }).remove("glide_pinyin").apply() }
+    // Keep the existing export format. Pinyin and the previous keyboard stay on this device.
+    internal val quickCorrectionLayout: String get() = layoutPreferences.getString("layout", null).orEmpty()
 
-    // A preview-only layout must not make settings exports unreadable in stable builds.
-    internal var glidePinyin: Boolean
-        get() = layoutPreferences.getBoolean("glide_pinyin", false)
-        set(value) { layoutPreferences.edit().putBoolean("glide_pinyin", value).apply() }
+    internal var typingLayouts: TypingLayouts
+        get() = with(layoutPreferences) {
+            TypingLayouts(quickCorrectionLayout, getBoolean("glide_pinyin", false), getString("previous_layout", null))
+        }
+        set(value) {
+            val edit = layoutPreferences.edit()
+                .putString("layout", value.portable.ifEmpty { null })
+                .putString("previous_layout", value.previous)
+            if (value.pinyin) edit.putBoolean("glide_pinyin", true) else edit.remove("glide_pinyin")
+            edit.apply()
+        }
 
     internal fun importKeyboard(keyboard: TransferKeyboard) {
-        // A missing layout lets the panel pick one from the interface language.
-        quickCorrectionLayout = keyboard.quickCorrectionLayout
+        // Clear the previous pair even when the import lets the interface language pick the layout.
+        typingLayouts = TypingLayouts(keyboard.quickCorrectionLayout)
         preferences.edit()
             .putBoolean(COMPACT_TERMINAL, keyboard.compactTerminal)
             .putBoolean(QUICK_CORRECTION_ENABLED, keyboard.quickCorrectionEnabled)

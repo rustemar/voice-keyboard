@@ -86,7 +86,7 @@ internal fun settingLinks(
     keyboard(R.string.keyboard_switch, R.id.btnSwitchKeyboard)
     keyboard(R.string.settings_theme, R.id.spinnerTheme)
     keyboard(R.string.settings_interface_language, R.id.spinnerLanguage)
-    keyboard(R.string.settings_saved_actions_left, R.id.switchSavedActionsLeft)
+    keyboard(R.string.settings_saved_actions_position, R.id.spinnerSavedActions)
     keyboard(R.string.settings_return_to_previous_keyboard, R.id.switchReturnToPreviousKeyboard)
 
     fun text(label: Int, field: Int, parent: Int = R.string.guide_text) {
@@ -130,6 +130,8 @@ internal fun settingKeywords(@StringRes title: Int, text: (Int) -> String): Stri
     R.string.guide_models -> "TinyASR GigaAM Whisper Parakeet Cohere Transcribe 2.0 Nano offline " +
         text(R.string.guide_device) + " " + text(R.string.search_model_terms)
     R.string.typing_glide -> "swipe glide " + text(R.string.search_glide_terms)
+    R.string.settings_saved_actions_position -> text(R.string.settings_saved_actions_left) + " " +
+        text(R.string.settings_saved_actions_right)
     R.string.preset_label -> ProviderPresets.speechToText.joinToString(" ") { it.name }
     else -> ""
 }

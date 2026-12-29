@@ -31,6 +31,7 @@ import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
 import com.tyraen.voicekeyboard.core.config.AudioUploadFormat
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
+import com.tyraen.voicekeyboard.core.config.SavedActionsPosition
 import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.config.SilenceAutoStopSettings
 import com.tyraen.voicekeyboard.core.config.ThemeManager
@@ -113,7 +114,8 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var editModel: EditText
     private lateinit var editLanguage: EditText
     private lateinit var editPrompt: EditText
-    private lateinit var switchSavedActionsLeft: CompoundButton
+    private lateinit var spinnerSavedActions: Spinner
+    private var savedActionsPosition = SavedActionsPosition.AUTO
     private lateinit var switchAutoRecord: CompoundButton
     private lateinit var switchKeepScreenOnWhileRecording: CompoundButton
     private lateinit var switchRecordingSounds: CompoundButton
@@ -208,6 +210,7 @@ class SetupActivity : AppCompatActivity() {
         }
         setupThemeSpinner()
         setupLanguageSpinner()
+        setupSavedActionsSpinner()
         setupPresetSpinner()
         setupActions()
         if (header != null) {
@@ -336,7 +339,7 @@ class SetupActivity : AppCompatActivity() {
         editModel = findViewById(R.id.editModel)
         editLanguage = findViewById(R.id.editLanguage)
         editPrompt = findViewById(R.id.editPrompt)
-        switchSavedActionsLeft = findViewById(R.id.switchSavedActionsLeft)
+        spinnerSavedActions = findViewById(R.id.spinnerSavedActions)
         switchAutoRecord = findViewById(R.id.switchAutoRecord)
         switchKeepScreenOnWhileRecording = findViewById(R.id.switchKeepScreenOnWhileRecording)
         switchRecordingSounds = findViewById(R.id.switchRecordingSounds)
@@ -357,7 +360,7 @@ class SetupActivity : AppCompatActivity() {
         switchUpdateCheck = findViewById(R.id.switchUpdateCheck)
         // These controls reload from their own preferences. A stale framework view snapshot must
         // not trigger their listeners after a newer narrow write has already been loaded.
-        listOf<View>(spinnerTheme, spinnerLanguage, spinnerSttPreset, switchSavedActionsLeft, switchAutoRecord,
+        listOf<View>(spinnerTheme, spinnerLanguage, spinnerSttPreset, spinnerSavedActions, switchAutoRecord,
             switchKeepScreenOnWhileRecording, switchRecordingSounds, switchMicrophoneHaptics,
             switchReturnToPreviousKeyboard, switchSilenceAutoStop, switchAutoSendAfterSilence,
             seekSilenceAutoStopPause,
@@ -487,11 +490,6 @@ class SetupActivity : AppCompatActivity() {
             scope.launch { preferenceStore.setUpdateCheckEnabled(isChecked) }
         }
 
-        switchSavedActionsLeft.setOnCheckedChangeListener { _, isChecked ->
-            if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
-            val store = preferenceStore
-            enqueueSettingsWrite { store.setSavedActionsLeft(isChecked) }
-        }
         switchAutoRecord.setOnCheckedChangeListener { _, isChecked ->
             if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
             val store = preferenceStore
@@ -601,6 +599,28 @@ class SetupActivity : AppCompatActivity() {
         }
         txtActiveKeyboardHint.setText(R.string.settings_active_keyboard_hint)
         txtActiveKeyboardHint.isVisible = active && !AdvancedPreferences(this).quickCorrectionEnabled
+    }
+
+    private fun setupSavedActionsSpinner() {
+        spinnerSavedActions.setChoices(SavedActionsPosition.entries.map {
+            getString(when (it) {
+                SavedActionsPosition.AUTO -> R.string.settings_saved_actions_auto
+                SavedActionsPosition.LEFT -> R.string.settings_saved_actions_left
+                SavedActionsPosition.RIGHT -> R.string.settings_saved_actions_right
+            })
+        })
+        spinnerSavedActions.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (bindingKeyboardOptions || !preferencesLoaded) return
+                if (position != spinnerSavedActions.selectedItemPosition) return
+                val choice = SavedActionsPosition.entries[position]
+                if (choice == savedActionsPosition) return
+                savedActionsPosition = choice
+                val store = preferenceStore
+                enqueueSettingsWrite { store.setSavedActionsPosition(choice) }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
     }
 
     private val themeValues = listOf(ThemeManager.THEME_AUTO, ThemeManager.THEME_LIGHT, ThemeManager.THEME_DARK)
@@ -897,7 +917,7 @@ class SetupActivity : AppCompatActivity() {
         preferencesLoad = scope.launch {
             pendingSettingsWrite?.join()
             val (p, savedProfiles) = preferenceStore.loadForSetup()
-            val savedActionsLeft = preferenceStore.savedActionsLeft.first()
+            val actionsPosition = preferenceStore.savedActionsPosition.first()
             val updateCheckEnabled = preferenceStore.isUpdateCheckEnabled()
             lastLoadedPreferences = p
             bindProfiles(savedProfiles)
@@ -906,7 +926,8 @@ class SetupActivity : AppCompatActivity() {
             editPrompt.setText(p.prompt)
             restoreRecognitionForm()
             bindingKeyboardOptions = true
-            switchSavedActionsLeft.isChecked = savedActionsLeft
+            savedActionsPosition = actionsPosition
+            spinnerSavedActions.setSelection(actionsPosition.ordinal)
             switchAutoRecord.isChecked = p.autoRecord
             switchKeepScreenOnWhileRecording.isChecked = p.keepScreenOnWhileRecording
             switchRecordingSounds.isChecked = p.recordingSoundsEnabled
@@ -1476,7 +1497,7 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun setKeyboardOptionsEnabled(enabled: Boolean) {
-        switchSavedActionsLeft.isEnabled = enabled
+        spinnerSavedActions.isEnabled = enabled
         switchAutoRecord.isEnabled = enabled
         switchKeepScreenOnWhileRecording.isEnabled = enabled
         switchRecordingSounds.isEnabled = enabled

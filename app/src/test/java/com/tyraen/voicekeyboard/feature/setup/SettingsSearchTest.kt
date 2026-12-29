@@ -29,6 +29,23 @@ class SettingsSearchTest {
         assertEquals("", settingKeywords(R.string.settings_api_key) { error("Never read a field") })
     }
 
+    @Test fun savedTextButtonsAreSearchableByEitherPhysicalSide() {
+        val links = settingLinks(GuideMode(localEnabled = true, serverReady = false), true, UpdateChannel.STABLE) { true }
+        val link = links.single { it.title == R.string.settings_saved_actions_position }
+        assertEquals(GuidePage.KEYBOARD, link.page)
+        assertEquals(R.id.spinnerSavedActions, link.target)
+        val keywords = settingKeywords(link.title) {
+            when (it) {
+                R.string.settings_saved_actions_left -> "Слева"
+                R.string.settings_saved_actions_right -> "Справа"
+                else -> error("Unexpected keyword")
+            }
+        }
+        for (side in listOf("слева", "справа")) {
+            assertTrue(matchesSetting("кнопок $side", "Расположение кнопок в сохранённых текстах", "Клавиатура", keywords))
+        }
+    }
+
     @Test fun localModeKeepsProfileEditingAndHidesServerOnlyToolsEvenWithSavedKeys() {
         val links = settingLinks(GuideMode(localEnabled = true, serverReady = true), true, UpdateChannel.PREVIEW) { true }
         assertTrue(links.any { it.target == R.id.btnCheckUpdate })

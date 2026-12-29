@@ -46,7 +46,7 @@
     <string name="stt_testing_connection">جارٍ اختبار الاتصال…</string>
     <string name="stt_connection_verified">تم التحقق من الاتصال.</string>
     <string name="settings_apply">حفظ المفتاح والتحقق منه</string>
-    <string name="settings_enable_instructions">لتفعيل لوحة المفاتيح:\n\n1. اذهب إلى الإعدادات → النظام → اللغات والإدخال → لوحة المفاتيح على الشاشة\n2. فعّل \"Voice Keyboard\"\n3. اختره في أي حقل نصي</string>
+    <string name="settings_enable_instructions">لتفعيل لوحة المفاتيح:\n\n1. اذهب إلى الإعدادات ← النظام ← اللغات والإدخال ← لوحة المفاتيح على الشاشة\n2. فعّل \"Voice Keyboard\"\n3. اختره في أي حقل نصي</string>
     <string name="test_section_title">اختبار التعرف على الصوت</string>
     <string name="test_section_hint">سجّل عبارة قصيرة للتحقق من أن كل شيء يعمل</string>
     <string name="test_result_placeholder">ستظهر النتيجة هنا…</string>
@@ -79,8 +79,8 @@
     <string name="update_no_updates">لديك أحدث إصدار</string>
     <string name="update_check_failed">تعذّر التحقق من التحديثات. تحقق من اتصالك بالإنترنت.</string>
     <string name="settings_get_api_key">مفتاح Groq مجاني ← console.groq.com</string>
-    <string name="settings_get_api_key_alt">مفتاح Mistral API ← console.mistral.ai</string>
-    <string name="settings_get_api_key_gemini">مفتاح Gemini API ← Google AI Studio</string>
+    <string name="settings_get_api_key_alt">مفتاح Mistral API\u200F ← console.mistral.ai</string>
+    <string name="settings_get_api_key_gemini">مفتاح Gemini API\u200F ← Google AI Studio</string>
     <string name="settings_provider_hint">استخدم مفتاح API لمزود التعرف على الكلام المحدد. تملأ الإعدادات المسبقة العنوان والنموذج.</string>
     <string name="about_project">GitHub — حول المشروع</string>
     <string name="link_copied">تم نسخ الرابط</string>
@@ -281,6 +281,9 @@
     <string name="silence_auto_stop_seconds">%1$s ث</string>
     <string name="cd_silence_auto_stop_on">الإيقاف التلقائي عند الصمت مفعّل. اضغط لتعطيله.</string>
     <string name="cd_silence_auto_stop_off">الإيقاف التلقائي عند الصمت معطّل. اضغط لتفعيله.</string>
-    <string name="settings_saved_actions_left">أزرار النصوص المحفوظة على اليسار</string>
-    <string name="settings_saved_actions_left_hint">وضع أزرار الإدراج والنسخ والحذف على يسار بطاقات النصوص المحفوظة. معطّل افتراضيًا.</string>
+    <string name="settings_saved_actions_position">موضع أزرار النصوص المحفوظة</string>
+    <string name="settings_saved_actions_auto">تلقائي</string>
+    <string name="settings_saved_actions_left">اليسار</string>
+    <string name="settings_saved_actions_right">اليمين</string>
+    <string name="settings_saved_actions_hint">في الوضع التلقائي، تظهر الأزرار على اليسار إذا كان اتجاه الواجهة من اليمين إلى اليسار، وعلى اليمين في غير ذلك.</string>
 </resources>

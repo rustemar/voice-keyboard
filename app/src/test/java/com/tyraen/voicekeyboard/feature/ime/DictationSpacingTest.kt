@@ -18,6 +18,19 @@ class DictationSpacingTest {
         assertEquals(DictationSpacing.Padding(false, false), pad("می\u200C", "\u200Cها"))
     }
 
+    @Test fun `the last combining mark can be the only visible part of a word`() {
+        for (word in listOf("كتابٌ", "حقّ", "cafe\u0301", "की", "हूँ", "x\u20DD")) {
+            val mark = word.takeLast(1)
+            assertTrue(word, pad(mark, "", trailing = false).leading)
+            assertFalse(word, pad("", mark).trailing)
+        }
+    }
+
+    @Test fun `emoji presentation and keycap marks leave symbol spacing unchanged`() {
+        assertFalse(pad("☀\uFE0F", "").leading)
+        assertFalse(pad("#\uFE0F\u20E3", "").leading)
+    }
+
     @Test fun `empty field gets no leading space and the configured trailing one`() {
         assertEquals(DictationSpacing.Padding(leading = false, trailing = true), pad("", ""))
         assertEquals(DictationSpacing.Padding(leading = false, trailing = false), pad("", "", trailing = false))

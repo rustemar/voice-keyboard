@@ -79,6 +79,32 @@ class LanguagePlanTest {
             LanguagePlan.choices("en").filter { it.engine == Engine.TINY }.map { it.id })
     }
 
+    @Test fun unsavedRoutesNeverSelectRussianForAnotherLocale() {
+        for (code in LanguagePlan.codes + "unknown") {
+            for (model in LocalModels.all) {
+                val route = LanguagePlan.storedRoute(model, null, null, code)
+                if (model.engine == Engine.WHISPER) assertEquals(code, "auto", route)
+                if (code != "ru") {
+                    assertNotEquals(model.id, "ru", route)
+                    assertNotEquals(model.id, "ru", LanguagePlan.activeCode(model, code, route))
+                }
+            }
+        }
+    }
+
+    @Test fun savedChoicesSurviveRegardlessOfTheInterfaceLanguage() {
+        for (model in LocalModels.all) {
+            for (code in LanguagePlan.selectableLanguages(model)) {
+                assertEquals(code, LanguagePlan.storedRoute(model, code, null, "fa"))
+            }
+        }
+        val legacy = TinyCatalog.all.single { it.id == "tinyasr" }
+        assertEquals("uk", LanguagePlan.storedRoute(legacy, "uk", null, "en"))
+        assertEquals("ru", LanguagePlan.storedRoute(legacy, null, "ru", "de"))
+        assertEquals("en", LanguagePlan.storedRoute(legacy, null, null, "ar"))
+        assertEquals("ru", LanguagePlan.storedRoute(legacy, null, null, "ru"))
+    }
+
     @Test fun manualSelectionPreservesLegacyAutoDetection() {
         for (model in LocalModels.all) {
             val options = LanguagePlan.selectableLanguages(model)

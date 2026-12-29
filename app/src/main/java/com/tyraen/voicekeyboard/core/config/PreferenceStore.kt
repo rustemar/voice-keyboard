@@ -179,7 +179,7 @@ class PreferenceStore(private val context: Context) {
                 silenceAutoStopEnabled = user.silenceAutoStopEnabled,
                 silenceAutoStopPauseMs = user.silenceAutoStopPauseMs,
                 autoSendAfterSilenceEnabled = user.autoSendAfterSilenceEnabled,
-                savedActionsLeft = prefs[Keys.SAVED_ACTIONS_LEFT] ?: false,
+                savedActionsPosition = SavedActionsPosition.fromOverride(prefs[Keys.SAVED_ACTIONS_LEFT]),
                 compactTerminal = advanced.compactTerminal,
                 quickCorrectionEnabled = advanced.quickCorrectionEnabled,
                 textActionsEnabled = advanced.textActionsEnabled,
@@ -499,11 +499,10 @@ class PreferenceStore(private val context: Context) {
         }
     }
 
-    /** Physical alignment is explicit, including in right-to-left interfaces. */
-    val savedActionsLeft = context.store.data.map { it[Keys.SAVED_ACTIONS_LEFT] ?: false }
+    val savedActionsPosition = context.store.data.map { SavedActionsPosition.fromOverride(it[Keys.SAVED_ACTIONS_LEFT]) }
 
-    suspend fun setSavedActionsLeft(value: Boolean) {
-        context.store.edit { it[Keys.SAVED_ACTIONS_LEFT] = value }
+    suspend fun setSavedActionsPosition(position: SavedActionsPosition) {
+        context.store.edit { writeSavedActionsPosition(it, position) }
     }
 
     /** Keyboard switches save only their own value, without applying unfinished provider edits. */
@@ -596,6 +595,11 @@ class PreferenceStore(private val context: Context) {
     }
 
     internal companion object {
+        private fun writeSavedActionsPosition(data: MutablePreferences, position: SavedActionsPosition) {
+            val left = position.leftOverride
+            if (left == null) data.remove(Keys.SAVED_ACTIONS_LEFT) else data[Keys.SAVED_ACTIONS_LEFT] = left
+        }
+
         /** All selected DataStore fields change in one edit, after the complete input passes validation. */
         fun writeTransfer(
             data: MutablePreferences,
@@ -619,7 +623,7 @@ class PreferenceStore(private val context: Context) {
                 data[Keys.SILENCE_AUTO_STOP_ENABLED] = it.silenceAutoStopEnabled
                 data[Keys.SILENCE_AUTO_STOP_PAUSE_MS] = it.silenceAutoStopPauseMs
                 data[Keys.AUTO_SEND_AFTER_SILENCE_ENABLED] = it.autoSendAfterSilenceEnabled
-                data[Keys.SAVED_ACTIONS_LEFT] = it.savedActionsLeft
+                writeSavedActionsPosition(data, it.savedActionsPosition)
             }
             transfer.connections?.let { connections ->
                 val profiles = connections.profiles.map { it.newProfile() }

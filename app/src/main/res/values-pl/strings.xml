@@ -281,6 +281,9 @@
     <string name="silence_auto_stop_seconds">%1$s s</string>
     <string name="cd_silence_auto_stop_on">Automatyczne zatrzymanie po ciszy jest włączone. Dotknij, aby wyłączyć.</string>
     <string name="cd_silence_auto_stop_off">Automatyczne zatrzymanie po ciszy jest wyłączone. Dotknij, aby włączyć.</string>
-    <string name="settings_saved_actions_left">Przyciski zapisanych tekstów po lewej</string>
-    <string name="settings_saved_actions_left_hint">Umieść przyciski wstawiania, kopiowania i usuwania po lewej stronie kart zapisanych tekstów. Domyślnie wyłączone.</string>
+    <string name="settings_saved_actions_position">Położenie przycisków zapisanych tekstów</string>
+    <string name="settings_saved_actions_auto">Automatycznie</string>
+    <string name="settings_saved_actions_left">Po lewej</string>
+    <string name="settings_saved_actions_right">Po prawej</string>
+    <string name="settings_saved_actions_hint">W trybie automatycznym przyciski są po lewej stronie, gdy interfejs czyta się od prawej do lewej, a w pozostałych przypadkach po prawej.</string>
 </resources>

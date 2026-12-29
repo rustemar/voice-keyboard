@@ -3,6 +3,7 @@ package com.tyraen.voicekeyboard.feature.setup
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.ProgressBar
@@ -142,12 +143,15 @@ class SettingsTransferActivity : AppCompatActivity() {
         model.unsafeContent?.let {
             model.unsafeContent = null
             val label = getString(it.field)
+            // Keep the separator in the surrounding direction even between two Latin labels.
+            val separator = if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL)
+                "\u200F ← \u200F" else " → "
             val field = when {
                 it.field == R.string.dictionary_replacement_from || it.field == R.string.dictionary_replacement_to ->
-                    getString(R.string.dictionary_section_replacements) + " #${it.position} → " + label
-                it.position != null -> getString(R.string.transfer_profile_number, it.position) + " → " + label
+                    getString(R.string.dictionary_section_replacements) + " #${it.position}" + separator + label
+                it.position != null -> getString(R.string.transfer_profile_number, it.position) + separator + label
                 it.field == R.string.pp_endpoint || it.field == R.string.pp_model ->
-                    getString(R.string.pp_settings_title) + " → " + label
+                    getString(R.string.pp_settings_title) + separator + label
                 else -> label
             }
             AlertDialog.Builder(this).setMessage(getString(R.string.transfer_unsafe_field, field))
