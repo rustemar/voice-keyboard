@@ -116,6 +116,9 @@ jobs:
           source "$RUNNER_TEMP/native/bin/activate"
           pip install cmake==3.31.6 ninja==1.11.1.4
           bash tools/local-asr/tinyasr/build.sh
+          cargo test --offline --lib --features c-api \
+            --manifest-path build/local-asr/tinyasr/patched/Cargo.toml \
+            --target-dir build/local-asr/tinyasr/target
           bash tools/local-asr/build.sh
           ./gradlew :app:testReleaseUnitTest :app:lintRelease -PspeechRuntimeAar="$SPEECH_RUNTIME_AAR"
 

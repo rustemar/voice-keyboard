@@ -24,6 +24,10 @@ Follow the [complete source and build instructions](../../SOURCE.md).
 The release variant includes TinyASR and whisper.cpp for ARM64, compiled
 from [verified TinyASR sources](tinyasr/sources.sha256) and
 [whisper.cpp v1.9.6](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.6).
+The TinyASR build applies a [patch](tinyasr/keep-speech-onset.patch) to
+a copy of the verified sources. It keeps up to one second of recorded
+audio before the detector flags speech, so a late detection can still
+include the first words.
 The native scripts check exported JNI methods and 16 KB ELF load alignment.
 The [four-ABI runtime](../onnxruntime/README.md) includes the ONNX reader
 on ARM64 and the smaller Silero-only runtime on the other architectures.

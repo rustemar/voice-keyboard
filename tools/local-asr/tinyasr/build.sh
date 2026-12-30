@@ -14,6 +14,11 @@ tools="$sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin"
 python3 "$here/prepare.py"
 cmp "$work/source/LICENSE" "$root/app/src/localPreview/assets/third_party/tinyasr-LICENSE.txt"
 
+# Leave the verified dependency archive inputs intact across repeated builds.
+rm -rf "$work/patched"
+cp -R "$work/source" "$work/patched"
+patch --batch --fuzz=0 -p1 -d "$work/patched" < "$here/keep-speech-onset.patch"
+
 abis=(arm64-v8a)
 if [[ "${ARM64_ONLY:-false}" != true ]]; then abis+=(x86_64); fi
 for abi in "${abis[@]}"; do
@@ -22,7 +27,7 @@ for abi in "${abis[@]}"; do
         arm64-v8a) target=aarch64-linux-android ;;
     esac
     CARGO_PROFILE_RELEASE_LTO=fat RUSTFLAGS="-C relocation-model=pic --remap-path-prefix=$work=." \
-        cargo build --manifest-path "$work/source/Cargo.toml" --target-dir "$work/target" \
+        cargo build --manifest-path "$work/patched/Cargo.toml" --target-dir "$work/target" \
         --offline --release --features c-api --target "$target"
     dest="$root/build/local-asr/jniLibs/$abi"
     mkdir -p "$dest"

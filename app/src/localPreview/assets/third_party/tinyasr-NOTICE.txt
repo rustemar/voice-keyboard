@@ -54,6 +54,10 @@ f3953e13b986071c11fc333ae6d9ca973fc0a67e9364fb5203e4ac7082e8d234  nl-sv-no-da-is
 The model authors credit the YODAS v3 dataset from ESPnet.
 https://huggingface.co/datasets/espnet/yodas3
 
-The Android adapter uses the unmodified TinyASR Rust C API. Its voice
-activity detector reads 16 kHz weights extracted from the same Silero
-VAD snapshot as the keyboard. See silero-LICENSE.txt for the MIT notice.
+On 2026-12-30 Voice Keyboard modified the TinyASR file decoder to retain
+up to one second of audio before speech detection. The application source
+includes the change in tools/local-asr/tinyasr/keep-speech-onset.patch.
+
+The Android adapter uses the TinyASR Rust C API. Its voice activity
+detector reads 16 kHz weights extracted from the same Silero VAD snapshot
+as the keyboard. See silero-LICENSE.txt for the MIT notice.
