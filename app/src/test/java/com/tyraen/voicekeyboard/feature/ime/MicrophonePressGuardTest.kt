@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -7,6 +8,18 @@ import org.junit.Test
 class MicrophonePressGuardTest {
     private val guard = MicrophonePressGuard()
     private val capture = InputPhase.Capturing(100)
+
+    @Test fun `letter mic shortens standard holds without delaying faster gestures`() {
+        assertEquals(280L, letterMicHoldDelayMs(400))
+        assertEquals(280L, letterMicHoldDelayMs(500))
+        assertEquals(200L, letterMicHoldDelayMs(200))
+    }
+
+    @Test fun `letter mic respects extended touch and hold settings`() {
+        assertEquals(600L, letterMicHoldDelayMs(600))
+        assertEquals(1000L, letterMicHoldDelayMs(1000))
+        assertEquals(1500L, letterMicHoldDelayMs(1500))
+    }
 
     @Test fun `short tap from idle latches capture and re-enables silence detection`() {
         guard.press(InputPhase.Ready, capture)

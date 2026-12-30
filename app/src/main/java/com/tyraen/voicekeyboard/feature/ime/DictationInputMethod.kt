@@ -1190,7 +1190,7 @@ class DictationInputMethod : InputMethodService() {
                     if (letters == null) owner.pressMicrophone()
                     else {
                         startRevision = owner.pendingMicrophoneStart()
-                        button.postDelayed(startHeld, ViewConfiguration.getLongPressTimeout().toLong())
+                        button.postDelayed(startHeld, letterMicHoldDelayMs(ViewConfiguration.getLongPressTimeout()))
                     }
                 }
                 MotionEvent.ACTION_MOVE -> if (!inside(event, event.findPointerIndex(pointer))) cancelTouch()

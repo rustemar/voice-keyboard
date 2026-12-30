@@ -1,5 +1,9 @@
 package com.tyraen.voicekeyboard.feature.ime
 
+/** On the letter keyboard a tap only switches panels. Respect extended touch-and-hold delays. */
+internal fun letterMicHoldDelayMs(systemTimeoutMs: Int): Long =
+    if (systemTimeoutMs > 500) systemTimeoutMs.toLong() else minOf(systemTimeoutMs, 280).toLong()
+
 /** A physical mic press controls only the capture it touched or started. */
 internal class MicrophonePressGuard {
     private var capture: InputPhase.Capturing? = null
