@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.2.2 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
+**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.3.0 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
 
 _Last updated 2026-12-29_
 
@@ -35,7 +35,7 @@ When you first open Voice Keyboard on a compatible phone, it recommends one spee
 
 After the download, the app explains how it uses the microphone and asks for access. Once you enable and select Voice Keyboard in Android, a text field opens. Tap the microphone to begin your first recording.
 
-When you update from 1.21.0 with a configured active server, the keyboard continues to use that server until you switch modes. An update from 2.2.0, 2.1.0, 2.0.2, 2.0.1, 2.0.0 or 2.0.0-alpha.3 on the same supported device keeps your existing mode. Check the destination and auto-start setting before recording.
+When you update from 1.21.0 with a configured active server, the keyboard continues to use that server until you switch modes. An update from 2.0.0-alpha.3 or any stable 2.x version on the same supported device keeps your existing mode. Check the destination and auto-start setting before recording.
 
 The idle voice panel shows the selected local model or primary speech provider. For a custom server, it shows **Custom server** and hides the address. On a compatible phone, tap the phone or cloud icon to review the current mode and any enabled backup, then choose **On this phone** or **On a server**. Opening the menu leaves the current mode unchanged. Once you select an installed model and verify your server profile, you can also switch modes in one tap on the main settings screen.
 
@@ -200,7 +200,7 @@ The next time you open settings, the app offers to save, share or dismiss the re
 
 ## Permissions
 
-The following permissions apply to version 2.2.2. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
+The following permissions apply to version 2.3.0. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
 
 | Permission | Purpose |
 |---|---|

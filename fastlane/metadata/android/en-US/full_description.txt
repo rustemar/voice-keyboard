@@ -10,7 +10,7 @@ On Android 10+ with 64-bit ARM, your phone can turn speech into text even in air
 The idle voice panel shows your model, provider or <b>Custom server</b>. Change the language or tap <b>Try dictation</b> on the main screen. Turn on <b>Advanced settings</b> for the full menu.
 
 <ul>
-<li>Choose from 18 dictation languages. One 489 MB download of Cohere Transcribe 2.0 Nano covers 12 of them. Other models include Telegram TinyASR, GigaAM, NVIDIA Parakeet and Whisper.</li>
+<li>Choose from 75 dictation languages. One 489 MB download of Cohere Transcribe 2.0 Nano covers 14 of them. Other models include Telegram TinyASR, GigaAM, NVIDIA Parakeet and Whisper.</li>
 <li>Check recognition speed on your phone or compare models using the same recording.</li>
 <li>Dictate for up to 10 minutes at a time. Local replacement rules can correct names and recurring mistakes.</li>
 </ul>

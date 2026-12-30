@@ -1,9 +1,9 @@
-# Build Voice Keyboard 2.2.2 from source
+# Build Voice Keyboard 2.3.0 from source
 
 The application and its dependencies are available without signing in. For
-2.2.2, use these two downloads together.
+2.3.0, use these two downloads together.
 
-1. [Application, Gradle wrapper, build scripts, model catalog and notices](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.2.2.zip)
+1. [Application, Gradle wrapper, build scripts, model catalog and notices](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.3.0.zip)
    from the exact release tag. Extract this ZIP and open its project directory.
 2. [Shared dependency sources](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip)
    with SHA-256 `98a7ca084207298bfce7416b7f28ed455a25c889db40c4737b227dead3bf788e`.
@@ -57,7 +57,7 @@ The [dictation engines](tools/local-asr/README.md) run on 64-bit ARM with
 Android 10 or later. Server dictation and the keyboard require Android 7.0+.
 For the exact build steps used on GitHub, see the [workflow](.github/workflows/build.yml).
 
-The 2.2.2 runtime includes the ARM64 operators for
+The 2.3.0 runtime includes the ARM64 operators for
 [Transcribe 2.0 Nano](tools/local-asr/README.md#transcribe-20-nano).
 Rebuild the runtime from this checkout when upgrading from 2.0.2.
 Nano shares Parakeet’s bundled feature extractor. Building the APK requires

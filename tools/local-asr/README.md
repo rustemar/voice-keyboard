@@ -1,4 +1,4 @@
-# Voice Keyboard 2.2.2 · On-device dictation
+# Voice Keyboard 2.3.0 · On-device dictation
 
 Server dictation and [gesture typing](../glide/README.md) work on Android 7+.
 On-device speech needs Android 10 or later and 64-bit ARM. The keyboard checks
@@ -52,8 +52,15 @@ download or import a model. Keep the screen open through verification.
 Allow microphone access, enable Voice Keyboard in Android and select it
 in the input picker. Complete the wizard, then try the test field.
 
-Use **Add language** to browse the 18 dictation languages. The table shows
-the suggested model order for each language.
+Open **Dictation language** or **Add language** to search 75 languages
+by name or code. Tap **All languages** to browse the full list. TinyASR
+offers two writing systems each for Serbian, Uzbek and Chinese, giving
+78 choices in total. Other engines may choose the writing system themselves.
+The interface language and typing layout stay independent of dictation.
+
+The table shows the usual model order for the original 18 languages.
+For the additional languages and script variants, TinyASR comes first.
+Compatible automatic models follow in order of download size.
 The first model in each row is the usual suggestion. Setup prefers
 compatible models already on your phone. On first launch, it can also
 recommend a smaller TinyASR pack based on memory, storage, CPU cores
@@ -67,7 +74,7 @@ and partial downloads.
 | Italian | GigaAM Multilingual v2, TinyASR, Parakeet v3, Nano |
 | Polish | Nano, Parakeet v3, GigaAM Multilingual v2, TinyASR |
 | Greek | Nano, TinyASR, Parakeet v3 |
-| Japanese, Korean, Chinese, Arabic | Nano, TinyASR |
+| Japanese, Korean, Simplified Chinese, Arabic | Nano, TinyASR |
 | Russian | GigaAM v4, TinyASR, GigaAM Multilingual v2, Parakeet v3 |
 | Belarusian | GigaAM Multilingual v2, TinyASR |
 | Finnish | TinyASR, Parakeet v3 |
@@ -77,8 +84,10 @@ Some Telegram TinyASR packs support multiple languages. You can add a
 shortcut for each language without downloading the pack again.
 TinyASR uses one selected language at a time. GigaAM, NVIDIA Parakeet
 and Nano automatically detect the spoken language within their supported
-sets. **Whisper Base**, **Small** and **Large v3 Turbo** appear at the
-end of each language’s list.
+sets. Compatible Whisper models appear last. **Whisper Base** and
+**Small** cover 69 catalog languages. **Large v3 Turbo** also supports
+Cantonese. You can return to saved Whisper automatic detection from
+the language picker.
 
 Browsing leaves your current selection in place. In on-device mode,
 tap the language code beside the microphone to switch saved choices
@@ -91,10 +100,9 @@ for retries. If you deleted the model, reinstall it before retrying.
 
 New in 2.1.0, **Transcribe 2.0 Nano** is an optional 489 MB download
 of [Cohere’s speech model](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano).
-The same files work for 12 of the keyboard’s languages — English, German,
-Spanish, French, Italian, Polish, Portuguese, Greek, Japanese, Korean,
-Chinese and Arabic. The model also supports Dutch and Vietnamese, which
-are outside the keyboard’s 18 language choices.
+The same files work for 14 languages — English, German, Spanish, French,
+Italian, Polish, Portuguese, Greek, Japanese, Korean, Chinese, Arabic,
+Dutch and Vietnamese.
 
 Choose a supported language, select **Transcribe 2.0 Nano** and download
 or import the model. The language choice acts as a shortcut. Nano detects
@@ -110,7 +118,7 @@ For a multi-file model, create a ZIP with only the files listed below at
 its root. Import single files in their original format.
 
 - [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR/tree/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models)
-  uses one of 14 `.tzf.gz` packs listed in [TinyCatalog.kt](../../app/src/localPreview/java/com/tyraen/voicekeyboard/local/TinyCatalog.kt).
+  uses one of 38 `.tzf.gz` packs listed in [TinyCatalog.kt](../../app/src/localPreview/java/com/tyraen/voicekeyboard/local/TinyCatalog.kt).
 - [GigaAM v4](gigaam/README.md) (254 MB) uses `encoder.int8.onnx`,
   `decoder.onnx`, `joint.onnx` and `vocab.txt`.
 - [GigaAM Multilingual v2](https://huggingface.co/DimQ1/gigaam-multilingual-v2-onnx/tree/d19885baab1ae0bfcbc7a1b6f2772767c29579ef/int4-v2)
@@ -129,10 +137,10 @@ its root. Import single files in their original format.
 
 ## Checking recognition speed
 
-Keep the model screen open after a verified download or import for an
-automatic speed test. Open **Manage models** and choose **Downloaded**
+Speed tests are available for models with a built-in recording. Keep the
+model screen open after a verified download or import to run the test. Open **Manage models** and choose **Downloaded**
 (or **Downloads** if a transfer is incomplete). Use **Test speed** or
-**Test again** to repeat one measurement, or **Check speed** for all models. Tests leave the active choice unchanged. Starting
+**Test again** to repeat one measurement, or **Check speed** for all eligible models. Tests leave the active choice unchanged. Starting
 dictation, leaving the screen or cancelling stops the test. The latest
 successful measurements stay on your device until you delete the model.
 
