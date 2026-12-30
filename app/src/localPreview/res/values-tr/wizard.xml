@@ -19,7 +19,8 @@
     <string name="quick_recommend">Telefonunuz için Hugging Face’teki %1$s modelini öneriyoruz.</string>
     <string name="quick_download">İndir ve başla · %1$d MB</string>
     <string name="quick_options">Diğer seçenekler</string>
-    <string name="quick_try">Mikrofona dokunun, birkaç kelime söyleyin ve tekrar dokunun.</string>
+    <string name="quick_try">Artık diğer uygulamalarda da sesle yazabilirsiniz. Burada denemek için mikrofona dokunun, birkaç kelime söyleyin ve tekrar dokunun.</string>
+    <string name="quick_busy">Kaydı bitirin ve konuşma tanımanın tamamlanmasını bekleyin.</string>
     <string name="quick_mic">Sesle yazmak için mikrofon erişimine izin verin. Kayıtlarınız bu telefonda kalır.</string>
     <string name="quick_server_notice">Daha sonra bir sunucu seçerseniz klavye kayıtları ve ipuçlarını bu sunucuya arka planda da gönderebilir.</string>
     <string name="quick_select">Klavye listesinden Voice Keyboard’ı seçin.</string>

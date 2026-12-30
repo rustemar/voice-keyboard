@@ -19,7 +19,8 @@
     <string name="quick_recommend">Для вашего телефона рекомендуем %1$s с Hugging Face.</string>
     <string name="quick_download">Скачать и начать · %1$d МБ</string>
     <string name="quick_options">Другие варианты</string>
-    <string name="quick_try">Нажмите на микрофон, скажите пару слов и нажмите ещё раз.</string>
+    <string name="quick_try">Уже можно диктовать в других приложениях. Чтобы попробовать здесь, нажмите на микрофон, скажите пару слов и нажмите ещё раз.</string>
+    <string name="quick_busy">Завершите запись и дождитесь окончания распознавания.</string>
     <string name="quick_mic">Разрешите доступ к микрофону, чтобы диктовать. Записи останутся на телефоне.</string>
     <string name="quick_server_notice">Если позже выберете сервер, клавиатура сможет отправлять ему записи и подсказки, в том числе в фоне.</string>
     <string name="quick_select">Выберите Voice Keyboard в списке клавиатур.</string>

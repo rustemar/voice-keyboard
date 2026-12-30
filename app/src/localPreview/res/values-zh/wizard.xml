@@ -19,7 +19,8 @@
     <string name="quick_recommend">为您的手机推荐 Hugging Face 上的 %1$s 模型。</string>
     <string name="quick_download">下载并开始使用 · %1$d MB</string>
     <string name="quick_options">其他选项</string>
-    <string name="quick_try">点按麦克风，说几句话，然后再点按一次。</string>
+    <string name="quick_try">现在可以在其他应用中使用语音输入了。要在这里试用，请点按麦克风，说几句话，然后再点按一次。</string>
+    <string name="quick_busy">请结束录音并等待语音识别完成。</string>
     <string name="quick_mic">请允许访问麦克风以使用语音输入。录音只保留在这部手机上。</string>
     <string name="quick_server_notice">如果您之后切换到服务器模式，键盘即使在后台也能向所选服务器发送录音和提示。</string>
     <string name="quick_select">请在键盘列表中选择 Voice Keyboard。</string>

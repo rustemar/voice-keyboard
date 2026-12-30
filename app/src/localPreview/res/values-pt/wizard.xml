@@ -19,7 +19,8 @@
     <string name="quick_recommend">Para seu celular, recomendamos o modelo %1$s do Hugging Face.</string>
     <string name="quick_download">Baixar e começar · %1$d MB</string>
     <string name="quick_options">Outras opções</string>
-    <string name="quick_try">Toque no microfone, diga algumas palavras e toque nele de novo.</string>
+    <string name="quick_try">Já pode ditar em outros aplicativos. Para testar aqui, toque no microfone, diga algumas palavras e toque nele de novo.</string>
+    <string name="quick_busy">Termine a gravação e aguarde o fim do reconhecimento de voz.</string>
     <string name="quick_mic">Permita o acesso ao microfone para ditar. As gravações ficam neste celular.</string>
     <string name="quick_server_notice">Se você escolher um servidor depois, o teclado poderá enviar gravações e dicas para ele mesmo em segundo plano.</string>
     <string name="quick_select">Selecione o Voice Keyboard na lista de teclados.</string>

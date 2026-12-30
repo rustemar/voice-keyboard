@@ -19,7 +19,8 @@
     <string name="quick_recommend">आपके फ़ोन के लिए हमारी सलाह है Hugging Face का %1$s मॉडल।</string>
     <string name="quick_download">डाउनलोड करके शुरू करें · %1$d एमबी</string>
     <string name="quick_options">अन्य विकल्प</string>
-    <string name="quick_try">माइक्रोफ़ोन पर टैप करें, कुछ शब्द बोलें और फिर से उस पर टैप करें।</string>
+    <string name="quick_try">अब आप दूसरे ऐप्स में बोलकर लिख सकते हैं। यहाँ आज़माने के लिए माइक्रोफ़ोन पर टैप करें, कुछ शब्द बोलें और फिर से टैप करें।</string>
+    <string name="quick_busy">रिकॉर्डिंग बंद करें और आवाज़ की पहचान पूरी होने तक इंतज़ार करें।</string>
     <string name="quick_mic">बोलकर लिखने के लिए माइक्रोफ़ोन की अनुमति दें। आपकी रिकॉर्डिंग इसी फ़ोन पर रहेंगी।</string>
     <string name="quick_server_notice">अगर आप बाद में कोई सर्वर चुनते हैं, तो कीबोर्ड उसे रिकॉर्डिंग और संकेत भेज सकता है, यहाँ तक कि बैकग्राउंड में भी।</string>
     <string name="quick_select">कीबोर्ड की सूची में Voice Keyboard चुनें।</string>

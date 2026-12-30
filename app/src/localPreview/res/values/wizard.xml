@@ -19,7 +19,8 @@
     <string name="quick_recommend">We recommend %1$s from Hugging Face for your phone.</string>
     <string name="quick_download">Download and start · %1$d MB</string>
     <string name="quick_options">Other options</string>
-    <string name="quick_try">Tap the microphone, say a few words, then tap it again.</string>
+    <string name="quick_try">You can now dictate in other apps. To try it here, tap the microphone, speak, then tap it again.</string>
+    <string name="quick_busy">Finish recording and wait for dictation to complete.</string>
     <string name="quick_mic">Allow microphone access to dictate. Your recordings stay on this phone.</string>
     <string name="quick_server_notice">If you switch to a server later, the keyboard can send it recordings and hints, even in the background.</string>
     <string name="quick_select">Choose Voice Keyboard from the keyboard list.</string>

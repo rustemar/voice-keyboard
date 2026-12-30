@@ -19,7 +19,8 @@
     <string name="quick_recommend">Para su teléfono recomendamos %1$s de Hugging Face.</string>
     <string name="quick_download">Descargar y empezar · %1$d MB</string>
     <string name="quick_options">Otras opciones</string>
-    <string name="quick_try">Toque el micrófono, diga unas palabras y vuelva a tocarlo.</string>
+    <string name="quick_try">Ya puedes dictar en otras aplicaciones. Para probarlo aquí, toca el micrófono, di unas palabras y vuelve a tocarlo.</string>
+    <string name="quick_busy">Termina la grabación y espera a que finalice el reconocimiento de voz.</string>
     <string name="quick_mic">Permita el acceso al micrófono para dictar. Las grabaciones se quedan en su teléfono.</string>
     <string name="quick_server_notice">Si después elige un servidor, el teclado podrá enviarle grabaciones e indicaciones incluso en segundo plano.</string>
     <string name="quick_select">Seleccione Voice Keyboard en la lista de teclados.</string>

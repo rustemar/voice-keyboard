@@ -19,7 +19,8 @@
     <string name="quick_recommend">Για το τηλέφωνό σας προτείνουμε το μοντέλο %1$s από το Hugging Face.</string>
     <string name="quick_download">Λήψη και έναρξη · %1$d MB</string>
     <string name="quick_options">Άλλες επιλογές</string>
-    <string name="quick_try">Πατήστε το μικρόφωνο, πείτε λίγες λέξεις και πατήστε το ξανά.</string>
+    <string name="quick_try">Τώρα μπορείτε να υπαγορεύετε σε άλλες εφαρμογές. Για δοκιμή εδώ, πατήστε το μικρόφωνο, πείτε λίγες λέξεις και πατήστε το ξανά.</string>
+    <string name="quick_busy">Ολοκληρώστε την εγγραφή και περιμένετε να τελειώσει η αναγνώριση ομιλίας.</string>
     <string name="quick_mic">Επιτρέψτε την πρόσβαση στο μικρόφωνο για υπαγόρευση. Οι ηχογραφήσεις σας μένουν στο τηλέφωνο.</string>
     <string name="quick_server_notice">Αν επιλέξετε διακομιστή αργότερα, το πληκτρολόγιο μπορεί να του στέλνει ηχογραφήσεις και υποδείξεις, ακόμη και στο παρασκήνιο.</string>
     <string name="quick_select">Επιλέξτε το Voice Keyboard στη λίστα πληκτρολογίων.</string>

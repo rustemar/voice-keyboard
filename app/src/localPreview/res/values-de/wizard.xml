@@ -19,7 +19,8 @@
     <string name="quick_recommend">Für Ihr Smartphone empfehlen wir %1$s von Hugging Face.</string>
     <string name="quick_download">Herunterladen und starten · %1$d MB</string>
     <string name="quick_options">Weitere Optionen</string>
-    <string name="quick_try">Tippen Sie auf das Mikrofon, sagen Sie etwas und tippen Sie erneut darauf.</string>
+    <string name="quick_try">Sie können jetzt in anderen Apps diktieren. Zum Ausprobieren tippen Sie hier auf das Mikrofon, sagen etwas und tippen erneut darauf.</string>
+    <string name="quick_busy">Beenden Sie die Aufnahme und warten Sie, bis die Spracherkennung abgeschlossen ist.</string>
     <string name="quick_mic">Erlauben Sie zum Diktieren den Mikrofonzugriff. Ihre Aufnahmen bleiben auf diesem Smartphone.</string>
     <string name="quick_server_notice">Wenn Sie später einen Server wählen, kann die Tastatur auch im Hintergrund Aufnahmen und Hinweise an ihn senden.</string>
     <string name="quick_select">Wählen Sie Voice Keyboard in der Tastaturliste aus.</string>

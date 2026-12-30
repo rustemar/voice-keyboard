@@ -101,6 +101,32 @@ class ProcessingQueueConnectivityTest {
         )
     }
 
+    @Test fun `trial waits for handover and fresh local speech but not background retries or server work`() = runTest {
+        val f = Fixture(this, combined = true)
+        val queue = f.queue
+        assertFalse(queue.hasPendingLocalDictation)
+        val remote = queue.reserveDictation(local = false) {}
+        queue.updateReservation(remote) {}
+        assertFalse(queue.hasPendingLocalDictation)
+        queue.releaseReservation(remote)
+        val capture = queue.reserveDictation(local = true) {}
+        assertTrue(queue.hasPendingLocalDictation)
+        queue.updateReservation(capture) {}
+        assertTrue(queue.hasPendingLocalDictation)
+        queue.enqueue(f.deviceItem().copy(workId = capture.workId))
+        assertTrue(queue.hasPendingLocalDictation)
+        runCurrent()
+        assertFalse(queue.hasPendingLocalDictation)
+        queue.enqueue(f.deviceItem("retry").copy(isReplay = true))
+        queue.enqueue(f.item("server", f.profiles.active.endpoint))
+        assertFalse(queue.hasPendingLocalDictation)
+        queue.enqueue(f.deviceItem("queued"))
+        assertTrue(queue.hasPendingLocalDictation)
+        assertTrue(queue.cancelLatest())
+        assertFalse(queue.hasPendingLocalDictation)
+        runCurrent()
+    }
+
     private class EarlyResult : OnDeviceSpeech.Early {
         val calls = mutableListOf<Pair<File, TranscriptionConfig>>()
         val result = CompletableDeferred<Result<String>>()

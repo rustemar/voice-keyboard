@@ -19,7 +19,8 @@
     <string name="quick_recommend">Per il tuo telefono consigliamo %1$s, disponibile su Hugging Face.</string>
     <string name="quick_download">Scarica e inizia · %1$d MB</string>
     <string name="quick_options">Altre opzioni</string>
-    <string name="quick_try">Tocca il microfono, pronuncia qualche parola e toccalo di nuovo.</string>
+    <string name="quick_try">Ora puoi dettare in altre app. Per provare qui, tocca il microfono, pronuncia qualche parola e toccalo di nuovo.</string>
+    <string name="quick_busy">Termina la registrazione e attendi la fine del riconoscimento vocale.</string>
     <string name="quick_mic">Consenti l’accesso al microfono per dettare. Le registrazioni restano sul telefono.</string>
     <string name="quick_server_notice">Se in seguito scegli un server, la tastiera potrà inviargli registrazioni e suggerimenti anche in background.</string>
     <string name="quick_select">Seleziona Voice Keyboard nell’elenco delle tastiere.</string>

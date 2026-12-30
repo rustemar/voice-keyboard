@@ -19,7 +19,8 @@
     <string name="quick_recommend">Для вашага тэлефона раім %1$s з Hugging Face.</string>
     <string name="quick_download">Спампаваць і пачаць · %1$d МБ</string>
     <string name="quick_options">Іншыя варыянты</string>
-    <string name="quick_try">Націсніце на мікрафон, скажыце некалькі слоў і націсніце яшчэ раз.</string>
+    <string name="quick_try">Ужо можна дыктаваць у іншых праграмах. Каб паспрабаваць тут, націсніце на мікрафон, скажыце некалькі слоў і націсніце яшчэ раз.</string>
+    <string name="quick_busy">Завяршыце запіс і дачакайцеся заканчэння распазнавання.</string>
     <string name="quick_mic">Дазвольце доступ да мікрафона, каб дыктаваць. Запісы застануцца на тэлефоне.</string>
     <string name="quick_server_notice">Калі пазней выбераце сервер, клавіятура зможа адпраўляць яму запісы і падказкі, у тым ліку ў фоне.</string>
     <string name="quick_select">Выберыце Voice Keyboard у спісе клавіятур.</string>

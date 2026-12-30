@@ -19,7 +19,8 @@
     <string name="quick_recommend">نوصي لهاتفك بنموذج %1$s من Hugging Face.</string>
     <string name="quick_download">تنزيل وبدء الاستخدام · %1$d ميغابايت</string>
     <string name="quick_options">خيارات أخرى</string>
-    <string name="quick_try">انقر على الميكروفون، وقل بضع كلمات، ثم انقر عليه مرة أخرى.</string>
+    <string name="quick_try">يمكنك الآن الإملاء في تطبيقات أخرى. للتجربة هنا، انقر على الميكروفون وقل بضع كلمات، ثم انقر عليه مرة أخرى.</string>
+    <string name="quick_busy">أنهِ التسجيل وانتظر اكتمال التعرّف على الكلام.</string>
     <string name="quick_mic">اسمح بالوصول إلى الميكروفون للإملاء. ستبقى تسجيلاتك على هذا الهاتف.</string>
     <string name="quick_server_notice">إذا اخترت خادمًا لاحقًا، يمكن للوحة المفاتيح إرسال التسجيلات والتلميحات إليه حتى في الخلفية.</string>
     <string name="quick_select">اختر Voice Keyboard من قائمة لوحات المفاتيح.</string>

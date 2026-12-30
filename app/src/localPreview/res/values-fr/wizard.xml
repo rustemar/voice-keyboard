@@ -19,7 +19,8 @@
     <string name="quick_recommend">Pour votre téléphone, nous recommandons %1$s sur Hugging Face.</string>
     <string name="quick_download">Télécharger et commencer · %1$d Mo</string>
     <string name="quick_options">Autres options</string>
-    <string name="quick_try">Touchez le micro, dites quelques mots, puis touchez-le à nouveau.</string>
+    <string name="quick_try">Vous pouvez maintenant dicter dans les autres applications. Pour essayer ici, touchez le micro, dites quelques mots, puis touchez-le à nouveau.</string>
+    <string name="quick_busy">Terminez l’enregistrement et attendez la fin de la reconnaissance vocale.</string>
     <string name="quick_mic">Autorisez l’accès au micro pour dicter. Vos enregistrements restent sur ce téléphone.</string>
     <string name="quick_server_notice">Si vous choisissez un serveur plus tard, le clavier pourra lui envoyer des enregistrements et des indications, même en arrière-plan.</string>
     <string name="quick_select">Sélectionnez Voice Keyboard dans la liste des claviers.</string>

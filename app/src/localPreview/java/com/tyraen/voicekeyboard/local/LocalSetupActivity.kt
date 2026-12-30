@@ -44,6 +44,7 @@ import com.tyraen.voicekeyboard.feature.setup.EXTRA_QUICK_START
 import com.tyraen.voicekeyboard.feature.setup.MicPermission
 import com.tyraen.voicekeyboard.feature.setup.MicrophonePermissionActivity
 import com.tyraen.voicekeyboard.feature.setup.RESULT_OTHER_OPTIONS
+import com.tyraen.voicekeyboard.feature.setup.RESULT_QUICK_DONE
 import com.tyraen.voicekeyboard.feature.setup.RESULT_SETUP_LATER
 import com.tyraen.voicekeyboard.feature.setup.SettingsHeader
 import com.tyraen.voicekeyboard.feature.setup.SettingsMode
@@ -103,6 +104,7 @@ class LocalSetupActivity : AppCompatActivity() {
     private val transferProblems = mutableMapOf<Model, String>()
     private val comparison by lazy { ModelComparison(this, scope) }
     private lateinit var intro: TextView
+    private lateinit var trialHint: TextView
     private lateinit var serverHint: TextView
     private lateinit var stats: TextView
     private lateinit var bar: ProgressBar
@@ -182,7 +184,7 @@ class LocalSetupActivity : AppCompatActivity() {
         mic = setup.button(getString(R.string.local_mic), action = ::requestMic)
         enable = setup.button(getString(R.string.local_enable), action = ::enableKeyboard)
         switchKeyboard = setup.button(getString(R.string.local_switch), secondary = true, action = ::selectKeyboard)
-        setup.label(getString(if (quick != null) R.string.quick_try else R.string.local_try))
+        trialHint = setup.label(getString(if (quick != null) R.string.quick_try else R.string.local_try))
         stats = setup.label("", 14, bold = true).apply { visibility = View.GONE }
         editor = EditText(this).apply {
             if (quick != null) privateImeOptions = SettingsMode.QUICK_EDITOR
@@ -234,6 +236,7 @@ class LocalSetupActivity : AppCompatActivity() {
         home.visibility = if (restore || guide != null) View.GONE else View.VISIBLE
         wizard.visibility = if (guide != null) View.VISIBLE else View.GONE
         actions.visibility = wizard.visibility
+        if (guide == null && testOnly) showTrialActions()
         back.isEnabled = restore || guide != null
         app.options.registerOnSharedPreferenceChangeListener(statsObserver)
         scope.launch { app.liveProgress.collect { showStats() } }
@@ -734,7 +737,7 @@ class LocalSetupActivity : AppCompatActivity() {
                     SettingsMode.markSeen(this@LocalSetupActivity)
                     guide = null
                     wizard.visibility = View.GONE
-                    actions.visibility = View.GONE
+                    showTrialActions()
                     showHome()
                     editor.post {
                         if (!isFinishing && editor.isShown && keyboardSelected() && app.localEnabled &&
@@ -765,6 +768,45 @@ class LocalSetupActivity : AppCompatActivity() {
             isChecked = checked
             setOnCheckedChangeListener { _, enabled -> changed(enabled) }
         }, LinearLayout.LayoutParams(-1, -2))
+    }
+
+    /** Keep Done outside the scroll view so the user can skip the trial with the IME open. */
+    private fun showTrialActions() {
+        actions.removeAllViews()
+        actions.visibility = View.VISIBLE
+        actions.button(getString(R.string.cd_action_done)) {
+            if (isFinishing || guide != null || committing) return@button
+            if (MicrophoneGate.shared.isBusy || ServiceLocator.transcriptionQueue.hasPendingLocalDictation) {
+                toast(R.string.quick_busy)
+                return@button
+            }
+            if (quick != null) setResult(RESULT_QUICK_DONE)
+            finish()
+        }
+        // A landscape IME can leave less height than the fixed header and footer combined.
+        val root = actions.parent as LinearLayout
+        root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            // Changing the direction during layout would request a second pass in the same frame.
+            root.post { layoutTrial(root) }
+        }
+        root.post { layoutTrial(root) }
+    }
+
+    private fun layoutTrial(root: LinearLayout) {
+        if (!root.isAttachedToWindow || isFinishing) return
+        val compact = root.height < dp(220)
+        val width = if (compact) minOf(dp(164), root.width / 3) else LinearLayout.LayoutParams.MATCH_PARENT
+        if (actions.layoutParams.width == width) return
+        root.orientation = if (compact) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        header.visibility = if (compact) View.GONE else View.VISIBLE
+        scroll.layoutParams = if (compact) LinearLayout.LayoutParams(0, -1, 1f)
+            else LinearLayout.LayoutParams(-1, 0, 1f)
+        actions.gravity = Gravity.CENTER_VERTICAL
+        actions.setPadding(if (compact) 0 else dp(24), 0, dp(24), if (compact) 0 else dp(12))
+        actions.layoutParams = LinearLayout.LayoutParams(width, if (compact) -1 else -2)
+        if (compact && editor.hasFocus()) editor.post {
+            editor.bringPointIntoView(editor.selectionStart.coerceAtLeast(0))
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -801,6 +843,11 @@ class LocalSetupActivity : AppCompatActivity() {
         serverHint.visibility = if (local) View.GONE else View.VISIBLE
         val granted = micDisclosed && MicPermission.isGranted(this)
         val enabled = keyboardEnabled()
+        if (quick != null && guide == null) {
+            val ready = local && granted && enabled && keyboardSelected() && app.selectedRoute() != null
+            header.setTitle(if (ready) R.string.guide_complete else R.string.guide_try)
+            trialHint.visibility = if (ready) View.VISIBLE else View.GONE
+        }
         mic.text = micAction()
         mic.visibility = if (enabled && !granted) View.VISIBLE else View.GONE
         if (testOnly) switchKeyboard.setText(R.string.wizard_select)
@@ -896,11 +943,11 @@ class LocalSetupActivity : AppCompatActivity() {
     }
 
     private fun renderHome(model: Model?) {
-        header.setTitle(if (testOnly) R.string.guide_try else R.string.guide_models)
         summary.removeAllViews()
         val local = app.localEnabled
         val active = model?.takeIf { LocalModels.installed(this, it) }
         val showTest = active != null && local
+        if (quick == null) header.setTitle(if (testOnly) R.string.guide_try else R.string.guide_models)
         if (!showTest && editor.hasFocus()) {
             // Keep the text for a return to local mode, but close the editor before more dictation.
             ime.hideSoftInputFromWindow(editor.windowToken, 0)

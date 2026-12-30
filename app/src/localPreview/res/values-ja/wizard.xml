@@ -19,7 +19,8 @@
     <string name="quick_recommend">このスマートフォンには Hugging Face で配布されている %1$s がおすすめです。</string>
     <string name="quick_download">ダウンロードして開始 · %1$d MB</string>
     <string name="quick_options">その他の選択肢</string>
-    <string name="quick_try">マイクをタップして少し話し、もう一度タップしてください。</string>
+    <string name="quick_try">ほかのアプリでも音声入力ができるようになりました。ここで試すには、マイクをタップして少し話し、もう一度タップしてください。</string>
+    <string name="quick_busy">録音を終了し、音声認識が終わるまでお待ちください。</string>
     <string name="quick_mic">音声入力のためにマイクへのアクセスを許可してください。録音はこの端末内にのみ保存されます。</string>
     <string name="quick_server_notice">後でサーバーに切り替えると、キーボードがバックグラウンドでも録音とヒントをそのサーバーに送信することがあります。</string>
     <string name="quick_select">キーボード一覧から Voice Keyboard を選択してください。</string>

@@ -232,7 +232,9 @@ class ProcessingQueue internal constructor(
     private val committingWork = HashSet<String>()
     /** Keep the original editor through same-process retries, never across process death. */
     private val editorSessionTokens = HashMap<String, Long>()
-    private data class Reservation(val identity: WorkIdentity, val onCancel: () -> Unit, val finalized: Boolean = false)
+    private data class Reservation(
+        val identity: WorkIdentity, val onCancel: () -> Unit, val local: Boolean, val finalized: Boolean = false
+    )
     private val reservations = LinkedHashMap<String, Reservation>()
     // Includes device sleep, so returning to the phone does not revive hours-old references.
     private val recentContext = RecentDictationContext(elapsedRealtime)
@@ -268,6 +270,13 @@ class ProcessingQueue internal constructor(
 
     val pendingCount: Int get() = queue.size + reservations.values.count { it.finalized } +
         if (activeItem?.let { it.workId !in cancelledWork && it.workId !in deliveredWork } == true) 1 else 0
+
+    /** Include the stop-to-enqueue handover. Background retries must not hold the trial open. */
+    internal val hasPendingLocalDictation: Boolean
+        get() {
+            fun QueueItem.pending() = isLocal && !isReplay && workId !in cancelledWork && workId !in deliveredWork
+            return reservations.values.any { it.local } || activeItem?.pending() == true || queue.any { it.pending() }
+        }
 
     internal fun isIsolatedAutoSendWork(workId: String): Boolean =
         store.isLoaded && store.count.value == 0 &&
@@ -337,19 +346,20 @@ class ProcessingQueue internal constructor(
     }
 
     /** Reserve capture order before asynchronous preferences or view handover can delay enqueue. */
-    fun reserveDictation(onCancel: () -> Unit): WorkIdentity {
+    fun reserveDictation(local: Boolean = false, onCancel: () -> Unit): WorkIdentity {
         // Beginning another capture revokes older auto-send, even if that capture is cancelled.
         activeItem?.autoSendRequest?.cancel()
         queue.forEach { it.autoSendRequest?.cancel() }
         val identity = WorkIdentity(UUID.randomUUID().toString(), nextCreatedAt())
-        reservations[identity.workId] = Reservation(identity, onCancel)
+        reservations[identity.workId] = Reservation(identity, onCancel, local)
         pushCancellableWork()
         return identity
     }
 
     fun updateReservation(identity: WorkIdentity, onCancel: () -> Unit): Boolean {
-        if (!reservations.containsKey(identity.workId) || identity.workId in cancelledWork) return false
-        reservations[identity.workId] = Reservation(identity, onCancel, finalized = true)
+        val capture = reservations[identity.workId] ?: return false
+        if (identity.workId in cancelledWork) return false
+        reservations[identity.workId] = capture.copy(onCancel = onCancel, finalized = true)
         pushQueueCount()
         return true
     }

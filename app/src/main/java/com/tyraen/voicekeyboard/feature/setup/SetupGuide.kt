@@ -52,6 +52,7 @@ internal interface KeyboardNotices {
 
 internal const val RESULT_SETUP_LATER = Activity.RESULT_FIRST_USER
 internal const val RESULT_OTHER_OPTIONS = Activity.RESULT_FIRST_USER + 1
+internal const val RESULT_QUICK_DONE = Activity.RESULT_FIRST_USER + 2
 internal const val EXTRA_QUICK_START = "quick_start"
 
 /** Clearing a saved key is an explicit profile edit, never a successful connection test. */
@@ -132,6 +133,11 @@ internal class SetupGuide(
     private var pendingPage: GuidePage? = null
     private var lastLocalMode: Boolean? = null
     private val localSettings = host.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        // Only an explicit Done after quick setup closes the launcher as well as the trial.
+        if (it.resultCode == RESULT_QUICK_DONE) {
+            host.finish()
+            return@registerForActivityResult
+        }
         // The local wizard alone commits the choice. Back leaves the chooser in place.
         val next = when (it.resultCode) {
             Activity.RESULT_OK, RESULT_SETUP_LATER -> GuidePage.HOME
