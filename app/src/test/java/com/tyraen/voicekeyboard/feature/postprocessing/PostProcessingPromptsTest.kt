@@ -11,6 +11,31 @@ class PostProcessingPromptsTest {
 
     private val prefs = PostProcessingPreferences()
 
+    @Test fun `emoji instructions allow abstention and follow editing only when selected`() {
+        val text = "Спасибо, документы получил."
+        for (provider in listOf(PostProcessingPreferences.PROVIDER_OPENAI, PostProcessingPreferences.PROVIDER_CLAUDE)) {
+            val settings = prefs.copy(provider = provider)
+            for ((fix, shorten) in listOf(false to false, true to false, false to true)) {
+                val prompt = PostProcessingPrompts.build(fix, shorten, true, text, settings)
+                val system = prompt.systemInstruction
+                assertEquals(text, prompt.userText)
+                assertTrue(system.contains("add no emoji by default"))
+                assertTrue(system.contains("at most one emoji"))
+                assertFalse(system.contains("always at least one"))
+                val emojiIndex = system.indexOf(settings.resolvedPromptEmoji())
+                assertTrue(emojiIndex >= 0)
+                if (fix) assertTrue(system.indexOf(settings.resolvedPromptFix()) in 0 until emojiIndex)
+                if (shorten) assertTrue(system.indexOf(settings.resolvedPromptShorten()) in 0 until emojiIndex)
+            }
+            val disabled = PostProcessingPrompts.build(true, false, false, text, settings)
+            assertFalse(disabled.systemInstruction.contains(settings.resolvedPromptEmoji()))
+            val custom = settings.copy(promptEmoji = "Use hearts only.")
+            val prompt = PostProcessingPrompts.build(false, false, true, text, custom)
+            assertTrue(prompt.systemInstruction.contains(custom.promptEmoji))
+            assertFalse(prompt.systemInstruction.contains(settings.resolvedPromptEmoji()))
+        }
+    }
+
     @Test fun `Persian translation names the target and preserves mixed input`() {
         val text = "Voice Keyboard را امتحان می‌کنم."
         val prompt = PostProcessingPrompts.buildTranslate(text, "fa")
@@ -228,7 +253,7 @@ class PostProcessingPromptsTest {
         )
         assertTrue(prompt.systemInstruction.contains(PostProcessingPreferences.DEFAULT_PROMPT_EMOJI))
         assertTrue(prompt.systemInstruction.contains(
-            "If the only selected task is adding emoji, do not correct or rewrite any words: only add emoji."
+            "If emoji is the only selected task, preserve the current text exactly apart from any emoji insertions."
         ))
     }
 

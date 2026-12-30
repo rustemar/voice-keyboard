@@ -80,6 +80,13 @@ data class PostProcessingPreferences(
             "If the input is empty or only filler, output nothing."
 
         const val DEFAULT_PROMPT_EMOJI =
+            "After any other requested edits, add no emoji by default. " +
+            "Only if one common emoji clearly reinforces the speaker's own emotion, add it just after the phrase it belongs to, even mid-sentence. " +
+            "Add at most one emoji in the entire text. Skip it if the text already contains emoji, is neutral, formal or sensitive, " +
+            "or if the tone or placement is uncertain. Never assume sarcasm means laughter. " +
+            "For this step, preserve all words, punctuation and formatting. Only insert the emoji and any needed space."
+
+        private const val PREVIOUS_PROMPT_EMOJI =
             "Add relevant emoji to the text sparingly — at most 30% of sentences should get an emoji, but always at least one. " +
             "Place emoji after sentence-ending punctuation (.!?) where they feel most natural and expressive. " +
             "For obvious humor or sarcasm use 2-3 laughing emoji. " +
@@ -125,6 +132,7 @@ data class PostProcessingPreferences(
         /** A prompt that merely repeats a shipped default (current or past) is stored as blank. */
         fun normalizePrompt(value: String, currentDefault: String): String {
             val trimmed = value.trim()
+            if (currentDefault == DEFAULT_PROMPT_EMOJI && trimmed == PREVIOUS_PROMPT_EMOJI) return ""
             return if (trimmed == currentDefault || trimmed in LEGACY_DEFAULT_PROMPTS) "" else trimmed
         }
 
@@ -211,7 +219,9 @@ data class PostProcessingPreferences(
 
     fun resolvedPromptFix(): String = promptFix.ifBlank { DEFAULT_PROMPT_FIX }
     fun resolvedPromptShorten(): String = promptShorten.ifBlank { DEFAULT_PROMPT_SHORTEN }
-    fun resolvedPromptEmoji(): String = promptEmoji.ifBlank { DEFAULT_PROMPT_EMOJI }
+    // A settings backup can restore an old default after startup normalization has run.
+    fun resolvedPromptEmoji(): String =
+        normalizePrompt(promptEmoji, DEFAULT_PROMPT_EMOJI).ifBlank { DEFAULT_PROMPT_EMOJI }
     fun resolvedPromptTerminal(): String = DEFAULT_PROMPT_TERMINAL
     fun resolvedPromptSuffix(): String = promptSuffix.ifBlank { DEFAULT_PROMPT_SUFFIX }
     fun resolvedTemperature(): Float = temperature

@@ -291,7 +291,7 @@ class PostProcessingActivity : AppCompatActivity() {
 
             editPromptFix.setText(pp.promptFix.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_FIX })
             editPromptShorten.setText(pp.promptShorten.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_SHORTEN })
-            editPromptEmoji.setText(pp.promptEmoji.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_EMOJI })
+            editPromptEmoji.setText(pp.resolvedPromptEmoji())
             editPromptSuffix.setText(pp.promptSuffix.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_SUFFIX })
 
             spinnerTranslateLang.setSelection(TranscriptionLocale.positionOf(pp.translateLang))

@@ -44,7 +44,7 @@ object PostProcessingPrompts {
         "even when the mode says to keep proper nouns exactly. " +
         "Keep name correction local to the mistaken span. In Fix, preserve every unrelated word, clause, and detail " +
         "except the explicitly requested cleanup; never replace the surrounding sentence with the named entity. " +
-        "If the only selected task is adding emoji, do not correct or rewrite any words: only add emoji. " +
+        "If emoji is the only selected task, preserve the current text exactly apart from any emoji insertions. " +
         "Example for Fix/Shorten: previous \"Обсуждаем отель Nikki Beach в Дубае\", " +
         "current \"некий бич-отель\" -> \"Никки Бич отель\". " +
         "With the same history, current \"Это некий отель у пляжа.\" remains \"Это некий отель у пляжа.\": " +

@@ -108,6 +108,22 @@ class PostProcessingPreferencesTest {
         assertEquals("", PostProcessingPreferences.normalizePrompt("", PostProcessingPreferences.DEFAULT_PROMPT_FIX))
     }
 
+    @Test fun `only the unedited old emoji default follows the new rule on upgrade and restore`() {
+        val old = "Add relevant emoji to the text sparingly — at most 30% of sentences should get an emoji, but always at least one. " +
+            "Place emoji after sentence-ending punctuation (.!?) where they feel most natural and expressive. " +
+            "For obvious humor or sarcasm use 2-3 laughing emoji. " +
+            "Use only common everyday emoji. Do NOT change, rephrase, or shorten the text — only insert emoji."
+        val restored = PostProcessingPreferences(promptEmoji = " $old\n", promptSuffix = old)
+        assertEquals(PostProcessingPreferences.DEFAULT_PROMPT_EMOJI, restored.resolvedPromptEmoji())
+        val upgraded = restored.withNormalizedPrompts()
+        assertEquals("", upgraded.promptEmoji)
+        assertEquals(old, upgraded.promptSuffix)
+        val custom = old.replace("30%", "15%")
+        val edited = restored.copy(promptEmoji = custom)
+        assertEquals(custom, edited.resolvedPromptEmoji())
+        assertEquals(custom, edited.withNormalizedPrompts().promptEmoji)
+    }
+
     @Test fun `withNormalizedPrompts blanks only the default-repeating slots`() {
         val prefs = PostProcessingPreferences(
             promptFix = PostProcessingPreferences.DEFAULT_PROMPT_FIX,
