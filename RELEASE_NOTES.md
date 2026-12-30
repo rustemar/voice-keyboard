@@ -1,8 +1,8 @@
 v2.3.0 — Offline dictation in 75 languages
 
-You can now dictate offline in 75 languages with Telegram TinyASR. Choose Cyrillic or Latin for Serbian and Uzbek, or Simplified or Traditional Chinese.
+You can now choose from 75 languages for offline dictation. Telegram TinyASR supports all 75. For 71 of them, you can also choose another model. Depending on the language, options include Whisper, NVIDIA Parakeet, GigaAM Multilingual and Cohere Transcribe 2.0 Nano.
 
-Search for a language by name or code, or tap **All languages** to browse the full list. Your interface language stays the same. You can download official packs from the catalog in the app or import them from a file.
+Search by name or code, or tap **All languages** to browse the full list. With TinyASR, you can choose Cyrillic or Latin for Serbian and Uzbek, or Simplified or Traditional Chinese. Your interface language stays the same. You can download official packs from the catalog in the app or import them from a file.
 
 **Upgrading** — Install over your current copy. Your downloaded models and language choices stay in place.
 
