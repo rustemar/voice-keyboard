@@ -80,9 +80,8 @@ internal fun LocalSetupActivity.showDetectionPicker(
     val boxes = alternatives.associateWith { pair ->
         CheckBox(this).apply {
             val name = bidi.unicodeWrap(LocalLanguageNames.display(this@showDetectionPicker, pair.language))
-            val model = checkNotNull(TinyLanguages.model(pair))
-            text = if (alternatives.count { it.language == pair.language } == 1) name
-                else name + " · " + bidi.unicodeWrap(model.title.substringAfter(" · "))
+            val pack = TinyLanguages.packHint(pair, alternatives)
+            text = if (pack == null) name else name + " · " + bidi.unicodeWrap(pack)
             textSize = 16f
             setTextColor(getColor(R.color.text_primary))
             minHeight = dp(48)

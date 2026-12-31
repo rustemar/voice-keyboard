@@ -80,6 +80,12 @@ internal object TinyLanguages {
                 .map { Language(pack.id, it) }
         }
 
+    /** The original EN/RU/UK pack has no languages in its title. Only disambiguate duplicates. */
+    fun packHint(pair: Language, alternatives: List<Language>): String? {
+        if (alternatives.none { it.language == pair.language && it.model != pair.model }) return null
+        return TinyCatalog.languages(checkNotNull(model(pair))).joinToString(" / ", transform = LocalLanguageNames::key)
+    }
+
     /** Manual selection keeps every script even when speech cannot distinguish them. */
     fun pickerCodes(active: Model, alternatives: List<Language>, shortcuts: List<Shortcut>): List<String> =
         (TinyCatalog.languages(active) + alternatives.map { it.language } + shortcuts.map { it.code } +

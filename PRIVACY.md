@@ -73,7 +73,9 @@ The keyboard tries one backup only before an upload could have started. A slow r
 
 #### Queued recordings and retries
 
-The keyboard records to its private cache. Before the queue processes a completed recording, the app moves the audio into private storage and saves retry settings in a readable JSON file. In both modes this can include a snapshot of your dictionary. Server recordings can also include server addresses, prompts and editing options. The files omit API key fields and recent dictation context. The app relies on Android’s storage protection and adds no separate encryption to these files.
+The keyboard records to its private cache. If the app stops unexpectedly before a recording reaches the queue, a temporary file may remain there until you or Android clear the cache. The keyboard does not retry these files.
+
+Before the queue processes a completed recording, the app moves the audio into private storage and saves retry settings in a readable JSON file. In both modes this can include a snapshot of your dictionary. Server recordings can also include server addresses, prompts and editing options. The files omit API key fields and recent dictation context. The app relies on Android’s storage protection and adds no separate encryption to these files.
 
 **Each recording keeps its original dictation mode.** Earlier server recordings can still upload and use optional text processing after you switch to **On this phone**. A first attempt may use a [backup profile](#automatic-backup-profile) you authorized for that recording. Processing can continue after you close the keyboard or resume after the app restarts. On-device audio stays on the phone even if recognition fails or you switch to a server. Retried or restored on-device recordings skip text editing. The queue file contains no permission to send those transcripts.
 

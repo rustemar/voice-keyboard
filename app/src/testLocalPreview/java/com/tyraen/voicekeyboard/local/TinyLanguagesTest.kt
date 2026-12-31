@@ -35,6 +35,15 @@ class TinyLanguagesTest {
         assertTrue(TinyLanguages.valid(listOf(en) + extras))
     }
 
+    @Test fun onlyRepeatedLanguagesNeedTheListOfLanguagesInTheirPack() {
+        val original = Language("tinyasr", "en")
+        val both = choices + original
+        assertNull(TinyLanguages.packHint(en, choices))
+        assertNull(TinyLanguages.packHint(es, both))
+        assertEquals("EN / RU / UK", TinyLanguages.packHint(original, both))
+        assertEquals("ES / IT / PT / EN", TinyLanguages.packHint(en, both))
+    }
+
     @Test fun uncertainOrUnlistedSpeechUsesTheFirstAvailableChoiceWithoutChangingWeights() {
         assertEquals(en, TinyLanguages.resolve(choices, null) { true })
         assertEquals(en, TinyLanguages.resolve(choices, "it") { true })
