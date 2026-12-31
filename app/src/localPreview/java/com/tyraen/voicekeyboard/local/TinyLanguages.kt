@@ -1,6 +1,7 @@
 package com.tyraen.voicekeyboard.local
 
 import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
+import com.tyraen.voicekeyboard.feature.audio.PcmUploadSource
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Shortcut
@@ -38,6 +39,25 @@ internal object TinyLanguages {
         val best = scores.indices.maxBy { scores[it] }
         val second = scores.indices.filter { it != best }.maxOf { scores[it] }
         return best.takeIf { scores[it] >= .25f && scores[it] >= 2 * second }
+    }
+
+    /** A weak prediction keeps the manual choice. An entirely silent window has no prediction yet. */
+    inline fun identify(samples: Int, predict: (offset: Int, count: Int) -> FloatArray?): Int? {
+        val rate = PcmUploadSource.SAMPLE_RATE
+        var offset = 0
+        var count = minOf(samples, 4 * rate)
+        while (count > 0) {
+            val scores = predict(offset, count) ?: return null
+            confident(scores)?.let { return it }
+            if (offset + count >= samples) break
+            if (count == 12 * rate) {
+                if (scores.isNotEmpty()) break
+                // Overlap by two seconds so a word on the boundary is heard in full.
+                offset += count - 2 * rate
+            }
+            count = minOf(samples - offset, 12 * rate)
+        }
+        return null
     }
 
     fun alternatives(installed: List<Model>, first: Language): List<Language> =

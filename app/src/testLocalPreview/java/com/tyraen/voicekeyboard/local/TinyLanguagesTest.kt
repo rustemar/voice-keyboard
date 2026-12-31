@@ -60,6 +60,27 @@ class TinyLanguagesTest {
         }
     }
 
+    @Test fun silenceCanDelayTheFirstWordBeyondTheInitialWindow() {
+        val rate = 16000
+        val windows = mutableListOf<Pair<Int, Int>>()
+        val selected = TinyLanguages.identify(31 * rate) { offset, count ->
+            windows += offset / rate to count / rate
+            if (offset < 20 * rate) FloatArray(0) else floatArrayOf(.1f, .8f)
+        }
+        assertEquals(1, selected)
+        assertEquals(listOf(0 to 4, 0 to 12, 10 to 12, 20 to 11), windows)
+    }
+
+    @Test fun weakSpeechIsNeverReplacedByALaterLanguageAndErrorsStopImmediately() {
+        var calls = 0
+        assertNull(TinyLanguages.identify(16000 * 600) { _, _ -> calls++; floatArrayOf(.2f, .1f) })
+        assertEquals(2, calls)
+        assertNull(TinyLanguages.identify(16000 * 600) { _, _ -> calls++; null })
+        assertEquals(3, calls)
+        assertNull(TinyLanguages.identify(16000 * 4) { _, _ -> calls++; FloatArray(0) })
+        assertEquals(4, calls)
+    }
+
     @Test fun weakTiedOrInvalidScoresDoNotChangeLanguage() {
         assertEquals(0, TinyLanguages.confident(floatArrayOf(.25f, .125f)))
         assertEquals(2, TinyLanguages.confident(floatArrayOf(.07f, .21f, .5f)))

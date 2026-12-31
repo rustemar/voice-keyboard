@@ -152,7 +152,8 @@ Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativeDetect(
         // Keep the original scores so an unlisted language cannot force a switch that way.
         std::vector<float> speech(pcm.size());
         const auto n = tinylid_speech(model.get(), pcm.data(), pcm.size(), speech.data());
-        if (n <= 0 || static_cast<size_t>(n) > speech.size()) return nullptr;
+        if (n == 0) return env->NewFloatArray(0); // No speech yet. Distinguish this from a detector failure.
+        if (n < 0 || static_cast<size_t>(n) > speech.size()) return nullptr;
         std::vector<float> scores(tinylid_num_languages(model.get()));
         if (scores.empty() || tinylid_predict_parallel(model.get(), speech.data(), n, 16000, 0,
                                                         scores.data()) != 0) return nullptr;

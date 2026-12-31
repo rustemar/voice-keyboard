@@ -61,21 +61,19 @@ object TinyAsrEngine {
         check(MessageDigest.getInstance("SHA-256").digest(lid).joinToString("") { "%02x".format(it) } == LID_SHA256)
         val vad = SileroVoiceDetector.readVerifiedModel(assets)
         val threads = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
-        // Give a late start or a weak first estimate more speech before retaining the manual choice.
-        for (seconds in listOf(4, 12)) {
-            currentCoroutineContext().ensureActive()
-            val count = minOf(samples, PcmUploadSource.SAMPLE_RATE * seconds)
-            val bytes = ByteArray(count * PcmUploadSource.BYTES_PER_SAMPLE)
-            RandomAccessFile(audio, "r").use {
-                it.seek(PcmUploadSource.HEADER_BYTES.toLong())
-                it.readFully(bytes)
-            }
-            val scores = nativeDetect(lid, vad, bytes, candidates.toTypedArray(), threads)
-            currentCoroutineContext().ensureActive()
-            if (scores != null) TinyLanguages.confident(scores)?.let { return@withLock candidates[it] }
-            if (count == samples) break
+        val codes = candidates.toTypedArray()
+        RandomAccessFile(audio, "r").use { input ->
+            TinyLanguages.identify(samples) { offset, count ->
+                currentCoroutineContext().ensureActive()
+                val bytes = ByteArray(count * PcmUploadSource.BYTES_PER_SAMPLE)
+                input.seek(PcmUploadSource.HEADER_BYTES + offset.toLong() * PcmUploadSource.BYTES_PER_SAMPLE)
+                input.readFully(bytes)
+                val scores = if (bytes.all { it == 0.toByte() }) FloatArray(0)
+                    else nativeDetect(lid, vad, bytes, codes, threads)
+                currentCoroutineContext().ensureActive()
+                scores
+            }?.let { candidates[it] }
         }
-        null
     }
 
     suspend fun transcribe(model: File, audio: File, language: String): String = withContext(Dispatchers.Default) {
