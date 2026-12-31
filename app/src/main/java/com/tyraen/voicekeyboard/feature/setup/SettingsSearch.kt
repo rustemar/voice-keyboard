@@ -1,6 +1,7 @@
 package com.tyraen.voicekeyboard.feature.setup
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.speech.RecognitionService
 import android.view.View
@@ -13,7 +14,9 @@ import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.core.text.buildSpannedString
+import androidx.core.text.color
 import androidx.core.text.scale
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -23,6 +26,8 @@ import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
 import com.tyraen.voicekeyboard.feature.update.UpdateChannel
+import java.text.Normalizer
+import java.util.Locale
 
 /** The index contains resource IDs only. Never index the form, profile names or saved values. */
 internal data class SettingLink(
@@ -35,9 +40,13 @@ internal data class SettingLink(
 
 internal fun settingLinks(
     mode: GuideMode, combined: Boolean, updates: UpdateChannel, supportsLiveDraft: Boolean = false,
-    supportsRecognition: Boolean = false, available: (Int) -> Boolean
+    supportsRecognition: Boolean = false, localReady: Boolean = false, available: (Int) -> Boolean
 ): List<SettingLink> = buildList {
     if (mode.hasDeviceEngine) add(SettingLink(R.string.guide_models, R.string.settings_language, GuidePage.HOME))
+    if (mode.onDevice && localReady) {
+        add(SettingLink(R.string.cd_dictation_language, R.string.guide_device, GuidePage.HOME))
+        add(SettingLink(R.string.guide_try, R.string.guide_device, GuidePage.HOME))
+    }
     if (mode.onDevice && supportsLiveDraft) {
         add(SettingLink(R.string.live_draft, R.string.guide_models, GuidePage.HOME))
     }
@@ -58,9 +67,9 @@ internal fun settingLinks(
     if (available(R.id.switchNoApiKey)) profile(R.string.stt_use_without_key, R.id.switchNoApiKey)
     if (available(R.id.editApiKey)) profile(R.string.settings_api_key, R.id.editApiKey)
     profile(R.string.settings_language, R.id.dictationLanguageHint)
-    profile(R.string.settings_endpoint, R.id.editEndpoint, true)
+    profile(R.string.server_address_required, R.id.editEndpoint, true)
     if (available(R.id.btnPrivateCa)) profile(R.string.private_ca_choose, R.id.btnPrivateCa, true)
-    profile(R.string.settings_model, R.id.editModel, true)
+    profile(R.string.server_model_required, R.id.editModel, true)
     profile(R.string.audio_upload_format_label, R.id.spinnerAudioUploadFormat, true)
     profile(R.string.settings_prompt, R.id.editPrompt, true)
 
@@ -118,18 +127,18 @@ internal fun settingLinks(
 
     add(SettingLink(R.string.transfer_title, R.string.guide_more, GuidePage.MORE, R.id.btnTransferSettings))
     add(SettingLink(R.string.settings_additional_features, R.string.guide_more, GuidePage.MORE, R.id.btnAdvancedSettings))
-    fun advanced(label: Int) {
-        add(SettingLink(label, R.string.settings_additional_features, GuidePage.MORE, R.id.btnAdvancedSettings))
+    fun advanced(label: Int, section: Int = R.string.settings_additional_features) {
+        add(SettingLink(label, section, GuidePage.MORE, R.id.btnAdvancedSettings))
     }
     if (!combined) advanced(R.string.qc_beta_title)
     if (supportsRecognition) {
-        advanced(R.string.recognition_apps_allow)
-        if (mode.showServerTools) advanced(R.string.recognition_offline_allow)
+        advanced(R.string.recognition_apps_allow, R.string.recognition_apps)
+        if (mode.showServerTools) advanced(R.string.recognition_offline_allow, R.string.recognition_apps)
     }
-    advanced(R.string.terminal_review_dictation)
+    advanced(R.string.terminal_review_dictation, R.string.pp_terminal)
     if (mode.showServerTools) {
         advanced(R.string.text_actions_beta_title)
-        advanced(R.string.terminal_compact_show)
+        advanced(R.string.terminal_compact_show, R.string.pp_terminal)
     }
     if (mode.useSavedServer) {
         add(SettingLink(R.string.test_section_title, R.string.settings_section_diagnostics, GuidePage.MORE,
@@ -140,36 +149,94 @@ internal fun settingLinks(
     add(SettingLink(R.string.guide_open, R.string.guide_change, GuidePage.START))
 }
 
-private val whitespace = Regex("\\s+")
-
 // Include public model and provider names even if the UI uses another language.
 // Keep the search vocabulary independent of all stored credentials and profiles.
-internal fun settingKeywords(@StringRes title: Int, text: (Int) -> String): String = when (title) {
-    R.string.guide_models -> "TinyASR TinyLID GigaAM Whisper Parakeet Cohere Transcribe 2.0 Nano offline " +
-        text(R.string.tiny_auto) + " " + text(R.string.tiny_detect) + " " + text(R.string.cd_dictation_language) + " " +
-        text(R.string.guide_device) + " " + text(R.string.search_model_terms)
-    R.string.live_draft -> "TinyASR live preview draft " + text(R.string.live_draft_label) + " " +
-        text(R.string.search_live_draft_terms)
-    R.string.typing_glide -> "swipe glide " + text(R.string.search_glide_terms)
-    R.string.settings_saved_actions_position -> text(R.string.settings_saved_actions_left) + " " +
-        text(R.string.settings_saved_actions_right)
-    R.string.pp_open_settings -> ProviderPresets.postProcessing.joinToString(" ") { it.name } + " " +
-        text(R.string.pp_api_key) + " " + text(R.string.pp_model) + " " + text(R.string.pp_temperature)
-    R.string.pp_translate_title -> text(R.string.pp_translate_lang) + " " + text(R.string.pp_translate_model)
-    R.string.transfer_title -> text(R.string.transfer_dictionary) + " " + text(R.string.transfer_connections) +
-        " " + text(R.string.transfer_include_keys)
-    R.string.preset_label -> ProviderPresets.speechToText.joinToString(" ") { it.name }
-    else -> ""
+internal fun settingKeywords(@StringRes title: Int, text: (Int) -> String): String {
+    fun labels(vararg ids: Int) = ids.joinToString(" ", transform = text)
+    return when (title) {
+        R.string.server_address_required -> labels(R.string.settings_endpoint, R.string.search_server_terms)
+        R.string.server_model_required -> text(R.string.settings_model)
+        R.string.settings_api_key -> labels(R.string.server_key_required, R.string.server_key_conditional)
+        R.string.settings_language -> labels(R.string.dictation_optional, R.string.dictation_add)
+        R.string.settings_auto_record -> text(R.string.search_record_start_terms)
+        R.string.settings_silence_auto_stop -> text(R.string.search_auto_stop_terms)
+        R.string.settings_silence_auto_stop_pause -> text(R.string.search_pause_terms)
+        R.string.settings_auto_send_after_silence -> text(R.string.search_auto_send_terms)
+        R.string.vocabulary_open_settings -> labels(R.string.search_dictionary_terms, R.string.transfer_dictionary)
+        R.string.terminal_review_dictation -> "Termux Termius ConnectBot JuiceSSH " +
+            labels(R.string.search_terminal_terms, R.string.settings_additional_features)
+        R.string.terminal_compact_show, R.string.recognition_apps_allow, R.string.recognition_offline_allow ->
+            text(R.string.settings_additional_features)
+        R.string.guide_try -> text(R.string.test_section_title)
+        R.string.test_section_title -> text(R.string.guide_try)
+        R.string.guide_models -> "TinyASR TinyLID GigaAM Whisper Parakeet Cohere Transcribe 2.0 Nano offline " +
+            labels(R.string.tiny_auto, R.string.tiny_detect, R.string.cd_dictation_language,
+                R.string.guide_device, R.string.search_model_terms)
+        R.string.live_draft -> "TinyASR live preview draft " + labels(R.string.live_draft_label, R.string.search_live_draft_terms)
+        R.string.typing_glide -> "swipe glide " + text(R.string.search_glide_terms)
+        R.string.settings_saved_actions_position -> labels(R.string.settings_saved_actions_left,
+            R.string.settings_saved_actions_right, R.string.settings_saved_actions_auto)
+        R.string.pp_open_settings -> ProviderPresets.postProcessing.joinToString(" ") { it.name } + " " +
+            labels(R.string.pp_api_key, R.string.pp_model, R.string.pp_temperature,
+                R.string.pp_settings_title, R.string.search_editing_terms)
+        R.string.pp_translate_title -> labels(R.string.pp_translate_lang, R.string.pp_translate_model)
+        R.string.transfer_title -> labels(R.string.transfer_dictionary, R.string.transfer_connections, R.string.transfer_include_keys)
+        R.string.preset_label -> ProviderPresets.speechToText.joinToString(" ") { it.name }
+        else -> ""
+    }
 }
 
-internal fun matchesSetting(query: String, title: String, parent: String, keywords: String = ""): Boolean =
-    query.trim().split(whitespace).all {
-        title.contains(it, true) || parent.contains(it, true) || keywords.contains(it, true)
+internal class SettingsIndex(
+    links: List<SettingLink>,
+    text: (Int) -> String,
+    english: ((Int) -> String)? = null
+) {
+    private class Entry(val link: SettingLink, labels: List<(Int) -> String>) {
+        private val titles = labels.map { normalize(it(link.title)) }
+        private val terms = normalize(labels.joinToString(" ") { settingKeywords(link.title, it) })
+        private val section = normalize(labels.joinToString(" ") { it(link.parent) })
+
+        // A section name like “Recording and pauses” matches every row in that section.
+        // Put a direct hit on “Pause before stopping” ahead of those matches.
+        fun rank(phrase: String, words: List<String>): Int? {
+            if (phrase in titles) return 0
+            if (titles.any { it.startsWith(phrase) }) return 1
+            var rank = 2
+            for (word in words) {
+                when {
+                    titles.any { word in it } -> continue
+                    word in terms -> rank = maxOf(rank, 3)
+                    word in section -> rank = 4
+                    else -> return null
+                }
+            }
+            return rank
+        }
     }
+
+    private val entries = listOfNotNull(text, english).let { labels -> links.map { Entry(it, labels) } }
+
+    fun search(query: String): List<SettingLink> {
+        val phrase = normalize(query)
+        if (phrase.isEmpty()) return if (query.isBlank()) entries.map { it.link } else emptyList()
+        val words = phrase.split(' ')
+        return entries.mapNotNull { entry ->
+            entry.rank(phrase, words)?.let { it to entry.link }
+        }.sortedBy { it.first }.map { it.second }
+    }
+
+    private companion object {
+        val separators = Regex("[^\\p{L}\\p{N}\\p{M}]+")
+        fun normalize(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
+            .lowercase(Locale.ROOT).replace('ё', 'е').replace("i\u0307", "i")
+            .replace(separators, " ").trim()
+    }
+}
 
 internal fun SetupActivity.showSettingsSearch(mode: GuideMode, open: (SettingLink) -> Unit) {
     val device = ServiceLocator.onDeviceSpeech
     val links = settingLinks(mode, BuildConfig.COMBINED_KEYBOARD, UpdateChannel.forBuild(BuildConfig.BUILD_TYPE),
+        localReady = mode.onDevice && device?.localModelTitle != null,
         supportsLiveDraft = device?.supportsLiveDraft == true,
         supportsRecognition = packageManager.resolveService(
             Intent(RecognitionService.SERVICE_INTERFACE).setPackage(packageName), 0
@@ -177,7 +244,13 @@ internal fun SetupActivity.showSettingsSearch(mode: GuideMode, open: (SettingLin
         findViewById<View>(it).run { isVisible && isEnabled }
     }
     val content = layoutInflater.inflate(R.layout.settings_search, null)
+    ViewCompat.setAccessibilityPaneTitle(content, getString(R.string.settings_search_hint))
     val query = content.findViewById<EditText>(R.id.searchQuery)
+    val clear = content.findViewById<View>(R.id.clearSettingsSearch)
+    clear.setOnClickListener {
+        query.text.clear()
+        query.requestFocus()
+    }
     query.privateImeOptions = SettingsMode.SETUP_INPUT
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         query.imeOptions = query.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
@@ -187,16 +260,21 @@ internal fun SetupActivity.showSettingsSearch(mode: GuideMode, open: (SettingLin
     results.emptyView = content.findViewById(R.id.searchEmpty)
     val adapter = ArrayAdapter<CharSequence>(this, R.layout.settings_search_result)
     results.adapter = adapter
-    val keywords = links.associateWith { settingKeywords(it.title, ::getString) }
+    // Also accept names from the English documentation in a translated interface.
+    val english = if (resources.configuration.locales[0].language == "en") null else
+        createConfigurationContext(Configuration(resources.configuration).apply { setLocale(Locale.ENGLISH) })
+    val index = SettingsIndex(links, ::getString, english?.let { it::getString })
+    val secondary = getColor(R.color.settings_secondary)
     var matches = links
     fun filter(input: String) {
-        matches = links.filter { matchesSetting(input, getString(it.title), getString(it.parent), keywords.getValue(it)) }
+        clear.isVisible = input.isNotEmpty()
+        matches = index.search(input)
         adapter.setNotifyOnChange(false)
         adapter.clear()
         for (link in matches) adapter.add(buildSpannedString {
             append(getString(link.title))
             append('\n')
-            scale(.84f) { append(getString(link.parent)) }
+            color(secondary) { scale(.86f) { append(getString(link.parent)) } }
         })
         adapter.notifyDataSetChanged()
         results.setSelection(0)
@@ -210,13 +288,20 @@ internal fun SetupActivity.showSettingsSearch(mode: GuideMode, open: (SettingLin
     }
     lifecycle.addObserver(closeOnDestroy)
     dialog.setOnDismissListener { lifecycle.removeObserver(closeOnDestroy) }
-    results.setOnItemClickListener { _, _, index, _ ->
-        val link = matches.getOrNull(index) ?: return@setOnItemClickListener
+    results.setOnItemClickListener { _, _, position, _ ->
+        val link = matches.getOrNull(position) ?: return@setOnItemClickListener
         dialog.dismiss()
         // The keyboard can switch models or leave on-device mode while search is open.
         if (device?.localEnabled != mode.localEnabled) return@setOnItemClickListener
-        if (link.title != R.string.live_draft || device?.supportsLiveDraft == true) open(link)
+        when (link.title) {
+            R.string.live_draft -> if (device?.supportsLiveDraft != true) return@setOnItemClickListener
+            R.string.cd_dictation_language, R.string.guide_try ->
+                if (device?.localModelTitle == null) return@setOnItemClickListener
+        }
+        open(link)
     }
-    dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+    query.requestFocus()
+    dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
     dialog.show()
 }

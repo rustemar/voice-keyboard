@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_search_hint">Buscar en los ajustes</string>
+    <string name="search_auto_stop_terms">parada automática silencio detener tras una pausa</string>
+    <string name="search_pause_terms">duración de la pausa tiempo de silencio espera</string>
+    <string name="search_editing_terms">edición de texto editar correcciones revisión ortográfica</string>
+    <string name="search_dictionary_terms">diccionario personal vocabulario personalizado</string>
+    <string name="search_record_start_terms">inicio automático grabar al abrir el teclado</string>
+    <string name="search_auto_send_terms">envío automático enviar mensajes después de una pausa</string>
+    <string name="search_server_terms">dirección del servidor URL API endpoint</string>
+    <string name="search_terminal_terms">terminal línea de comandos shell revisar confirmar</string>
+</resources>

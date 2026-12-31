@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_search_hint">Szukaj w ustawieniach</string>
+    <string name="search_auto_stop_terms">automatyczne zatrzymanie cisza zatrzymaj po przerwie</string>
+    <string name="search_pause_terms">długość przerwy czas trwania pauzy czas ciszy</string>
+    <string name="search_editing_terms">edycja tekstu edytuj poprawki korekta pisowni</string>
+    <string name="search_dictionary_terms">osobisty słownik własne słownictwo</string>
+    <string name="search_record_start_terms">automatyczny start nagrywaj po otwarciu klawiatury</string>
+    <string name="search_auto_send_terms">automatyczne wysyłanie wiadomości po przerwie</string>
+    <string name="search_server_terms">adres serwera URL API</string>
+    <string name="search_terminal_terms">terminal wiersz poleceń powłoka sprawdź potwierdź</string>
+</resources>

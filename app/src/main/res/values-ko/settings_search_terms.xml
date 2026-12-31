@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_search_hint">설정 검색</string>
+    <string name="search_auto_stop_terms">자동 정지 무음 침묵 말이 멈추면 중지</string>
+    <string name="search_pause_terms">무음 시간 일시 정지 시간 대기 시간 제한</string>
+    <string name="search_editing_terms">텍스트 편집 문장 수정 교정 맞춤법 검사</string>
+    <string name="search_dictionary_terms">개인 사전 사용자 지정 어휘 단어 등록</string>
+    <string name="search_record_start_terms">자동 시작 키보드가 열리면 녹음 시작</string>
+    <string name="search_auto_send_terms">자동 전송 말이 멈추면 메시지 보내기</string>
+    <string name="search_server_terms">서버 주소 URL API 엔드포인트</string>
+    <string name="search_terminal_terms">터미널 명령줄 명령 프롬프트 셸 검토 확인</string>
+</resources>

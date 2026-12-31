@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_search_hint">搜索设置</string>
+    <string name="search_auto_stop_terms">自动停止 静音 无声 静默 停顿后停止录音</string>
+    <string name="search_pause_terms">停顿时长 静音时间 等待时间 超时</string>
+    <string name="search_editing_terms">文本编辑 编辑文字 纠错 修改 校对</string>
+    <string name="search_dictionary_terms">个人词典 用户词典 自定义词库</string>
+    <string name="search_record_start_terms">自动开始录音 打开键盘时录音</string>
+    <string name="search_auto_send_terms">自动发送 停顿后发送消息</string>
+    <string name="search_server_terms">服务器地址 网址 URL API 端点</string>
+    <string name="search_terminal_terms">终端 命令行 Shell 检查 确认</string>
+</resources>

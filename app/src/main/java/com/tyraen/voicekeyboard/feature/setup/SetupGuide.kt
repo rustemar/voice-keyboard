@@ -922,7 +922,13 @@ internal class SetupGuide(
                 }
                 host.startActivity(Intent(host, destination).putExtra(SettingsMode.EXTRA_SECTION, link.title))
             }
-            else -> if (link.page == GuidePage.HOME) openLocal(wizard = false) else {
+            else -> if (link.page == GuidePage.HOME) {
+                when (link.title) {
+                    R.string.cd_dictation_language -> openLocal(wizard = true, pickLanguage = true)
+                    R.string.guide_try -> openLocal(wizard = false, test = true)
+                    else -> openLocal(wizard = false)
+                }
+            } else {
                 go(link.page, test = link.expand == R.id.btnDiagnostics, target = link.target)
                 if (link.expand == R.id.btnRecognitionDetails) sections.setExpanded(link.expand, true)
             }
@@ -940,13 +946,11 @@ internal class SetupGuide(
         }, LinearLayout.LayoutParams(0, -2, 1f))
         row.minimumHeight = dp(48)
         row.addView(ImageButton(host).apply {
-            // Reserve the same title width so a long translation cannot reflow on mode changes.
-            visibility = if (advanced) View.VISIBLE else View.INVISIBLE
             setImageResource(R.drawable.ic_action_search)
             val ripple = android.util.TypedValue()
             host.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
             setBackgroundResource(ripple.resourceId)
-            contentDescription = label(R.string.cd_action_search)
+            contentDescription = label(R.string.settings_search_hint)
             ViewCompat.setTooltipText(this, contentDescription)
             setOnClickListener { host.showSettingsSearch(mode, ::openSetting) }
         }, dp(48), dp(48))

@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="search_auto_stop_terms">auto stop silence stop after a pause autostop</string>
+    <string name="search_pause_terms">pause duration silence timeout</string>
+    <string name="search_editing_terms">text editing edit corrections proofreading</string>
+    <string name="search_dictionary_terms">personal dictionary custom vocabulary</string>
+    <string name="search_record_start_terms">auto start record when keyboard opens autostart</string>
+    <string name="search_auto_send_terms">auto send messages after a pause autosend</string>
+    <string name="search_server_terms">server address URL API endpoint</string>
+    <string name="search_terminal_terms">terminal command line shell review</string>
+</resources>

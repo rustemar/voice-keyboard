@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_search_hint">Einstellungen durchsuchen</string>
+    <string name="search_auto_stop_terms">Autostopp automatisch anhalten bei Stille nach einer Pause</string>
+    <string name="search_pause_terms">Pausendauer Dauer der Sprechpause Stille Wartezeit</string>
+    <string name="search_editing_terms">Text bearbeiten Textbearbeitung Korrekturen Korrekturlesen</string>
+    <string name="search_dictionary_terms">persönliches Wörterbuch eigenes Vokabular</string>
+    <string name="search_record_start_terms">Autostart Aufnahme beim Öffnen der Tastatur starten</string>
+    <string name="search_auto_send_terms">Nachrichten nach einer Pause automatisch senden</string>
+    <string name="search_server_terms">Server Adresse URL API Endpunkt</string>
+    <string name="search_terminal_terms">Terminal Kommandozeile Befehlszeile Shell prüfen bestätigen</string>
+</resources>

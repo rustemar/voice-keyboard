@@ -8,25 +8,113 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsSearchTest {
+    private val localLinks = settingLinks(GuideMode(true, true), true, UpdateChannel.STABLE,
+        supportsLiveDraft = true, supportsRecognition = true, localReady = true) { true }
+
+    private fun search(vararg labels: Pair<Int, String>): SettingsIndex {
+        val strings = labels.toMap()
+        return SettingsIndex(localLinks, { strings[it].orEmpty() })
+    }
+
     @Test fun wordsMayMatchTheLocalizedLabelOrItsParentInEitherOrder() {
-        assertTrue(matchesSetting("  ЯЗЫК   клави ", "Язык интерфейса", "Клавиатура и внешний вид"))
-        assertTrue(matchesSetting("backup key", "Speech-to-text API key", "Servers and backup"))
-        assertFalse(matchesSetting("backup termux", "Speech-to-text API key", "Servers and backup"))
-        assertTrue(matchesSetting("", "主题", "键盘"))
+        val index = search(
+            R.string.settings_interface_language to "Язык интерфейса",
+            R.string.settings_section_keyboard to "Клавиатура и оформление",
+            R.string.settings_api_key to "Speech-to-text API key",
+            R.string.guide_remote_profiles to "Servers and backup"
+        )
+        assertEquals(R.id.spinnerLanguage, index.search("  ЯЗЫК   клави ").single().target)
+        assertEquals(R.id.editApiKey, index.search("backup key").single().target)
+        assertTrue(index.search("backup termux").isEmpty())
+        assertEquals(localLinks, index.search("  "))
+        assertTrue(index.search("???").isEmpty())
     }
 
     @Test fun modelGestureAndProviderNamesFindOnlyTheirOwnSettings() {
-        val models = settingKeywords(R.string.guide_models) { "Офлайн на телефоне" }
-        val gestures = settingKeywords(R.string.typing_glide) { "свайп жесты" }
-        val providers = settingKeywords(R.string.preset_label) { error("Only built-in names") }
-        for (engine in listOf("Whisper", "GigaAM", "Parakeet", "TinyASR", "Transcribe", "Nano")) {
-            assertTrue(matchesSetting("офлайн $engine", "Модели", "Язык", models))
-            assertFalse(matchesSetting(engine, "Набор", "Клавиатура", gestures))
+        val index = search(R.string.search_model_terms to "Офлайн на телефоне", R.string.search_glide_terms to "свайп жесты")
+        for (engine in listOf("Whisper", "GigaAM", "Parakeet", "Cohere", "Transcribe", "Nano")) {
+            assertEquals(R.string.guide_models, index.search("офлайн $engine").single().title)
         }
-        assertTrue(matchesSetting("СВАЙП", "Набор", "Клавиатура", gestures))
-        assertTrue(matchesSetting("Gemini", "Провайдер", "Сервер", providers))
-        assertFalse(matchesSetting("TinyASR", "Провайдер", "Сервер", providers))
-        assertEquals("", settingKeywords(R.string.settings_api_key) { error("Never read a field") })
+        assertEquals(R.id.switchGestureTyping, index.search("СВАЙП").single().target)
+        assertTrue(index.search("Gemini").any { it.title == R.string.preset_label })
+        assertFalse(index.search("TinyASR").any { it.title == R.string.preset_label })
+        val keyLabels = settingKeywords(R.string.settings_api_key) {
+            when (it) {
+                R.string.server_key_required -> "API key (required)"
+                R.string.server_key_conditional -> "API key (if the server requires one)"
+                else -> error("Only built-in labels")
+            }
+        }
+        assertEquals("API key (required) API key (if the server requires one)", keyLabels)
+    }
+
+    @Test fun currentLabelsLegacyTermsAndEnglishDocumentationReachTheSameServerField() {
+        val labels = mapOf(R.string.server_address_required to "Адрес сервера (обязательно)",
+            R.string.settings_endpoint to "Адрес API")
+        val english = mapOf(R.string.server_address_required to "Server address (required)",
+            R.string.settings_endpoint to "API Endpoint")
+        val index = SettingsIndex(localLinks, { labels[it].orEmpty() }, { english[it].orEmpty() })
+        for (query in listOf("адрес сервера", "АДРЕС API", "Server address",
+                "server   address (required)", "API Endpoint", "адрес endpoint")) {
+            val hit = index.search(query).single()
+            assertEquals(R.id.editEndpoint, hit.target)
+            assertEquals(R.id.btnRecognitionDetails, hit.expand)
+        }
+    }
+
+    @Test fun exactResultsBeatTitleFragmentsWhichBeatParentOnlyMatches() {
+        val index = search(
+            R.string.guide_speech to "Recording and pauses",
+            R.string.settings_recording_sounds to "Recording sounds",
+            R.string.settings_recording_sounds_preview to "Preview recording sounds",
+            R.string.settings_silence_auto_stop to "Auto-stop on silence",
+            R.string.settings_silence_auto_stop_pause to "Pause before stopping",
+            R.string.search_pause_terms to "pause duration",
+            R.string.search_auto_stop_terms to "autostop stop after a pause",
+            R.string.settings_auto_send_after_silence to "Send after a pause"
+        )
+        assertEquals(R.id.seekSilenceAutoStopPause, index.search("pause").first().target)
+        assertEquals(R.id.seekSilenceAutoStopPause, index.search("duration pause").single().target)
+        assertEquals(R.id.switchRecordingSounds, index.search("recording sounds").first().target)
+        for (q in listOf("AUTO STOP", "auto‑stop", "Auto_stop", "autostop", "silence")) {
+            assertEquals(R.id.switchSilenceAutoStop, index.search(q).first().target)
+        }
+        assertEquals(localLinks, index.search(""))
+    }
+
+    @Test fun terminalAndCommonTaskNamesFindTheRelevantControl() {
+        val index = search(
+            R.string.pp_terminal to "Терминал",
+            R.string.terminal_review_dictation to "Подтверждать вставку текста",
+            R.string.search_editing_terms to "text editing редактирование текста",
+            R.string.search_dictionary_terms to "personal dictionary личный словарь",
+            R.string.settings_saved_actions_position to "Расположение кнопок в сохранённых текстах"
+        )
+        for (q in listOf("терминал", "Termux", "termius", "терминал вставку")) {
+            val result = index.search(q).first()
+            assertEquals(R.id.btnAdvancedSettings, result.target)
+            assertEquals(R.id.switchReviewTerminalDictation, advancedSettingTarget(result.title, false))
+        }
+        assertEquals(R.id.btnPostProcessing, index.search("text editing").single().target)
+        assertEquals(R.id.btnVocabulary, index.search("Personal Dictionary").single().target)
+        assertEquals(R.id.spinnerSavedActions, index.search("сохраненных").single().target)
+    }
+
+    @Test fun localLanguageAndTrialRequireAnActiveLocalModel() {
+        for (local in listOf(null, false, true)) for (ready in listOf(true, false)) {
+            val links = settingLinks(GuideMode(local, true), true, UpdateChannel.STABLE, localReady = ready) { true }
+            for (id in listOf(R.string.cd_dictation_language, R.string.guide_try)) {
+                assertEquals(local == true && ready, links.any { it.title == id && it.page == GuidePage.HOME })
+            }
+        }
+        val ru = mapOf(R.string.cd_dictation_language to "Язык диктовки",
+            R.string.settings_language to "Языки диктовки", R.string.guide_models to "Модели на телефоне")
+        val en = mapOf(R.string.cd_dictation_language to "Dictation language",
+            R.string.settings_language to "Dictation Languages", R.string.guide_models to "On-device models")
+        val index = SettingsIndex(localLinks, { ru[it].orEmpty() }, { en[it].orEmpty() })
+        for (q in listOf("язык диктовки", "dictation language")) {
+            assertEquals(R.string.cd_dictation_language, index.search(q).first().title)
+        }
     }
 
     @Test fun livePreviewOpensTheActiveModelCardOnlyWhenSupported() {
@@ -44,33 +132,22 @@ class SettingsSearchTest {
     }
 
     @Test fun draftSearchMatchesLocalizedPreviewAndTinyAsr() {
-        val keywords = settingKeywords(R.string.live_draft) {
-            when (it) {
-                R.string.live_draft_label -> "Черновик"
-                R.string.search_live_draft_terms -> "предпросмотр в реальном времени"
-                else -> error("Only public labels")
-            }
-        }
+        val index = search(R.string.live_draft_label to "Черновик",
+            R.string.search_live_draft_terms to "предпросмотр в реальном времени")
         for (query in listOf("TinyASR черновик", "ПРЕДПРОСМОТР", "live preview", "draft")) {
-            assertTrue(matchesSetting(query, "Черновик при диктовке", "Модели на телефоне", keywords))
+            assertEquals(R.string.live_draft, index.search(query).single().title)
         }
-        assertFalse(matchesSetting("Whisper", "Черновик при диктовке", "Модели на телефоне", keywords))
+        assertFalse(index.search("Whisper").any { it.title == R.string.live_draft })
     }
 
-    @Test fun savedTextButtonsAreSearchableByEitherPhysicalSide() {
-        val links = settingLinks(GuideMode(localEnabled = true, serverReady = false), true, UpdateChannel.STABLE) { true }
-        val link = links.single { it.title == R.string.settings_saved_actions_position }
-        assertEquals(GuidePage.KEYBOARD, link.page)
-        assertEquals(R.id.spinnerSavedActions, link.target)
-        val keywords = settingKeywords(link.title) {
-            when (it) {
-                R.string.settings_saved_actions_left -> "Слева"
-                R.string.settings_saved_actions_right -> "Справа"
-                else -> error("Unexpected keyword")
-            }
-        }
-        for (side in listOf("слева", "справа")) {
-            assertTrue(matchesSetting("кнопок $side", "Расположение кнопок в сохранённых текстах", "Клавиатура", keywords))
+    @Test fun savedTextButtonsAreSearchableByEitherPhysicalSideOrAutomatic() {
+        val index = search(R.string.settings_saved_actions_position to "Расположение кнопок в сохранённых текстах",
+            R.string.settings_saved_actions_left to "Слева", R.string.settings_saved_actions_right to "Справа",
+            R.string.settings_saved_actions_auto to "Автоматически")
+        for (side in listOf("слева", "справа", "автоматически")) {
+            val link = index.search("кнопок $side").single()
+            assertEquals(GuidePage.KEYBOARD, link.page)
+            assertEquals(R.id.spinnerSavedActions, link.target)
         }
     }
 
@@ -138,8 +215,8 @@ class SettingsSearchTest {
                 assertEquals(local != true, text.any { it.title == id })
             }
         }
-        val words = settingKeywords(R.string.pp_open_settings) { "Ключ API" }
-        assertTrue(matchesSetting("ключ Claude", "Постобработка", "Текст", words))
+        val index = search(R.string.pp_api_key to "Ключ API")
+        assertEquals(R.id.btnPostProcessing, index.search("ключ Claude").single().target)
     }
 
     @Test fun typingResultsIdentifyTheIndividualSwitches() {

@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_search_hint">सेटिंग्स में खोजें</string>
+    <string name="search_auto_stop_terms">चुप्पी मौन विराम के बाद अपने आप रोकें</string>
+    <string name="search_pause_terms">विराम की अवधि चुप्पी का समय प्रतीक्षा</string>
+    <string name="search_editing_terms">टेक्स्ट संपादन पाठ बदलें गलतियाँ सुधारें वर्तनी जाँच</string>
+    <string name="search_dictionary_terms">निजी शब्दकोश व्यक्तिगत शब्दावली</string>
+    <string name="search_record_start_terms">कीबोर्ड खुलने पर अपने आप रिकॉर्डिंग शुरू करें</string>
+    <string name="search_auto_send_terms">विराम के बाद अपने आप संदेश भेजें</string>
+    <string name="search_server_terms">सर्वर का पता यूआरएल URL API</string>
+    <string name="search_terminal_terms">टर्मिनल कमांड लाइन शेल समीक्षा पुष्टि</string>
+</resources>

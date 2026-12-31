@@ -45,7 +45,9 @@ Both server paths test the connection with a short, generated silent WAV without
 
 The simple view opens by default. Once you finish setup, you can change the dictation language, try dictation and see where new recordings go. For a server, check the provider name or your own server’s address and any enabled backup.
 
-Turn on **Advanced settings** for the full menu, including model management, server profiles, keyboard options, search and updates. Tap the search icon and try a provider name, **swipe**, or **TinyASR** on a compatible phone. Search only uses built-in labels and keywords. Turn the switch off to hide the extra controls. Your choices still apply, including automatic recording and any enabled backup.
+Tap the search icon in either view. Search by a setting’s label or try **pause duration** or **Termux**. Search only uses built-in labels and keywords.
+
+Turn on **Advanced settings** for the full menu, including model management, server profiles, keyboard options and updates. Turn the switch off to hide the extra controls. Your choices still apply, including automatic recording and any enabled backup.
 
 <a id="upgrading-to-200"></a>
 

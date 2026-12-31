@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_search_hint">Ayarlarda ara</string>
+    <string name="search_auto_stop_terms">otomatik durdurma sessizlik duraklamadan sonra durdur</string>
+    <string name="search_pause_terms">duraklama süresi sessizlik süresi zaman aşımı</string>
+    <string name="search_editing_terms">metin düzenleme düzeltmeler yazım denetimi</string>
+    <string name="search_dictionary_terms">kişisel sözlük özel kelimeler</string>
+    <string name="search_record_start_terms">otomatik başlatma klavye açıldığında kaydı başlat</string>
+    <string name="search_auto_send_terms">otomatik gönderme duraklamadan sonra mesaj gönder</string>
+    <string name="search_server_terms">sunucu adresi URL API uç noktası</string>
+    <string name="search_terminal_terms">terminal komut satırı kabuk gözden geçir onayla</string>
+</resources>

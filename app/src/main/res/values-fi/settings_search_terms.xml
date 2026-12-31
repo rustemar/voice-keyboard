@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_search_hint">Hae asetuksista</string>
+    <string name="search_auto_stop_terms">automaattinen pysäytys hiljaisuus lopeta tauon jälkeen</string>
+    <string name="search_pause_terms">tauon kesto hiljaisuuden pituus odotusaika</string>
+    <string name="search_editing_terms">tekstin muokkaus muokkaa korjaukset oikoluku</string>
+    <string name="search_dictionary_terms">oma sanakirja henkilökohtainen sanasto</string>
+    <string name="search_record_start_terms">automaattinen käynnistys aloita nauhoitus kun näppäimistö avautuu</string>
+    <string name="search_auto_send_terms">automaattinen lähetys lähetä viestit tauon jälkeen</string>
+    <string name="search_server_terms">palvelimen osoite URL API</string>
+    <string name="search_terminal_terms">pääte terminaali komentorivi komentotulkki tarkistus vahvistus</string>
+</resources>

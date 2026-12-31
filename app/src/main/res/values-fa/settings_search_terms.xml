@@ -1,0 +1,11 @@
+<resources>
+    <string name="settings_search_hint">جست‌وجو در تنظیمات</string>
+    <string name="search_auto_stop_terms">توقف خودکار سکوت توقف بعد از مکث</string>
+    <string name="search_pause_terms">مدت مکث زمان سکوت مهلت انتظار</string>
+    <string name="search_editing_terms">ویرایش متن اصلاح متن تصحیح غلط‌گیری</string>
+    <string name="search_dictionary_terms">فرهنگ لغت شخصی واژه‌نامه سفارشی</string>
+    <string name="search_record_start_terms">شروع خودکار ضبط هنگام باز شدن صفحه کلید کیبورد</string>
+    <string name="search_auto_send_terms">ارسال خودکار پیام پس از مکث</string>
+    <string name="search_server_terms">نشانی سرور آدرس سرور URL API</string>
+    <string name="search_terminal_terms">ترمینال خط فرمان پوسته بازبینی تأیید</string>
+</resources>

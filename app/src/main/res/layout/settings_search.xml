@@ -1,39 +1,65 @@
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingTop="12dp">
 
-    <EditText
-        android:id="@+id/searchQuery"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:minHeight="48dp"
-        android:maxLength="128"
-        android:hint="@string/cd_action_search"
-        android:drawableStart="@drawable/ic_action_search"
-        android:drawablePadding="8dp"
-        android:inputType="text|textNoSuggestions"
-        android:imeOptions="actionDone|flagNoExtractUi"
-        android:saveEnabled="false" />
+        android:layout_marginEnd="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <ListView
-        android:id="@+id/searchResults"
+        <EditText
+            android:id="@+id/searchQuery"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:maxLength="128"
+            android:hint="@string/cd_action_search"
+            android:drawableStart="@drawable/ic_action_search"
+            android:drawablePadding="8dp"
+            android:inputType="text|textNoSuggestions"
+            android:singleLine="true"
+            android:imeOptions="actionDone|flagNoExtractUi"
+            android:importantForAutofill="no"
+            android:saveEnabled="false" />
+
+        <ImageButton
+            android:id="@+id/clearSettingsSearch"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/test_clear"
+            android:visibility="gone"
+            app:srcCompat="@drawable/ic_close"
+            app:tint="@color/text_primary" />
+    </LinearLayout>
+
+    <!-- Keep the search field in place when the last match disappears. -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="320dp"
-        android:layout_weight="1"
-        android:divider="@color/divider"
-        android:dividerHeight="1dp" />
+        android:layout_weight="1">
 
-    <TextView
-        android:id="@+id/searchEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:accessibilityLiveRegion="polite"
-        android:text="@string/settings_search_empty"
-        android:padding="20dp" />
+        <ListView
+            android:id="@+id/searchResults"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@color/divider"
+            android:dividerHeight="1dp" />
+
+        <TextView
+            android:id="@+id/searchEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:accessibilityLiveRegion="polite"
+            android:text="@string/settings_search_empty"
+            android:padding="20dp" />
+    </FrameLayout>
 </LinearLayout>
