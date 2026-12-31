@@ -61,4 +61,5 @@
     <string name="local_install">İndir ve kullan</string>
     <string name="local_english_tip">Birçok model İngilizceyi destekler. Tekrar indirmemek için telefonunuzdaki bir modeli seçin.</string>
     <string name="local_percent">%2$d MB’ın %1$d%% kadarı</string>
+    <string name="tiny_off">Kapat</string>
 </resources>

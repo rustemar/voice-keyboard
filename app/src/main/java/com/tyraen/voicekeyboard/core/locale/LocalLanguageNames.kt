@@ -72,6 +72,9 @@ internal object LocalLanguageNames {
         else -> TranscriptionLocale.shortLabel(code)
     }
 
+    fun summary(codes: List<String>): String =
+        codes.take(3).joinToString(" / ", transform = ::key) + if (codes.size > 3) " +${codes.size - 3}" else ""
+
     private val accents = Regex("\\p{Mn}+")
     private fun fold(text: String) = Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)
         .replace(accents, "").replace('_', '-')

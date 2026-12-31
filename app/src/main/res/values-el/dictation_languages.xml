@@ -5,4 +5,7 @@
     <string name="dictation_auto">Η γλώσσα ανιχνεύεται αυτόματα.</string>
     <string name="dictation_switch_hint">Προσθέστε πολλές γλώσσες για εναλλαγή από το πληκτρολόγιο. Αφαιρέστε όλες τις γλώσσες για αυτόματη ανίχνευση.</string>
     <string name="dictation_optional">Γλώσσες υπαγόρευσης (προαιρετικά)</string>
+    <string name="tiny_auto">Αυτόματα</string>
+    <string name="tiny_detect">Ανίχνευση σε κάθε ηχογράφηση</string>
+    <string name="tiny_languages_hint">Επιλέξτε τις άλλες γλώσσες που μιλάτε. Αν υπάρχει αμφιβολία, το TinyASR θα χρησιμοποιήσει τη γλώσσα %1$s.</string>
 </resources>

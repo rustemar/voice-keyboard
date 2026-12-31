@@ -949,7 +949,11 @@ class DictationInputMethod : InputMethodService() {
         val language = active?.label() ?: code?.let(TranscriptionLocale::longLabel)
         val description = panel.btnLanguage.context.getString(R.string.cd_dictation_language) +
             (language?.let { ", $it" } ?: "")
-        val key = if (local && current != null) LocalLanguageNames.key(current) else current.orEmpty()
+        val key = when {
+            active?.code == OnDeviceSpeech.TINY_AUTO -> "AUTO"
+            local && current != null -> LocalLanguageNames.key(current)
+            else -> current.orEmpty()
+        }
         panel.updateLanguageKey(key, visible = code != null)
         panel.btnLanguage.isEnabled = !local || orchestrator.currentPhase !is InputPhase.Capturing
         panel.btnLanguage.contentDescription = description
@@ -978,8 +982,11 @@ class DictationInputMethod : InputMethodService() {
 
     private fun OnDeviceSpeech.Shortcut.label(): String {
         val ui = panel.btnLanguage.context
-        val language = if (code == "auto") ui.getString(R.string.dictation_auto)
-            else LocalLanguageNames.display(ui, code, explicitScript)
+        val language = when (code) {
+            OnDeviceSpeech.TINY_AUTO -> ui.getString(R.string.tiny_detect)
+            "auto" -> ui.getString(R.string.dictation_auto)
+            else -> LocalLanguageNames.display(ui, code, explicitScript)
+        }
         return "$language · $title"
     }
 

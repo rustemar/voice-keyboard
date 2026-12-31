@@ -5,4 +5,7 @@
     <string name="dictation_auto">يتم اكتشاف اللغة تلقائيًا.</string>
     <string name="dictation_switch_hint">أضف عدة لغات للتبديل بينها على لوحة المفاتيح. أزل كل اللغات لاكتشاف اللغة تلقائيًا.</string>
     <string name="dictation_optional">لغات الإملاء (اختياري)</string>
+    <string name="tiny_auto">تلقائي</string>
+    <string name="tiny_detect">تحديد اللغة لكل تسجيل</string>
+    <string name="tiny_languages_hint">اختر اللغات الأخرى التي تتحدثها. عند الشك، سيستخدم TinyASR اللغة التالية %1$s.</string>
 </resources>

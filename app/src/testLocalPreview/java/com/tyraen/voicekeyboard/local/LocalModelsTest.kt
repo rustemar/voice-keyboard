@@ -107,7 +107,7 @@ class LocalModelsTest {
         }
     }
 
-    @Test fun onlyLocalRecordingsCanRequestTheExactWhisperModelOnce() {
+    @Test fun onlyLocalRecordingsCanRequestTheExactWhisperOrTinyModelOnce() {
         val recording = ParkedRecording(
             id = "1", audioPath = "1.wav", state = ParkedRecording.State.NEEDS_ATTENTION,
             attemptCount = 1, addTrailingSpace = false, singleWordStripPunctuation = false,
@@ -118,13 +118,14 @@ class LocalModelsTest {
         val unrelated = listOf(
             recording.copy(model = "base", endpoint = "https://example.com"),
             recording.copy(model = "large-v3-turbo", state = ParkedRecording.State.CANCELLED),
-            recording.copy(model = "tinyasr"), recording.copy(model = "unknown")
+            recording.copy(model = "tinyasr", endpoint = "https://example.com"), recording.copy(model = "unknown")
         )
-        assertTrue(LocalModels.pendingWhisper(unrelated).isEmpty())
-        val pending = unrelated + recording + recording.copy(id = "2", state = ParkedRecording.State.WAITING_NETWORK)
-        val needed = LocalModels.pendingWhisper(pending)
-        assertEquals(listOf("small"), needed.map { it.id })
-        assertEquals(needed.single(), LanguagePlan.choices("en").single { it.id == "small" })
+        assertTrue(LocalModels.pendingModels(unrelated).isEmpty())
+        val pending = unrelated + recording + recording.copy(id = "2", state = ParkedRecording.State.WAITING_NETWORK) +
+            recording.copy(id = "3", model = "tinyasr-ar", language = "ar", languageResolved = true)
+        val needed = LocalModels.pendingModels(pending)
+        assertEquals(listOf("tinyasr-ar", "small"), needed.map { it.id })
+        assertEquals(needed.last(), LanguagePlan.choices("en").single { it.id == "small" })
     }
 
     @Test fun recoverInterruptedImportsAcrossModelsAndPreservePausedAndInstalledFiles() {

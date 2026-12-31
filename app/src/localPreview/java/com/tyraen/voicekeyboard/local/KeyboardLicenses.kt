@@ -20,7 +20,7 @@ internal fun Activity.showLicenses() {
         "NVIDIA Parakeet v3" to "third_party/parakeet.txt",
         "GigaAM Multilingual v2" to "third_party/gigaam-multi.txt",
         "GigaAM v4" to "third_party/gigaam.txt",
-        "TinyASR · GPLv3+" to "third_party/tinyasr-NOTICE.txt",
+        "TinyASR · TinyLID · GPLv3+" to "third_party/tinyasr-NOTICE.txt",
         "Whisper" to "third_party/whisper-LICENSE.txt",
         "whisper.cpp" to "third_party/whisper.cpp-LICENSE.txt",
         "Silero VAD" to "third_party/silero-LICENSE.txt",

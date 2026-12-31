@@ -5,4 +5,7 @@
     <string name="dictation_auto">زبان به‌طور خودکار تشخیص داده می‌شود.</string>
     <string name="dictation_switch_hint">چند زبان اضافه کنید تا بتوانید روی صفحه‌کلید بین آن‌ها جابه‌جا شوید. برای تشخیص خودکار زبان، همهٔ زبان‌ها را حذف کنید.</string>
     <string name="dictation_optional">زبان‌های تایپ صوتی (اختیاری)</string>
+    <string name="tiny_auto">خودکار</string>
+    <string name="tiny_detect">تشخیص زبان برای هر ضبط</string>
+    <string name="tiny_languages_hint">زبان‌های دیگری را که صحبت می‌کنید انتخاب کنید. اگر TinyASR مطمئن نباشد، از %1$s استفاده می‌کند.</string>
 </resources>

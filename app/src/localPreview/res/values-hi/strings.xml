@@ -61,4 +61,5 @@
     <string name="local_install">डाउनलोड करके इस्तेमाल करें</string>
     <string name="local_english_tip">कई मॉडल अंग्रेज़ी समझते हैं। दोबारा डाउनलोड से बचने के लिए फ़ोन पर पहले से मौजूद मॉडल चुनें।</string>
     <string name="local_percent">%2$d MB का %1$d%%</string>
+    <string name="tiny_off">बंद करें</string>
 </resources>

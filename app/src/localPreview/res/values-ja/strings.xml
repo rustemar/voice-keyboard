@@ -61,4 +61,5 @@
     <string name="local_install">ダウンロードして使用</string>
     <string name="local_english_tip">英語に対応するモデルは複数あります。端末にあるモデルを選ぶと、新たにダウンロードせずに済みます。</string>
     <string name="local_percent">%2$d MB の %1$d%%</string>
+    <string name="tiny_off">オフにする</string>
 </resources>

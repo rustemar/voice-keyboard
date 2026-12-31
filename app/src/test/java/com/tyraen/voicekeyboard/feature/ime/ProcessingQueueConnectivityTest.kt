@@ -8,6 +8,7 @@ import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.network.EndpointConnectivityPolicy
 import com.tyraen.voicekeyboard.core.network.PrivateCa
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
 import com.tyraen.voicekeyboard.feature.transcription.PrimaryUnavailableException
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
@@ -46,6 +47,7 @@ class ProcessingQueueConnectivityTest {
         var speechError: Throwable? = null
         var profilesUnavailable = false
         var selected = OnDeviceSpeech.Route("small", "ru")
+        var detect: suspend (List<Language>) -> Language = { error("Unexpected language detection") }
         var profiles = EndpointProfiles(listOf(
             queueTestProfile("cloud-key", "cloud", "https://api.groq.com/openai/v1"),
             queueTestProfile("local-key", "local", "http://192.168.1.5:8000/v1"),
@@ -68,6 +70,7 @@ class ProcessingQueueConnectivityTest {
             override var localEnabled = true
             override val localModelTitle get() = selected.model
             override fun selectedRoute() = selected
+            override suspend fun detectLanguage(audio: File, candidates: List<Language>) = detect(candidates)
         }
 
         val device: OnDeviceSpeech? = if (onDevice || combined) DeviceClient() else null
@@ -97,7 +100,8 @@ class ProcessingQueueConnectivityTest {
         )
 
         fun deviceItem(name: String = "word") = item(name, OnDeviceSpeech.ENDPOINT).copy(
-            transcriptionConfig = TranscriptionConfig("", OnDeviceSpeech.ENDPOINT, selected.model, selected.language, "")
+            transcriptionConfig = TranscriptionConfig("", OnDeviceSpeech.ENDPOINT, selected.model, selected.language, "",
+                candidates = selected.candidates)
         )
     }
 
@@ -314,6 +318,91 @@ class ProcessingQueueConnectivityTest {
         assertTrue(restarted.endpointChecks.isEmpty())
         assertTrue(restarted.store.recordings.value.isEmpty())
         assertFalse(File(parked.audioPath).exists())
+    }
+
+    private val english = Language("tinyasr-en-es-it-pt", "en")
+    private val spanish = Language(english.model, "es")
+    private val arabic = Language("tinyasr-ar", "ar")
+
+    @Test fun `one pack uses the language chosen for this turn without changing the next one`() = runTest {
+        val f = Fixture(this, onDevice = true)
+        val choices = listOf(english, spanish)
+        f.selected = OnDeviceSpeech.Route(english.model, "en", choices)
+        val decisions = ArrayDeque(listOf(spanish, english))
+        f.detect = { assertEquals(choices, it); decisions.removeFirst() }
+        f.queue.enqueue(f.deviceItem("hola"))
+        f.queue.enqueue(f.deviceItem("hello"))
+        runCurrent()
+        assertEquals(listOf("es", "en"), f.configs.map { it.language })
+        assertTrue(f.configs.all { it.model == english.model && it.languageResolved })
+        assertEquals(listOf("hola", "hello"), f.saved)
+        assertTrue(f.endpointChecks.isEmpty())
+    }
+
+    @Test fun `restart preserves the list then a failed decode pins the second pack or the fallback`() = runTest {
+        for (decision in listOf(arabic, english)) {
+            val original = Fixture(this, onDevice = true)
+            val choices = listOf(english, arabic)
+            original.selected = OnDeviceSpeech.Route(english.model, "en", choices)
+            val item = original.deviceItem()
+            original.store.park(item, item.audioFile, ParkedRecording.State.QUEUED, 0)
+            val restarted = Fixture(this, original.dir, onDevice = true)
+            restarted.detect = { assertEquals(choices, it); decision }
+            restarted.speechError = IllegalStateException("pack removed")
+            restarted.queue.bootstrap()
+            runCurrent()
+            val saved = restarted.store.recordings.value.single()
+            assertEquals(ParkedRecording.State.NEEDS_ATTENTION, saved.state)
+            assertEquals(decision, Language(saved.model, saved.language))
+            assertEquals(choices, saved.candidates)
+            assertTrue(saved.languageResolved)
+            assertEquals(1, saved.attemptCount)
+            val retry = Fixture(this, original.dir, onDevice = true)
+            retry.queue.bootstrap()
+            runCurrent()
+            assertTrue(retry.configs.isEmpty())
+            retry.queue.retryFailed()
+            runCurrent()
+            assertEquals(restarted.configs.single(), retry.configs.single())
+            assertEquals(listOf("word"), retry.saved)
+            assertTrue(retry.endpointChecks.isEmpty())
+        }
+    }
+
+    @Test fun `cancellation during detection neither decodes nor leaves audio for retry`() = runTest {
+        val f = Fixture(this, onDevice = true)
+        val decision = CompletableDeferred<Language>()
+        f.selected = OnDeviceSpeech.Route(english.model, "en", listOf(english, arabic))
+        f.detect = { decision.await() }
+        f.queue.enqueue(f.deviceItem())
+        runCurrent()
+        assertTrue(f.queue.cancelLatest())
+        decision.complete(arabic)
+        runCurrent()
+        f.queue.retryFailed()
+        runCurrent()
+        assertTrue(f.configs.isEmpty())
+        assertTrue(f.saved.isEmpty())
+        assertTrue(File(f.dir, "parked").listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun `crash guard remains armed when the language is saved before decoding`() = runTest {
+        val f = Fixture(this, onDevice = true)
+        f.selected = OnDeviceSpeech.Route(english.model, "en", listOf(english, arabic))
+        val item = f.deviceItem()
+        val parked = checkNotNull(f.store.park(item, item.audioFile, ParkedRecording.State.QUEUED, 0))
+        f.store.guardLocalAttempt(parked.id)
+        f.store.guardLocalAttempt(parked.id, arabic)
+        assertEquals(0, f.store.count.value)
+        val disk = Fixture(this, f.dir, onDevice = true)
+        disk.queue.bootstrap()
+        runCurrent()
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, disk.store.recordings.value.single().state)
+        assertTrue(disk.configs.isEmpty())
+        disk.queue.retryFailed()
+        runCurrent()
+        assertEquals("ar", disk.configs.single().language)
+        assertEquals(arabic.model, disk.configs.single().model)
     }
 
     @Test fun `process death during local inference does not repeatedly load a model on launch`() = runTest {

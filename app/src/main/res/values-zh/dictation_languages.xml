@@ -5,4 +5,7 @@
     <string name="dictation_auto">自动检测语言。</string>
     <string name="dictation_switch_hint">添加多种语言后，可在键盘上切换。移除所有语言即可自动检测。</string>
     <string name="dictation_optional">语音输入语言（可选）</string>
+    <string name="tiny_auto">自动</string>
+    <string name="tiny_detect">每次录音时识别语言</string>
+    <string name="tiny_languages_hint">请选择您还会说的其他语言。如果无法确定，TinyASR 将使用%1$s。</string>
 </resources>

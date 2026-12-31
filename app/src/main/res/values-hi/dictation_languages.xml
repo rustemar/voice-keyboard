@@ -5,4 +5,7 @@
     <string name="dictation_auto">भाषा का पता अपने आप लगता है।</string>
     <string name="dictation_switch_hint">कीबोर्ड से भाषा बदलने के लिए कई भाषाएँ जोड़ें। भाषा का अपने आप पता लगाने के लिए सभी भाषाएँ हटाएँ।</string>
     <string name="dictation_optional">डिक्टेशन भाषाएँ (वैकल्पिक)</string>
+    <string name="tiny_auto">ऑटो</string>
+    <string name="tiny_detect">हर रिकॉर्डिंग की भाषा पहचानें</string>
+    <string name="tiny_languages_hint">वे अन्य भाषाएँ चुनें जो आप बोलते हैं। संदेह होने पर TinyASR %1$s का उपयोग करेगा।</string>
 </resources>

@@ -7,4 +7,7 @@
     <string name="dictation_auto">The language is detected automatically.</string>
     <string name="dictation_switch_hint">Add several languages to switch between them on the keyboard. Remove all for automatic detection.</string>
     <string name="dictation_optional">Dictation Languages (optional)</string>
+    <string name="tiny_auto">Auto</string>
+    <string name="tiny_detect">Detect for each recording</string>
+    <string name="tiny_languages_hint">Choose other languages you speak. If unsure, TinyASR uses %1$s.</string>
 </resources>

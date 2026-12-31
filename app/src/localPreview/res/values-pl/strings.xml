@@ -61,4 +61,5 @@
     <string name="local_install">Pobierz i użyj</string>
     <string name="local_english_tip">Kilka modeli obsługuje angielski. Wybierz model dostępny w telefonie, aby uniknąć kolejnego pobierania.</string>
     <string name="local_percent">%1$d%% z %2$d MB</string>
+    <string name="tiny_off">Wyłącz</string>
 </resources>

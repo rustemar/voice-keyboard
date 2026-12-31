@@ -2,7 +2,7 @@
 
 **Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.3.2 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
 
-_Last updated 2026-12-29_
+_Last updated 2026-12-31_
 
 ## At a glance
 
@@ -42,6 +42,8 @@ The idle voice panel shows the selected local model or primary speech provider. 
 Switching to a server allows the keyboard to send new recordings to the active server or its [backup](#automatic-backup-profile) if you enabled one. Your saved text processing settings apply again. Downloading a model in **Manage models** or saving a server profile leaves your current mode selected. If you use a server, tap **Use phone for dictation** on an installed model to switch. [Earlier recordings](#queued-recordings-and-retries) keep their original mode.
 
 In on-device mode, **Try dictation** opens a text field for ordinary keyboard dictation. The keyboard chooses the dictation mode before opening the microphone. For on-device dictation, it uses the selected model and language, applies local replacement rules and inserts the result or keeps it in [Saved texts](#saved-dictations). GigaAM v4 and Cohere Transcribe 2.0 Nano can start transcribing while you record. Partial transcripts stay in memory during processing. Nano detects the spoken language on the phone. Telegram TinyASR runs on the phone without a Telegram account.
+
+If you enable **Detect for each recording** with TinyASR, the bundled TinyLID detector examines speech at the start of the recording on your phone. The keyboard keeps the selected languages, their installed packs and the final choice with the queued recording for retries. Detecting a language makes no network request and leaves your preferred language unchanged.
 
 On-device recognition sends no audio or transcript to a speech or text provider. Remote editing and selected-text actions are unavailable in this mode. The app where you insert text can still use or send it. If you later switch to server mode and ask the keyboard to edit that text, the [selected passage](#optional-correction-tools) goes to your text provider.
 

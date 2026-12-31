@@ -53,6 +53,8 @@ def verify(apk: Path, aar: Path, model: Path, combined: Path | None = None) -> d
                 hashes[path] = sha256(data)
             for path, source in (
                 ("assets/silero_vad.onnx", "tools/onnxruntime/models/silero_vad.onnx"),
+                ("assets/tinylid.bin", "app/src/localPreview/assets/tinylid.bin"),
+                ("assets/third_party/tinyasr-NOTICE.txt", "app/src/localPreview/assets/third_party/tinyasr-NOTICE.txt"),
                 ("assets/third_party/tinyasr-LICENSE.txt", "COPYING"),
                 ("assets/third_party/cohere-nano.txt", "app/src/localPreview/assets/third_party/cohere-nano.txt"),
                 ("gigaam_v4.onnx", "app/src/localPreview/resources/gigaam_v4.onnx"),

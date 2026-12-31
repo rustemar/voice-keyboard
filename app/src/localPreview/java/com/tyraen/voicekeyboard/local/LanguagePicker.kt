@@ -21,6 +21,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
 import com.tyraen.voicekeyboard.feature.setup.SettingsMode
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Companion.TINY_AUTO
 import java.text.Collator
 
 /** Suggestions can reorder a model's choices, but must never add unsupported languages. */
@@ -47,16 +48,24 @@ internal fun LocalSetupActivity.showLanguagePicker(
     val bidi = BidiFormatter.getInstance(locale)
     val scripts = codes.filter { LocalLanguageNames.otherScript(it) != null && explicitScript(it) }.toSet()
     val names = codes.associateWith {
-        if (it == "auto") getString(R.string.local_auto) else LocalLanguageNames.display(this, it, it in scripts)
+        when (it) {
+            TINY_AUTO -> getString(R.string.tiny_detect)
+            "auto" -> getString(R.string.local_auto)
+            else -> LocalLanguageNames.display(this, it, it in scripts)
+        }
     }
     val search = names.mapValues { (code, name) ->
-        if (code == "auto") name else LocalLanguageNames.searchText(code, name)
+        when (code) {
+            TINY_AUTO -> name + " " + getString(R.string.tiny_auto) + " TinyLID TinyASR auto"
+            "auto" -> name
+            else -> LocalLanguageNames.searchText(code, name)
+        }
     }
     val sorted = codes.sortedWith { a, b -> collator.compare(names.getValue(a), names.getValue(b)) }
     val items = LanguagePickerItems(sorted, suggested)
     val labels = codes.associateWith { code ->
         val name = names.getValue(code)
-        val native = if (code == "auto") null else LocalLanguageNames.nativeName(code, code in scripts)
+        val native = if (code == "auto" || code == TINY_AUTO) null else LocalLanguageNames.nativeName(code, code in scripts)
         val secondary = listOfNotNull(native?.takeUnless { it.equals(name, ignoreCase = true) }, detail(code))
         buildSpannedString {
             append(bidi.unicodeWrap(name))
@@ -98,7 +107,7 @@ internal fun LocalSetupActivity.showLanguagePicker(
     fun filter() {
         val input = query.text.toString()
         visible = items.visible(expanded, input) { code, term ->
-            if (code == "auto") names.getValue(code).contains(term, ignoreCase = true)
+            if (code == "auto" || code == TINY_AUTO) search.getValue(code).contains(term, ignoreCase = true)
             else LocalLanguageNames.matches(search.getValue(code), term)
         }
         more.isVisible = items.canExpand && !expanded && input.isBlank()

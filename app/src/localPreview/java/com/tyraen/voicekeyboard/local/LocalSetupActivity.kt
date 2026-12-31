@@ -48,6 +48,8 @@ import com.tyraen.voicekeyboard.feature.setup.RESULT_QUICK_DONE
 import com.tyraen.voicekeyboard.feature.setup.RESULT_SETUP_LATER
 import com.tyraen.voicekeyboard.feature.setup.SettingsHeader
 import com.tyraen.voicekeyboard.feature.setup.SettingsMode
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Companion.TINY_AUTO
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
 import com.tyraen.voicekeyboard.local.LocalModels.Model
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -66,11 +68,12 @@ class LocalSetupActivity : AppCompatActivity() {
     private lateinit var wizard: LinearLayout
     private lateinit var actions: LinearLayout
     private var guide: LocalGuide? = null
+    private var pickingLanguage = false
     private val simple by lazy { !SettingsMode.advanced(this) }
     private var quick: QuickStart? = null
     private val testOnly get() = quick != null || intent.getBooleanExtra("simple_test", false)
     private var expanded = false
-    private var pendingWhisper = emptyList<Model>()
+    private var pendingModels = emptyList<Model>()
     private var committing = false
     private var micDisclosed = false
     private lateinit var catalogue: LinearLayout
@@ -157,6 +160,8 @@ class LocalSetupActivity : AppCompatActivity() {
         if (intent.getBooleanExtra("wizard", false) && !trying) {
             guide = LocalGuide.initial(lookingAt, preferredFor(lookingAt), savedInstanceState?.getString("candidate"),
                 savedInstanceState?.getBoolean("access") == true)
+            pickingLanguage = savedInstanceState?.getBoolean("pickingLanguage")
+                ?: intent.getBooleanExtra("pick_language", false)
         }
         val screen = column().apply { setPadding(dp(24), dp(12), dp(24), dp(16)) }
         scroll = ScrollView(this).apply {
@@ -187,7 +192,7 @@ class LocalSetupActivity : AppCompatActivity() {
         trialHint = setup.label(getString(if (quick != null) R.string.quick_try else R.string.local_try))
         stats = setup.label("", 14, bold = true).apply { visibility = View.GONE }
         editor = EditText(this).apply {
-            if (quick != null) privateImeOptions = SettingsMode.QUICK_EDITOR
+            privateImeOptions = SettingsMode.QUICK_EDITOR
             hint = getString(R.string.local_editor)
             minLines = 3
             maxLines = 8
@@ -243,16 +248,20 @@ class LocalSetupActivity : AppCompatActivity() {
         scope.launch { LocalModels.cleanInterruptedImports(app) }
         if (guide == null && !testOnly) scope.launch {
             ServiceLocator.parkedRecordingStore.recordings.collect { recordings ->
-                val needed = LocalModels.pendingWhisper(recordings)
-                if (needed != pendingWhisper) {
-                    pendingWhisper = needed
+                val needed = LocalModels.pendingModels(recordings)
+                if (needed != pendingModels) {
+                    pendingModels = needed
                     if (library.visibility == View.VISIBLE && operation == null) render()
                 }
             }
         }
         render()
-        if (guide != null && savedInstanceState == null && intent.getBooleanExtra("pick_language", false)) {
-            pickDictationLanguage()
+        if (pickingLanguage) pickDictationLanguage()
+        if (testOnly && quick == null && savedInstanceState == null) {
+            editor.post {
+                if (!isFinishing && editor.isShown && app.localEnabled && MicPermission.isGranted(this) &&
+                    keyboardSelected() && editor.requestFocus()) ime.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
+            }
         }
     }
 
@@ -269,17 +278,31 @@ class LocalSetupActivity : AppCompatActivity() {
     /** A language change on an already configured phone needs no new setup or repeated consent. */
     private fun pickDictationLanguage() {
         val active = LocalModels.selected(this)?.takeIf { app.localEnabled && LocalModels.installed(this, it) }
-            ?: return
+            ?: return finish()
         val current = LanguagePlan.activeCode(active, app.preferredLanguage(), app.language(active))
         val automatic = active.takeIf { it.engine == Engine.WHISPER } ?: app.remembered("auto")
         val codes = if (automatic != null) listOf("auto") + LanguagePlan.codes else LanguagePlan.codes
         val revision = app.choiceRevision
-        languageDialog(codes, current, onCancel = { finish() }) { code ->
-            if (!app.localEnabled || revision != app.choiceRevision || current == code) {
+        val route = app.selectedRoute() ?: return finish()
+        val alternatives = if (active.engine == Engine.TINY)
+            TinyLanguages.alternatives(installedModels(), Language(active.id, current)) else emptyList()
+        val auto = route.candidates.isNotEmpty()
+        val options = if (alternatives.isEmpty()) codes else listOf(TINY_AUTO) + codes
+        languageDialog(options, if (auto) TINY_AUTO else current, onCancel = { finish() }) { code ->
+            if (!app.localEnabled || revision != app.choiceRevision || (current == code && !auto)) {
                 finish()
                 return@languageDialog
             }
-            val candidate = if (code == "auto") automatic else preferredFor(code)
+            if (code == TINY_AUTO) {
+                configureDetection(Language(active.id, current), alternatives, ::finish)
+                return@languageDialog
+            }
+            val chosen = route.candidates.firstOrNull { it.language == code }?.let(TinyLanguages::model)
+            val candidate = when {
+                code == "auto" -> automatic
+                code == current -> active
+                else -> app.remembered(code) ?: chosen ?: preferredFor(code)
+            }
             if (candidate != null && LocalModels.installed(this, candidate) &&
                 (code == "auto" || (micDisclosed && MicPermission.isGranted(this) && keyboardEnabled()))) {
                 if (app.activate(candidate, code)) setResult(RESULT_OK) else toast(R.string.local_missing)
@@ -293,12 +316,29 @@ class LocalSetupActivity : AppCompatActivity() {
         }
     }
 
+    private fun configureDetection(first: Language, alternatives: List<Language>, close: () -> Unit) {
+        val revision = app.choiceRevision
+        showDetectionPicker(first, alternatives, app.savedCandidates(), close) { pairs ->
+            if (app.localEnabled && revision == app.choiceRevision) {
+                if (pairs.isEmpty()) app.clearDetection()
+                else if (!app.useDetection(pairs)) {
+                    toast(R.string.local_missing)
+                    close()
+                    return@showDetectionPicker
+                }
+                setResult(RESULT_OK)
+            }
+            close()
+        }
+    }
+
     private fun goTo(next: LocalGuide?) {
         if (operation != null || committing) return
         if (next == null) {
             finish()
             return
         }
+        pickingLanguage = false
         guide = next
         render()
         scroll.scrollTo(0, 0)
@@ -316,6 +356,11 @@ class LocalSetupActivity : AppCompatActivity() {
     private fun wizardScreen(state: LocalGuide, busy: Model?, importing: Boolean) {
         wizard.removeAllViews()
         actions.removeAllViews()
+        // A ready keyboard opens the language picker directly. Show setup steps only if needed.
+        if (pickingLanguage) {
+            header.setTitle(R.string.cd_dictation_language)
+            return
+        }
         val model = state.candidate
         if (quick != null) {
             header.visibility = if (busy != null || state.access) View.VISIBLE else View.GONE
@@ -870,19 +915,26 @@ class LocalSetupActivity : AppCompatActivity() {
         val installed = installedModels()
         val available = if (showAvailability) installed.flatMap(LanguagePlan::languages).toSet() else emptySet()
         val system = app.systemLanguage()
-        val suggested = listOfNotNull(current, LocalLanguageNames.otherScript(current), "auto", system,
+        val suggested = listOfNotNull(current, LocalLanguageNames.otherScript(current), TINY_AUTO) +
+            app.selectedRoute()?.candidates.orEmpty().map { it.language } + listOfNotNull("auto", system,
             system?.let(LocalLanguageNames::otherScript)) + app.shortcuts().map { it.code } +
             listOf(app.preferredLanguage(), "en") + installed.filter { it.engine == Engine.TINY }.flatMap(LanguagePlan::languages)
         // Only TinyASR actually selects a script. Other engines accept a base language or detect it.
         showLanguagePicker(title, codes, current, suggested, onCancel, explicitScript = { code ->
             when {
+                code == TINY_AUTO || code == "auto" -> false
                 model != null -> model.engine == Engine.TINY
                 '-' in code -> true
                 simple -> preferredFor(code)?.engine == Engine.TINY
                 else -> false
             }
         }, detail = { code ->
-            if (code in available) getString(R.string.local_available) else null
+            when {
+                code == TINY_AUTO -> app.selectedRoute()?.candidates?.takeIf { it.isNotEmpty() }?.let(TinyLanguages::summary)
+                code == "auto" && TINY_AUTO in codes -> "Whisper"
+                code in available -> getString(R.string.local_available)
+                else -> null
+            }
         }, pick = pick)
     }
 
@@ -957,6 +1009,7 @@ class LocalSetupActivity : AppCompatActivity() {
         if (testOnly) return
         val code = app.preferredLanguage()
         val installed = installedModels()
+        val useTinyPicker = local && active?.engine == Engine.TINY
         val card = summary.card(showTest)
         val choices = LanguagePlan.choices(code)
         val choice = active ?: choices.firstOrNull { it in installed } ?: choices.first()
@@ -982,10 +1035,35 @@ class LocalSetupActivity : AppCompatActivity() {
                 }
             }
         } else {
+            val candidates = app.selectedRoute()?.candidates.orEmpty()
+            val current = if (candidates.isEmpty()) languageName(app.language(active), active)
+                else getString(R.string.tiny_auto) + " · " + TinyLanguages.summary(candidates)
             card.label(if (app.language(active) == "auto" && active.engine != Engine.WHISPER) description(active)
-                else getString(R.string.local_current_language, languageName(app.language(active), active)), 15)
+                else getString(R.string.local_current_language, current), 15)
             if (!local) {
                 card.button(getString(R.string.simple_switch_phone)) { selectInstalled(active, switchToPhone = true) }
+            } else if (useTinyPicker) {
+                val first = Language(active.id, app.language(active))
+                val alternatives = TinyLanguages.alternatives(installed, first)
+                val shortcuts = app.shortcuts()
+                val codes = (listOf(first.language) + alternatives.map { it.language } +
+                    shortcuts.map { it.code } + listOfNotNull(TINY_AUTO.takeIf { alternatives.isNotEmpty() })).distinct()
+                if (codes.size > 1) card.button(getString(R.string.local_quick), secondary = true) {
+                    val revision = app.choiceRevision
+                    languageDialog(codes, if (candidates.isEmpty()) first.language else TINY_AUTO, model = active) { next ->
+                        if (!app.localEnabled || revision != app.choiceRevision) return@languageDialog
+                        if (next == TINY_AUTO) {
+                            configureDetection(first, alternatives, ::showHome)
+                        } else {
+                            val pair = candidates.firstOrNull { it.language == next }
+                            val pack = active.takeIf { next == first.language } ?: app.remembered(next)
+                                ?: pair?.let(TinyLanguages::model)
+                                ?: active.takeIf { next in TinyCatalog.languages(it) }
+                                ?: alternatives.firstOrNull { it.language == next }?.let(TinyLanguages::model)
+                            if (pack != null) selectFor(pack, next) else toast(R.string.local_missing)
+                        }
+                    }
+                }
             } else if (LanguagePlan.selectableLanguages(active).size > 1) {
                 card.button(getString(R.string.local_manual), secondary = true) { selectInstalled(active) }
             }
@@ -998,15 +1076,16 @@ class LocalSetupActivity : AppCompatActivity() {
         // Adding a language opens the compatible models, not the current model's language picker.
         summary.button(getString(R.string.wizard_manage), secondary = !showTest) { openLibrary(code) }
             .apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(10) }
-        if (local && installed.isNotEmpty()) {
+        if (local && !useTinyPicker && installed.isNotEmpty()) {
             val current = active?.let { LanguagePlan.activeCode(it, code, app.language(it)) }
-            val remembered = app.shortcuts().filterNot { it.active }.associateBy { it.code }
+            val remembered = app.shortcuts().filterNot { it.active || it.code == TINY_AUTO }.associateBy { it.code }
             if (remembered.isNotEmpty()) {
                 summary.button(getString(R.string.local_quick), secondary = true) {
                     showLanguagePicker(R.string.local_quick, remembered.keys.toList(), current.orEmpty(),
                         explicitScript = { remembered[it]?.explicitScript == true },
                         detail = { remembered[it]?.title }) { next ->
-                        app.remembered(next)?.let { selectFor(it, next) }
+                        remembered[next]?.let { app.useShortcut(it) }
+                        showHome()
                     }
                 }
             }
@@ -1102,7 +1181,7 @@ class LocalSetupActivity : AppCompatActivity() {
         val saved = LocalModels.all.filter { it in downloaded || LocalModels.partialBytes(this, it) > 0 }
         val recent = LanguagePlan.current(downloaded)
         // Show missing dependencies in either tab, outside the counts and recommendations.
-        val missing = pendingWhisper.filterNot { it in downloaded }
+        val missing = pendingModels.filterNot { it in downloaded }
         val ordinary = if (installedOnly) saved.sortedBy { it != selected } else choices
         // The recording can disappear while Android's document picker is open.
         val entries = LanguagePlan.current((ordinary + missing + listOfNotNull(active)).distinct())
@@ -1300,7 +1379,13 @@ class LocalSetupActivity : AppCompatActivity() {
 
     private fun removeModel(model: Model) = startOperation {
         try {
+            val revision = app.choiceRevision
+            val saved = app.savedCandidates()
+            val detecting = app.selectedRoute()?.candidates?.isNotEmpty() == true
             LocalRecognition.delete(app, model)
+            if (revision == app.choiceRevision && saved.any { it.model == model.id }) {
+                app.removeDetectionPack(saved.filterNot { it.model == model.id }, detecting)
+            }
             clearDownloadLanguage(model)
             speedProblems.remove(model)
             transferProblems.remove(model)
@@ -1311,7 +1396,7 @@ class LocalSetupActivity : AppCompatActivity() {
         }
     }
 
-    private fun isRecovery(model: Model) = guide == null && model in pendingWhisper
+    private fun isRecovery(model: Model) = guide == null && model in pendingModels
 
     private fun LinearLayout.showTransferProblem(model: Model) {
         val message = transferProblems[model] ?: return
@@ -1412,6 +1497,7 @@ class LocalSetupActivity : AppCompatActivity() {
             outState.putBoolean("quickEditor", guide == null)
         }
         outState.putString("code", guide?.language ?: lookingAt)
+        outState.putBoolean("pickingLanguage", pickingLanguage)
         outState.putBoolean("expanded", expanded)
         outState.putString("candidate", guide?.candidate?.id)
         outState.putBoolean("access", guide?.access == true)

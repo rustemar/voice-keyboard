@@ -5,4 +5,7 @@
     <string name="dictation_auto">Kieli tunnistetaan automaattisesti.</string>
     <string name="dictation_switch_hint">Lisää useita kieliä, jotta voit vaihtaa niitä näppäimistöllä. Poista kaikki kielet, jos haluat käyttää automaattista tunnistusta.</string>
     <string name="dictation_optional">Sanelukielet (valinnainen)</string>
+    <string name="tiny_auto">Autom.</string>
+    <string name="tiny_detect">Tunnista jokaisesta äänitteestä</string>
+    <string name="tiny_languages_hint">Valitse muut puhumasi kielet. Jos tunnistus on epävarma, TinyASR käyttää kieltä %1$s.</string>
 </resources>

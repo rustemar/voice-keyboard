@@ -108,8 +108,8 @@ object LocalModels {
     }
 
     // Restoring weights for a queued recording should leave the active dictation route alone.
-    internal fun pendingWhisper(recordings: List<ParkedRecording>): List<Model> = all.filter { model ->
-        model.engine == Engine.WHISPER && recordings.any {
+    internal fun pendingModels(recordings: List<ParkedRecording>): List<Model> = all.filter { model ->
+        (model.engine == Engine.WHISPER || model.engine == Engine.TINY) && recordings.any {
             it.endpoint == OnDeviceSpeech.ENDPOINT && it.model == model.id && it.state != ParkedRecording.State.CANCELLED
         }
     }

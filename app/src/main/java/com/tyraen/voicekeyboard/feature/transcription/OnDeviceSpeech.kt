@@ -15,7 +15,7 @@ interface OnDeviceSpeech : SpeechToTextClient {
     /** Display language of a saved choice can differ from the engine language ("auto"). */
     data class Shortcut(
         val code: String, val model: String, val title: String, val active: Boolean,
-        val explicitScript: Boolean = false
+        val explicitScript: Boolean = false, val candidates: List<Language> = emptyList()
     )
 
     fun shortcuts(): List<Shortcut> = emptyList()
@@ -36,9 +36,16 @@ interface OnDeviceSpeech : SpeechToTextClient {
         suspend fun transcribe(file: File, config: TranscriptionConfig): Result<String>
     }
 
-    data class Route(val model: String, val language: String)
+    data class Language(val model: String, val language: String)
+
+    /** The first choice is the manual fallback. An empty list means no detection. */
+    data class Route(val model: String, val language: String, val candidates: List<Language> = emptyList())
+
+    /** Select only from this recording's choices. Never consult the current keyboard language. */
+    suspend fun detectLanguage(audio: File, candidates: List<Language>): Language = candidates.first()
 
     companion object {
+        const val TINY_AUTO = "tiny-auto"
         const val MAX_SECONDS = 10 * 60
         // A non-HTTP destination cannot become a provider URL on recovery.
         const val ENDPOINT = "device:whisper"

@@ -5,4 +5,7 @@
     <string name="dictation_auto">Die Sprache wird automatisch erkannt.</string>
     <string name="dictation_switch_hint">Füge mehrere Sprachen hinzu, um auf der Tastatur zwischen ihnen zu wechseln. Entferne alle für die automatische Erkennung.</string>
     <string name="dictation_optional">Diktatsprachen (optional)</string>
+    <string name="tiny_auto">Auto</string>
+    <string name="tiny_detect">Bei jeder Aufnahme erkennen</string>
+    <string name="tiny_languages_hint">Wähle die weiteren Sprachen aus, die du sprichst. Im Zweifel verwendet TinyASR %1$s.</string>
 </resources>

@@ -1,11 +1,13 @@
 #include <jni.h>
 #include <tinyasr.h>
+#include "tinylid.h"
 #include <zlib.h>
 
 #include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <memory>
 #include <string>
 #include <vector>
@@ -116,6 +118,63 @@ Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativeDecode(
         const auto size = static_cast<jsize>(result.size());
         jbyteArray output = env->NewByteArray(size);
         if (output) env->SetByteArrayRegion(output, 0, size, reinterpret_cast<const jbyte *>(result.data()));
+        return output;
+    } catch (...) {
+        return nullptr;
+    }
+}
+
+// Inspect a bounded prefix independently. Never seek the ASR reader past the opening words.
+extern "C" JNIEXPORT jfloatArray JNICALL
+Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativeDetect(
+    JNIEnv * env, jobject, jbyteArray asset, jbyteArray vad, jbyteArray samples,
+    jobjectArray candidates, jint threads
+) {
+    try {
+        const auto size = env->GetArrayLength(samples);
+        if (size <= 0 || size % 2 || size > 16000 * 2 * 12) return nullptr;
+        std::vector<uint8_t> weights(env->GetArrayLength(asset));
+        env->GetByteArrayRegion(asset, 0, weights.size(), reinterpret_cast<jbyte *>(weights.data()));
+        if (env->ExceptionCheck()) return nullptr;
+        std::unique_ptr<TinylidModel, decltype(&tinylid_free)> model(
+            tinylid_load(weights.data(), weights.size()), tinylid_free);
+        if (!model) return nullptr;
+        std::vector<uint8_t> detector(env->GetArrayLength(vad));
+        env->GetByteArrayRegion(vad, 0, detector.size(), reinterpret_cast<jbyte *>(detector.data()));
+        if (env->ExceptionCheck() || tinylid_set_vad(model.get(), detector.data(), detector.size())) return nullptr;
+        tinylid_set_threads(model.get(), threads);
+        std::vector<int16_t> block(size / 2);
+        env->GetByteArrayRegion(samples, 0, size, reinterpret_cast<jbyte *>(block.data()));
+        if (env->ExceptionCheck()) return nullptr;
+        std::vector<float> pcm(block.size());
+        for (size_t i = 0; i < block.size(); ++i) pcm[i] = block[i] / 32768.0f;
+        // tinylid_detect transfers the probability of unlisted relatives to listed languages.
+        // Keep the original scores so an unlisted language cannot force a switch that way.
+        std::vector<float> speech(pcm.size());
+        const auto n = tinylid_speech(model.get(), pcm.data(), pcm.size(), speech.data());
+        if (n <= 0 || static_cast<size_t>(n) > speech.size()) return nullptr;
+        std::vector<float> scores(tinylid_num_languages(model.get()));
+        if (scores.empty() || tinylid_predict_parallel(model.get(), speech.data(), n, 16000, 0,
+                                                        scores.data()) != 0) return nullptr;
+        const auto count = env->GetArrayLength(candidates);
+        std::vector<float> selected(count);
+        for (jsize i = 0; i < count; ++i) {
+            auto candidate = static_cast<jstring>(env->GetObjectArrayElement(candidates, i));
+            if (!candidate) return nullptr;
+            {
+                UtfChars code(env, candidate);
+                if (!code.chars) return nullptr;
+                for (uint32_t j = 0; j < scores.size(); ++j) {
+                    if (std::strcmp(tinylid_language(model.get(), j), code.chars) == 0) {
+                        selected[i] = scores[j];
+                        break;
+                    }
+                }
+            }
+            env->DeleteLocalRef(candidate);
+        }
+        auto output = env->NewFloatArray(count);
+        if (output) env->SetFloatArrayRegion(output, 0, count, selected.data());
         return output;
     } catch (...) {
         return nullptr;

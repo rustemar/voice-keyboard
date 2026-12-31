@@ -61,4 +61,5 @@
     <string name="local_install">دانلود و استفاده</string>
     <string name="local_english_tip">چند مدل از انگلیسی پشتیبانی می‌کنند. برای اینکه نیازی به دانلود دوباره نباشد، مدلی را انتخاب کنید که از قبل روی گوشی دارید.</string>
     <string name="local_percent">\u200F\u200E%1$d%%\u200E از %2$d مگابایت</string>
+    <string name="tiny_off">خاموش کردن</string>
 </resources>

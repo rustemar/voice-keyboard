@@ -9,6 +9,7 @@ import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
 import com.tyraen.voicekeyboard.app.DictationApp
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import com.tyraen.voicekeyboard.local.LocalModels.Model
 import kotlinx.coroutines.CancellationException
@@ -34,7 +35,7 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
 
     override fun observeMode(onChange: () -> Unit): () -> Unit {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == "localEnabled") onChange()
+            if (key == "localEnabled" || key == "choiceRevision") onChange()
         }
         options.registerOnSharedPreferenceChangeListener(listener)
         return { options.unregisterOnSharedPreferenceChangeListener(listener) }
@@ -43,8 +44,11 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     override val localModelTitle: String?
         get() = LocalModels.selected(this)?.takeIf { LocalModels.installed(this, it) }?.let { model ->
             // The voice panel has room for the active language, not an entire shared pack.
-            if (model.engine == Engine.TINY) "Telegram TinyASR · " + LocalLanguageNames.key(language(model))
-            else model.title
+            if (model.engine == Engine.TINY) {
+                val pairs = activeCandidates(model)
+                if (pairs.isEmpty()) "Telegram TinyASR · " + LocalLanguageNames.key(language(model))
+                else "TinyASR · " + getString(R.string.tiny_auto) + " · " + TinyLanguages.summary(pairs)
+            } else model.title
         }
 
     private val earlyScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -108,6 +112,7 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         if (!LanguagePlan.supportsShortcut(model, code)) return false
         if (!LocalModels.installed(this, model)) return false
         val edit = options.edit().putString(languageKey(model), LanguagePlan.route(model, code))
+            .putBoolean("tinyAuto", false)
         // Older installs can have an active model but no per-language preference yet.
         val old = LocalModels.selected(this)
         if (old != null) {
@@ -126,23 +131,70 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         return LocalModels.all.find { it.id == id && LanguagePlan.supportsShortcut(it, code) && LocalModels.installed(this, it) }
     }
 
+    internal fun savedCandidates(): List<Language> =
+        TinyLanguages.installed(options.getString("tinyCandidates", null)) { LocalModels.installed(this, it) }
+
+    internal fun clearDetection() {
+        options.edit().remove("tinyCandidates").remove("tinyAuto")
+            .putLong("choiceRevision", choiceRevision + 1).apply()
+    }
+
+    /** Reinstalling a package for an old recording must not add it back to new recordings. */
+    internal fun removeDetectionPack(remaining: List<Language>, detecting: Boolean) {
+        if (detecting && remaining.isNotEmpty() && LocalModels.selected(this) == null) {
+            val first = remaining.first()
+            activate(checkNotNull(TinyLanguages.model(first)), first.language)
+        }
+        if (remaining.size < 2) return clearDetection()
+        options.edit().putString("tinyCandidates", TinyLanguages.encode(remaining))
+            .putBoolean("tinyAuto", detecting).putLong("choiceRevision", choiceRevision + 1).apply()
+    }
+
+    private fun activeCandidates(model: Model): List<Language> {
+        if (model.engine != Engine.TINY || !options.getBoolean("tinyAuto", false)) return emptyList()
+        return savedCandidates().takeIf { it.firstOrNull() == Language(model.id, language(model)) }.orEmpty()
+    }
+
+    internal fun useDetection(pairs: List<Language>): Boolean {
+        if (!localEnabled || !TinyLanguages.valid(pairs)) return false
+        val first = pairs.first()
+        if (pairs.any { !LocalModels.installed(this, checkNotNull(TinyLanguages.model(it))) }) return false
+        val model = checkNotNull(TinyLanguages.model(first))
+        if (!LocalModels.select(this, model)) return false
+        options.edit().putString(languageKey(model), first.language).putString("preferredLanguage", first.language)
+            .putString("tinyCandidates", TinyLanguages.encode(pairs)).putBoolean("tinyAuto", true)
+            .putLong("choiceRevision", choiceRevision + 1).apply()
+        return true
+    }
+
     override fun shortcuts(): List<OnDeviceSpeech.Shortcut> {
         if (!localEnabled) return emptyList()
         val model = LocalModels.selected(this)?.takeIf { LocalModels.installed(this, it) } ?: return emptyList()
-        return LanguagePlan.shortcuts(model, preferredLanguage(), language(model), ::remembered)
+        val manual = LanguagePlan.shortcuts(model, preferredLanguage(), language(model), ::remembered)
+        val saved = savedCandidates()
+        if (saved.isEmpty()) return manual
+        val current = Language(model.id, language(model))
+        return TinyLanguages.shortcuts(manual, saved, options.getBoolean("tinyAuto", false) && current == saved.first())
     }
 
     override fun useShortcut(shortcut: OnDeviceSpeech.Shortcut): Boolean {
         // A popup can outlive a settings change or model deletion.
-        if (!localEnabled || shortcut.active) return false
-        val model = remembered(shortcut.code)?.takeIf { it.id == shortcut.model } ?: return false
+        if (!localEnabled || shortcut.active || shortcut !in shortcuts()) return false
+        if (shortcut.code == OnDeviceSpeech.TINY_AUTO) return useDetection(shortcut.candidates)
+        val model = LocalModels.all.find { it.id == shortcut.model } ?: return false
         return activate(model, shortcut.code)
     }
 
     override fun selectedRoute(): OnDeviceSpeech.Route? {
         val model = LocalModels.selected(this) ?: return null
         if (!LocalModels.installed(this, model)) return null
-        return OnDeviceSpeech.Route(model.id, language(model))
+        return OnDeviceSpeech.Route(model.id, language(model), activeCandidates(model))
+    }
+
+    override suspend fun detectLanguage(audio: File, candidates: List<Language>): Language {
+        require(TinyLanguages.valid(candidates))
+        val detected = TinyAsrEngine.detect(audio, candidates.map { TinyLanguages.detectorCode(it.language) })
+        return TinyLanguages.resolve(candidates, detected) { LocalModels.installed(this, it) }
     }
 
     override suspend fun validateCredentials(config: TranscriptionConfig, cacheDir: File) =

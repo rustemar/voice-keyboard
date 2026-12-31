@@ -5,4 +5,7 @@
     <string name="dictation_auto">Dil otomatik olarak algılanır.</string>
     <string name="dictation_switch_hint">Klavyeden dil değiştirmek için birden fazla dil ekleyin. Otomatik algılama için tüm dilleri kaldırın.</string>
     <string name="dictation_optional">Dikte dilleri (isteğe bağlı)</string>
+    <string name="tiny_auto">Otomatik</string>
+    <string name="tiny_detect">Her kayıtta dili algıla</string>
+    <string name="tiny_languages_hint">Konuştuğunuz diğer dilleri seçin. TinyASR emin değilse %1$s dilini kullanır.</string>
 </resources>

@@ -5,4 +5,7 @@
     <string name="dictation_auto">言語を自動で検出します。</string>
     <string name="dictation_switch_hint">複数の言語を追加すると、キーボードで切り替えられます。すべて削除すると自動検出に戻ります。</string>
     <string name="dictation_optional">音声入力の言語（任意）</string>
+    <string name="tiny_auto">自動</string>
+    <string name="tiny_detect">録音ごとに言語を判別</string>
+    <string name="tiny_languages_hint">ほかに話す言語を選んでください。判別が難しいときは、TinyASR が %1$s を使用します。</string>
 </resources>

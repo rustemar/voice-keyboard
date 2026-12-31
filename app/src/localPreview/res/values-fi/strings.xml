@@ -61,4 +61,5 @@
     <string name="local_install">Lataa ja käytä</string>
     <string name="local_english_tip">Useat mallit tukevat englantia. Valitse puhelimessa jo oleva malli välttääksesi uuden latauksen.</string>
     <string name="local_percent">%1$d%% / %2$d Mt</string>
+    <string name="tiny_off">Poista käytöstä</string>
 </resources>

@@ -174,13 +174,23 @@ class ParkedRecordingStore internal constructor(
      * model on every app launch. Keep the live claim and badge state unchanged. A successful
      * attempt deletes this sidecar and a handled error replaces it with the usual retry state.
      */
-    internal suspend fun guardLocalAttempt(id: String) = withContext(dispatcher) {
-        val rec = items.find { it.id == id } ?: return@withContext
+    internal suspend fun guardLocalAttempt(
+        id: String, selection: OnDeviceSpeech.Language? = null
+    ) = withContext(dispatcher) {
+        val index = items.indexOfFirst { it.id == id }
+        if (index < 0) return@withContext
+        val rec = items[index]
         if (rec.workId in cancelledWork || rec.state == ParkedRecording.State.CANCELLED) return@withContext
         check(rec.endpoint == OnDeviceSpeech.ENDPOINT)
-        if (!writeSidecar(rec.copy(state = ParkedRecording.State.NEEDS_ATTENTION, attemptCount = rec.attemptCount + 1))) {
+        val pinned = if (selection == null) rec else {
+            check(!rec.languageResolved && selection in rec.candidates)
+            rec.copy(model = selection.model, language = selection.language, languageResolved = true)
+        }
+        if (!writeSidecar(pinned.copy(state = ParkedRecording.State.NEEDS_ATTENTION, attemptCount = rec.attemptCount + 1))) {
             throw IOException("Could not save local recognition state")
         }
+        // A handled decoder failure updates the in-memory entry. Preserve the same decision there.
+        items[index] = pinned
     }
 
     /** Commit the recipient before uploading. A crash must never send a backup's audio to the primary. */

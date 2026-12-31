@@ -127,7 +127,8 @@ private val whitespace = Regex("\\s+")
 // Include public model and provider names even if the UI uses another language.
 // Keep the search vocabulary independent of all stored credentials and profiles.
 internal fun settingKeywords(@StringRes title: Int, text: (Int) -> String): String = when (title) {
-    R.string.guide_models -> "TinyASR GigaAM Whisper Parakeet Cohere Transcribe 2.0 Nano offline " +
+    R.string.guide_models -> "TinyASR TinyLID GigaAM Whisper Parakeet Cohere Transcribe 2.0 Nano offline " +
+        text(R.string.tiny_auto) + " " + text(R.string.tiny_detect) + " " + text(R.string.cd_dictation_language) + " " +
         text(R.string.guide_device) + " " + text(R.string.search_model_terms)
     R.string.typing_glide -> "swipe glide " + text(R.string.search_glide_terms)
     R.string.settings_saved_actions_position -> text(R.string.settings_saved_actions_left) + " " +

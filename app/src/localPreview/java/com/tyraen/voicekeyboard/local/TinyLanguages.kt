@@ -1,0 +1,75 @@
+package com.tyraen.voicekeyboard.local
+
+import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Shortcut
+import com.tyraen.voicekeyboard.local.LocalModels.Model
+
+/** TinyLID hears one spoken language. The selected pair also specifies spelling and weights. */
+internal object TinyLanguages {
+    private val catalog = TinyCatalog.all.associateBy { it.id }
+
+    fun detectorCode(language: String) = when (language) {
+        "nb", "nn" -> "no"
+        "ku" -> "ku-Kurmanji"
+        "ckb" -> "ku-Sorani"
+        else -> language.substringBefore('-')
+    }
+
+    fun model(pair: Language) = catalog[pair.model]?.takeIf { pair.language in TinyCatalog.languages(it) }
+
+    fun valid(pairs: List<Language>) = pairs.size >= 2 && pairs.all { model(it) != null } &&
+        pairs.distinctBy { detectorCode(it.language) }.size == pairs.size
+
+    /** Keep order, including the fallback. Never substitute a different pack for a missing one. */
+    fun encode(pairs: List<Language>) = pairs.joinToString(",") { "${it.model}:${it.language}" }
+
+    fun installed(saved: String?, available: (Model) -> Boolean): List<Language> {
+        if (saved.isNullOrEmpty()) return emptyList()
+        val pairs = saved.split(',').map { Language(it.substringBefore(':'), it.substringAfter(':')) }
+        if (!valid(pairs)) return emptyList()
+        return pairs.filter { available(checkNotNull(model(it))) }.takeIf { it.size >= 2 }.orEmpty()
+    }
+
+    /** Short speech often has little support for any listed language, or two near ties. */
+    fun confident(scores: FloatArray): Int? {
+        if (scores.size < 2 || scores.any { it !in 0f..1f }) return null
+        val best = scores.indices.maxBy { scores[it] }
+        val second = scores.indices.filter { it != best }.maxOf { scores[it] }
+        return best.takeIf { scores[it] >= .25f && scores[it] >= 2 * second }
+    }
+
+    fun alternatives(installed: List<Model>, first: Language): List<Language> =
+        installed.sortedBy { it.id != first.model }.flatMap { pack ->
+            TinyCatalog.languages(pack).filter { detectorCode(it) != detectorCode(first.language) }
+                .map { Language(pack.id, it) }
+        }
+
+    /** An unavailable confident choice waits for its pack. For a weak signal prefer a usable fallback. */
+    fun resolve(pairs: List<Language>, detected: String?, available: (Model) -> Boolean): Language {
+        require(valid(pairs))
+        return pairs.firstOrNull { detectorCode(it.language) == detected }
+            ?: pairs.firstOrNull { available(checkNotNull(model(it))) }
+            ?: pairs.first()
+    }
+
+    fun summary(pairs: List<Language>): String = LocalLanguageNames.summary(pairs.map { it.language })
+
+    fun shortcuts(
+        manual: List<Shortcut>, pairs: List<Language>, enabled: Boolean
+    ): List<Shortcut> {
+        if (pairs.isEmpty()) return manual
+        val first = pairs.first()
+        val auto = Shortcut(OnDeviceSpeech.TINY_AUTO, first.model, "TinyASR · " + summary(pairs), enabled,
+            candidates = pairs)
+        val previous = manual.map { if (enabled) it.copy(active = false) else it }
+        // A saved manual choice (even GigaAM or another English pack) still owns that shortcut.
+        // Keep the cycle stable as the active row changes.
+        val languages = pairs.map { pair ->
+            previous.firstOrNull { it.code == pair.language }
+                ?: Shortcut(pair.language, pair.model, "TinyASR", false, explicitScript = true)
+        }
+        return listOf(auto) + (languages + previous).distinctBy { it.code }
+    }
+}

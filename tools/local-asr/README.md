@@ -86,7 +86,7 @@ and partial downloads.
 
 Some Telegram TinyASR packs support multiple languages. You can add a
 shortcut for each language without downloading the pack again.
-TinyASR uses one selected language at a time. GigaAM, NVIDIA Parakeet
+TinyASR uses one language per recording. GigaAM, NVIDIA Parakeet
 and Nano automatically detect the spoken language within their supported
 sets. Compatible Whisper models appear last. **Whisper Base** and
 **Small** cover 69 catalog languages. **Large v3 Turbo** also supports
@@ -99,6 +99,29 @@ or hold it to pick a language and model. A newer choice made during
 a download takes precedence when the transfer finishes. Each local
 recording can last up to ten minutes and retains its model and language
 for retries. If you deleted the model, reinstall it before retrying.
+
+## Detect a TinyASR language for each recording
+
+Start with the language you want TinyASR to use when it is unsure.
+Open **Dictation language → Detect for each recording**, select the
+other languages you speak and tap **Save**. In advanced settings,
+open **On-device models → Switch dictation language**. The option
+appears when the installed TinyASR packs cover at least two spoken
+languages. For English and Spanish you can use the single EN / ES / IT / PT
+pack. For English and Arabic, install an English pack and the Arabic pack.
+
+The keyboard uses the language and pack you chose for each entry.
+Pick one writing system per language. Speech alone cannot tell TinyASR
+which script to use. Short phrases and similar languages can be hard to
+distinguish. Hold the language key to pick a language yourself or to
+return to automatic detection. To remove the automatic shortcut, open
+**Detect for each recording** and tap **Turn off**.
+
+The APK includes [TinyLID](https://huggingface.co/TelegramMessenger/TinyASR/tree/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models).
+Silero finds speech in the first four seconds. If the result is uncertain
+and there is more audio, the detector examines up to twelve seconds from
+the start. It compares the scores for the selected languages. TinyASR
+always receives the full recording, including the opening words.
 
 ## Transcribe 2.0 Nano
 

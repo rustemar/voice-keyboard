@@ -831,7 +831,8 @@ class InputOrchestrator(
         val language = prefs.effectiveLanguage
         val config = if (route != null) TranscriptionConfig(
             apiKey = "", endpoint = OnDeviceSpeech.ENDPOINT, model = route.model, language = route.language,
-            prompt = "", recordingDurationMs = durationMs, quietRecording = quietRecording
+            prompt = "", recordingDurationMs = durationMs, quietRecording = quietRecording,
+            candidates = route.candidates
         ) else TranscriptionConfig(
             apiKey = prefs.apiKey,
             authMode = prefs.authMode,

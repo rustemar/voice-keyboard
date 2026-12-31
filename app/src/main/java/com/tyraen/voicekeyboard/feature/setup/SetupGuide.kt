@@ -650,7 +650,9 @@ internal class SetupGuide(
             val local = if (mode.onDevice) device?.shortcuts()?.firstOrNull { it.active } else null
             val code = if (mode.onDevice) local?.code else host.serverLanguage()
             val locale = host.resources.configuration.locales[0]
-            val language = if (code.isNullOrBlank() || code == "auto") {
+            val language = if (local?.code == OnDeviceSpeech.TINY_AUTO) {
+                label(R.string.tiny_auto) + " · " + LocalLanguageNames.summary(local.candidates.map { it.language })
+            } else if (code.isNullOrBlank() || code == "auto") {
                 label(R.string.dictation_auto)
             } else if (local != null) LocalLanguageNames.display(locale, code, local.explicitScript)
             else TranscriptionLocale.displayNameIn(code, locale).replaceFirstChar { it.titlecase(locale) }

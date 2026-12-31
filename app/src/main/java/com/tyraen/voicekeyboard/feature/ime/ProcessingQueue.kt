@@ -592,7 +592,17 @@ class ProcessingQueue internal constructor(
         }
         retryStorage("prepare local recognition") { store.guardLocalAttempt(checkNotNull(item.parkedId)) }
         checkActive(item)
-        val config = item.transcriptionConfig.copy(apiKey = "", privateCa = null, allowFailover = false)
+        val captured = item.transcriptionConfig.copy(apiKey = "", privateCa = null, allowFailover = false)
+        val config = if (captured.candidates.isNotEmpty() && !captured.languageResolved) {
+            val choice = client.detectLanguage(item.audioFile, captured.candidates)
+            checkActive(item)
+            check(choice in captured.candidates)
+            retryStorage("save dictation language") {
+                store.guardLocalAttempt(checkNotNull(item.parkedId), choice)
+            }
+            checkActive(item)
+            captured.copy(model = choice.model, language = choice.language, languageResolved = true)
+        } else captured
         val early = item.earlyRecognition
         val result = if (early != null && !item.isReplay) {
             early.transcribe(item.audioFile, config)

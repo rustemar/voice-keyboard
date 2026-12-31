@@ -5,4 +5,7 @@
     <string name="dictation_auto">La langue est détectée automatiquement.</string>
     <string name="dictation_switch_hint">Ajoutez plusieurs langues pour en changer depuis le clavier. Retirez-les toutes pour activer la détection automatique.</string>
     <string name="dictation_optional">Langues de dictée (facultatif)</string>
+    <string name="tiny_auto">Auto</string>
+    <string name="tiny_detect">Détecter à chaque enregistrement</string>
+    <string name="tiny_languages_hint">Choisissez les autres langues que vous parlez. En cas de doute, TinyASR utilisera la langue suivante : %1$s.</string>
 </resources>

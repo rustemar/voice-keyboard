@@ -5,4 +5,7 @@
     <string name="dictation_auto">Язык определяется автоматически.</string>
     <string name="dictation_switch_hint">Добавьте несколько языков, чтобы переключаться между ними на клавиатуре. Для автоопределения уберите все языки.</string>
     <string name="dictation_optional">Языки диктовки (необязательно)</string>
+    <string name="tiny_auto">Авто</string>
+    <string name="tiny_detect">Определять для каждой записи</string>
+    <string name="tiny_languages_hint">Выберите, на каких ещё языках вы говорите. При сомнении TinyASR выберет %1$s.</string>
 </resources>

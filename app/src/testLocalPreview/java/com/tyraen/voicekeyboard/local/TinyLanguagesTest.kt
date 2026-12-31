@@ -1,0 +1,99 @@
+package com.tyraen.voicekeyboard.local
+
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Shortcut
+import org.junit.Assert.*
+import org.junit.Test
+
+class TinyLanguagesTest {
+    private val en = Language("tinyasr-en-es-it-pt", "en")
+    private val es = en.copy(language = "es")
+    private val ar = Language("tinyasr-ar", "ar")
+    private val choices = listOf(en, es, ar)
+
+    @Test fun installedChoicesKeepTheirExactPackAndFallback() {
+        val saved = TinyLanguages.encode(choices)
+        assertEquals(choices, TinyLanguages.installed(saved) { true })
+        assertEquals(listOf(en, es), TinyLanguages.installed(saved) { it.id != ar.model })
+        assertTrue(TinyLanguages.installed(saved) { it.id != en.model }.isEmpty())
+        assertTrue(TinyLanguages.installed(null) { true }.isEmpty())
+        assertTrue(TinyLanguages.installed("bad,$saved") { true }.isEmpty())
+        assertFalse(TinyLanguages.valid(listOf(en, ar.copy(language = "es"))))
+        assertFalse(TinyLanguages.valid(listOf(en, Language("tinyasr", "en"))))
+        assertFalse(TinyLanguages.valid(listOf(en, Language("small", "auto"))))
+    }
+
+    @Test fun singleLanguagePacksCanJoinAnInstalledSharedPack() {
+        val western = checkNotNull(TinyLanguages.model(en))
+        val arabic = checkNotNull(TinyLanguages.model(ar))
+        assertTrue(TinyLanguages.alternatives(listOf(arabic), ar).isEmpty())
+        val installed = listOf(western, arabic, LocalModels.all.single { it.id == "base" })
+        val extras = TinyLanguages.alternatives(installed, en)
+        assertEquals(listOf("es", "it", "pt", "ar"), extras.map { it.language })
+        assertTrue(TinyLanguages.alternatives(installed, ar).contains(en))
+        assertTrue(TinyLanguages.valid(listOf(en) + extras))
+    }
+
+    @Test fun uncertainOrUnlistedSpeechUsesTheFirstAvailableChoiceWithoutChangingWeights() {
+        assertEquals(en, TinyLanguages.resolve(choices, null) { true })
+        assertEquals(en, TinyLanguages.resolve(choices, "it") { true })
+        assertEquals(ar, TinyLanguages.resolve(choices, null) { it.id != en.model })
+        assertEquals(es, TinyLanguages.resolve(choices, "es") { true })
+        assertEquals(ar, TinyLanguages.resolve(choices, "ar") { it.id != ar.model })
+        assertEquals(en, TinyLanguages.resolve(choices, null) { false })
+    }
+
+    @Test fun aSpokenLanguageKeepsTheChosenWritingSystem() {
+        val codes = LanguagePlan.codes.groupBy(TinyLanguages::detectorCode)
+        assertEquals(setOf("no", "sr", "uz", "zh"), codes.filterValues { it.size > 1 }.keys)
+        assertEquals(listOf("ku"), codes["ku-Kurmanji"])
+        assertEquals(listOf("ckb"), codes["ku-Sorani"])
+        for ((key, variants) in codes.filterValues { it.size > 1 }) {
+            val pack = TinyCatalog.all.single { TinyCatalog.languages(it).containsAll(variants) }
+            val routes = variants.map { Language(pack.id, it) }
+            assertFalse(TinyLanguages.valid(routes))
+            for (route in routes) {
+                assertEquals(route, TinyLanguages.resolve(listOf(en, route), key) { true })
+                assertTrue(TinyLanguages.alternatives(listOf(pack), route).none { it in routes })
+            }
+        }
+    }
+
+    @Test fun weakTiedOrInvalidScoresDoNotChangeLanguage() {
+        assertEquals(0, TinyLanguages.confident(floatArrayOf(.25f, .125f)))
+        assertEquals(2, TinyLanguages.confident(floatArrayOf(.07f, .21f, .5f)))
+        assertNull(TinyLanguages.confident(floatArrayOf(.249f, 0f)))
+        assertNull(TinyLanguages.confident(floatArrayOf(.26f, .01f, .5f)))
+        assertNull(TinyLanguages.confident(floatArrayOf(.5f, .5f)))
+        assertNull(TinyLanguages.confident(floatArrayOf(Float.NaN, .9f)))
+        assertNull(TinyLanguages.confident(floatArrayOf(1f)))
+    }
+
+    @Test fun autoCannotOverwriteOrDuplicateAnExistingManualLanguage() {
+        val fallback = Shortcut("ar", ar.model, "TinyASR", true, explicitScript = true)
+        for (pack in listOf("tinyasr", "gigaam-v4")) {
+            val manual = Shortcut("en", pack, pack, false)
+            val shortcuts = TinyLanguages.shortcuts(listOf(manual, fallback), listOf(ar, en), true)
+            assertEquals(manual, shortcuts.single { it.code == "en" })
+            assertEquals(listOf(ar, en), shortcuts.single { it.active }.candidates)
+        }
+    }
+
+    @Test fun aSingleManualShortcutCanReachAutoAndEachLanguageInStableOrder() {
+        val base = Shortcut("en", en.model, "TinyASR", true, explicitScript = true)
+        val whisper = Shortcut("auto", "small", "Whisper Small", false)
+        val original = listOf(base, whisper)
+        assertEquals(original, TinyLanguages.shortcuts(original, emptyList(), false))
+        val enabled = TinyLanguages.shortcuts(original, choices, true)
+        assertEquals(listOf(OnDeviceSpeech.TINY_AUTO, "en", "es", "ar", "auto"), enabled.map { it.code })
+        assertEquals(choices, enabled.single { it.active }.candidates)
+        assertEquals(ar.model, enabled.single { it.code == "ar" }.model)
+        for (pair in choices) {
+            val manual = base.copy(code = pair.language, model = pair.model)
+            val paused = TinyLanguages.shortcuts(listOf(manual, whisper), choices, false)
+            assertEquals(manual, paused.single { it.active })
+            assertEquals(enabled.map { it.code }, paused.map { it.code })
+        }
+    }
+}

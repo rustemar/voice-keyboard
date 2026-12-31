@@ -5,8 +5,11 @@ import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.network.PrivateCa
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
@@ -46,7 +49,9 @@ data class ParkedRecording(
     val quietRecording: Boolean = false,
     val privateCa: PrivateCa? = null,
     /** Set only after switching. A retry must still be authorized by this primary profile. */
-    val backupForId: String? = null
+    val backupForId: String? = null,
+    val candidates: List<Language> = emptyList(),
+    val languageResolved: Boolean = false
 ) {
     enum class State {
         /** The live queue owns the first attempt. On startup the previous owner is gone. */
@@ -108,6 +113,12 @@ data class ParkedRecording(
         o.put("endpoint", endpoint)
         o.put("model", model)
         o.put("language", language)
+        if (endpoint == OnDeviceSpeech.ENDPOINT && candidates.isNotEmpty()) {
+            o.put("candidates", JSONArray().apply {
+                for (pair in candidates) put(JSONObject().put("model", pair.model).put("language", pair.language))
+            })
+            o.put("languageResolved", languageResolved)
+        }
         o.put("prompt", prompt)
         o.put("recordingDurationMs", recordingDurationMs)
         o.put("quietRecording", quietRecording)
@@ -166,6 +177,8 @@ data class ParkedRecording(
             endpoint = endpoint,
             model = model,
             language = language,
+            candidates = candidates,
+            languageResolved = languageResolved,
             prompt = prompt,
             vocabulary = vocabulary,
             recordingDurationMs = recordingDurationMs,
@@ -235,6 +248,14 @@ data class ParkedRecording(
                 )
             }
             val f = o.getJSONObject("flags")
+            val candidates = o.optJSONArray("candidates")?.takeIf {
+                o.optString("endpoint") == OnDeviceSpeech.ENDPOINT
+            }?.let { list ->
+                List(list.length()) { index ->
+                    val pair = list.getJSONObject(index)
+                    Language(pair.getString("model"), pair.getString("language"))
+                }
+            }.orEmpty()
             ParkedRecording(
                 id = o.getString("id"),
                 audioPath = o.getString("audioPath"),
@@ -255,6 +276,8 @@ data class ParkedRecording(
                 endpoint = o.optString("endpoint"),
                 model = o.optString("model"),
                 language = o.optString("language"),
+                candidates = candidates,
+                languageResolved = candidates.isNotEmpty() && o.opt("languageResolved") == true,
                 prompt = o.optString("prompt"),
                 recordingDurationMs = o.optLong("recordingDurationMs", 0L),
                 quietRecording = o.opt("quietRecording") == true,
@@ -315,6 +338,8 @@ data class ParkedRecording(
                 endpoint = c.endpoint,
                 model = c.model,
                 language = c.language,
+                candidates = c.candidates,
+                languageResolved = c.languageResolved,
                 prompt = c.prompt,
                 recordingDurationMs = c.recordingDurationMs,
                 quietRecording = c.quietRecording,

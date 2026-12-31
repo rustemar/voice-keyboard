@@ -5,4 +5,7 @@
     <string name="dictation_auto">Мова вызначаецца аўтаматычна.</string>
     <string name="dictation_switch_hint">Дадайце некалькі моў, каб пераключацца паміж імі на клавіятуры. Для аўтавызначэння прыбярыце ўсе мовы.</string>
     <string name="dictation_optional">Мовы дыктоўкі (неабавязкова)</string>
+    <string name="tiny_auto">Аўта</string>
+    <string name="tiny_detect">Вызначаць для кожнага запісу</string>
+    <string name="tiny_languages_hint">Выберыце, на якіх яшчэ мовах вы размаўляеце. Калі ёсць сумневы, TinyASR выбера мову %1$s.</string>
 </resources>
