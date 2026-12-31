@@ -135,6 +135,10 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         TinyLanguages.installed(options.getString("tinyCandidates", null)) { LocalModels.installed(this, it) }
 
     internal fun clearDetection() {
+        val first = selectedRoute()?.candidates?.firstOrNull()
+        if (first != null) {
+            remembered(first.language)?.takeIf { it.id != first.model }?.let { activate(it, first.language) }
+        }
         options.edit().remove("tinyCandidates").remove("tinyAuto")
             .putLong("choiceRevision", choiceRevision + 1).apply()
     }
@@ -143,7 +147,8 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     internal fun removeDetectionPack(remaining: List<Language>, detecting: Boolean) {
         if (detecting && remaining.isNotEmpty() && LocalModels.selected(this) == null) {
             val first = remaining.first()
-            activate(checkNotNull(TinyLanguages.model(first)), first.language)
+            if (remaining.size >= 2 && useDetection(remaining)) return
+            activate(remembered(first.language) ?: checkNotNull(TinyLanguages.model(first)), first.language)
         }
         if (remaining.size < 2) return clearDetection()
         options.edit().putString("tinyCandidates", TinyLanguages.encode(remaining))
@@ -170,11 +175,11 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     override fun shortcuts(): List<OnDeviceSpeech.Shortcut> {
         if (!localEnabled) return emptyList()
         val model = LocalModels.selected(this)?.takeIf { LocalModels.installed(this, it) } ?: return emptyList()
-        val manual = LanguagePlan.shortcuts(model, preferredLanguage(), language(model), ::remembered)
         val saved = savedCandidates()
-        if (saved.isEmpty()) return manual
-        val current = Language(model.id, language(model))
-        return TinyLanguages.shortcuts(manual, saved, options.getBoolean("tinyAuto", false) && current == saved.first())
+        val code = language(model)
+        val enabled = options.getBoolean("tinyAuto", false) && saved.firstOrNull() == Language(model.id, code)
+        val manual = LanguagePlan.shortcuts(model.takeUnless { enabled }, preferredLanguage(), code, ::remembered)
+        return TinyLanguages.shortcuts(manual, saved, enabled)
     }
 
     override fun useShortcut(shortcut: OnDeviceSpeech.Shortcut): Boolean {

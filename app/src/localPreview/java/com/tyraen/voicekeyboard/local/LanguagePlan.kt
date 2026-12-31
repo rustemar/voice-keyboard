@@ -51,15 +51,16 @@ internal object LanguagePlan {
 
     /** Only user-selected pairs belong on the IME. One download can serve several shortcuts. */
     fun shortcuts(
-        active: Model, preferred: String, engineLanguage: String,
+        active: Model?, preferred: String, engineLanguage: String,
         remembered: (String) -> Model?
     ): List<Shortcut> {
-        val current = activeCode(active, preferred, engineLanguage)
+        // A detector's fallback is not the user's manual choice for the same language.
+        val current = active?.let { activeCode(it, preferred, engineLanguage) }
         // Keep a stable order across presses, including the legacy auto-detect choice.
-        val keys = (codes + "auto" + current).distinct()
+        val keys = (codes + "auto" + listOfNotNull(current)).distinct()
         return keys.mapNotNull { code ->
             val selected = code == current
-            val model = if (selected) active else remembered(code) ?: return@mapNotNull null
+            val model = (if (selected) active else remembered(code)) ?: return@mapNotNull null
             val tiny = model.engine == Engine.TINY
             Shortcut(code, model.id, if (tiny) "TinyASR" else model.title, selected, explicitScript = tiny)
         }

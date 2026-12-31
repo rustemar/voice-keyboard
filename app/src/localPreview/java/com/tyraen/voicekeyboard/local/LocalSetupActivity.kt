@@ -298,11 +298,7 @@ class LocalSetupActivity : AppCompatActivity() {
                 return@languageDialog
             }
             val chosen = route.candidates.firstOrNull { it.language == code }?.let(TinyLanguages::model)
-            val candidate = when {
-                code == "auto" -> automatic
-                code == current -> active
-                else -> app.remembered(code) ?: chosen ?: preferredFor(code)
-            }
+            val candidate = if (code == "auto") automatic else app.remembered(code) ?: chosen ?: preferredFor(code)
             if (candidate != null && LocalModels.installed(this, candidate) &&
                 (code == "auto" || (micDisclosed && MicPermission.isGranted(this) && keyboardEnabled()))) {
                 if (app.activate(candidate, code)) setResult(RESULT_OK) else toast(R.string.local_missing)
@@ -1056,7 +1052,7 @@ class LocalSetupActivity : AppCompatActivity() {
                             configureDetection(first, alternatives, ::showHome)
                         } else {
                             val pair = candidates.firstOrNull { it.language == next }
-                            val pack = active.takeIf { next == first.language } ?: app.remembered(next)
+                            val pack = app.remembered(next)
                                 ?: pair?.let(TinyLanguages::model)
                                 ?: active.takeIf { next in TinyCatalog.languages(it) }
                                 ?: alternatives.firstOrNull { it.language == next }?.let(TinyLanguages::model)

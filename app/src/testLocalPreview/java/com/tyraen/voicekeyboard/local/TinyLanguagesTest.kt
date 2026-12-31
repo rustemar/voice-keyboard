@@ -80,6 +80,17 @@ class TinyLanguagesTest {
         }
     }
 
+    @Test fun theFallbackCanUseADifferentPackFromItsManualShortcut() {
+        for (pack in listOf("tinyasr", "gigaam-v4")) {
+            val remembered = LocalModels.all.single { it.id == pack }
+            val manual = LanguagePlan.shortcuts(null, "en", "en") { if (it == "en") remembered else null }
+            val shortcuts = TinyLanguages.shortcuts(manual, listOf(en, ar), true)
+            assertEquals(pack, shortcuts.single { it.code == "en" }.model)
+            assertEquals(en, shortcuts.single { it.active }.candidates.first())
+            assertEquals(ar.model, shortcuts.single { it.code == "ar" }.model)
+        }
+    }
+
     @Test fun aSingleManualShortcutCanReachAutoAndEachLanguageInStableOrder() {
         val base = Shortcut("en", en.model, "TinyASR", true, explicitScript = true)
         val whisper = Shortcut("auto", "small", "Whisper Small", false)
