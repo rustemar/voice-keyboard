@@ -57,9 +57,9 @@ object CorrectionKeyboardGeometry {
     }
 
     /** Keep the mic at its original height. Share any remaining shortage
-     * across the three alphabet rows and the space bar before scrolling. */
-    fun fitAlphabetKeys(available: Int, fixed: Int, normal: Int, minimum: Int): Int =
-        ((available - fixed) / 4).coerceIn(minimum, normal)
+     * across the alphabet rows and the space bar before scrolling. */
+    fun fitAlphabetKeys(available: Int, fixed: Int, normal: Int, minimum: Int, alphabetRows: Int = 3): Int =
+        ((available - fixed) / (alphabetRows + 1)).coerceIn(minimum, normal)
 
     fun sheetHeight(
         header: Int, instruction: Int, keyRows: Int, keyHeight: Int, rowGap: Int,

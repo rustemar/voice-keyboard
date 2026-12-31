@@ -49,16 +49,32 @@ object QuickCorrectionLayouts {
 
     fun resolve(code: String?): QuickCorrectionLayout? = all.firstOrNull { it.code == code }
 
+    private val regionalCode = Regex("[a-z]{2}-(?:[a-z]{2}|[0-9]{3})")
+
+    /** Match a regional dictation choice to its letter layout without changing the provider code.
+     * The Pinyin dictionary only produces Simplified Chinese. */
+    internal fun dictationLayoutCode(code: String): String {
+        val tag = code.lowercase().replace('_', '-')
+        return when {
+            tag == "zh-cn" || tag == "zh-sg" || tag == "zh-hans" || tag.startsWith("zh-hans-") -> "zh"
+            tag.startsWith("zh-") -> tag
+            regionalCode.matches(tag) -> tag.substringBefore('-')
+            else -> tag
+        }
+    }
+
+    private fun configured(codes: List<String>) = codes.map(::dictationLayoutCode).distinct().mapNotNull(::resolve)
+
     /** Put available dictation languages first while keeping every other layout accessible. */
     fun orderedForDictation(languageCodes: List<String>): List<QuickCorrectionLayout> {
-        val preferred = languageCodes.distinct().mapNotNull { resolve(it) }
+        val preferred = configured(languageCodes)
         val preferredCodes = preferred.map { it.code }.toSet()
         return preferred + all.filterNot { it.code in preferredCodes }
     }
 
     /** Cycle only among supported dictation languages; a single layout is not a cycle. */
     fun nextForDictation(currentCode: String, languageCodes: List<String>): QuickCorrectionLayout? {
-        val preferred = languageCodes.distinct().mapNotNull { resolve(it) }
+        val preferred = configured(languageCodes)
         if (preferred.size < 2) return null
         val current = preferred.indexOfFirst { it.code == currentCode }
         return preferred[(current + 1) % preferred.size]

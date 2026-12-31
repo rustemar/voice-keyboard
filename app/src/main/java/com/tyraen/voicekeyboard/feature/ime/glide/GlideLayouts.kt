@@ -18,7 +18,7 @@ internal object GlideLayouts {
 
     /** A recent layout wins even if it is only used for typing. Null opens the picker. */
     fun quickSwitch(current: String, previous: String?, languages: List<String>, ui: String): QuickCorrectionLayout? =
-        (sequenceOf(previous) + languages.asSequence() + sequenceOf(ui, "en"))
+        (sequenceOf(previous) + languages.asSequence().map(QuickCorrectionLayouts::dictationLayoutCode) + sequenceOf(ui, "en"))
             .filterNotNull().filter { it != current }.firstNotNullOfOrNull(::resolve)
 
     fun rightToLeft(code: String) = code == "ar" || code == "fa"
@@ -27,7 +27,8 @@ internal object GlideLayouts {
     fun suggestionOrder(count: Int, scrolling: Boolean): List<Int> =
         if (!scrolling && count == 3) listOf(1, 0, 2) else (0 until count).toList()
 
-    private fun configured(codes: List<String>) = codes.distinct().mapNotNull(::resolve)
+    private fun configured(codes: List<String>) =
+        codes.map(QuickCorrectionLayouts::dictationLayoutCode).distinct().mapNotNull(::resolve)
 
     fun ordered(preferred: List<String>): List<QuickCorrectionLayout> =
         (configured(preferred) + QuickCorrectionLayouts.all.map(GlideSpelling::layoutFor) + pinyin)

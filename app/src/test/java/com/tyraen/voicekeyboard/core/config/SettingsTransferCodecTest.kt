@@ -68,6 +68,20 @@ class SettingsTransferCodecTest {
         assertEquals(settings, SettingsTransferCodec.decode(encode(settings)))
     }
 
+    @Test fun `old selections containing a fullwidth separator must match a whole legacy entry`() {
+        for (source in listOf(all, withKeys)) {
+            val json = JSONObject(encode(source).decodeToString())
+            json.getJSONObject("connections").put("languages", "ru, ZH，en").put("activeLanguage", "zh，en")
+            val loaded = SettingsTransferCodec.decode(json.toString().encodeToByteArray())
+            assertEquals(source.copy(connections = source.connections!!.copy(
+                languages = "ru, ZH，en", activeLanguage = "zh")), loaded)
+            assertEquals(loaded, SettingsTransferCodec.decode(encode(loaded)))
+        }
+        for (invalid in listOf("zh，fr", "ru, zh", "zh,en", "ZH，en", "en，ru")) {
+            rejectImport { getJSONObject("connections").put("languages", "ru, ZH，en").put("activeLanguage", invalid) }
+        }
+    }
+
     @Test fun `a transfer can neither carry nor grant backup permission even with credentials`() {
         val backup = profiles.first().newProfile()
         val primary = profiles.last().newProfile().copy(backupProfileId = backup.id, apiKey = "speech-secret")

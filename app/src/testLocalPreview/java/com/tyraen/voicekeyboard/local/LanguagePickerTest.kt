@@ -1,5 +1,7 @@
 package com.tyraen.voicekeyboard.local
 
+import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Companion.TINY_AUTO
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -30,5 +32,20 @@ class LanguagePickerTest {
         val picker = LanguagePickerItems(pack, listOf("sr", "en", "auto"))
         assertFalse(picker.canExpand)
         assertEquals(listOf("sr") + (pack - "sr"), picker.visible(false, "") { _, _ -> false })
+    }
+
+    @Test fun detectionCodesRemainSearchableAcrossLanguagesAndModels() {
+        val search = mapOf(
+            TINY_AUTO to LocalLanguageNames.detectionSearchText("Определять для каждой записи", "TinyLID $TINY_AUTO"),
+            "auto" to LocalLanguageNames.detectionSearchText("Определять автоматически", "Whisper")
+        )
+        val options = LanguagePickerItems(search.keys.toList(), listOf(TINY_AUTO))
+        fun find(query: String) = options.visible(false, query) { code, term ->
+            LocalLanguageNames.matches(search.getValue(code), term)
+        }
+        assertEquals(listOf("auto", TINY_AUTO), find(" AUTO "))
+        assertEquals(listOf("auto"), find("автоматически"))
+        assertEquals(listOf("auto"), find("whisper"))
+        assertEquals(listOf(TINY_AUTO), find("TinyLID"))
     }
 }

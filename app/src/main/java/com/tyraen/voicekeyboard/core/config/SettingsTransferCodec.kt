@@ -232,6 +232,8 @@ internal object SettingsTransferCodec {
     private fun decodeConnections(json: JSONObject, withKeys: Boolean) = json.fields {
         val profiles = take<JSONArray>("profiles")
         require(profiles.length() <= MAX_PROFILES)
+        val languages = take<String>("languages")
+        val active = take<String>("activeLanguage")
         TransferConnections(
             profiles = List(profiles.length()) { index ->
                 profiles.getJSONObject(index).fields {
@@ -248,12 +250,22 @@ internal object SettingsTransferCodec {
                 }
             },
             activeIndex = take("activeIndex"),
-            languages = take("languages"),
-            activeLanguage = take("activeLanguage"),
+            languages = languages,
+            activeLanguage = importedLanguage(languages, active),
             prompt = take("prompt"),
             postProcessing = decodePostProcessing(take("postProcessing"), withKeys),
             toggles = decodeToggles(take("toggles"))
         )
+    }
+
+    /** Older exports could treat e.g. "zh，en" as one selected code. Only split an exact
+     * legacy selection from the same list. Normal validation still rejects unrelated codes. */
+    private fun importedLanguage(languages: String, active: String): String {
+        require(languages.length <= 2048 && active.length <= 64)
+        val first = TranscriptionLocale.parseCodes(active).firstOrNull() ?: return active
+        if (first == active) return active
+        val legacy = languages.split(',', ';', '،', '؛', ' ', '\n')
+        return if (legacy.any { it.trim().lowercase() == active }) first else active
     }
 
     private fun encodeKeyboard(value: TransferKeyboard) = JSONObject().apply {

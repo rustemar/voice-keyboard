@@ -68,4 +68,26 @@ class GlideLayoutSwitchTest {
             assertEquals((0 until size).toList(), GlideLayouts.suggestionOrder(size, scrolling = true))
         }
     }
+
+    @Test fun regionalDictationTagsCycleDistinctLayoutsWithoutOverridingThePreviousLayout() {
+        val codes = listOf("en-US", "en-GB", "pt-BR", "fa_IR", "ar-EG", "zh-CN", "es-419")
+        assertEquals("pt", GlideLayouts.quickSwitch("en", null, codes, "fr")?.code)
+        assertEquals("ru", GlideLayouts.quickSwitch("en", "ru", codes, "fr")?.code)
+        assertEquals("fa", GlideLayouts.nextForDictation("pt", codes)?.code)
+        assertEquals("zh", GlideLayouts.nextForDictation("ar", codes)?.code)
+        assertEquals("es", GlideLayouts.nextForDictation("zh", codes)?.code)
+        assertEquals("pt", QuickCorrectionLayouts.nextForDictation("en", codes)?.code)
+        assertEquals(listOf("en", "pt", "fa", "ar", "es"),
+            QuickCorrectionLayouts.orderedForDictation(codes).take(5).map { it.code })
+        assertNull(GlideLayouts.nextForDictation("en", listOf("en-us", "en-gb")))
+    }
+
+    @Test fun simplifiedPinyinIsNotOfferedAsTheLayoutForTraditionalChinese() {
+        for (code in listOf("zh-Hant", "zh-Hant-CN", "zh-TW", "zh_HK", "zh-MO")) {
+            assertNull(code, GlideLayouts.quickSwitch("en", null, listOf(code), "en"))
+        }
+        for (code in listOf("zh-Hans", "zh-Hans-HK", "zh-CN", "zh_SG")) {
+            assertEquals(code, "zh", GlideLayouts.quickSwitch("en", null, listOf(code), "en")?.code)
+        }
+    }
 }

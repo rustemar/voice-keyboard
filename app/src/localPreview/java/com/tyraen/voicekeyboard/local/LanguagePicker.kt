@@ -56,8 +56,9 @@ internal fun LocalSetupActivity.showLanguagePicker(
     }
     val search = names.mapValues { (code, name) ->
         when (code) {
-            TINY_AUTO -> name + " " + getString(R.string.tiny_auto) + " TinyLID TinyASR auto"
-            "auto" -> name
+            TINY_AUTO -> LocalLanguageNames.detectionSearchText(name,
+                getString(R.string.tiny_auto) + " TinyLID TinyASR " + TINY_AUTO)
+            "auto" -> LocalLanguageNames.detectionSearchText(name, "Whisper")
             else -> LocalLanguageNames.searchText(code, name)
         }
     }
@@ -107,8 +108,7 @@ internal fun LocalSetupActivity.showLanguagePicker(
     fun filter() {
         val input = query.text.toString()
         visible = items.visible(expanded, input) { code, term ->
-            if (code == "auto" || code == TINY_AUTO) search.getValue(code).contains(term, ignoreCase = true)
-            else LocalLanguageNames.matches(search.getValue(code), term)
+            LocalLanguageNames.matches(search.getValue(code), term)
         }
         more.isVisible = items.canExpand && !expanded && input.isBlank()
         results.layoutParams.height = if (visible.size <= 5)

@@ -41,6 +41,18 @@ class TranscriptionLocaleTest {
         assertEquals(listOf("ru", "en"), TranscriptionLocale.parseCodes("ru en"))
     }
 
+    @Test fun `East Asian punctuation and pasted whitespace separate custom language codes`() {
+        val codes = TranscriptionLocale.parseCodes("en-US，pt-BR、fa_IR，ar-EG；zh-CN\tzh-Hant\u00a0en-GB､pt-BR")
+        assertEquals(listOf("en-us", "pt-br", "fa_ir", "ar-eg", "zh-cn", "zh-hant", "en-gb"), codes)
+        assertEquals(codes, TranscriptionLocale.parseCodes(TranscriptionLocale.formatCodes(codes)))
+    }
+
+    @Test fun `regional dictation variants keep their distinct names`() {
+        val brazil = TranscriptionLocale.displayNameIn("pt-br", Locale.ENGLISH)
+        assertEquals(brazil, TranscriptionLocale.displayNameIn("pt_BR", Locale.ENGLISH))
+        assertTrue(brazil != TranscriptionLocale.displayNameIn("pt-pt", Locale.ENGLISH))
+    }
+
     @Test fun `codes are lowercased and deduplicated with order preserved`() {
         assertEquals(listOf("en", "ru"), TranscriptionLocale.parseCodes("EN, ru, En"))
     }

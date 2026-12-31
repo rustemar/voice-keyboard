@@ -510,9 +510,10 @@ class QuickCorrectionPanel(
         val displayHeight = context.resources.displayMetrics.heightPixels.coerceAtLeast(1)
         val configuredHeight = context.resources.configuration.screenHeightDp
             .takeIf { it > 0 }?.let(::dp) ?: displayHeight
-        // The live draft uses the existing header on short screens. Taller pages can scroll.
+        // A scrollable alphabet cannot accept swipes. Fit all rows, including the five Hindi rows,
+        // when they can keep their minimum key height. Taller pages can still scroll.
         val fit = compactHeight && page == Page.KEYS && !symbols && !isInstructionMode &&
-            omitDigits && layout.rows.size == 3 && body.childCount == 3
+            omitDigits && body.childCount == layout.rows.size
         val available = CorrectionKeyboardGeometry.availableHeight(
             viewport = minOf(displayHeight, configuredHeight),
             constrained = compactHeight,
@@ -520,7 +521,7 @@ class QuickCorrectionPanel(
         )
         val padding = overlay.paddingTop + overlay.paddingBottom
         val fittedHeight = if (fit) CorrectionKeyboardGeometry.fitAlphabetKeys(
-            available, padding + headerHeight + 4 * rowGap, keyHeight, dp(34)
+            available, padding + headerHeight + (layout.rows.size + 1) * rowGap, keyHeight, dp(34), layout.rows.size
         ) else keyHeight
         if (fit) for (index in 0 until body.childCount) {
             val row = body.getChildAt(index)

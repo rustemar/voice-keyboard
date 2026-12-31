@@ -61,6 +61,8 @@ object TranscriptionLocale {
 
     fun positionOf(code: String): Int = entries.indexOfFirst { it.code == code }.coerceAtLeast(0)
 
+    private val codeSeparators = Regex("[,;،؛，；、､\\s\\p{Z}]+")
+
     /**
      * Parses the user's dictation-language setting: a comma-separated list of Whisper
      * language codes ("ru, en, de"). Codes are not restricted to [entries] — Whisper accepts
@@ -71,7 +73,7 @@ object TranscriptionLocale {
      * working unchanged.
      */
     fun parseCodes(raw: String): List<String> =
-        raw.split(',', ';', '،', '؛', ' ', '\n')
+        raw.split(codeSeparators)
             .map { it.trim().lowercase() }
             .filter { it.isNotEmpty() }
             .distinct()
@@ -108,7 +110,8 @@ object TranscriptionLocale {
      * for sentences like "Translate into …". Falls back to the native name, then to the bare code.
      */
     fun displayNameIn(code: String, uiLocale: Locale): String {
-        val name = Locale.forLanguageTag(code).getDisplayLanguage(uiLocale)
+        // Two selected regional variants must remain distinguishable on the home screen.
+        val name = Locale.forLanguageTag(code.replace('_', '-')).getDisplayName(uiLocale)
         if (name.isNotBlank() && !name.equals(code, ignoreCase = true)) return name
         return resolve(code)?.displayName ?: code
     }
