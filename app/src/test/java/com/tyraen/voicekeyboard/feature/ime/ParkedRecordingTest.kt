@@ -6,6 +6,7 @@ import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Segment
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -86,6 +87,38 @@ class ParkedRecordingTest {
             json.getJSONArray("candidates").getJSONObject(1).remove("model")
             assertEquals(saved, ParkedRecording.fromJson(json.toString()))
         }
+    }
+
+    @Test fun mixedSidecarAcceptsOnlyContiguousRunsOfTheRecordedChoices() {
+        val en = Language("tinyasr", "en")
+        val ar = Language("tinyasr-ar", "ar")
+        val config = TranscriptionConfig("", OnDeviceSpeech.ENDPOINT, ar.model, ar.language, "",
+            candidates = listOf(en, ar), languageResolved = true)
+        val item = sampleItem(false).copy(transcriptionConfig = config)
+        val base = ParkedRecording.fromQueueItem(item, "id", "/files/voice.wav",
+            ParkedRecording.State.NEEDS_ATTENTION, 1)
+        val runs = List(OnDeviceSpeech.MAX_SEGMENTS) { Segment(it + 1, if (it % 2 == 0) ar else en) }
+        val full = base.copy(segments = runs)
+        val restored = checkNotNull(ParkedRecording.fromJson(full.toJson()))
+        assertEquals(full, restored)
+        assertEquals(runs, restored.toQueueItem("", "").transcriptionConfig.segments)
+        assertFalse(JSONObject(base.toJson()).has("segments"))
+        for (invalid in listOf(
+            runs + Segment(65, ar),
+            listOf(Segment(1, en), Segment(2, ar)),
+            listOf(Segment(0, ar), Segment(2, en)),
+            listOf(Segment(2, ar), Segment(2, en)),
+            listOf(Segment(2, ar), Segment(1, en)),
+            listOf(Segment(1, ar), Segment(2, ar)),
+            listOf(Segment(1, ar), Segment(2, Language("tinyasr-en-fa", "en")))
+        )) {
+            assertEquals(base, ParkedRecording.fromJson(base.copy(segments = invalid).toJson()))
+        }
+        val json = JSONObject(full.toJson())
+        json.getJSONArray("segments").getJSONObject(1).put("endSample", "2")
+        assertEquals(base, ParkedRecording.fromJson(json.toString()))
+        json.put("languageResolved", false)
+        assertTrue(ParkedRecording.fromJson(json.toString())!!.segments.isEmpty())
     }
 
     @Test fun `a retry after restart uses the original quiet recording evidence`() = runTest {

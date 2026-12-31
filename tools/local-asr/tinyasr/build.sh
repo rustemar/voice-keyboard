@@ -43,7 +43,7 @@ for abi in "${abis[@]}"; do
     "$tools/llvm-strip" --strip-unneeded "$library"
     "$tools/llvm-readelf" -lW "$library" | awk '$1 == "LOAD" {count++; if ($NF != "0x4000") exit 1} END {if (!count) exit 1}'
     symbols="$("$tools/llvm-nm" -D --defined-only "$library" | awk '{print $NF}')"
-    for method in Decode Detect Cancel Open Push Close; do
+    for method in DecodeRange Detect Cancel Open Push Close; do
         grep -Fx "Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_native$method" <<< "$symbols"
     done
     cp "$library" "$dest/"

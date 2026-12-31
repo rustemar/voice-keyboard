@@ -143,6 +143,48 @@ class TinyLanguagesTest {
         assertNull(TinyLanguages.confident(floatArrayOf(1f)))
     }
 
+    @Test fun finalArabicRecoveryOnlyAppliesToTheExactPairInEitherOrder() {
+        fun decide(codes: List<String>, vararg scores: Float) =
+            TinyLanguages.Windows(finalCandidates = codes).identify(16000) { _, _ -> scores }
+        val pair = listOf("en", "ar")
+        val mean = 1f / 79
+        assertEquals(1, decide(pair, .01f, 4 * mean))
+        assertEquals(0, decide(pair.reversed(), .13f, .006f))
+        assertNull(decide(pair, .01f, .05f))
+        assertNull(decide(pair, mean, .12f))
+        assertNull(decide(pair, .14f, .005f))
+        assertNull(decide(pair, .0144f, .2157f))
+        assertNull(decide(pair, -.01f, .2f))
+        assertNull(decide(pair, .01f, Float.NaN))
+        assertNull(decide(pair))
+        assertNull(decide(pair, .1f))
+        assertNull(decide(listOf("es", "ar"), .01f, .12f))
+        assertNull(decide(listOf("en", "es"), .01f, .12f))
+        assertNull(decide(listOf("en", "ar", "es"), .01f, .12f, .001f))
+        assertEquals(0, decide(pair, .25f, .125f))
+        assertEquals(1, decide(pair, .125f, .25f))
+    }
+
+    @Test fun aWeakArabicPrefixNeverOverridesLaterSpeechOrPinsTheLiveDecoder() {
+        val pair = listOf("en", "ar")
+        val weak = floatArrayOf(.01f, .12f)
+        val rate = 16000
+        assertNull(TinyLanguages.Windows().identify(4 * rate) { _, _ -> weak })
+        val calls = mutableListOf<Int>()
+        assertEquals(0, TinyLanguages.identify(7 * rate, pair) { _, count ->
+            calls += count
+            if (count == 4 * rate) weak else floatArrayOf(.8f, .01f)
+        })
+        assertEquals(listOf(4 * rate, 7 * rate), calls)
+        assertNull(TinyLanguages.identify(8 * rate, pair) { _, count -> if (count == 4 * rate) weak else null })
+        assertNull(TinyLanguages.identify(9 * rate, pair) { _, count ->
+            if (count == 4 * rate) weak else floatArrayOf(.04f, .05f)
+        })
+        assertEquals(1, TinyLanguages.identify(15 * rate, pair) { offset, count ->
+            if (offset + count <= 12 * rate) FloatArray(0) else weak
+        })
+    }
+
     @Test fun autoCannotOverwriteOrDuplicateAnExistingManualLanguage() {
         val fallback = Shortcut("ar", ar.model, "TinyASR", true, explicitScript = true)
         for (pack in listOf("tinyasr", "gigaam-v4")) {

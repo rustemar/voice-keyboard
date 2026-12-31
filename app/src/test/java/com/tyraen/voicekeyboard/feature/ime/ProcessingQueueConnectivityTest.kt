@@ -7,8 +7,10 @@ import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.network.EndpointConnectivityPolicy
 import com.tyraen.voicekeyboard.core.network.PrivateCa
+import com.tyraen.voicekeyboard.feature.audio.PcmCaptureFile
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Segment
 import com.tyraen.voicekeyboard.feature.transcription.PrimaryUnavailableException
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
@@ -51,6 +53,8 @@ class ProcessingQueueConnectivityTest {
         var reply: suspend () -> Result<String> = { Result.success("edited") }
         var selected = OnDeviceSpeech.Route("small", "ru")
         var detect: suspend (List<Language>) -> Language = { error("Unexpected language detection") }
+        var segmenter: suspend (List<Language>) -> List<Segment> = { emptyList() }
+        var decodedText: String? = null
         var profiles = EndpointProfiles(listOf(
             queueTestProfile("cloud-key", "cloud", "https://api.groq.com/openai/v1"),
             queueTestProfile("local-key", "local", "http://192.168.1.5:8000/v1"),
@@ -59,7 +63,7 @@ class ProcessingQueueConnectivityTest {
         private open inner class RecordingClient : SpeechToTextClient {
             override suspend fun transcribe(audioFile: File, config: TranscriptionConfig): Result<String> {
                 assertEquals(config.endpoint == OnDeviceSpeech.ENDPOINT, this is OnDeviceSpeech)
-                val text = audioFile.readText()
+                val text = decodedText ?: audioFile.readText()
                 requested += text to config.endpoint
                 configs += config
                 speechError?.let { return Result.failure(it) }
@@ -74,6 +78,7 @@ class ProcessingQueueConnectivityTest {
             override val localModelTitle get() = selected.model
             override fun selectedRoute() = selected
             override suspend fun detectLanguage(audio: File, candidates: List<Language>) = detect(candidates)
+            override suspend fun detectSegments(audio: File, candidates: List<Language>) = segmenter(candidates)
         }
 
         val device: OnDeviceSpeech? = if (onDevice || combined) DeviceClient() else null
@@ -475,6 +480,129 @@ class ProcessingQueueConnectivityTest {
     private val english = Language("tinyasr-en-es-it-pt", "en")
     private val spanish = Language(english.model, "es")
     private val arabic = Language("tinyasr-ar", "ar")
+    private val mixed = listOf(Segment(4000, arabic), Segment(12000, english), Segment(16000, arabic))
+
+    private fun Fixture.mixedItem(): ProcessingQueue.QueueItem {
+        selected = OnDeviceSpeech.Route(english.model, english.language, listOf(english, arabic))
+        segmenter = { mixed }
+        decodedText = "مرحبا hello"
+        val item = deviceItem()
+        item.audioFile.writeBytes(PcmCaptureFile.header(32000L, 16000) + ByteArray(32000))
+        return item
+    }
+
+    @Test fun mixedRecordingWaitsForTheDraftAndEditsTheEntireFinalTranscriptOnce() = runTest {
+        val f = Fixture(this, combined = true)
+        f.processing = grant
+        val draft = EarlyResult()
+        val closed = CompletableDeferred<Language>()
+        val live = object : OnDeviceSpeech.Early by draft {
+            override suspend fun selectedLanguage() = closed.await()
+        }
+        val item = f.mixedItem().copy(earlyRecognition = live, localEditing = grant,
+            replacementRules = TextDictionary.encodeRules(listOf(TextReplacementRules.Rule("hello", "hi"))))
+        var decisions = 0
+        f.segmenter = {
+            assertEquals(listOf(english, arabic), it)
+            decisions++
+            mixed
+        }
+        f.queue.enqueue(item)
+        runCurrent()
+        assertEquals(0, decisions)
+        closed.complete(english)
+        runCurrent()
+        assertEquals(1, decisions)
+        val config = draft.calls.single().second
+        assertTrue(config.languageResolved)
+        assertEquals(arabic, Language(config.model, config.language))
+        assertEquals(mixed, config.segments)
+        // A crash before the decoder returns must leave this exact decision on disk.
+        val disk = Fixture(this, f.dir, onDevice = true).store
+        disk.ensureLoaded()
+        val saved = disk.recordings.value.single()
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, saved.state)
+        assertEquals(mixed, saved.segments)
+        assertTrue(f.localRequests.isEmpty())
+        draft.result.complete(Result.success("مرحبا hello"))
+        runCurrent()
+        assertEquals(listOf("مرحبا hi"), f.localRequests)
+        assertEquals(listOf("edited"), f.saved)
+        assertTrue(f.store.recordings.value.isEmpty())
+    }
+
+    @Test fun mixedRetryKeepsEveryBoundaryAndPackWithoutDetectionOrRemoteEditing() = runTest {
+        val f = Fixture(this, combined = true)
+        f.processing = grant
+        f.speechError = IllegalStateException("pack removed")
+        f.queue.enqueue(f.mixedItem().copy(localEditing = grant))
+        runCurrent()
+        val parked = f.store.recordings.value.single()
+        assertEquals(mixed, parked.segments)
+        assertEquals(1, parked.attemptCount)
+        assertTrue(f.saved.isEmpty())
+        val retry = Fixture(this, f.dir, onDevice = true)
+        retry.segmenter = { throw AssertionError("A pinned recording must not be detected again") }
+        retry.decodedText = f.decodedText
+        retry.queue.bootstrap()
+        runCurrent()
+        assertTrue(retry.configs.isEmpty())
+        retry.queue.retryFailed()
+        runCurrent()
+        assertEquals(f.configs.single(), retry.configs.single())
+        assertEquals(listOf("مرحبا hello"), retry.saved)
+        assertTrue(retry.endpointChecks.isEmpty())
+        assertFalse(File(parked.audioPath).exists())
+    }
+
+    @Test fun invalidDetectionCannotDecodePartialAudioOrBlockTheNextItem() = runTest {
+        val f = Fixture(this, onDevice = true)
+        val first = f.mixedItem()
+        f.segmenter = { mixed.dropLast(1) }
+        f.queue.enqueue(first)
+        f.selected = OnDeviceSpeech.Route(english.model, english.language)
+        f.queue.enqueue(f.deviceItem("next"))
+        runCurrent()
+        val retained = f.store.recordings.value.single()
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, retained.state)
+        assertFalse(retained.languageResolved)
+        assertTrue(retained.segments.isEmpty())
+        assertTrue(File(retained.audioPath).exists())
+        assertTrue(f.configs.single().candidates.isEmpty())
+    }
+
+    @Test fun replayRechecksThePinnedEndAgainstTheFinalPcmLength() = runTest {
+        val f = Fixture(this, onDevice = true)
+        f.speechError = IllegalStateException("pack removed")
+        f.queue.enqueue(f.mixedItem())
+        runCurrent()
+        val saved = f.store.recordings.value.single()
+        File(saved.audioPath).writeBytes(PcmCaptureFile.header(32002L, 16000) + ByteArray(32002))
+        val retry = Fixture(this, f.dir, onDevice = true)
+        retry.queue.retryFailed()
+        runCurrent()
+        assertTrue(retry.configs.isEmpty())
+        assertTrue(retry.saved.isEmpty())
+        val retained = retry.store.recordings.value.single()
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, retained.state)
+        assertEquals(mixed, retained.segments)
+        assertEquals(2, retained.attemptCount)
+    }
+
+    @Test fun cancellationDuringSegmentDetectionLeavesNoTranscriptOrRetry() = runTest {
+        val f = Fixture(this, onDevice = true)
+        val item = f.mixedItem()
+        val decision = CompletableDeferred<List<Segment>>()
+        f.segmenter = { decision.await() }
+        f.queue.enqueue(item)
+        runCurrent()
+        assertTrue(f.queue.cancelLatest())
+        decision.complete(mixed)
+        runCurrent()
+        assertTrue(f.configs.isEmpty())
+        assertTrue(f.saved.isEmpty())
+        assertTrue(File(f.dir, "parked").listFiles().orEmpty().isEmpty())
+    }
 
     @Test fun `one pack uses the language chosen for this turn without changing the next one`() = runTest {
         val f = Fixture(this, onDevice = true)

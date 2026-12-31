@@ -2,4 +2,5 @@
     <string name="tiny_download_hint">ऑफ़लाइन भाषा पहचानने के लिए Hugging Face से TinyLID (%1$s) एक बार डाउनलोड करें।</string>
     <string name="tiny_download_enable">डाउनलोड करके चालू करें</string>
     <string name="tiny_import_enable">इंपोर्ट करके चालू करें</string>
+    <string name="tiny_bilingual_hint">एक ही रिकॉर्डिंग में विराम के बाद भाषा बदलने के लिए सिर्फ़ अंग्रेज़ी और अरबी चुनें।</string>
 </resources>

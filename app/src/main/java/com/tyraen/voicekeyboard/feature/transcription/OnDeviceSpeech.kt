@@ -48,8 +48,14 @@ interface OnDeviceSpeech : SpeechToTextClient {
 
     data class Language(val model: String, val language: String)
 
+    /** Contiguous PCM ranges start at zero and end just before [endSample]. */
+    data class Segment(val endSample: Int, val choice: Language)
+
     /** The first choice is the manual fallback. An empty list means no detection. */
     data class Route(val model: String, val language: String, val candidates: List<Language> = emptyList())
+
+    /** An empty result keeps the usual single-language decision, including a live preview. */
+    suspend fun detectSegments(audio: File, candidates: List<Language>): List<Segment> = emptyList()
 
     /** Select only from this recording's choices. Never consult the current keyboard language. */
     suspend fun detectLanguage(audio: File, candidates: List<Language>): Language = candidates.first()
@@ -57,7 +63,23 @@ interface OnDeviceSpeech : SpeechToTextClient {
     companion object {
         const val TINY_AUTO = "tiny-auto"
         const val MAX_SECONDS = 10 * 60
+        const val MAX_SEGMENTS = 64
         // A non-HTTP destination cannot become a provider URL on recovery.
         const val ENDPOINT = "device:whisper"
+
+        /** The queue also checks the last boundary against the finalized WAV on each attempt. */
+        internal fun validSegments(segments: List<Segment>, candidates: List<Language>, first: Language): Boolean {
+            if (candidates.size != 2 || segments.size !in 1..MAX_SEGMENTS || segments.first().choice != first) {
+                return false
+            }
+            var start = 0
+            var previous: Language? = null
+            for ((end, choice) in segments) {
+                if (end <= start || choice !in candidates || choice == previous) return false
+                start = end
+                previous = choice
+            }
+            return true
+        }
     }
 }

@@ -2,4 +2,5 @@
     <string name="tiny_download_hint">Pobierz TinyLID (%1$s) z Hugging Face tylko raz, aby wykrywać języki bez połączenia z internetem.</string>
     <string name="tiny_download_enable">Pobierz i włącz</string>
     <string name="tiny_import_enable">Importuj i włącz</string>
+    <string name="tiny_bilingual_hint">Aby zmieniać język po pauzie w tym samym nagraniu, wybierz tylko angielski i arabski.</string>
 </resources>

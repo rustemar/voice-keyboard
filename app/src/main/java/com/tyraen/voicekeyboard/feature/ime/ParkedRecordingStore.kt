@@ -175,7 +175,8 @@ class ParkedRecordingStore internal constructor(
      * attempt deletes this sidecar and a handled error replaces it with the usual retry state.
      */
     internal suspend fun guardLocalAttempt(
-        id: String, selection: OnDeviceSpeech.Language? = null
+        id: String, selection: OnDeviceSpeech.Language? = null,
+        segments: List<OnDeviceSpeech.Segment> = emptyList()
     ) = withContext(dispatcher) {
         val index = items.indexOfFirst { it.id == id }
         if (index < 0) return@withContext
@@ -184,7 +185,8 @@ class ParkedRecordingStore internal constructor(
         check(rec.endpoint == OnDeviceSpeech.ENDPOINT)
         val pinned = if (selection == null) rec else {
             check(!rec.languageResolved && selection in rec.candidates)
-            rec.copy(model = selection.model, language = selection.language, languageResolved = true)
+            rec.copy(model = selection.model, language = selection.language, languageResolved = true,
+                segments = segments)
         }
         if (!writeSidecar(pinned.copy(state = ParkedRecording.State.NEEDS_ATTENTION, attemptCount = rec.attemptCount + 1))) {
             throw IOException("Could not save local recognition state")

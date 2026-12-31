@@ -2,4 +2,5 @@
     <string name="tiny_download_hint">Dilleri çevrimdışı algılamak için TinyLID modelini (%1$s) Hugging Face üzerinden bir kez indirin.</string>
     <string name="tiny_download_enable">İndir ve etkinleştir</string>
     <string name="tiny_import_enable">İçe aktar ve etkinleştir</string>
+    <string name="tiny_bilingual_hint">Aynı kayıtta kısa bir aradan sonra dil değiştirmek için yalnızca İngilizce ve Arapçayı seçin.</string>
 </resources>

@@ -3,6 +3,7 @@ package com.tyraen.voicekeyboard.local
 import android.content.Context
 import android.os.SystemClock
 import com.tyraen.voicekeyboard.feature.transcription.HallucinationFilter
+import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import com.tyraen.voicekeyboard.local.LocalModels.Model
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.currentCoroutineContext
@@ -106,6 +107,28 @@ internal object LocalRecognition {
         require(model.engine.supportsEarly)
         GigaAmEngine.next(select(context, model, false), file, offset, available, model.engine)
     }
+
+    /** Decode sequentially, keeping only one pack in memory. An incomplete result must
+     * leave the whole recording available for retry, including the first phrase. */
+    suspend fun transcribeSegments(context: Context, audio: File, config: TranscriptionConfig): Transcript =
+        lock.withLock {
+            check(TinyPhrases.supports(config.candidates))
+            val start = SystemClock.elapsedRealtime()
+            var offset = 0
+            val parts = config.segments.map { (end, choice) ->
+                currentCoroutineContext().ensureActive()
+                val pack = checkNotNull(TinyLanguages.model(choice))
+                val path = select(context, pack, false)
+                val text = TinyAsrEngine.transcribe(path, audio, choice.language, offset, end)
+                check(text.isNotBlank())
+                offset = end
+                text
+            }
+            currentCoroutineContext().ensureActive()
+            val cleaned = HallucinationFilter.clean(parts.joinToString(" "),
+                recordingDurationMs = config.recordingDurationMs, quietRecording = config.quietRecording)
+            Transcript(cleaned, SystemClock.elapsedRealtime() - start)
+        }
 
     suspend fun run(
         context: Context, model: Model, audio: File, language: String, durationMs: Long,

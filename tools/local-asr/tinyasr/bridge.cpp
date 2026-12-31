@@ -74,12 +74,16 @@ Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativeCancel(JNIEnv *, jobject
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativeDecode(
+Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativeDecodeRange(
     JNIEnv * env, jobject, jlong id, jstring model_path, jint expanded, jbyteArray asset, jstring audio_path,
-    jint header_size, jint count, jstring language, jint threads
+    jint header_size, jint total, jint start, jint count, jstring language, jint threads
 ) {
     try {
-        if (cancelled(id) || count <= 0) return nullptr;
+        // Each invocation reads a half-open range in the same finalized mono PCM16 file.
+        // Validate the full size even for a range that ends before EOF.
+        if (cancelled(id) || header_size != 44 || total <= 0 || total > 16000 * 600 ||
+            start < 0 || count <= 0 || start > total - count) return nullptr;
+        const bool last = start + count == total;
         UtfChars model(env, model_path);
         if (!model.chars) return nullptr;
         UtfChars audio(env, audio_path);
@@ -88,7 +92,9 @@ Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativeDecode(
         if (!lang.chars) return nullptr;
 
         std::unique_ptr<FILE, decltype(&fclose)> input(fopen(audio.chars, "rb"), fclose);
-        if (!input || fseek(input.get(), header_size, SEEK_SET) != 0) return nullptr;
+        if (!input || fseek(input.get(), 0, SEEK_END) != 0 ||
+            ftell(input.get()) != header_size + total * 2L ||
+            fseek(input.get(), header_size + start * 2L, SEEK_SET) != 0) return nullptr;
         std::unique_ptr<tinyasr_models, decltype(&tinyasr_free)> weights(
             load_model(id, model.chars, expanded, env, asset), tinyasr_free);
         if (!weights || cancelled(id)) return nullptr;
@@ -110,7 +116,7 @@ Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativeDecode(
             if (!drain(session.get(), id, result)) return nullptr;
             count -= n;
         }
-        if (fgetc(input.get()) != EOF || ferror(input.get())) return nullptr;
+        if ((last && fgetc(input.get()) != EOF) || ferror(input.get())) return nullptr;
         tinyasr_file_finish(session.get());
         if (!drain(session.get(), id, result) || cancelled(id)) return nullptr;
         result.push_back(']');

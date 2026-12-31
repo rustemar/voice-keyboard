@@ -2,4 +2,5 @@
     <string name="tiny_download_hint">Скачайте TinyLID (%1$s) с Hugging Face один раз, чтобы определять язык без сети.</string>
     <string name="tiny_download_enable">Скачать и включить</string>
     <string name="tiny_import_enable">Импортировать и включить</string>
+    <string name="tiny_bilingual_hint">Чтобы менять язык после паузы в одной записи, выберите только английский и арабский.</string>
 </resources>

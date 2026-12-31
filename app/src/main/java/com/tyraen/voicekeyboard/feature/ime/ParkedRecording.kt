@@ -7,6 +7,7 @@ import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.network.PrivateCa
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Segment
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
@@ -51,7 +52,8 @@ data class ParkedRecording(
     /** Set only after switching. A retry must still be authorized by this primary profile. */
     val backupForId: String? = null,
     val candidates: List<Language> = emptyList(),
-    val languageResolved: Boolean = false
+    val languageResolved: Boolean = false,
+    val segments: List<Segment> = emptyList()
 ) {
     enum class State {
         /** The live queue owns the first attempt. On startup the previous owner is gone. */
@@ -118,6 +120,13 @@ data class ParkedRecording(
                 for (pair in candidates) put(JSONObject().put("model", pair.model).put("language", pair.language))
             })
             o.put("languageResolved", languageResolved)
+            if (languageResolved && segments.isNotEmpty()) {
+                o.put("segments", JSONArray().apply {
+                    for ((end, choice) in segments) {
+                        put(JSONObject().put("endSample", end).put("candidate", candidates.indexOf(choice)))
+                    }
+                })
+            }
         }
         o.put("prompt", prompt)
         o.put("recordingDurationMs", recordingDurationMs)
@@ -179,6 +188,7 @@ data class ParkedRecording(
             language = language,
             candidates = candidates,
             languageResolved = languageResolved,
+            segments = segments,
             prompt = prompt,
             vocabulary = vocabulary,
             recordingDurationMs = recordingDurationMs,
@@ -247,6 +257,21 @@ data class ParkedRecording(
             }.orEmpty()
         }
 
+        /** A damaged optional plan must never orphan the WAV or select a different pack. */
+        private fun readSegments(o: JSONObject, candidates: List<Language>): List<Segment> {
+            if (candidates.size != 2 || o.opt("languageResolved") != true) return emptyList()
+            val list = o.optJSONArray("segments") ?: return emptyList()
+            if (list.length() !in 1..OnDeviceSpeech.MAX_SEGMENTS) return emptyList()
+            val segments = List(list.length()) { index ->
+                val part = list.optJSONObject(index) ?: return emptyList()
+                val end = part.opt("endSample") as? Int ?: return emptyList()
+                val candidate = part.opt("candidate") as? Int ?: return emptyList()
+                Segment(end, candidates.getOrNull(candidate) ?: return emptyList())
+            }
+            val first = Language(o.optString("model"), o.optString("language"))
+            return segments.takeIf { OnDeviceSpeech.validSegments(it, candidates, first) }.orEmpty()
+        }
+
         fun fromJson(text: String): ParkedRecording? = try {
             val o = JSONObject(text)
             val ppObj = o.optJSONObject("pp")
@@ -289,6 +314,7 @@ data class ParkedRecording(
                 language = o.optString("language"),
                 candidates = candidates,
                 languageResolved = candidates.isNotEmpty() && o.opt("languageResolved") == true,
+                segments = readSegments(o, candidates),
                 prompt = o.optString("prompt"),
                 recordingDurationMs = o.optLong("recordingDurationMs", 0L),
                 quietRecording = o.opt("quietRecording") == true,
@@ -351,6 +377,7 @@ data class ParkedRecording(
                 language = c.language,
                 candidates = c.candidates,
                 languageResolved = c.languageResolved,
+                segments = c.segments,
                 prompt = c.prompt,
                 recordingDurationMs = c.recordingDurationMs,
                 quietRecording = c.quietRecording,

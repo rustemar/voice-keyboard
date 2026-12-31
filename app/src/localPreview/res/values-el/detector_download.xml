@@ -2,4 +2,5 @@
     <string name="tiny_download_hint">Κατεβάστε το TinyLID (%1$s) μία φορά από το Hugging Face για να ανιχνεύετε τη γλώσσα χωρίς σύνδεση στο διαδίκτυο.</string>
     <string name="tiny_download_enable">Λήψη και ενεργοποίηση</string>
     <string name="tiny_import_enable">Εισαγωγή και ενεργοποίηση</string>
+    <string name="tiny_bilingual_hint">Για εναλλαγή γλώσσας μετά από παύση στην ίδια ηχογράφηση, επιλέξτε μόνο αγγλικά και αραβικά.</string>
 </resources>

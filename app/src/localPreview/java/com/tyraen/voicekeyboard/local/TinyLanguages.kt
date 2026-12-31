@@ -41,34 +41,51 @@ internal object TinyLanguages {
         return best.takeIf { scores[it] >= .25f && scores[it] >= 2 * second }
     }
 
-    /** One capture and candidate order. Keep only the scores of immutable PCM ranges. */
-    class Windows {
+    // Short Arabic utterances can leave little mass on either candidate. Use the
+    // mean score across TinyLID's 79 classes as a reference only for this pair.
+    private const val MEAN_SCORE = 1f / 79
+
+    private fun recoverArabic(scores: FloatArray, candidates: List<String>): Int? {
+        if (candidates.size != 2 || scores.size != 2 || scores.any { it !in 0f..1f }) return null
+        val ar = candidates.indexOf("ar")
+        val en = candidates.indexOf("en")
+        return ar.takeIf { ar >= 0 && en >= 0 && scores[ar] >= 4 * MEAN_SCORE && scores[en] < MEAN_SCORE }
+    }
+
+    /** One capture and candidate order. A live prefix must wait for a confident prediction. */
+    class Windows(private val finalCandidates: List<String> = emptyList()) {
         private val scores = mutableMapOf<Pair<Int, Int>, FloatArray>()
 
         fun identify(samples: Int, predict: (Int, Int) -> FloatArray?): Int? =
-            TinyLanguages.identify(samples) { offset, count ->
+            TinyLanguages.identify(samples, finalCandidates) { offset, count ->
                 val key = offset to count
                 scores[key] ?: predict(offset, count)?.also { scores[key] = it }
             }
     }
 
-    /** A weak prediction keeps the manual choice. An entirely silent window has no prediction yet. */
-    inline fun identify(samples: Int, predict: (offset: Int, count: Int) -> FloatArray?): Int? {
+    /** Allow recovery only after the last normal attempt on the finalized recording. */
+    fun identify(
+        samples: Int, finalCandidates: List<String> = emptyList(),
+        predict: (offset: Int, count: Int) -> FloatArray?
+    ): Int? {
         val rate = PcmUploadSource.SAMPLE_RATE
         if (samples <= 0) return null
         val first = predict(0, minOf(samples, 4 * rate)) ?: return null
         confident(first)?.let { return it }
-        if (samples <= 4 * rate) return null
+        if (samples <= 4 * rate) return recoverArabic(first, finalCandidates)
         var offset = 0
         while (offset < samples) {
             val count = minOf(samples - offset, 12 * rate)
             val scores = predict(offset, count) ?: return null
             confident(scores)?.let { return it }
-            if (offset + count >= samples || first.isNotEmpty()) break
+            if (offset + count >= samples || first.isNotEmpty()) return recoverArabic(scores, finalCandidates)
             // Only skip verified silence. If the first word was cut at the end of the
             // window, the overlapping two seconds let us hear it in full on the next pass.
             val step = 10 * rate
-            if (scores.isNotEmpty() && predict(offset, step)?.isEmpty() != true) break
+            if (scores.isNotEmpty()) {
+                val earlier = predict(offset, step) ?: return null
+                if (earlier.isNotEmpty()) return recoverArabic(scores, finalCandidates)
+            }
             offset += step
         }
         return null

@@ -2,4 +2,5 @@
     <string name="tiny_download_hint">Scarica TinyLID (%1$s) una sola volta da Hugging Face per rilevare le lingue offline.</string>
     <string name="tiny_download_enable">Scarica e attiva</string>
     <string name="tiny_import_enable">Importa e attiva</string>
+    <string name="tiny_bilingual_hint">Per cambiare lingua dopo una pausa nella stessa registrazione, seleziona solo inglese e arabo.</string>
 </resources>

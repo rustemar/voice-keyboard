@@ -45,7 +45,13 @@ internal fun LocalSetupActivity.showDetectionPicker(
     })
     val fallback = bidi.unicodeWrap(LocalLanguageNames.display(this, first.language))
     choices.addView(TextView(this).apply {
-        text = getString(R.string.tiny_languages_hint, fallback)
+        text = buildString {
+            append(getString(R.string.tiny_languages_hint, fallback))
+            if (alternatives.any { TinyPhrases.supports(listOf(first, it)) }) {
+                append(" ")
+                append(getString(R.string.tiny_bilingual_hint))
+            }
+        }
         textSize = 16f
         setTextColor(getColor(R.color.text_primary))
         setPadding(0, 0, 0, dp(8))

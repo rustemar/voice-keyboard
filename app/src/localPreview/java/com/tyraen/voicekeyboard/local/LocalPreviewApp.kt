@@ -244,6 +244,20 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         return OnDeviceSpeech.Route(model.id, language(model), activeCandidates(model))
     }
 
+    override suspend fun detectSegments(audio: File, candidates: List<Language>): List<OnDeviceSpeech.Segment> {
+        if (!TinyPhrases.supports(candidates)) return emptyList()
+        return try {
+            TinyAsrEngine.detectSegments(this, audio, candidates)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: LinkageError) {
+            emptyList()
+        } catch (_: Exception) {
+            // If phrase detection is unavailable, retain the normal final language decision.
+            emptyList()
+        }
+    }
+
     override suspend fun detectLanguage(audio: File, candidates: List<Language>): Language {
         // A restored list can refer to an obsolete pack or duplicate a language.
         // Its first pair still matches the recording's original manual route.
@@ -276,15 +290,19 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
             !LocalModels.installed(this, model)) return failed(R.string.local_missing)
         return try {
             val pieces = capture?.completed().orEmpty()
-            val streamed = if (live == null) null else withContext(Dispatchers.IO) {
+            val streamed = if (live == null || config.segments.isNotEmpty()) null else withContext(Dispatchers.IO) {
                 live.completed(audioFile, config)?.let {
                     LocalRecognition.Transcript(HallucinationFilter.clean(it,
                         recordingDurationMs = config.recordingDurationMs, quietRecording = config.quietRecording),
                         live.elapsedMs)
                 }
             }
-            val result = streamed ?: LocalRecognition.run(this, model, audioFile, config.language,
-                config.recordingDurationMs, config.quietRecording, ready = pieces)
+            val result = when {
+                streamed != null -> streamed
+                config.segments.isNotEmpty() -> LocalRecognition.transcribeSegments(this, audioFile, config)
+                else -> LocalRecognition.run(this, model, audioFile, config.language,
+                    config.recordingDurationMs, config.quietRecording, ready = pieces)
+            }
             val stopped = capture?.stoppedAt ?: live?.stoppedAt
             val latency = stopped?.takeIf { it >= 0 }?.let { SystemClock.elapsedRealtime() - it } ?: -1L
             options.edit().putString("lastModel", model.title)

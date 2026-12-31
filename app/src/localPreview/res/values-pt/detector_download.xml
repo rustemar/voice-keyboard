@@ -2,4 +2,5 @@
     <string name="tiny_download_hint">Baixe o TinyLID (%1$s) do Hugging Face uma única vez para detectar idiomas sem conexão com a internet.</string>
     <string name="tiny_download_enable">Baixar e ativar</string>
     <string name="tiny_import_enable">Importar e ativar</string>
+    <string name="tiny_bilingual_hint">Para mudar de idioma após uma pausa na mesma gravação, selecione apenas inglês e árabe.</string>
 </resources>

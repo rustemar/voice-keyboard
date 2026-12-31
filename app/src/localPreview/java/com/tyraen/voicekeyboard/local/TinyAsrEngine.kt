@@ -18,7 +18,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 
-/** TinyASR accepts one language per recording and supplies its own punctuation. */
+/** TinyASR accepts one language per decoder session and supplies its own punctuation. */
 @Keep
 object TinyAsrEngine {
     private val lock = Mutex()
@@ -44,7 +44,7 @@ object TinyAsrEngine {
         try {
             val source = PcmUploadSource.read(audio)
             require(source.sampleCount <= OnDeviceSpeech.MAX_SECONDS * PcmUploadSource.SAMPLE_RATE)
-            detectPrefix(audio, source.sampleCount.toInt(), candidates)
+            detectPrefix(audio, source.sampleCount.toInt(), candidates, TinyLanguages.Windows(finalCandidates = candidates))
         } catch (e: CancellationException) {
             throw e
         } catch (e: java.io.IOException) {
@@ -59,7 +59,25 @@ object TinyAsrEngine {
 
     internal suspend fun detectPrefix(
         audio: File, samples: Int, candidates: List<String>, windows: TinyLanguages.Windows = TinyLanguages.Windows()
-    ) = lock.withLock {
+    ) = withDetector(audio, candidates) { predict ->
+        windows.identify(samples, predict)?.let { candidates[it] }
+    }
+
+    internal suspend fun detectSegments(context: Context, audio: File, candidates: List<OnDeviceSpeech.Language>) =
+        withContext(Dispatchers.Default) {
+            val source = PcmUploadSource.read(audio)
+            val samples = source.sampleCount
+            require(samples <= OnDeviceSpeech.MAX_SECONDS * PcmUploadSource.SAMPLE_RATE)
+            if (samples < PcmUploadSource.SAMPLE_RATE * 3 / 2) return@withContext emptyList()
+            val pauses = TinyPhrases.analyze(context, source)
+            withDetector(audio, candidates.map { it.language }) { predict ->
+                pauses.plan(samples.toInt(), candidates, predict)
+            }
+        }
+
+    private suspend fun <T> withDetector(
+        audio: File, candidates: List<String>, identify: ((Int, Int) -> FloatArray?) -> T
+    ): T = lock.withLock {
         loadLibrary()
         val lid by lazy(LazyThreadSafetyMode.NONE) { TinyDetector.read(detectorFile) }
         val vad by lazy(LazyThreadSafetyMode.NONE) { SileroVoiceDetector.readVerifiedModel(assets) }
@@ -67,7 +85,7 @@ object TinyAsrEngine {
         val codes = candidates.toTypedArray()
         val coroutine = currentCoroutineContext()
         RandomAccessFile(audio, "r").use { input ->
-            windows.identify(samples) { offset, count ->
+            identify { offset, count ->
                 coroutine.ensureActive()
                 val bytes = ByteArray(count * PcmUploadSource.BYTES_PER_SAMPLE)
                 input.seek(PcmUploadSource.HEADER_BYTES + offset.toLong() * PcmUploadSource.BYTES_PER_SAMPLE)
@@ -76,11 +94,13 @@ object TinyAsrEngine {
                     else nativeDetect(lid, vad, bytes, codes, threads)
                 coroutine.ensureActive()
                 scores
-            }?.let { candidates[it] }
+            }
         }
     }
 
-    suspend fun transcribe(model: File, audio: File, language: String): String = withContext(Dispatchers.Default) {
+    suspend fun transcribe(
+        model: File, audio: File, language: String, start: Int = 0, end: Int? = null
+    ): String = withContext(Dispatchers.Default) {
         lock.withLock {
             check(model.isFile) { "Local speech model missing" }
             val decoder = TinyCatalog.decoder(model.name, model.length(), language)
@@ -88,6 +108,9 @@ object TinyAsrEngine {
             require(source.sampleCount <= OnDeviceSpeech.MAX_SECONDS * PcmUploadSource.SAMPLE_RATE) {
                 "Recording exceeds local dictation limit"
             }
+            val total = source.sampleCount.toInt()
+            val limit = end ?: total
+            require(start >= 0 && start < limit && limit <= total)
             loadLibrary()
             val vad = SileroVoiceDetector.readVerifiedModel(assets)
             currentCoroutineContext().ensureActive()
@@ -95,9 +118,9 @@ object TinyAsrEngine {
             val result = suspendCancellableCoroutine<ByteArray?> { continuation ->
                 continuation.invokeOnCancellation { nativeCancel(id) }
                 continuation.resumeWith(runCatching {
-                    nativeDecode(
+                    nativeDecodeRange(
                         id, model.absolutePath, decoder.expandedBytes, vad, audio.absolutePath,
-                        PcmUploadSource.HEADER_BYTES, source.sampleCount.toInt(), decoder.language,
+                        PcmUploadSource.HEADER_BYTES, total, start, limit - start, decoder.language,
                         Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
                     )
                 })
@@ -153,8 +176,8 @@ object TinyAsrEngine {
     private external fun nativeDetect(
         model: ByteArray, vad: ByteArray, pcm: ByteArray, candidates: Array<String>, threads: Int
     ): FloatArray?
-    private external fun nativeDecode(
+    private external fun nativeDecodeRange(
         id: Long, model: String, expandedBytes: Int, vad: ByteArray, audio: String, headerSize: Int,
-        samples: Int, language: String, threads: Int
+        total: Int, start: Int, samples: Int, language: String, threads: Int
     ): ByteArray?
 }

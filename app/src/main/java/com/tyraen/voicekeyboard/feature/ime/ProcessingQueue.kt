@@ -8,6 +8,7 @@ import com.tyraen.voicekeyboard.core.config.PreferenceStore
 import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.network.ConnectivityMonitor
+import com.tyraen.voicekeyboard.feature.audio.PcmUploadSource
 import com.tyraen.voicekeyboard.feature.postprocessing.PromptParts
 import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingArtifactStripper
 import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingClient
@@ -62,7 +63,7 @@ class ProcessingQueue internal constructor(
     private val isTranscriptCompleted: suspend (String) -> Boolean = { false },
     private val acknowledgeTranscriptCleanup: suspend (String) -> Unit = {},
     private val canAccessEndpoint: suspend (String) -> Boolean = { isOnline() },
-    private val dictionaryDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
+    private val preparationDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
     private val checkpointEditorDelivery: suspend (PendingTranscript) -> Unit = {},
     private val discardEditorCheckpoint: suspend (String) -> Unit = {},
     private val onDeviceSpeech: OnDeviceSpeech? = null,
@@ -604,18 +605,37 @@ class ProcessingQueue internal constructor(
         retryStorage("prepare local recognition") { store.guardLocalAttempt(checkNotNull(item.parkedId)) }
         checkActive(item)
         val captured = item.transcriptionConfig.copy(apiKey = "", privateCa = null, allowFailover = false)
-        val config = if (captured.candidates.isNotEmpty() && !captured.languageResolved) {
+        val resolve = captured.candidates.isNotEmpty() && !captured.languageResolved
+        val config = if (resolve) {
+            // Wait for the preview to release its decoder before examining the complete WAV.
             val streamed = item.earlyRecognition?.takeUnless { item.isReplay }?.selectedLanguage()
-            val choice = streamed?.takeIf { it in captured.candidates }
+            checkActive(item)
+            val segments = if (captured.candidates.size == 2) {
+                client.detectSegments(item.audioFile, captured.candidates).toList()
+            } else emptyList()
+            checkActive(item)
+            val choice = segments.firstOrNull()?.choice
+                ?: streamed?.takeIf { it in captured.candidates }
                 ?: client.detectLanguage(item.audioFile, captured.candidates)
             checkActive(item)
             check(choice in captured.candidates)
+            captured.copy(model = choice.model, language = choice.language, languageResolved = true, segments = segments)
+        } else captured
+        val choice = OnDeviceSpeech.Language(config.model, config.language)
+        if (config.segments.isNotEmpty()) {
+            // Invalid detection or changed audio needs attention, never a storage retry loop.
+            check(config.languageResolved && OnDeviceSpeech.validSegments(config.segments, config.candidates, choice))
+            val samples = withContext(preparationDispatcher) { PcmUploadSource.read(item.audioFile).sampleCount }
+            check(samples <= OnDeviceSpeech.MAX_SECONDS * PcmUploadSource.SAMPLE_RATE &&
+                config.segments.last().endSample.toLong() == samples)
+            checkActive(item)
+        }
+        if (resolve) {
             retryStorage("save dictation language") {
-                store.guardLocalAttempt(checkNotNull(item.parkedId), choice)
+                store.guardLocalAttempt(checkNotNull(item.parkedId), choice, config.segments)
             }
             checkActive(item)
-            captured.copy(model = choice.model, language = choice.language, languageResolved = true)
-        } else captured
+        }
         val early = item.earlyRecognition
         val result = if (early != null && !item.isReplay) {
             early.transcribe(item.audioFile, config)
@@ -725,7 +745,7 @@ class ProcessingQueue internal constructor(
         DiagnosticLog.record(TAG, "Transcription success: ${rawText.length} characters")
 
         val punctuatedText = if (item.singleWordStripPunctuation) stripSingleWordPunctuation(rawText) else rawText
-        val prepared = withContext(dictionaryDispatcher) {
+        val prepared = withContext(preparationDispatcher) {
             TextDictionary.prepare(punctuatedText, item.vocabulary,
                 item.postProcessingVocabulary, item.replacementRules)
         }
