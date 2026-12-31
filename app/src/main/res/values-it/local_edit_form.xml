@@ -9,6 +9,6 @@
     <string name="local_pp_disclosure">%1$s\n\nPer ogni nuova dettatura locale, questo servizio riceverà solo il testo finale e il tuo prompt di correzione degli errori. L’audio resterà su questo telefono. Se la modifica non riesce, manterrai il testo originale.</string>
     <string name="local_pp_allow">Consenti</string>
     <string name="local_pp_reset">Salvando queste modifiche disattiverai l’elaborazione del testo per le dettature locali. Potrai riattivarla separatamente.</string>
-    <string name="local_edit_route">Audio sul telefono · Testo → %1$s</string>
+    <string name="local_edit_route">Audio sul telefono · Testo dettato → %1$s</string>
     <string name="local_edit_stop">Interrompi l’invio del testo</string>
 </resources>

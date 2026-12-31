@@ -9,6 +9,6 @@
     <string name="local_pp_disclosure">%1$s\n\nPo każdym nowym dyktowaniu na telefonie ta usługa otrzyma tylko tekst końcowy i Twój prompt korekty błędów. Nagranie pozostanie na telefonie. Jeśli edycja się nie powiedzie, zachowasz oryginalny tekst.</string>
     <string name="local_pp_allow">Zezwól</string>
     <string name="local_pp_reset">Zapisanie tych zmian wyłączy edycję tekstu podczas dyktowania na telefonie. Możesz ją ponownie włączyć osobno.</string>
-    <string name="local_edit_route">Dźwięk na telefonie · Tekst → %1$s</string>
+    <string name="local_edit_route">Dźwięk na telefonie · Podyktowany tekst → %1$s</string>
     <string name="local_edit_stop">Przestań wysyłać tekst</string>
 </resources>

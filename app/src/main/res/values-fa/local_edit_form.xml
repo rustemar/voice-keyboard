@@ -9,6 +9,6 @@
     <string name="local_pp_disclosure">%1$s\n\nبا هر دیکتهٔ جدید روی گوشی، فقط متن نهایی و دستور رفع خطاهای شما به این سرویس ارسال می‌شود. صدا روی همین گوشی می‌ماند. اگر ویرایش انجام نشود، متن اصلی را خواهید داشت.</string>
     <string name="local_pp_allow">اجازه می‌دهم</string>
     <string name="local_pp_reset">با ذخیرهٔ این تغییرات، ویرایش متن برای دیکته روی گوشی خاموش می‌شود. می‌توانید دوباره آن را جداگانه فعال کنید.</string>
-    <string name="local_edit_route">صدا روی گوشی · متن ← %1$s</string>
+    <string name="local_edit_route">صدا روی گوشی · متن دیکته ← %1$s</string>
     <string name="local_edit_stop">توقف ارسال متن</string>
 </resources>

@@ -598,15 +598,17 @@ internal class SetupGuide(
         option(false, R.string.guide_remote, server)
         heading.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         val hint = when {
-            mode.onDevice && recipient != null -> host.getString(R.string.local_pp_on, recipient)
+            mode.onDevice && recipient != null -> host.getString(R.string.local_edit_route, recipient)
             mode.onDevice && !textSettingsReady && model != null -> ""
             mode.onDevice && model != null -> label(R.string.mode_local_hint)
             mode.useSavedServer -> serverHint(profiles, backup)
             else -> label(R.string.guide_not_configured)
         }
-        heading.caption(hint).apply { gravity = Gravity.CENTER }
         if (mode.onDevice && recipient != null) {
-            heading.item(label(R.string.local_edit_stop), plain = true) {
+            heading.item(hint, icon = R.drawable.ic_fix_text) {
+                if (editingAllowed()) host.findViewById<View>(R.id.btnPostProcessing).performClick()
+            }
+            heading.item(label(R.string.local_edit_stop)) {
                 val result = PostProcessingActivity.stopLocalEditing()
                 host.lifecycleScope.launch {
                     if (result.await().isFailure) {
@@ -614,7 +616,7 @@ internal class SetupGuide(
                     }
                 }
             }
-        }
+        } else heading.caption(hint).apply { gravity = Gravity.CENTER }
     }
 
     private fun serverLabel(profiles: EndpointProfiles, backup: EndpointProfile?) =

@@ -9,6 +9,6 @@
     <string name="local_pp_disclosure">%1$s\n\nمع كل إملاء جديد على الهاتف، ستتلقى هذه الخدمة النص النهائي وتعليمة تصحيح الأخطاء فقط. يبقى الصوت على هذا الهاتف. إذا تعذّر التعديل، فستحتفظ بالنص الأصلي.</string>
     <string name="local_pp_allow">سماح</string>
     <string name="local_pp_reset">سيؤدي حفظ هذه التغييرات إلى إيقاف تعديل النص عند الإملاء على الهاتف. يمكنك إعادة تفعيله بشكل مستقل.</string>
-    <string name="local_edit_route">الصوت على الهاتف · النص ← %1$s</string>
+    <string name="local_edit_route">الصوت على الهاتف · نص الإملاء ← %1$s</string>
     <string name="local_edit_stop">إيقاف إرسال النص</string>
 </resources>
