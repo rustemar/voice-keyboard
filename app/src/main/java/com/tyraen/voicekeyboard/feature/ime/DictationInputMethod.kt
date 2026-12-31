@@ -946,7 +946,7 @@ class DictationInputMethod : InputMethodService() {
         val active = pairs.firstOrNull { it.active }
         val current = if (local) active?.code else orchestrator.getActiveLanguage()
         val code = current?.takeIf { if (local) pairs.size > 1 else orchestrator.getLanguageCodes().size > 1 }
-        val language = active?.label() ?: code?.let(TranscriptionLocale::longLabel)
+        val language = active?.label(describe = true) ?: code?.let(TranscriptionLocale::longLabel)
         val description = panel.btnLanguage.context.getString(R.string.cd_dictation_language) +
             (language?.let { ", $it" } ?: "")
         val key = when {
@@ -980,8 +980,12 @@ class DictationInputMethod : InputMethodService() {
         }
     }
 
-    private fun OnDeviceSpeech.Shortcut.label(): String {
+    private fun OnDeviceSpeech.Shortcut.label(describe: Boolean = false): String {
         val ui = panel.btnLanguage.context
+        if (code == OnDeviceSpeech.TINY_AUTO && !describe) {
+            // The one-line menu and the brief notice need room for the actual language codes.
+            return ui.getString(R.string.tiny_auto) + " · " + LocalLanguageNames.summary(candidates.map { it.language })
+        }
         val language = when (code) {
             OnDeviceSpeech.TINY_AUTO -> ui.getString(R.string.tiny_detect)
             "auto" -> ui.getString(R.string.dictation_auto)
