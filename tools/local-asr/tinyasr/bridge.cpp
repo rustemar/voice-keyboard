@@ -181,3 +181,65 @@ Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativeDetect(
         return nullptr;
     }
 }
+
+// Every call is serialized by LocalRecognition. The session borrows its model.
+extern "C" void vk_session_stop_preview(tinyasr_session *);
+
+namespace {
+struct Live {
+    std::unique_ptr<tinyasr_models, decltype(&tinyasr_free)> weights{nullptr, tinyasr_free};
+    std::unique_ptr<tinyasr_session, decltype(&tinyasr_session_free)> session{nullptr, tinyasr_session_free};
+};
+} // namespace
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativeOpen(
+    JNIEnv * env, jobject, jlong id, jstring path, jint expanded, jbyteArray asset, jstring language, jint threads
+) {
+    try {
+        UtfChars model(env, path);
+        if (!model.chars) return 0;
+        UtfChars lang(env, language);
+        if (!lang.chars) return 0;
+        auto live = std::make_unique<Live>();
+        live->weights.reset(load_model(id, model.chars, expanded, env, asset));
+        if (!live->weights) return 0;
+        tinyasr_set_threads(live->weights.get(), threads);
+        live->session.reset(tinyasr_session_new(live->weights.get(), lang.chars, nullptr, 4, 0, nullptr, 0));
+        return live->session ? reinterpret_cast<jlong>(live.release()) : 0;
+    } catch (...) {
+        return 0;
+    }
+}
+
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativePush(
+    JNIEnv * env, jobject, jlong handle, jbyteArray bytes, jint count, jboolean preview
+) {
+    auto * live = reinterpret_cast<Live *>(handle);
+    if (!live || count < 0 || count > 4096) return nullptr;
+    auto * session = live->session.get();
+    if (!preview) vk_session_stop_preview(session);
+    const char * events;
+    if (count > 0) {
+        if (!bytes || env->GetArrayLength(bytes) < count * 2) return nullptr;
+        int16_t block[4096];
+        env->GetByteArrayRegion(bytes, 0, count * 2, reinterpret_cast<jbyte *>(block));
+        if (env->ExceptionCheck()) return nullptr;
+        float pcm[4096];
+        for (int i = 0; i < count; ++i) pcm[i] = block[i] / 32768.0f;
+        events = tinyasr_session_push(session, pcm, count);
+    } else {
+        events = tinyasr_session_finish(session);
+    }
+    if (!events) return nullptr;
+    const auto length = static_cast<jsize>(strlen(events));
+    jbyteArray result = env->NewByteArray(length);
+    if (result) env->SetByteArrayRegion(result, 0, length, reinterpret_cast<const jbyte *>(events));
+    return result;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_nativeClose(JNIEnv *, jobject, jlong handle) {
+    delete reinterpret_cast<Live *>(handle);
+}

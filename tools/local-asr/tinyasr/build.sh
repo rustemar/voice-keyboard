@@ -20,6 +20,7 @@ cmp "$work/source/LICENSE" "$root/app/src/localPreview/assets/third_party/tinyas
 rm -rf "$work/patched"
 cp -R "$work/source" "$work/patched"
 patch --batch --fuzz=0 -p1 -d "$work/patched" < "$here/keep-speech-onset.patch"
+patch --batch --fuzz=0 -p1 -d "$work/patched" < "$here/live-commits.patch"
 
 abis=(arm64-v8a)
 if [[ "${ARM64_ONLY:-false}" != true ]]; then abis+=(x86_64); fi
@@ -42,7 +43,7 @@ for abi in "${abis[@]}"; do
     "$tools/llvm-strip" --strip-unneeded "$library"
     "$tools/llvm-readelf" -lW "$library" | awk '$1 == "LOAD" {count++; if ($NF != "0x4000") exit 1} END {if (!count) exit 1}'
     symbols="$("$tools/llvm-nm" -D --defined-only "$library" | awk '{print $NF}')"
-    for method in Decode Detect Cancel; do
+    for method in Decode Detect Cancel Open Push Close; do
         grep -Fx "Java_com_tyraen_voicekeyboard_local_TinyAsrEngine_native$method" <<< "$symbols"
     done
     cp "$library" "$dest/"

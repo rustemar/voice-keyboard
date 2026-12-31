@@ -32,7 +32,11 @@ from [verified TinyASR sources](tinyasr/sources.sha256) and
 The TinyASR build applies a [patch](tinyasr/keep-speech-onset.patch) to
 a copy of the verified sources. It keeps up to one second of recorded
 audio before the detector flags speech, so a late detection can still
-include the first words.
+include the first words. A second [patch](tinyasr/live-commits.patch)
+uses the same incremental full-context decoder for the final words of
+a live session. It drains each 4,096-sample block and the last shorter
+block before finishing. The causal stream supplies only the temporary
+preview. A successful session needs no additional file transcription.
 The native scripts check exported JNI methods and 16 KB ELF load alignment.
 The [four-ABI runtime](../onnxruntime/README.md) includes the ONNX reader
 on ARM64 and the smaller Silero-only runtime on the other architectures.

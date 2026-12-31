@@ -1,0 +1,118 @@
+--- a/src/ffi.rs
++++ b/src/ffi.rs
+@@ -12,6 +12,7 @@
+ pub struct CSession {
+     m: &'static Models,
+     s: Session<'static>,
++    full: Transcription<'static>,
+     out: Vec<u8>,
+ }
+
+@@ -427,8 +428,13 @@
+         opt.clock = Some(Box::new(move || c()));
+     }
+     // SAFETY: lang is null or NUL-terminated; err is null or has err_len bytes.
+-    match Session::new(m, unsafe { text(lang) }, opt) {
+-        Ok(s) => Box::into_raw(Box::new(CSession { m, s, out: Vec::new() })),
++    let code = unsafe { text(lang) };
++    let make = || {
++        let full = Transcription::new(m, code, opt.beam)?;
++        Session::new(m, code, opt).map(|s| CSession { m, s, full, out: Vec::new() })
++    };
++    match make() {
++        Ok(s) => Box::into_raw(Box::new(s)),
+         Err(e) => {
+             unsafe { put_err(&e, err, err_len) };
+             core::ptr::null_mut()
+@@ -443,10 +449,19 @@
+     let Some(s) = (unsafe { s.as_mut() }) else {
+         return core::ptr::null();
+     };
+-    let e = events_json(&s.s.push(unsafe { samples(pcm, n) }));
++    let e = events_json(&s.s.live(&mut s.full, Some(unsafe { samples(pcm, n) })));
+     put(&mut s.out, &e)
+ }
+
++/// Stop spending time on partial words once the keyboard hides the draft.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn vk_session_stop_preview(s: *mut CSession) {
++    // SAFETY: the owner serializes calls on one live session.
++    if let Some(s) = unsafe { s.as_mut() } {
++        s.s.stop_preview();
++    }
++}
++
+ /// End of audio: the last events (everything final).
+ #[unsafe(no_mangle)]
+ pub unsafe extern "C" fn tinyasr_session_finish(s: *mut CSession) -> *const c_char {
+@@ -454,7 +469,7 @@
+     let Some(s) = (unsafe { s.as_mut() }) else {
+         return core::ptr::null();
+     };
+-    let e = events_json(&s.s.finish());
++    let e = events_json(&s.s.live(&mut s.full, None));
+     put(&mut s.out, &e)
+ }
+
+@@ -483,7 +498,7 @@
+     };
+     let (t, d, c) = unsafe { (text(title), text(description), text(caption)) };
+     let sources = [(t, 2.0f32), (c, 1.3f32), (d, 1.0f32)];
+-    s.s.set_context(&sources, score);
++    s.full.set_context(&sources, score);
+ }
+
+ #[unsafe(no_mangle)]
+--- a/src/session.rs
++++ b/src/session.rs
+@@ -167,6 +167,50 @@
+         self.m.code(self.lang)
+     }
+
++    #[cfg(feature = "c-api")]
++    pub(crate) fn stop_preview(&mut self) {
++        self.skip_stream = true;
++        self.stoks.clear();
++    }
++
++    /// The Android live session uses the causal stream only for temporary words.
++    /// Its single full-context pass advances with the same chunks, speech onset
++    /// and short-turn rules as a recording without preview. A noisy partial
++    /// must never supply extra words to a committed sentence.
++    #[cfg(feature = "c-api")]
++    pub(crate) fn live(&mut self, full: &mut crate::Transcription<'m>, audio: Option<&[f32]>) -> Vec<Event> {
++        if self.finished {
++            return Vec::new();
++        }
++        if let Some(x) = audio {
++            full.push(x);
++            if !self.skip_stream {
++                let m = self.m;
++                self.stoks.extend(m.with_threads(|| self.stream.accept(x)));
++            }
++        } else {
++            self.finished = true;
++            self.stop_preview();
++            full.finish();
++        }
++
++        // next() may advance past silence or a rejected noise with no words.
++        // Drain before finish too, including after the last short block.
++        for words in full.by_ref() {
++            if let Some(last) = words.last() {
++                self.last_end = last.end as f64;
++                self.ended = is_end(&last.text, &self.m.asr.langs[self.lang]);
++            }
++            self.last_frozen = words[words.len().saturating_sub(3)..].iter()
++                .map(|w| (w.end as f64, norm(&w.text))).collect();
++            self.ev.push(Event::Commit(words));
++        }
++        self.open0 = (crate::Transcription::position(full) as f64 * SR as f64).round() as i64;
++        self.trim();
++        self.display();
++        core::mem::take(&mut self.ev)
++    }
++
+     /// Feed 16 kHz audio (any length); returns what changed.
+     pub fn push(&mut self, x: &[f32]) -> Vec<Event> {
+         let m = self.m;

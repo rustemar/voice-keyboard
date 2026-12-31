@@ -12,8 +12,9 @@ The application and its dependencies are available without signing in. For
    **Do not unpack this second ZIP over the application.** It also contains
    an older app, which the script ignores.
 
-The application archive includes the [TinyASR decoder patch](tools/local-asr/tinyasr/keep-speech-onset.patch).
-The build applies it to a copy of the verified dependency sources.
+The application archive includes the TinyASR [speech onset](tools/local-asr/tinyasr/keep-speech-onset.patch)
+and [live session](tools/local-asr/tinyasr/live-commits.patch) patches.
+The build applies both to a copy of the verified dependency sources.
 
 Use Linux x86-64, JDK 17, Android SDK Platform 34, Build Tools 34.0.0,
 Android NDK 29.0.14206865, Python 3.10+ with venv, a C/C++ toolchain,
