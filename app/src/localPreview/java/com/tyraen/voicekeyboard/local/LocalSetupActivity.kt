@@ -1582,7 +1582,7 @@ class LocalSetupActivity : AppCompatActivity() {
     private fun LinearLayout.modelButton(model: Model, title: String, secondary: Boolean = false, action: () -> Unit) =
         button(title, secondary, action).apply { contentDescription = "$title · ${model.title}" }
 
-    private fun LinearLayout.button(title: String, secondary: Boolean = false, action: () -> Unit) =
+    internal fun LinearLayout.button(title: String, secondary: Boolean = false, action: () -> Unit) =
         MaterialButton(context).also {
             it.text = title
             it.isAllCaps = false
