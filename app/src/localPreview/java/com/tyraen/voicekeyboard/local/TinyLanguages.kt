@@ -44,18 +44,21 @@ internal object TinyLanguages {
     /** A weak prediction keeps the manual choice. An entirely silent window has no prediction yet. */
     inline fun identify(samples: Int, predict: (offset: Int, count: Int) -> FloatArray?): Int? {
         val rate = PcmUploadSource.SAMPLE_RATE
+        if (samples <= 0) return null
+        val first = predict(0, minOf(samples, 4 * rate)) ?: return null
+        confident(first)?.let { return it }
+        if (samples <= 4 * rate) return null
         var offset = 0
-        var count = minOf(samples, 4 * rate)
-        while (count > 0) {
+        while (offset < samples) {
+            val count = minOf(samples - offset, 12 * rate)
             val scores = predict(offset, count) ?: return null
             confident(scores)?.let { return it }
-            if (offset + count >= samples) break
-            if (count == 12 * rate) {
-                if (scores.isNotEmpty()) break
-                // Overlap by two seconds so a word on the boundary is heard in full.
-                offset += count - 2 * rate
-            }
-            count = minOf(samples - offset, 12 * rate)
+            if (offset + count >= samples || first.isNotEmpty()) break
+            // Only skip verified silence. If the first word was cut at the end of the
+            // window, the overlapping two seconds let us hear it in full on the next pass.
+            val step = 10 * rate
+            if (scores.isNotEmpty() && predict(offset, step)?.isEmpty() != true) break
+            offset += step
         }
         return null
     }

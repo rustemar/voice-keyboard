@@ -120,8 +120,9 @@ return to automatic detection. To remove the automatic shortcut, open
 The APK includes [TinyLID](https://huggingface.co/TelegramMessenger/TinyASR/tree/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models).
 Silero finds speech in the first four seconds. If the result is uncertain
 and there is more audio, the detector examines up to twelve seconds from
-the start. It compares the scores for the selected languages. TinyASR
-always receives the full recording, including the opening words.
+the start. After a long initial pause it skips windows of silence until
+it finds speech. It compares the scores for the selected languages.
+TinyASR always receives the full recording, including the opening words.
 
 ## Transcribe 2.0 Nano
 

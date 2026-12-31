@@ -71,6 +71,20 @@ class TinyLanguagesTest {
         assertEquals(listOf(0 to 4, 0 to 12, 10 to 12, 20 to 11), windows)
     }
 
+    @Test fun aWordCutAtTheWindowBoundaryGetsMoreAudioOnlyIfNoEarlierSpeechWasHeard() {
+        val rate = 16000
+        for (start in listOf(8, 11)) {
+            val result = TinyLanguages.identify(18 * rate) { offset, count ->
+                when {
+                    offset + count <= start * rate -> FloatArray(0)
+                    offset == 0 -> floatArrayOf(.1f, .2f)
+                    else -> floatArrayOf(.1f, .8f)
+                }
+            }
+            assertEquals(if (start == 11) 1 else null, result)
+        }
+    }
+
     @Test fun weakSpeechIsNeverReplacedByALaterLanguageAndErrorsStopImmediately() {
         var calls = 0
         assertNull(TinyLanguages.identify(16000 * 600) { _, _ -> calls++; floatArrayOf(.2f, .1f) })
