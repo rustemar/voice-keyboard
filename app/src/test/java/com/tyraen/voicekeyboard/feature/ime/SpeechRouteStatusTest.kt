@@ -3,13 +3,28 @@ package com.tyraen.voicekeyboard.feature.ime
 import com.tyraen.voicekeyboard.feature.ime.ProcessingQueue.ProcessingPhase.POST_PROCESSING
 import com.tyraen.voicekeyboard.feature.ime.ProcessingQueue.ProcessingPhase.TRANSCRIBING
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SpeechRouteStatusTest {
     private val status = SpeechRouteStatus()
     private val primary = SpeechRoute(isBackup = false)
     private val backup = SpeechRoute(isBackup = true)
+
+    @Test fun `empty dictation feedback belongs only to its original visible idle editor`() {
+        fun show(editor: Long? = 1L, visible: Boolean = true, allowed: Boolean = true,
+                 phase: InputPhase = InputPhase.Ready) =
+            canShowEmptyDictation(1L, editor, visible, allowed, phase)
+        assertTrue(show())
+        assertFalse(show(editor = 2L))
+        assertFalse(show(editor = null))
+        assertFalse(show(visible = false))
+        assertFalse(show(allowed = false))
+        assertFalse(show(phase = InputPhase.Capturing()))
+        assertFalse(show(phase = InputPhase.Failed(1)))
+    }
 
     @Test fun `a single profile leaves the normal status alone`() {
         assertNull(status.onQueueCountChanged(1))

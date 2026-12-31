@@ -78,10 +78,13 @@ class CompactTerminalPanel(private val fullPanel: ConstraintLayout) {
     var isCompact: Boolean = false
         private set
 
+    private val sheetIds = setOf(R.id.quickCorrectionOverlay, R.id.textActionsOverlay, R.id.pendingTextsOverlay)
+    val hasVisibleSheet: Boolean
+        get() = sheetIds.any { root.findViewById<View>(it)?.visibility == View.VISIBLE }
+
     val root: FrameLayout = object : FrameLayout(fullPanel.context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             applyForWidth(View.MeasureSpec.getSize(widthMeasureSpec))
-            val sheetIds = setOf(R.id.quickCorrectionOverlay, R.id.textActionsOverlay, R.id.pendingTextsOverlay)
             val sheet = (childCount - 1 downTo 0).map(::getChildAt).firstOrNull {
                 it.id in sheetIds && it.visibility == View.VISIBLE && it.layoutParams.height > 0
             }

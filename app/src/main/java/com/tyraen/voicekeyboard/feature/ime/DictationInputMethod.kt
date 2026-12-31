@@ -215,6 +215,11 @@ class DictationInputMethod : InputMethodService() {
             },
             onProcessingPhaseChanged = { phase -> panel.updateProcessingPhase(phase) },
             onSpeechRouteChanged = panel::updateSpeechRoute,
+            onEmptyLocalDictation = {
+                if (isInputViewShown && choiceMenu?.isShowing != true && !compactTerminalPanel.hasVisibleSheet) {
+                    panel.showEmptyLocalDictation()
+                }
+            },
             onFailedCountChanged = { count -> panel.updateFailedCount(count) },
             onCancellableWorkChanged = { available -> panel.updateCancellableWork(available) },
             onPreferencesLoaded = {
@@ -349,6 +354,7 @@ class DictationInputMethod : InputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         choiceMenu?.dismiss()
+        if (::panel.isInitialized) panel.clearSpeechResult()
         clipboardInputViewStarted = false
         stopClipboardMonitor()
         // Android finishes the input view before hiding it and cancelling its pointer stream.

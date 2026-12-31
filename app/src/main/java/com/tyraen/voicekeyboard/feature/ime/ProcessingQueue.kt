@@ -111,6 +111,7 @@ class ProcessingQueue internal constructor(
         fun onQueueCountChanged(count: Int)
         fun onProcessingPhaseChanged(phase: ProcessingPhase)
         fun onSpeechRouteChanged(route: SpeechRoute?) {}
+        fun onEmptyLocalDictation(editorSessionToken: Long) {}
         fun onFailedCountChanged(count: Int)
         fun onError(message: String)
         fun onCancellableWorkChanged(available: Boolean) {}
@@ -236,6 +237,8 @@ class ProcessingQueue internal constructor(
         val identity: WorkIdentity, val onCancel: () -> Unit, val local: Boolean, val finalized: Boolean = false
     )
     private val reservations = LinkedHashMap<String, Reservation>()
+    // An older result must stay quiet even if the user already cancelled the next recording.
+    private var latestCaptureAt = Long.MIN_VALUE
     // Includes device sleep, so returning to the phone does not revive hours-old references.
     private val recentContext = RecentDictationContext(elapsedRealtime)
 
@@ -351,6 +354,7 @@ class ProcessingQueue internal constructor(
         activeItem?.autoSendRequest?.cancel()
         queue.forEach { it.autoSendRequest?.cancel() }
         val identity = WorkIdentity(UUID.randomUUID().toString(), nextCreatedAt())
+        latestCaptureAt = identity.createdAt
         reservations[identity.workId] = Reservation(identity, onCancel, local)
         pushCancellableWork()
         return identity
@@ -377,6 +381,7 @@ class ProcessingQueue internal constructor(
             pushCancellableWork()
             return
         }
+        if (!item.isReplay) latestCaptureAt = maxOf(latestCaptureAt, item.createdAt)
         item.editorSessionToken?.let { editorSessionTokens[item.workId] = it }
         if (item.parkedId == null) {
             admissions[item.workId] = scope.async {
@@ -690,7 +695,7 @@ class ProcessingQueue internal constructor(
         if (rawText.isBlank()) {
             invalidatePendingAutoSend("empty_transcript")
             DiagnosticLog.record(TAG, "Transcription returned empty text, discarding")
-            complete(item)
+            completeEmpty(item)
             return
         }
 
@@ -723,7 +728,7 @@ class ProcessingQueue internal constructor(
             invalidatePendingAutoSend("empty_post_processing")
             if (cleanedText.trim().length <= FILLER_MAX_CHARS) {
                 DiagnosticLog.record(TAG, "Post-processing produced empty text, nothing inserted")
-                complete(item)
+                completeEmpty(item)
                 return
             }
             DiagnosticLog.record(TAG, "Post-processing produced empty text for a real sentence, using raw text")
@@ -748,6 +753,14 @@ class ProcessingQueue internal constructor(
             committingWork.remove(item.workId)
             pushCancellableWork()
         }
+    }
+
+    private suspend fun completeEmpty(item: QueueItem) {
+        complete(item)
+        val editor = item.editorSessionToken ?: return
+        if (!item.isLocal || item.isReplay || item.createdAt != latestCaptureAt || queue.isNotEmpty()) return
+        checkActive(item)
+        notifyListener("empty local dictation") { it.onEmptyLocalDictation(editor) }
     }
 
     private suspend fun complete(item: QueueItem, inserted: Boolean = false) {

@@ -22,6 +22,7 @@
     <string name="status_idle">Mikrofon antippen oder gedrückt halten</string>
     <string name="status_recording">Aufnahme\u2026</string>
     <string name="status_transcribing">Transkription\u2026</string>
+    <string name="status_no_text_recognized">Kein Text erkannt</string>
     <string name="status_error">Fehler: %s</string>
     <string name="settings_title">Voice Keyboard Einstellungen</string>
     <string name="settings_api_key">API-Schlüssel für Spracherkennung</string>

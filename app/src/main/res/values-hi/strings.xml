@@ -22,6 +22,7 @@
     <string name="status_idle">माइक्रोफ़ोन पर टैप करें या दबाए रखें</string>
     <string name="status_recording">रिकॉर्डिंग\u2026</string>
     <string name="status_transcribing">ट्रांसक्रिप्शन\u2026</string>
+    <string name="status_no_text_recognized">कोई टेक्स्ट नहीं पहचाना गया</string>
     <string name="status_error">त्रुटि: %s</string>
     <string name="settings_title">Voice Keyboard सेटिंग्स</string>
     <string name="settings_api_key">स्पीच-टू-टेक्स्ट API कुंजी</string>

@@ -166,6 +166,12 @@ class InputPanelController(rootView: View) {
         ) applyQueueState()
     }
 
+    fun showEmptyLocalDictation() {
+        if (voiceBlocked || currentPhase !is InputPhase.Ready || !statusText.isShown || noticeReset != null) return
+        showNotice(statusText.context.getString(R.string.status_no_text_recognized),
+            durationMs = 1800L, kind = Notice.SPEECH_RESULT)
+    }
+
     fun clearSpeechResult() {
         speechStatus.clearResult()
         if (noticeShowing(Notice.SPEECH_RESULT)) {
@@ -206,7 +212,9 @@ class InputPanelController(rootView: View) {
         if ((speechStatus.route != null || result != null) && noticeReset != null &&
             noticeKind != Notice.SPEECH_RESULT
         ) return
-        if (currentQueueCount == 0 && !voiceBlocked && noticeShowing(Notice.SPEECH_RESULT)) return
+        if (currentQueueCount == 0 && (noticeShowing(Notice.DISCARD_CONFIRM) ||
+            noticeShowing(Notice.PASSWORD_FIELD) || (!voiceBlocked && noticeShowing(Notice.SPEECH_RESULT)))
+        ) return
         clearNotice()
         if (currentQueueCount > 0) {
             val route = speechStatus.attempt(currentProcessingPhase, voiceBlocked)

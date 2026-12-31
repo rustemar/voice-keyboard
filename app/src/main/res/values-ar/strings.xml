@@ -22,6 +22,7 @@
     <string name="status_idle">اضغط على الميكروفون ضغطة قصيرة أو مطوّلة</string>
     <string name="status_recording">جارٍ التسجيل\u2026</string>
     <string name="status_transcribing">جارٍ التحويل\u2026</string>
+    <string name="status_no_text_recognized">لم يتم التعرف على أي نص</string>
     <string name="status_error">خطأ: %s</string>
     <string name="settings_title">إعدادات Voice Keyboard</string>
     <string name="settings_api_key">مفتاح API لتحويل الكلام إلى نص</string>

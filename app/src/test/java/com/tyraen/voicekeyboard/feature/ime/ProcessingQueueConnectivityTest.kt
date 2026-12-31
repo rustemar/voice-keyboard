@@ -141,6 +141,69 @@ class ProcessingQueueConnectivityTest {
         }
     }
 
+    private class EmptyResultListener : ProcessingQueue.Listener {
+        val editors = mutableListOf<Long>()
+        var count = 0
+        override fun onQueueCountChanged(count: Int) { this.count = count }
+        override fun onEmptyLocalDictation(editorSessionToken: Long) { editors += editorSessionToken }
+        override fun onTextReady(text: String, addTrailingSpace: Boolean, editorSessionToken: Long): Boolean =
+            throw AssertionError("Unexpected insertion")
+        override fun onFailedCountChanged(count: Int) {}
+        override fun onProcessingPhaseChanged(phase: ProcessingQueue.ProcessingPhase) {}
+        override fun onError(message: String) { throw AssertionError(message) }
+    }
+
+    @Test fun `blank local dictation reports its original editor once without delivery or retry`() = runTest {
+        val f = Fixture(this, combined = true)
+        val listener = EmptyResultListener()
+        f.queue.bindListener(listener)
+        val send = AutoSendPolicy.Request()
+        val item = f.deviceItem().copy(editorSessionToken = 41L, autoSendRequest = send)
+        item.audioFile.writeText("  ")
+        f.queue.enqueue(item)
+        runCurrent()
+        assertEquals(listOf(41L), listener.editors)
+        assertEquals(0, listener.count)
+        assertFalse(send.isPending)
+        assertTrue(f.saved.isEmpty())
+        assertTrue(f.store.recordings.value.isEmpty())
+        assertFalse(item.audioFile.exists())
+
+        f.queue.bindListener(listener)
+        f.internet = true
+        for (other in listOf(
+            f.deviceItem("restored").copy(isReplay = true, editorSessionToken = 42L),
+            f.deviceItem("no-editor"),
+            f.item("server", f.profiles.active.endpoint).copy(editorSessionToken = 43L)
+        )) {
+            other.audioFile.writeText(" ")
+            f.queue.enqueue(other)
+            runCurrent()
+        }
+        assertEquals(4, f.requested.size)
+        assertEquals(listOf(41L), listener.editors)
+        assertTrue(f.saved.isEmpty())
+    }
+
+    @Test fun `a cancel or newer recording suppresses late empty dictation feedback`() = runTest {
+        val f = Fixture(this, onDevice = true)
+        val listener = EmptyResultListener()
+        f.queue.bindListener(listener)
+        for (cancelOriginal in listOf(true, false)) {
+            val early = EarlyResult()
+            val item = f.deviceItem("early-$cancelOriginal").copy(editorSessionToken = 1L, earlyRecognition = early)
+            f.queue.enqueue(item)
+            runCurrent()
+            assertEquals(1, early.calls.size)
+            if (!cancelOriginal) f.queue.reserveDictation(local = true) {}
+            assertTrue(f.queue.cancelLatest())
+            early.result.complete(Result.success(""))
+            runCurrent()
+            assertTrue(listener.editors.isEmpty())
+            assertEquals(0, listener.count)
+        }
+    }
+
     private fun gigaAm(test: TestScope) = Fixture(test, onDevice = true).apply {
         selected = OnDeviceSpeech.Route("gigaam-v4", "ru")
         internet = true

@@ -22,6 +22,7 @@
     <string name="status_idle">Mikrofona dokunun veya basılı tutun</string>
     <string name="status_recording">Kaydediliyor\u2026</string>
     <string name="status_transcribing">Dönüştürülüyor\u2026</string>
+    <string name="status_no_text_recognized">Metin tanınmadı</string>
     <string name="status_error">Hata: %s</string>
     <string name="settings_title">Voice Keyboard Ayarları</string>
     <string name="settings_api_key">Konuşmayı metne çevirme API anahtarı</string>

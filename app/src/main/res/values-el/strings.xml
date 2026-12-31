@@ -22,6 +22,7 @@
     <string name="status_idle">Πατήστε ή κρατήστε πατημένο το μικρόφωνο</string>
     <string name="status_recording">Εγγραφή\u2026</string>
     <string name="status_transcribing">Μεταγραφή\u2026</string>
+    <string name="status_no_text_recognized">Δεν αναγνωρίστηκε κείμενο</string>
     <string name="status_error">Σφάλμα: %s</string>
     <string name="settings_title">Ρυθμίσεις Voice Keyboard</string>
     <string name="settings_api_key">Κλειδί API μετατροπής ομιλίας σε κείμενο</string>

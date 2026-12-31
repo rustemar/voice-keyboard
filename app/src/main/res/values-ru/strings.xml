@@ -22,6 +22,7 @@
     <string name="status_idle">Нажмите или удерживайте микрофон</string>
     <string name="status_recording">Запись\u2026</string>
     <string name="status_transcribing">Распознавание\u2026</string>
+    <string name="status_no_text_recognized">Текст не распознан</string>
     <string name="status_error">Ошибка: %s</string>
     <string name="settings_title">Настройки Voice Keyboard</string>
     <string name="settings_api_key">API-ключ для распознавания речи</string>

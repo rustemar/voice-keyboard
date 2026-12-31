@@ -24,6 +24,7 @@
     <string name="status_idle">Tap or hold the mic</string>
     <string name="status_recording">Recording\u2026</string>
     <string name="status_transcribing">Transcribing\u2026</string>
+    <string name="status_no_text_recognized">No text recognized</string>
     <string name="status_error">Error: %s</string>
     <string name="settings_title">Voice Keyboard Settings</string>
     <string name="settings_api_key">Speech-to-text API key</string>

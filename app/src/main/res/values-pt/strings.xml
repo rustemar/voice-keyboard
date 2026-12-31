@@ -22,6 +22,7 @@
     <string name="status_idle">Toque ou mantenha o microfone pressionado</string>
     <string name="status_recording">Gravando\u2026</string>
     <string name="status_transcribing">Transcrevendo\u2026</string>
+    <string name="status_no_text_recognized">Nenhum texto reconhecido</string>
     <string name="status_error">Erro: %s</string>
     <string name="settings_title">Configurações do Voice Keyboard</string>
     <string name="settings_api_key">Chave de API de voz para texto</string>

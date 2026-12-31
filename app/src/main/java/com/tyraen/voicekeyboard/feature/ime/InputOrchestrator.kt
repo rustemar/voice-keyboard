@@ -77,6 +77,10 @@ internal class CaptureDestination private constructor(
         settings.takeIf { local == null }
 }
 
+internal fun canShowEmptyDictation(
+    origin: Long, currentEditor: Long?, visible: Boolean, voiceAllowed: Boolean, phase: InputPhase
+): Boolean = origin == currentEditor && visible && voiceAllowed && phase is InputPhase.Ready
+
 class InputOrchestrator(
     private val context: Context,
     private val preferenceStore: PreferenceStore,
@@ -88,6 +92,7 @@ class InputOrchestrator(
     private val onQueueCountChanged: (Int) -> Unit,
     private val onProcessingPhaseChanged: (ProcessingQueue.ProcessingPhase) -> Unit,
     private val onSpeechRouteChanged: (SpeechRoute?) -> Unit = {},
+    private val onEmptyLocalDictation: () -> Unit = {},
     private val onFailedCountChanged: (Int) -> Unit = {},
     private val onPreferencesLoaded: () -> Unit = {},
     /** The user tapped the mic without RECORD_AUDIO; the host should start the permission flow. */
@@ -202,6 +207,13 @@ class InputOrchestrator(
             this@InputOrchestrator.onProcessingPhaseChanged(phase)
         override fun onSpeechRouteChanged(route: SpeechRoute?) =
             this@InputOrchestrator.onSpeechRouteChanged(route?.takeUnless { it.completed && !viewVisible })
+        override fun onEmptyLocalDictation(editorSessionToken: Long) {
+            if (canShowEmptyDictation(
+                    editorSessionToken, this@InputOrchestrator.editorSessionToken(),
+                    viewVisible, voiceAllowed(), currentPhase
+                ) && isLocalEnabled()
+            ) this@InputOrchestrator.onEmptyLocalDictation()
+        }
         override fun onFailedCountChanged(count: Int) = this@InputOrchestrator.onFailedCountChanged(count)
         override fun onCancellableWorkChanged(available: Boolean) =
             this@InputOrchestrator.onCancellableWorkChanged(available)

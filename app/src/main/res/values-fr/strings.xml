@@ -22,6 +22,7 @@
     <string name="status_idle">Appuyez brièvement ou longuement sur le micro</string>
     <string name="status_recording">Enregistrement\u2026</string>
     <string name="status_transcribing">Transcription\u2026</string>
+    <string name="status_no_text_recognized">Aucun texte reconnu</string>
     <string name="status_error">Erreur : %s</string>
     <string name="settings_title">Paramètres Voice Keyboard</string>
     <string name="settings_api_key">Clé API de reconnaissance vocale</string>

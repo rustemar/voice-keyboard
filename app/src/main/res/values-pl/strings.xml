@@ -22,6 +22,7 @@
     <string name="status_idle">Dotknij lub przytrzymaj mikrofon</string>
     <string name="status_recording">Nagrywanie\u2026</string>
     <string name="status_transcribing">Transkrypcja\u2026</string>
+    <string name="status_no_text_recognized">Nie rozpoznano tekstu</string>
     <string name="status_error">Błąd: %s</string>
     <string name="settings_title">Ustawienia Voice Keyboard</string>
     <string name="settings_api_key">Klucz API zamiany mowy na tekst</string>

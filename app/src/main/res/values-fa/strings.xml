@@ -22,6 +22,7 @@
     <string name="status_idle">روی میکروفون بزنید یا آن را نگه دارید</string>
     <string name="status_recording">در حال ضبط…</string>
     <string name="status_transcribing">در حال تبدیل گفتار به متن…</string>
+    <string name="status_no_text_recognized">متنی تشخیص داده نشد</string>
     <string name="status_error">خطا: %s</string>
     <string name="settings_title">تنظیمات Voice Keyboard</string>
     <string name="settings_api_key">کلید API تبدیل گفتار به متن</string>
