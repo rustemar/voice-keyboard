@@ -4,11 +4,15 @@ object HallucinationFilter {
 
     private val tokenSplitter = Regex("[\\s,;.!?،؛؟…]+")
 
-    /** Need at least this many distinct tokens before we consider a
+    /** Need at least this many tokens before we consider a
      *  vocab-echo. One- or two-word answers (a contact's name) must
      *  always pass through; three or more is where dictation ambiguity
      *  starts. */
     private const val VOCAB_ECHO_MIN_TOKENS = 3
+
+    // Short words such as "I", "am" and "in" also start names like Ivan, Amir and India.
+    // Accept short terms only as exact matches in either direction.
+    private const val MIN_PREFIX_LENGTH = 4
 
     /** For exactly 3 tokens, require *all* of them to be vocab matches
      *  before flagging — three names like "Альфия Аусу Рустем" might be
@@ -62,10 +66,11 @@ object HallucinationFilter {
         if (tokens.size < VOCAB_ECHO_MIN_TOKENS) return false
 
         val hits = tokens.count { token ->
-            // Whisper sometimes inflects: "Рустем" → "Рустема". Treat a
-            // token as a hit if it equals or is contained in any vocab
-            // term, or vice versa.
-            vocabTokens.any { v -> v == token || token.startsWith(v) || v.startsWith(token) }
+            // Preserve inflected names such as "Рустем" → "Рустема" as evidence of a list.
+            vocabTokens.any { term ->
+                term == token || (minOf(term.length, token.length) >= MIN_PREFIX_LENGTH &&
+                    (token.startsWith(term) || term.startsWith(token)))
+            }
         }
         val ratio = hits.toDouble() / tokens.size
         val threshold = if (tokens.size == 3) VOCAB_ECHO_THRESHOLD_3 else VOCAB_ECHO_THRESHOLD_LONG

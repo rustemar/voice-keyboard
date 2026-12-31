@@ -3,6 +3,7 @@ package com.tyraen.voicekeyboard.feature.postprocessing
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.network.awaitResponse
+import com.tyraen.voicekeyboard.core.network.providerText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -162,8 +163,11 @@ class PostProcessingClient(
             response = retry.second
         }
         if (code !in 200..299) throw ApiException(code, response)
-        return if (claude) PostProcessingResponseParser.claudeText(response, requireComplete = local)
-            else PostProcessingResponseParser.openAiText(response, requireComplete = local)
+        // Only the credential probe can accept a truncated answer. Every other
+        // request may replace editor text or feed an automatic send.
+        val requireComplete = systemInstruction != null
+        return if (claude) PostProcessingResponseParser.claudeText(response, requireComplete)
+            else PostProcessingResponseParser.openAiText(response, requireComplete)
     }
 
     private fun rejectsTemperature(response: String, local: Boolean): Boolean {
@@ -210,7 +214,7 @@ class PostProcessingClient(
             localClient(prefs)
         } else httpClient
         return client.newCall(request).awaitResponse { response ->
-            val text = response.body?.string() ?: throw IOException("Empty response")
+            val text = response.providerText()
             response.code to text
         }
     }

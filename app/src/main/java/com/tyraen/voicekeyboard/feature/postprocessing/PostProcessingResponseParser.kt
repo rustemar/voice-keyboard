@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.feature.postprocessing
 
+import com.tyraen.voicekeyboard.core.network.hasRefusal
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -28,7 +29,7 @@ object PostProcessingResponseParser {
         val message = choice.optJSONObject("message")
             ?: throw ProviderException("Response has no message")
         if (requireComplete && (!json.isNull("error") || !choice.isNull("error") ||
-                !message.isNull("error") || !message.isNull("refusal") ||
+                !message.isNull("error") || message.hasRefusal() ||
                 !message.isNull("function_call") || (message.optJSONArray("tool_calls")?.length() ?: 0) > 0 ||
                 (choice.has("finish_reason") && choice.opt("finish_reason") != "stop"))) {
             throw ProviderException("Incomplete completion")
@@ -101,7 +102,7 @@ object PostProcessingResponseParser {
                 // A local edit replaces an already usable transcript. Never splice together
                 // the surviving pieces of a malformed or refused completion.
                 if (requireComplete) {
-                    if (part == null || !part.isNull("error") || !part.isNull("refusal") ||
+                    if (part == null || !part.isNull("error") || part.hasRefusal() ||
                         (part.has("type") && type == null)) {
                         throw ProviderException("Invalid completion part")
                     }

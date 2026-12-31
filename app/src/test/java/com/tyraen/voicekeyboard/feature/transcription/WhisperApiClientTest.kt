@@ -102,6 +102,52 @@ class WhisperApiClientTest {
         }
     }
 
+    @Test fun `a successful HTTP status on a login page or invalid JSON is no transcript or valid probe`() = runBlocking {
+        val cases = listOf(
+            "text/html" to "<form>Sign in</form>",
+            "text/plain" to "<!DOCTYPE HTML><html>Sign in</html>",
+            "text/plain" to """{"error":{"message":"bad request"}}""",
+            "text/plain" to """{"text":"part"}{"error":"late failure"}""",
+            null to """{"text":"part"}{"error":"late failure"}""",
+            "application/problem+json" to """{"detail":"Request failed"}""",
+            "application/json" to """{"text":"part","error":"late failure"}""",
+            "application/json" to """{"text":null}""",
+            "application/json" to """{"text":"part"}{"text":"another"}""",
+            "application/json" to """{"text":"cut"""
+        )
+        withApi("custom.test", MockResponse().setBody("ok")) { client, endpoint, server ->
+            val config = TranscriptionConfig("key", endpoint, "model", "", "")
+            val audio = files.newFile("retry.wav").apply { writeBytes(SilentWavGenerator.generate()) }
+            assertTrue(client.validateCredentials(config, files.root).isSuccess)
+            for ((type, value) in cases) {
+                repeat(2) {
+                    val response = MockResponse().setBody(value)
+                    if (type != null) response.setHeader("Content-Type", type)
+                    server.enqueue(response)
+                }
+                assertTrue(value, client.validateCredentials(config, files.root).isFailure)
+                assertTrue(value, client.transcribe(audio, config).isFailure)
+                assertTrue(audio.exists())
+            }
+            for ((code, body) in listOf(202 to "", 206 to "partial")) {
+                server.enqueue(MockResponse().setResponseCode(code).setBody(body))
+                assertTrue(client.transcribe(audio, config).isFailure)
+                assertTrue(audio.exists())
+            }
+            server.enqueue(MockResponse().setHeader("Content-Type", "text/html").setBody("И всё же!"))
+            assertEquals("И всё же!", client.transcribe(audio, config).getOrThrow())
+        }
+    }
+
+    @Test fun `a probe never overwrites a file owned by another request`() = runBlocking {
+        withApi("custom.test") { client, endpoint, _ ->
+            val other = files.newFile("validate_test.wav").apply { writeText("owned by another request") }
+            val config = TranscriptionConfig("key", endpoint, "model", "", "")
+            client.validateCredentials(config, files.root).getOrThrow()
+            assertEquals("owned by another request", other.readText())
+        }
+    }
+
     private fun assertPart(body: String, name: String, value: String) {
         val part = Regex(
             "Content-Disposition: form-data; name=\"${Regex.escape(name)}\"\r\n" +

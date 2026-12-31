@@ -108,10 +108,16 @@ object LocalModels {
     }
 
     // Restoring weights for a queued recording should leave the active dictation route alone.
-    internal fun pendingModels(recordings: List<ParkedRecording>): List<Model> = all.filter { model ->
-        (model.engine == Engine.WHISPER || model.engine == Engine.TINY) && recordings.any {
-            it.endpoint == OnDeviceSpeech.ENDPOINT && it.model == model.id && it.state != ParkedRecording.State.CANCELLED
+    internal fun pendingModels(recordings: List<ParkedRecording>): List<Model> {
+        val needed = mutableSetOf<String>()
+        for (recording in recordings) {
+            if (recording.endpoint != OnDeviceSpeech.ENDPOINT || recording.state == ParkedRecording.State.CANCELLED) continue
+            needed += recording.model
+            // A bilingual WAV requires every pinned phrase pack, even if the first is still
+            // installed. Unselected candidates are not dependencies of a resolved recording.
+            for (segment in recording.segments) needed += segment.choice.model
         }
+        return all.filter { it.id in needed }
     }
 
     internal fun needsDetector(recordings: List<ParkedRecording>) = recordings.any {

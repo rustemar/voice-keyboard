@@ -183,6 +183,36 @@ class HallucinationFilterTest {
         assertEquals("Well.", HallucinationFilter.clean("Well.", prompt = enPrompt))
     }
 
+    @Test fun `short words sharing only the start of vocabulary terms survive dictation`() {
+        val cases = listOf(
+            "Я и ты" to "Ярослав\nИгорь\nТынянов",
+            "I am in." to "Ivan\nAmir\nIndia",
+            "Eu te amo" to "Europa\nTesla\nAmor",
+            "Da bin ich." to "Das\nBindung\nIchiro",
+            "An apple a day" to "A\nD"
+        )
+        for ((text, vocabulary) in cases) {
+            assertEquals(text, HallucinationFilter.clean(text, vocabulary = vocabulary))
+        }
+        assertEquals("", HallucinationFilter.clean("API, UI, UX", vocabulary = "API\nUI\nUX"))
+    }
+
+    @Test fun `short dictionary prefixes do not erase phrases with or without word spaces`() {
+        val cases = listOf(
+            "我 爱 你" to "我们\n爱好\n你好",
+            "私、今、行く" to "私立\n今日\n行く予定",
+            "我,爱,你" to "我们\n爱好\n你好",
+            "나 집 가" to "나라\n집중\n가족",
+            "我爱你" to "我\n爱\n你",
+            "大好きです。" to "大\n好き\nです",
+            "من في دبي" to "منير\nفيصل\nدبي"
+        )
+        for ((text, vocabulary) in cases) {
+            assertEquals(text, HallucinationFilter.clean(text, vocabulary = vocabulary))
+        }
+        assertEquals("", HallucinationFilter.clean("東京,大阪,京都", vocabulary = "東京\n大阪\n京都"))
+    }
+
     @Test fun `vocab echo at 3+ tokens with full overlap is dropped`() {
         // Real log evidence: dur=3033ms, all tokens from vocab.
         val long = 3_000L

@@ -1,38 +1,41 @@
 package com.tyraen.voicekeyboard.feature.transcription
 
+import okhttp3.MediaType
 import org.json.JSONException
 import org.json.JSONObject
+import org.json.JSONTokener
 
-/**
- * Normalises a transcription endpoint's response body into plain transcript text.
- *
- * Groq and OpenAI's `whisper-1` honour `response_format=text` and return the transcript as a
- * bare text body. Other OpenAI-compatible providers ignore that field and always answer with a
- * JSON object — Mistral (Voxtral) returns `{"text": "...", "language": ..., "segments": [...]}`,
- * and OpenAI's own `gpt-4o-transcribe` only supports JSON. Without this step those JSON bodies
- * were pasted verbatim into the text field.
- *
- * Strategy: if the body is a JSON object carrying a `text` field, use that field; otherwise treat
- * the whole body as plain text. A real transcript almost never looks like a `{"text": ...}` object,
- * and if parsing fails we fall back to the raw body, so nothing is lost for the text-mode providers.
- */
+/** Multipart providers can return a plain transcript or a JSON object with a root text field. */
 object TranscriptionResponseParser {
+    private val page = Regex("""^<(?:!doctype\s+html|html|head|body)\b""", RegexOption.IGNORE_CASE)
 
-    fun extractText(rawBody: String): String {
-        val trimmed = rawBody.trim()
-        if (trimmed.startsWith("{")) {
+    fun extractText(rawBody: String, contentType: MediaType? = null): String {
+        val body = rawBody.trim()
+        val subtype = contentType?.subtype
+        // A custom server can label ordinary text as HTML. Reject actual markup and login
+        // pages, even if a gateway returned HTTP 200 without a Content-Type.
+        if (page.containsMatchIn(body) || (body.startsWith('<') && subtype in setOf("html", "xhtml+xml"))) {
+            throw IllegalArgumentException("Got a web page instead of a transcript. Check the endpoint URL.")
+        }
+        val expectsJson = subtype == "json" || subtype?.endsWith("+json") == true
+        if (expectsJson || body.startsWith('{')) {
             try {
-                // Read the root "text" only, and only when it is an actual string. `opt` (not
-                // `optString`) matters: on the device `optString` turns a JSON null into the
-                // literal "null", and a missing/non-string field should fall back to the raw body.
-                val text = JSONObject(trimmed).opt("text")
+                val tokens = JSONTokener(body)
+                val json = JSONObject(tokens)
+                // Never pass an error envelope or partial result to the editor. Avoid reflecting
+                // the response itself, which can include parts of the request.
+                require(json.isNull("error")) { "Speech provider returned an error instead of a transcript" }
+                val text = json.opt("text")
                 if (text is String) {
+                    // A proxy can append a second result or an error even in text mode.
+                    require(tokens.nextClean() == '\u0000') { "Unexpected data after transcript" }
                     return text.trim()
                 }
             } catch (_: JSONException) {
-                // Not JSON after all — fall through and use the body as plain text.
+                // In text mode a transcript can legitimately start with a brace.
             }
+            require(!expectsJson) { "Invalid JSON transcript. Check the endpoint URL and model." }
         }
-        return trimmed
+        return body
     }
 }

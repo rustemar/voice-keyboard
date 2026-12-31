@@ -43,7 +43,7 @@ class TranscriptionResponseParserTest {
     }
 
     @Test fun `json object without a text field falls back to the raw body`() {
-        val body = """{"error":{"message":"bad request"}}"""
+        val body = """{"value":"plain text"}"""
         assertEquals(body, TranscriptionResponseParser.extractText(body))
     }
 

@@ -7,6 +7,7 @@ import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
+import okio.ByteString.Companion.toByteString
 import com.tyraen.voicekeyboard.feature.ime.ProcessingQueue
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -25,6 +26,7 @@ class ChatCompletionsSpeechClientTest {
     }
 
     @Test fun `chat response returns text and rejects a missing transcript`() {
+        assertEquals("Hi", ChatCompletionsSpeechClient.responseText("""{"choices":[{"finish_reason":"stop","message":{"refusal":"","content":"Hi"}}]}"""))
         assertEquals("Hello", ChatCompletionsSpeechClient.responseText("""{"choices":[{"finish_reason":"stop","message":{"content":" Hello "}}]}"""))
         assertEquals("Hi there", ChatCompletionsSpeechClient.responseText("""{"choices":[{"finish_reason":"stop","message":{"content":[{"type":"text","text":"Hi "},{"type":"text","text":"there"}]}}]}"""))
         assertEquals("", ChatCompletionsSpeechClient.responseText("""{"choices":[{"finish_reason":"stop","message":{"content":""}}]}"""))
@@ -43,7 +45,11 @@ class ChatCompletionsSpeechClientTest {
             """{"choices":[{"finish_reason":"stop","message":{"content":[]}}]}""",
             """{"choices":[{"finish_reason":"stop","message":{"content":[{"type":"refusal","refusal":"No"}]}}]}""",
             """{"choices":[{"finish_reason":"stop","message":{"content":[{"type":"image_url","image_url":{"url":"x"}}]}}]}""",
-            """{"choices":[{"finish_reason":"stop","message":{"content":[{"type":"text"}]}}]}"""
+            """{"choices":[{"finish_reason":"stop","message":{"content":[{"type":"text"}]}}]}""",
+            """{"error":"late error","choices":[{"finish_reason":"stop","message":{"content":"partial"}}]}""",
+            """{"choices":[{"finish_reason":"stop","message":{"content":"partial"}}]}{}""",
+            """{"choices":[{"finish_reason":"stop","message":{"content":[{"type":"text","text":"part"},null]}}]}""",
+            """{"choices":[{"finish_reason":"stop","message":{"content":[{"type":"text","text":"part"},{"type":"image"}]}}]}"""
         )
         invalid.forEach { response ->
             assertTrue(response, runCatching { ChatCompletionsSpeechClient.responseText(response) }.isFailure)
@@ -81,6 +87,36 @@ class ChatCompletionsSpeechClientTest {
             assertEquals("AQID", input.getString("data"))
         } finally {
             audio.delete()
+        }
+    }
+
+    @Test fun `streaming encodes all padding lengths with the correct UTF-8 request size`() = runBlocking {
+        val audio = File.createTempFile("dictation", ".wav")
+        val prompt = """Київ 中文 🎵 {"data":""}"""
+        val http = OkHttpClient.Builder().addInterceptor { chain ->
+            val body = chain.request().body!!
+            val encoded = Buffer().also { body.writeTo(it) }
+            assertEquals(body.contentLength(), encoded.size)
+            val messages = JSONObject(encoded.readUtf8()).getJSONArray("messages")
+            val text = messages.getJSONObject(0).getJSONArray("content").getJSONObject(0).getString("text")
+            assertTrue(text.endsWith(prompt))
+            val input = messages.getJSONObject(1).getJSONArray("content").getJSONObject(0).getJSONObject("input_audio")
+            assertEquals(audio.readBytes().toByteString().base64(), input.getString("data"))
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body("""{"choices":[{"finish_reason":"stop","message":{"content":"OK"}}]}""".toResponseBody())
+                .build()
+        }.build()
+        try {
+            val client = ChatCompletionsSpeechClient(http)
+            val config = TranscriptionConfig("key", "https://example.org/chat/completions", "model", "", prompt)
+            for (size in listOf(1, 2, 3, 24575, 24576, 24577, 49154)) {
+                audio.writeBytes(ByteArray(size) { it.toByte() })
+                assertEquals("OK", client.transcribe(audio, config).getOrThrow())
+            }
+        } finally {
+            audio.delete()
+            http.dispatcher.executorService.shutdown()
+            http.connectionPool.evictAll()
         }
     }
 

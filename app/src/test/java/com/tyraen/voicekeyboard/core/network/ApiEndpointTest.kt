@@ -38,6 +38,17 @@ class ApiEndpointTest {
         assertEquals("https://proxy.example/v1?key=abc", ApiEndpoint.complete("https://proxy.example/v1?key=abc", chat))
     }
 
+    @Test fun `proxy query values preserve slashes and cannot select a chat audio protocol`() {
+        val raw = "proxy.example?target=https://server.example/chat/completions/"
+        val address = ApiEndpoint.complete(raw, "/audio/transcriptions")
+        assertEquals("https://$raw", address)
+        assertEquals("", ApiEndpoint.pathOf(address))
+        assertEquals(address, ApiEndpoint.complete(address, chat))
+        assertFalse(ApiEndpoint.usesChatCompletions(address))
+        assertFalse(ApiEndpoint.usesChatCompletions("https://proxy.example#return=/chat/completions"))
+        assertTrue(ApiEndpoint.usesChatCompletions("https://proxy.example/v1/chat/completions?route=/other/"))
+    }
+
     @Test fun `completion is idempotent`() {
         val once = ApiEndpoint.complete("openrouter.ai/api/v1/", chat)
         assertEquals(once, ApiEndpoint.complete(once, chat))
@@ -101,6 +112,7 @@ class ApiEndpointTest {
         assertTrue(ApiEndpoint.isOpenRouter("  OpenRouter.AI/api/v1/  "))
         assertTrue(ApiEndpoint.isOpenRouter("https://eu.openrouter.ai/api/v1"))
         assertTrue(ApiEndpoint.isOpenRouter("eu.openrouter.ai/api/v1/audio/transcriptions"))
+        assertTrue(ApiEndpoint.isOpenRouter("https://eu.openrouter.ai./api/v1/audio/transcriptions"))
     }
 
     @Test fun `OpenRouter detection checks the actual hostname rather than a matching substring`() {

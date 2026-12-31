@@ -76,6 +76,27 @@ class LocalTextRequestTest {
         }
     }
 
+    @Test fun `server edits reject unfinished answers before replacement or automatic send`() = runBlocking {
+        for (provider in providers) server().use { server ->
+            val prefs = preferences(server, provider).copy(enabled = true)
+            val client = PostProcessingClient(http)
+            val prompt = PromptParts("Edit", text)
+            val claude = provider == PostProcessingPreferences.PROVIDER_CLAUDE
+            val partial = if (claude) """{"stop_reason":"max_tokens","content":[{"type":"text","text":"Part"}]}"""
+                else """{"choices":[{"finish_reason":"length","message":{"content":"Part"}}]}"""
+            val full = if (claude) """{"content":[{"type":"text","text":"Done"}]}"""
+                else """{"choices":[{"message":{"content":"Done","refusal":""}}]}"""
+            server.enqueue(MockResponse().setBody(partial))
+            assertTrue(client.process(prompt, prefs).isFailure)
+            for (code in listOf(202, 206)) {
+                server.enqueue(MockResponse().setResponseCode(code).setBody(full))
+                assertTrue(client.process(prompt, prefs).isFailure)
+            }
+            server.enqueue(MockResponse().setBody(full))
+            assertEquals("Done", client.process(prompt, prefs).getOrThrow())
+        }
+    }
+
     @Test fun `an absent stale or unreadable local grant makes no request`() = runBlocking {
         server().use { server ->
             val prefs = preferences(server)

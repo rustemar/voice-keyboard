@@ -49,7 +49,7 @@ object ApiEndpoint {
 
     /** OpenRouter's public API hosts, including a scheme-less address while editing settings. */
     fun isOpenRouter(url: String): Boolean =
-        when (complete(url, "").toHttpUrlOrNull()?.host) {
+        when (complete(url, "").toHttpUrlOrNull()?.host?.trimEnd('.')) {
             "openrouter.ai", "eu.openrouter.ai" -> true
             else -> false
         }
@@ -58,11 +58,15 @@ object ApiEndpoint {
         // Preserve an unfinished scheme as invalid input. Stripping its slashes would turn
         // "https://" into a request to a server literally named "https".
         val trimmed = raw.trim()
-        var url = trimmed.trimEnd('/')
-        if (url.equals("https:", ignoreCase = true) || url.equals("http:", ignoreCase = true)) return trimmed
-        if (url.isEmpty()) return ""
-        if (!url.contains("://")) url = "https://$url"
-        if (url.contains('?') || url.contains('#')) return url
+        // A proxy parameter can itself contain a full URL or end with a slash. Neither
+        // belongs to the provider address we are completing.
+        val base = trimmed.substringBefore('?').substringBefore('#')
+        val path = base.trimEnd('/')
+        if (path.equals("https:", ignoreCase = true) || path.equals("http:", ignoreCase = true)) return trimmed
+        if (path.isEmpty()) return if (base == trimmed) "" else trimmed
+        val scheme = if (base.contains("://")) "" else "https://"
+        if (base != trimmed) return scheme + trimmed
+        val url = scheme + path
         // Google's OpenAI base URL uses chat completions for both audio and text.
         if (defaultPath.isNotEmpty() && pathOf(url) == "/v1beta/openai" &&
             url.toHttpUrlOrNull()?.host?.trimEnd('.') == GEMINI_HOST
@@ -88,9 +92,9 @@ object ApiEndpoint {
 
     /** Path part of the URL ("/api/v1"), without query or fragment; "" when there is none. */
     fun pathOf(url: String): String {
-        val afterScheme = url.trim().substringAfter("://", "")
+        val afterScheme = url.trim().substringBefore('?').substringBefore('#').substringAfter("://", "")
         val slash = afterScheme.indexOf('/')
         if (slash < 0) return ""
-        return afterScheme.substring(slash).substringBefore('?').substringBefore('#')
+        return afterScheme.substring(slash)
     }
 }

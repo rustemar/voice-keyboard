@@ -3,6 +3,7 @@ package com.tyraen.voicekeyboard.feature.audio
 import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
+import android.os.SystemClock
 import com.tyraen.voicekeyboard.core.config.AudioUploadFormat
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import kotlinx.coroutines.*
@@ -173,7 +174,7 @@ class MicrophoneCaptureSession(private val context: Context) {
         recorder = mr
         microphoneLease = lease
         capturedFile = file
-        startedAtMs = System.currentTimeMillis()
+        startedAtMs = SystemClock.elapsedRealtime()
         lastDurationMs = 0
 
         levelMonitor = scope.launch {
@@ -207,7 +208,7 @@ class MicrophoneCaptureSession(private val context: Context) {
         recorder = null
         val file = capturedFile
         capturedFile = null
-        lastDurationMs = if (startedAtMs > 0) System.currentTimeMillis() - startedAtMs else 0
+        lastDurationMs = if (startedAtMs > 0) SystemClock.elapsedRealtime() - startedAtMs else 0
 
         val stopped = try {
             mr.stop()

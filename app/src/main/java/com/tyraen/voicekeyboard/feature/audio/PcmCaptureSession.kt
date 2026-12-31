@@ -35,6 +35,21 @@ internal class PcmCaptureLimit(maxDurationSeconds: Int?) {
         (maxSamples - writtenSamples).coerceIn(0L, bufferSize.toLong()).toInt()
 }
 
+/** Match MediaRecorder.maxAmplitude: keep short speech peaks between UI updates. */
+internal class PcmAmplitudeWindow(startedAtMs: Long) {
+    private var nextAtMs = startedAtMs
+    private var peak = 0
+
+    fun accept(samples: ShortArray, count: Int, atMs: Long): Int? {
+        for (index in 0 until count) peak = maxOf(peak, abs(samples[index].toInt()))
+        if (atMs < nextAtMs) return null
+        nextAtMs = atMs + 150L
+        val level = peak.coerceAtMost(32767)
+        peak = 0
+        return level
+    }
+}
+
 /** One microphone feeds a private WAV and, for keyboard dictation, a separately bounded detector. */
 internal class PcmCaptureSession private constructor(
     private val recorder: AudioRecord,
@@ -109,7 +124,7 @@ internal class PcmCaptureSession private constructor(
     private fun capture() {
         val samples = ShortArray(512)
         var sampleCount = 0L
-        var lastAmplitudeAt = startedAtMs - 150
+        val amplitudes = PcmAmplitudeWindow(startedAtMs)
         var notifyOwner = false
         try {
             while (!stopRequested.get()) {
@@ -153,12 +168,8 @@ internal class PcmCaptureSession private constructor(
                 }
                 val sampleAtMs = startedAtMs + sampleCount * 1_000 / SAMPLE_RATE
                 analysis?.offer(samples, read, sampleAtMs)
-                val now = SystemClock.elapsedRealtime()
-                if (now - lastAmplitudeAt >= 150) {
-                    lastAmplitudeAt = now
-                    var peak = 0
-                    for (index in 0 until read) peak = maxOf(peak, abs(samples[index].toInt()))
-                    val level = peak.coerceAtMost(32767)
+                val level = amplitudes.accept(samples, read, SystemClock.elapsedRealtime())
+                if (level != null) {
                     mainHandler.post {
                         if (!stopRequested.get() && !cancelled.get() && amplitudeEnabled.get()) {
                             try {
