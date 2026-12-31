@@ -3,7 +3,9 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:fillViewport="true" android:background="@color/keyboard_bg">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:gravity="center" android:padding="24dp">
+        android:orientation="vertical" android:gravity="center"
+        android:paddingStart="@dimen/settings_side" android:paddingEnd="@dimen/settings_side"
+        android:paddingTop="24dp" android:paddingBottom="24dp">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/app_name" android:textColor="@color/text_primary"
             android:textSize="24sp" android:textStyle="bold" android:gravity="center" />
@@ -12,8 +14,9 @@
             android:textSize="18sp" android:textColor="@color/text_primary"
             android:gravity="center" android:accessibilityLiveRegion="polite"
             android:layout_marginTop="24dp" android:layout_marginBottom="16dp" />
-        <ProgressBar android:id="@+id/recognitionProgress" android:layout_width="48dp"
-            android:layout_height="48dp" android:visibility="gone" />
+        <ProgressBar android:id="@+id/recognitionProgress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="4dp" android:indeterminate="true"
+            android:layout_marginBottom="12dp" android:visibility="invisible" />
         <Button android:id="@+id/btnRecognitionStartStop" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:minHeight="56dp"
             android:text="@string/recognition_start" android:textColor="@color/white"
@@ -23,11 +26,11 @@
             android:filterTouchesWhenObscured="true" android:text="@string/recognition_offline_once"
             android:textColor="@color/white" android:backgroundTint="@color/mic_idle" />
         <Button android:id="@+id/btnRecognitionCancel" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="48dp"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp" android:minHeight="48dp"
             android:text="@android:string/cancel" android:textColor="@color/text_primary"
             android:backgroundTint="@color/key_bg" />
         <Button android:id="@+id/btnRecognitionAdvanced" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="48dp"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp" android:minHeight="48dp"
             android:text="@string/settings_additional_features" android:textColor="@color/text_primary"
             android:backgroundTint="@color/key_bg" />
     </LinearLayout>

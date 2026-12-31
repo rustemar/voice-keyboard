@@ -5,4 +5,5 @@
     <string name="pp_api_format_hint">服务商预设会自动选择格式。自定义服务可以使用其中任一格式。</string>
     <string name="pp_endpoint_default_hint">留空时使用下方显示的默认值。也可以粘贴服务商的基础 URL；请求路径会自动补全。</string>
     <string name="pp_model_default_hint">留空时使用下方显示的默认模型。OpenRouter 等网关需要服务商前缀，例如 openai/gpt-4o-mini。</string>
+    <string name="pp_discard_confirm">要放弃未保存的后处理设置更改吗？</string>
 </resources>

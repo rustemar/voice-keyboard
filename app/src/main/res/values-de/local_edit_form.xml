@@ -9,6 +9,7 @@
     <string name="local_pp_disclosure">%1$s\n\nBei jedem neuen lokalen Diktat erhält dieser Dienst nur den fertigen Text und Ihren Fehlerkorrektur-Prompt. Die Aufnahme bleibt auf diesem Telefon. Schlägt die Bearbeitung fehl, bleibt der ursprüngliche Text erhalten.</string>
     <string name="local_pp_allow">Erlauben</string>
     <string name="local_pp_reset">Beim Speichern wird die Textbearbeitung für lokale Diktate ausgeschaltet. Sie können sie separat wieder aktivieren.</string>
+    <string name="local_edit_private">Audio und Text bleiben auf dem Gerät</string>
     <string name="local_edit_route">Audio auf dem Telefon · Diktierter Text → %1$s</string>
     <string name="local_edit_stop">Textversand stoppen</string>
 </resources>

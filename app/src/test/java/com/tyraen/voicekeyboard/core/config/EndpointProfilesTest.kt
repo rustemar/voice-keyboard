@@ -39,6 +39,16 @@ class EndpointProfilesTest {
         assertNull(initial.withProfile(home.copy(backupProfileId = remote.id)).backupFor(home.id))
     }
 
+    @Test fun `a pending recheck blocks approval but never revocation of a backup`() {
+        for (pending in listOf(home.id, remote.id)) {
+            assertThrows(IllegalArgumentException::class.java) {
+                initial.withBackup(home, remote) { it == pending }
+            }
+        }
+        val approved = initial.withBackup(home, remote)
+        assertEquals(initial, approved.withBackup(approved.active, null) { true })
+    }
+
     @Test fun `invalid or ambiguous recipients fail closed`() {
         val selected = home.copy(backupProfileId = remote.id)
         for (targets in listOf(

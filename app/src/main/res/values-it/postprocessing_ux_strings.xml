@@ -5,4 +5,5 @@
     <string name="pp_api_format_hint">Le preimpostazioni del provider selezionano il formato automaticamente. I servizi personalizzati possono usare entrambi i formati.</string>
     <string name="pp_endpoint_default_hint">Se vuoto, viene usato il valore predefinito mostrato sotto. Puoi anche incollare l’URL di base del provider; il percorso della richiesta viene aggiunto automaticamente.</string>
     <string name="pp_model_default_hint">Se vuoto, viene usato il modello predefinito mostrato sotto. I gateway come OpenRouter richiedono un prefisso del provider, ad esempio openai/gpt-4o-mini.</string>
+    <string name="pp_discard_confirm">Scartare le modifiche non salvate alla post-elaborazione?</string>
 </resources>

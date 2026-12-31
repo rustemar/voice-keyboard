@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="@dimen/settings_side">
 
         <LinearLayout
             android:id="@+id/setupHeading"
@@ -33,63 +33,50 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
-        <TextView
-            android:id="@+id/txtEnableInstructions"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_enable_instructions"
-            android:textColor="@color/status_text"
-            android:textSize="13sp"
-            android:layout_marginBottom="12dp" />
+            <TextView
+                android:id="@+id/txtKeyboardStatus"
+                style="@style/SettingsLabel"
+                android:layout_marginTop="8dp" />
+            <TextView
+                android:id="@+id/txtEnableInstructions"
+                style="@style/AdvancedSettingsHint"
+                android:text="@string/settings_enable_instructions" />
 
-        <!-- Live keyboard state + shortcuts to the system screens -->
-        <TextView
-            android:id="@+id/txtKeyboardStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
-
-        <LinearLayout
-            android:gravity="center_vertical"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
-
-            <Button
-                android:id="@+id/btnEnableKeyboard"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:gravity="center_vertical"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:layout_weight="1"
-                android:text="@string/keyboard_open_settings"
-                android:textColor="@color/white"
-                android:backgroundTint="@color/mic_idle"
-                android:layout_marginEnd="8dp" />
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
 
-            <com.tyraen.voicekeyboard.core.ui.IconActionButton
-                android:id="@+id/btnSwitchKeyboard"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="@string/keyboard_switch"
-                app:icon="@drawable/ic_keyboard_switch"
-                android:textColor="@color/text_primary"
-                android:backgroundTint="@color/key_bg" />
-        </LinearLayout>
+                <Button
+                    android:id="@+id/btnEnableKeyboard"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/keyboard_open_settings"
+                    android:textColor="@color/white"
+                    android:backgroundTint="@color/mic_idle"
+                    android:layout_marginEnd="8dp" />
 
-        <!-- Shown only while this keyboard is the active one: its panel has no letter keys -->
-        <TextView
-            android:id="@+id/txtActiveKeyboardHint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/keyboard_status_active"
-            android:textColor="#FBBF24"
-            android:textSize="13sp"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp" />
+                <com.tyraen.voicekeyboard.core.ui.IconActionButton
+                    android:id="@+id/btnSwitchKeyboard"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/keyboard_switch"
+                    app:icon="@drawable/ic_keyboard_switch"
+                    android:textColor="@color/text_primary"
+                    android:backgroundTint="@color/key_bg" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtActiveKeyboardHint"
+                style="@style/AdvancedSettingsHint"
+                android:text="@string/keyboard_status_active"
+                android:textColor="@color/warning_text"
+                android:visibility="gone" />
         </LinearLayout>
 
         <View
@@ -115,403 +102,328 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/btnEndpointProfile"
-            android:text="@string/endpoint_profile_label"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <Button
-                android:id="@+id/btnEndpointProfile"
-                android:layout_width="0dp"
+            <TextView
+                style="@style/SettingsLabel"
+                android:labelFor="@id/btnEndpointProfile"
+                android:text="@string/endpoint_profile_label" />
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
+                android:layout_marginBottom="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <Button
+                    android:id="@+id/btnEndpointProfile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:minHeight="48dp"
+                    android:enabled="false"
+                    android:gravity="start|center_vertical"
+                    android:drawablePadding="8dp"
+                    android:text="@string/endpoint_profile_default"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary"
+                    android:backgroundTint="@color/key_bg"
+                    android:drawableEnd="@drawable/ic_section_expand" />
+                <com.tyraen.voicekeyboard.core.ui.IconActionButton
+                    android:id="@+id/btnManageEndpointProfiles"
+                    android:backgroundTint="@color/key_bg"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:enabled="false"
+                    android:contentDescription="@string/endpoint_profile_manage"
+                    app:icon="@drawable/ic_correction_more" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/backupProfileRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:labelFor="@id/btnBackupProfile"
+                    android:text="@string/backup_profile_label" />
+                <Button
+                    android:id="@+id/btnBackupProfile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:enabled="false"
+                    android:gravity="start|center_vertical"
+                    android:drawablePadding="8dp"
+                    android:text="@string/backup_profile_off"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary"
+                    android:backgroundTint="@color/key_bg"
+                    android:drawableEnd="@drawable/ic_section_expand" />
+            </LinearLayout>
+
+            <!-- Provider preset: fills endpoint + model -->
+            <LinearLayout
+                android:id="@+id/serverSlot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                style="@style/SettingsLabel"
+                android:id="@+id/presetLabel"
+                android:labelFor="@id/spinnerSttPreset"
+                android:text="@string/preset_label" />
+            <Spinner
+                android:id="@+id/spinnerSttPreset"
+                style="@style/Widget.VoiceKeyboard.Choice"
+                android:layout_marginBottom="16dp" />
+
+            <LinearLayout
+                android:id="@+id/openRouterSpeechOptions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:layout_marginBottom="16dp">
+                <TextView
+                    android:id="@+id/txtOpenRouterModel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+                <Button
+                    android:id="@+id/btnOpenRouterModel"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/stt_openrouter_choose_model"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary"
+                    android:backgroundTint="@color/key_bg" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/stt_openrouter_model_hint"
+                    android:textColor="@color/settings_secondary"
+                    android:textSize="14sp" />
+                <TextView
+                    android:id="@+id/txtOpenRouterModels"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/stt_openrouter_models_link"
+                    android:textColor="@color/settings_accent"
+                    android:textSize="14sp"
+                    android:clickable="true"
+                    android:focusable="true" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/stt_openrouter_prompt_notice"
+                    android:textColor="@color/settings_secondary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Keep the password next to its label. Provider instructions and links follow the field. -->
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchNoApiKey"
+                style="@style/AdvancedSettingsSwitch"
+                android:layout_marginBottom="4dp"
+                android:text="@string/stt_use_without_key"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/txtApiKeyLabel"
+                style="@style/SettingsLabel"
+                android:labelFor="@id/editApiKey"
+                android:text="@string/settings_api_key" />
+            <EditText
+                android:id="@+id/editApiKey"
+                style="@style/SettingsField"
+                android:inputType="textPassword"
+                android:textDirection="ltr"
+                android:layout_marginBottom="4dp" />
+            <TextView
+                android:id="@+id/txtProviderHint"
+                style="@style/SettingsFieldHint"
+                android:text="@string/settings_provider_hint" />
+            <TextView
+                android:id="@+id/txtGetApiKey"
                 android:minHeight="48dp"
-                android:enabled="false"
-                android:gravity="start|center_vertical"
-                android:drawablePadding="8dp"
-                android:text="@string/endpoint_profile_default"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:backgroundTint="@color/key_bg"
-                android:drawableEnd="@drawable/ic_section_expand" />
-            <com.tyraen.voicekeyboard.core.ui.IconActionButton
-                android:id="@+id/btnManageEndpointProfiles"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:enabled="false"
-                android:contentDescription="@string/endpoint_profile_manage"
-                app:icon="@drawable/ic_correction_more" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/backupProfileRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:labelFor="@id/btnBackupProfile"
-                android:text="@string/backup_profile_label"
-                android:textColor="@color/key_text"
-                android:textSize="14sp" />
-            <Button
-                android:id="@+id/btnBackupProfile"
+                android:gravity="center_vertical"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:text="@string/settings_get_api_key"
+                android:textColor="@color/settings_accent"
+                android:textSize="14sp"
+                android:clickable="true"
+                android:focusable="true" />
+            <TextView
+                android:id="@+id/txtGetApiKeyMistral"
                 android:minHeight="48dp"
-                android:enabled="false"
-                android:gravity="start|center_vertical"
-                android:drawablePadding="8dp"
-                android:text="@string/backup_profile_off"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:backgroundTint="@color/key_bg"
-                android:drawableEnd="@drawable/ic_section_expand" />
-        </LinearLayout>
-
-        <!-- Provider preset: fills endpoint + model -->
-        <LinearLayout
-            android:id="@+id/serverSlot"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:id="@+id/presetLabel"
-            android:labelFor="@id/spinnerSttPreset"
-            android:text="@string/preset_label"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <Spinner
-            android:id="@+id/spinnerSttPreset"
-            style="@style/Widget.VoiceKeyboard.Choice"
-            android:layout_marginBottom="16dp" />
-
-        <LinearLayout
-            android:id="@+id/openRouterSpeechOptions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone"
-            android:layout_marginBottom="16dp">
-            <TextView
-                android:id="@+id/txtOpenRouterModel"
+                android:gravity="center_vertical"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
-            <Button
-                android:id="@+id/btnOpenRouterModel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/stt_openrouter_choose_model"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:backgroundTint="@color/key_bg" />
+                android:text="@string/settings_get_api_key_alt"
+                android:textColor="@color/settings_accent"
+                android:textSize="14sp"
+                android:clickable="true"
+                android:focusable="true" />
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/stt_openrouter_model_hint"
-                android:textColor="@color/status_text"
-                android:textSize="14sp" />
-            <TextView
-                android:id="@+id/txtOpenRouterModels"
+                android:id="@+id/txtGetApiKeyGemini"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
                 android:gravity="center_vertical"
-                android:text="@string/stt_openrouter_models_link"
+                android:text="@string/settings_get_api_key_gemini"
                 android:textColor="@color/settings_accent"
-                android:textSize="13sp"
+                android:textSize="14sp"
+                android:visibility="gone"
                 android:clickable="true"
                 android:focusable="true" />
             <TextView
+                android:id="@+id/txtGetApiKeyOpenRouter"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/stt_openrouter_prompt_notice"
-                android:textColor="@color/status_text"
-                android:textSize="14sp" />
-        </LinearLayout>
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
+                android:text="@string/stt_openrouter_key_link"
+                android:textColor="@color/settings_accent"
+                android:textSize="14sp"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true" />
 
-        <!-- API Key -->
-        <TextView
-            android:id="@+id/txtApiKeyLabel"
-            android:labelFor="@id/editApiKey"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_api_key"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <TextView
-            android:id="@+id/txtGetApiKey"
-            android:minHeight="48dp"
-            android:gravity="center_vertical"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_get_api_key"
-            android:textColor="@color/settings_accent"
-            android:textSize="14sp"
-            android:layout_marginTop="2dp"
-            android:clickable="true"
-            android:focusable="true" />
-        <TextView
-            android:id="@+id/txtGetApiKeyMistral"
-            android:minHeight="48dp"
-            android:gravity="center_vertical"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_get_api_key_alt"
-            android:textColor="@color/settings_accent"
-            android:textSize="14sp"
-            android:layout_marginTop="2dp"
-            android:clickable="true"
-            android:focusable="true" />
-        <TextView
-            android:id="@+id/txtGetApiKeyGemini"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:gravity="center_vertical"
-            android:text="@string/settings_get_api_key_gemini"
-            android:textColor="@color/settings_accent"
-            android:textSize="13sp"
-            android:visibility="gone"
-            android:clickable="true"
-            android:focusable="true" />
-        <TextView
-            android:id="@+id/txtGetApiKeyOpenRouter"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:gravity="center_vertical"
-            android:text="@string/stt_openrouter_key_link"
-            android:textColor="@color/settings_accent"
-            android:textSize="13sp"
-            android:visibility="gone"
-            android:clickable="true"
-            android:focusable="true" />
-        <TextView
-            android:id="@+id/txtProviderHint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_provider_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp" />
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchNoApiKey"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/stt_use_without_key"
-            android:textColor="@color/key_text"
-            android:visibility="gone" />
-        <EditText
-            android:minHeight="48dp"
-            android:id="@+id/editApiKey"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textPassword"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="16dp" />
+            <!-- Language -->
+            <TextView
+                style="@style/SettingsLabel"
+                android:id="@+id/dictationLanguageLabel"
+                android:labelFor="@id/editLanguage"
+                android:text="@string/settings_language"
+                android:layout_marginTop="12dp" />
+            <TextView
+                style="@style/SettingsFieldHint"
+                android:id="@+id/dictationLanguageHint"
+                android:text="@string/settings_language_hint" />
+            <EditText
+                style="@style/SettingsField"
+                android:id="@+id/editLanguage"
+                android:inputType="text|textNoSuggestions"
+                android:importantForAutofill="no" />
 
-        <!-- Language -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:id="@+id/dictationLanguageLabel"
-            android:labelFor="@id/editLanguage"
-            android:text="@string/settings_language"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <TextView
-            android:id="@+id/dictationLanguageHint"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_language_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <EditText
-            android:minHeight="48dp"
-            android:id="@+id/editLanguage"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="text|textNoSuggestions"
-            android:importantForAutofill="no"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="16dp" />
+            <Button
+                android:id="@+id/btnRecognitionDetails"
+                style="@style/SettingsSectionButton"
+                android:text="@string/settings_section_manual" />
+            <LinearLayout
+                android:id="@+id/recognitionDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp">
+                <LinearLayout
+                    android:id="@+id/serverIdentity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <!-- Endpoint -->
+                    <TextView
+                        style="@style/SettingsLabel"
+                        android:id="@+id/txtEndpointLabel"
+                        android:labelFor="@id/editEndpoint"
+                        android:text="@string/settings_endpoint" />
+                    <EditText
+                        style="@style/SettingsField"
+                        android:id="@+id/editEndpoint"
+                        android:inputType="textUri"
+                        android:textDirection="ltr"
+                        android:importantForAutofill="no" />
+                    <TextView
+                        style="@style/AdvancedSettingsHint"
+                        android:id="@+id/txtEndpointWarning"
+                        android:text="@string/endpoint_unencrypted_warning"
+                        android:textColor="@color/warning_text"
+                        android:visibility="gone" />
 
-        <Button
-            android:id="@+id/btnRecognitionDetails"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/settings_section_manual"
-            android:textAllCaps="false"
-            android:gravity="start|center_vertical"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/key_bg"
-            android:drawableEnd="@drawable/ic_section_expand"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:layout_marginBottom="8dp" />
-        <LinearLayout
-            android:id="@+id/recognitionDetails"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp">
-        <LinearLayout
-            android:id="@+id/serverIdentity"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-        <!-- Endpoint -->
-        <TextView
-            android:id="@+id/txtEndpointLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/editEndpoint"
-            android:text="@string/settings_endpoint"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <EditText
-            android:minHeight="48dp"
-            android:id="@+id/editEndpoint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textUri"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="16dp" />
-        <TextView
-            android:id="@+id/txtEndpointWarning"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/endpoint_unencrypted_warning"
-            android:textColor="@color/warning_text"
-            android:textSize="14sp"
-            android:layout_marginTop="-12dp"
-            android:layout_marginBottom="16dp"
-            android:visibility="gone" />
+                    <Button
+                        android:id="@+id/btnPrivateCa"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
+                        android:minHeight="48dp"
+                        android:enabled="false"
+                        android:text="@string/private_ca_choose"
+                        android:textAllCaps="false"
+                        android:textColor="@color/text_primary"
+                        android:backgroundTint="@color/key_bg"
+                        android:visibility="gone" />
 
-        <Button
-            android:id="@+id/btnPrivateCa"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:minHeight="48dp"
-            android:enabled="false"
-            android:text="@string/private_ca_choose"
-            android:textAllCaps="false"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/key_bg"
-            android:visibility="gone" />
+                    <!-- Model -->
+                    <TextView
+                        style="@style/SettingsLabel"
+                        android:id="@+id/txtModelLabel"
+                        android:labelFor="@id/editModel"
+                        android:text="@string/settings_model" />
+                    <EditText
+                        style="@style/SettingsField"
+                        android:id="@+id/editModel"
+                        android:inputType="text|textNoSuggestions"
+                        android:importantForAutofill="no"
+                        android:textDirection="ltr" />
 
-        <!-- Model -->
-        <TextView
-            android:id="@+id/txtModelLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/editModel"
-            android:text="@string/settings_model"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <EditText
-            android:minHeight="48dp"
-            android:id="@+id/editModel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="text|textNoSuggestions"
-            android:importantForAutofill="no"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="16dp" />
+                </LinearLayout>
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:labelFor="@id/spinnerAudioUploadFormat"
+                    android:text="@string/audio_upload_format_label" />
+                <Spinner
+                    android:id="@+id/spinnerAudioUploadFormat"
+                    android:layout_marginBottom="4dp"
+                    style="@style/Widget.VoiceKeyboard.Choice" />
+                <TextView
+                    style="@style/AdvancedSettingsHint"
+                    android:text="@string/audio_upload_format_hint" />
 
-        </LinearLayout>
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/spinnerAudioUploadFormat"
-            android:text="@string/audio_upload_format_label"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <Spinner
-            android:id="@+id/spinnerAudioUploadFormat"
-            style="@style/Widget.VoiceKeyboard.Choice" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/audio_upload_format_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="16dp" />
+                <!-- Prompt -->
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:labelFor="@id/editPrompt"
+                    android:text="@string/settings_prompt" />
+                <TextView
+                    style="@style/SettingsFieldHint"
+                    android:text="@string/settings_prompt_hint" />
+                <EditText
+                    style="@style/SettingsField"
+                    android:id="@+id/editPrompt"
+                    android:inputType="textMultiLine"
+                    android:minLines="2" />
 
-        <!-- Prompt -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/editPrompt"
-            android:text="@string/settings_prompt"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_prompt_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <EditText
-            android:minHeight="48dp"
-            android:id="@+id/editPrompt"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textMultiLine"
-            android:minLines="2"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="16dp" />
+            </LinearLayout>
 
-        </LinearLayout>
+            <Button
+                android:id="@+id/btnApply"
+                android:layout_marginTop="4dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_apply"
+                android:textColor="@color/white"
+                android:backgroundTint="@color/mic_idle" />
 
-        <Button
-            android:id="@+id/btnApply"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_apply"
-            android:textColor="@color/white"
-            android:backgroundTint="@color/mic_idle" />
-
-        <!-- API validation status -->
-        <TextView
-            android:id="@+id/txtApiStatus"
-            android:accessibilityLiveRegion="polite"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textSize="13sp"
-            android:visibility="gone" />
+            <!-- API validation status -->
+            <TextView
+                android:id="@+id/txtApiStatus"
+                android:accessibilityLiveRegion="polite"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="14sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Divider -->
@@ -550,275 +462,198 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
-        <!-- Theme -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/spinnerTheme"
-            android:text="@string/settings_theme"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <Spinner
-            android:id="@+id/spinnerTheme"
-            style="@style/Widget.VoiceKeyboard.Choice"
-            android:layout_marginBottom="16dp" />
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:labelFor="@id/spinnerTheme"
+                    android:text="@string/settings_theme" />
+                <Spinner
+                    android:id="@+id/spinnerTheme"
+                    style="@style/Widget.VoiceKeyboard.Choice"
+                    android:layout_marginBottom="16dp" />
 
-        <!-- Interface Language -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/spinnerLanguage"
-            android:text="@string/settings_interface_language"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <Spinner
-            android:id="@+id/spinnerLanguage"
-            style="@style/Widget.VoiceKeyboard.Choice"
-            android:layout_marginBottom="16dp" />
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:labelFor="@id/spinnerLanguage"
+                    android:text="@string/settings_interface_language" />
+                <Spinner
+                    android:id="@+id/spinnerLanguage"
+                    style="@style/Widget.VoiceKeyboard.Choice"
+                    android:layout_marginBottom="16dp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/spinnerSavedActions"
-            android:text="@string/settings_saved_actions_position"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <Spinner
-            android:id="@+id/spinnerSavedActions"
-            style="@style/Widget.VoiceKeyboard.Choice"
-            android:layout_marginBottom="4dp" />
+                <TextView
+                    style="@style/SettingsLabel"
+                    android:labelFor="@id/spinnerSavedActions"
+                    android:text="@string/settings_saved_actions_position" />
+                <Spinner
+                    android:id="@+id/spinnerSavedActions"
+                    style="@style/Widget.VoiceKeyboard.Choice"
+                    android:layout_marginBottom="4dp" />
+                <TextView
+                    style="@style/AdvancedSettingsHint"
+                    android:text="@string/settings_saved_actions_hint" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_saved_actions_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="12dp" />
+                <LinearLayout style="@style/AdvancedSettingsGroup">
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchReturnToPreviousKeyboard"
+                        style="@style/AdvancedSettingsSwitch"
+                        android:text="@string/settings_return_to_previous_keyboard" />
+                    <TextView
+                        style="@style/AdvancedSettingsHint"
+                        android:text="@string/settings_return_to_previous_keyboard_hint" />
+                </LinearLayout>
 
-        <!-- Return to the previous keyboard (for use as another keyboard's voice input) -->
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchReturnToPreviousKeyboard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_return_to_previous_keyboard"
-            android:textColor="@color/key_text"
-            android:layout_marginBottom="4dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_return_to_previous_keyboard_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Add trailing space -->
+                <include layout="@layout/settings_local_typing" />
             </LinearLayout>
+
             <LinearLayout
                 android:id="@+id/setupSpeech"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
-        <!-- Auto record -->
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchAutoRecord"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/settings_auto_record"
-            android:textColor="@color/key_text" />
 
-        <TextView
-            android:id="@+id/txtAutoRecordHint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_auto_record_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="12dp" />
+                <LinearLayout style="@style/AdvancedSettingsGroup" android:paddingBottom="8dp">
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchAutoRecord"
+                        style="@style/AdvancedSettingsSwitch"
+                        android:text="@string/settings_auto_record" />
+                    <TextView
+                        android:id="@+id/txtAutoRecordHint"
+                        style="@style/AdvancedSettingsHint"
+                        android:text="@string/settings_auto_record_hint" />
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchKeepScreenOnWhileRecording"
+                        style="@style/AdvancedSettingsSwitch"
+                        android:text="@string/keep_screen_on_while_recording" />
+                </LinearLayout>
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchKeepScreenOnWhileRecording"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/keep_screen_on_while_recording"
-            android:textColor="@color/key_text" />
+                <LinearLayout style="@style/AdvancedSettingsGroup">
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchRecordingSounds"
+                        style="@style/AdvancedSettingsSwitch"
+                        android:text="@string/settings_recording_sounds" />
+                    <TextView
+                        style="@style/SettingsFieldHint"
+                        android:text="@string/settings_recording_sounds_hint" />
+                    <Button
+                        android:id="@+id/btnPreviewRecordingSounds"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/settings_recording_sounds_preview"
+                        android:textAllCaps="false"
+                        android:textColor="@color/text_primary"
+                        android:backgroundTint="@color/keyboard_bg"
+                        android:layout_marginBottom="8dp" />
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchMicrophoneHaptics"
+                        style="@style/AdvancedSettingsSwitch"
+                        android:text="@string/settings_microphone_haptics" />
+                    <TextView
+                        style="@style/AdvancedSettingsHint"
+                        android:text="@string/settings_microphone_haptics_hint" />
+                </LinearLayout>
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchRecordingSounds"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/settings_recording_sounds"
-            android:textColor="@color/key_text" />
+                <!-- Expanding the last group keeps all earlier switches in place. -->
+                <LinearLayout style="@style/AdvancedSettingsGroup">
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchSilenceAutoStop"
+                        style="@style/AdvancedSettingsSwitch"
+                        android:text="@string/settings_silence_auto_stop" />
+                    <TextView
+                        style="@style/AdvancedSettingsHint"
+                        android:text="@string/settings_silence_auto_stop_hint" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_recording_sounds_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp" />
+                    <LinearLayout
+                        android:id="@+id/pauseOptions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
 
-        <Button
-            android:id="@+id/btnPreviewRecordingSounds"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/settings_recording_sounds_preview"
-            android:textAllCaps="false"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/key_bg"
-            android:layout_marginBottom="8dp" />
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:labelFor="@+id/seekSilenceAutoStopPause"
+                                android:text="@string/settings_silence_auto_stop_pause"
+                                android:textColor="@color/key_text"
+                                android:textSize="14sp" />
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchMicrophoneHaptics"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/settings_microphone_haptics"
-            android:textColor="@color/key_text" />
+                            <TextView
+                                android:id="@+id/txtSilenceAutoStopPause"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:importantForAccessibility="no"
+                                android:textColor="@color/settings_accent"
+                                android:textSize="16sp" />
+                        </LinearLayout>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_microphone_haptics_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="12dp" />
+                        <SeekBar
+                            android:id="@id/seekSilenceAutoStopPause"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:max="27"
+                            android:progress="9"
+                            android:contentDescription="@string/settings_silence_auto_stop_pause"
+                            android:progressTint="@color/mic_idle"
+                            android:thumbTint="@color/mic_idle" />
 
-        <!-- Pause duration and sending only apply when automatic stop is enabled. -->
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchSilenceAutoStop"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/settings_silence_auto_stop"
-            android:textColor="@color/key_text" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="16dp"
+                            android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_silence_auto_stop_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="12dp" />
+                            <TextView
+                                android:id="@+id/txtSilenceAutoStopMin"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:importantForAccessibility="no"
+                                android:textColor="@color/settings_secondary"
+                                android:textSize="14sp" />
 
-        <LinearLayout
-            android:id="@+id/pauseOptions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                            <TextView
+                                android:id="@+id/txtSilenceAutoStopMax"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:importantForAccessibility="no"
+                                android:textColor="@color/settings_secondary"
+                                android:textSize="14sp" />
+                        </LinearLayout>
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:labelFor="@+id/seekSilenceAutoStopPause"
-                    android:text="@string/settings_silence_auto_stop_pause"
-                    android:textColor="@color/key_text"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:id="@+id/txtSilenceAutoStopPause"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:importantForAccessibility="no"
-                    android:textColor="@color/mic_idle"
-                    android:textSize="16sp" />
-            </LinearLayout>
-
-            <SeekBar
-                android:id="@id/seekSilenceAutoStopPause"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:max="27"
-                android:progress="9"
-                android:contentDescription="@string/settings_silence_auto_stop_pause"
-                android:progressTint="@color/mic_idle"
-                android:thumbTint="@color/mic_idle" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/txtSilenceAutoStopMin"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:importantForAccessibility="no"
-                    android:textColor="@color/status_text"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:id="@+id/txtSilenceAutoStopMax"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:importantForAccessibility="no"
-                    android:textColor="@color/status_text"
-                    android:textSize="14sp" />
-            </LinearLayout>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switchAutoSendAfterSilence"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/settings_auto_send_after_silence"
-                android:textColor="@color/key_text" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/settings_auto_send_after_silence_hint"
-                android:textColor="@color/status_text"
-                android:textSize="14sp"
-                android:layout_marginBottom="16dp" />
-        </LinearLayout>
-
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchAutoSendAfterSilence"
+                            style="@style/AdvancedSettingsSwitch"
+                            android:text="@string/settings_auto_send_after_silence" />
+                        <TextView
+                            style="@style/AdvancedSettingsHint"
+                            android:text="@string/settings_auto_send_after_silence_hint" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/setupTyping"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchAddSpace"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_add_space"
-            android:textColor="@color/key_text"
-            android:layout_marginBottom="12dp" />
+                style="@style/AdvancedSettingsGroup">
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchAddSpace"
+                    style="@style/AdvancedSettingsSwitch"
+                    android:text="@string/settings_add_space" />
 
-        <!-- Strip trailing punctuation from single-word transcriptions -->
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchSingleWordStripPunct"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_single_word_strip_punct"
-            android:textColor="@color/key_text"
-            android:layout_marginBottom="4dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_single_word_strip_punct_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="24dp" />
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchSingleWordStripPunct"
+                    style="@style/AdvancedSettingsSwitch"
+                    android:text="@string/settings_single_word_strip_punct" />
+                <TextView
+                    style="@style/AdvancedSettingsHint"
+                    android:text="@string/settings_single_word_strip_punct_hint" />
             </LinearLayout>
-
         </LinearLayout>
 
         <LinearLayout
@@ -826,34 +661,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
-        <!-- Post-processing settings -->
-        <Button
-            android:id="@+id/btnPostProcessing"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_open_settings"
-            android:textColor="@color/white"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:id="@+id/txtPostProcessingHint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_postprocessing_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Vocabulary settings -->
-        <Button
-            android:id="@+id/btnVocabulary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/vocabulary_open_settings"
-            android:textColor="@color/white"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="8dp" />
+            <Button
+                android:id="@+id/btnPostProcessing"
+                style="@style/SettingsLink"
+                android:layout_marginBottom="6dp"
+                android:text="@string/pp_settings_title" />
+            <TextView
+                android:id="@+id/txtPostProcessingHint"
+                style="@style/AdvancedSettingsHint"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/settings_postprocessing_hint" />
+            <Button
+                android:id="@+id/btnVocabulary"
+                style="@style/SettingsLink"
+                android:text="@string/vocabulary_open_settings" />
         </LinearLayout>
 
         <LinearLayout
@@ -861,50 +683,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
-        <Button
-            android:id="@+id/btnTransferSettings"
-            android:gravity="start|center_vertical"
-            android:drawableEnd="@drawable/ic_settings_next"
-            android:drawablePadding="12dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/transfer_title"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/key_bg"
-            android:layout_marginBottom="10dp" />
-
-        <Button
-            android:id="@+id/btnAdvancedSettings"
-            android:gravity="start|center_vertical"
-            android:drawableEnd="@drawable/ic_settings_next"
-            android:drawablePadding="12dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/settings_additional_features"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/key_bg"
-            android:layout_marginBottom="10dp" />
-
-        <Button
-            android:id="@+id/btnDiagnostics"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/settings_section_diagnostics"
-            android:textAllCaps="false"
-            android:gravity="start|center_vertical"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/key_bg"
-            android:drawableEnd="@drawable/ic_section_expand"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:layout_marginBottom="8dp" />
+            <Button
+                android:id="@+id/btnTransferSettings"
+                style="@style/SettingsLink"
+                android:text="@string/transfer_title" />
+            <Button
+                android:id="@+id/btnAdvancedSettings"
+                style="@style/SettingsLink"
+                android:text="@string/settings_additional_features" />
+            <Button
+                android:id="@+id/btnDiagnostics"
+                style="@style/SettingsLink"
+                android:drawableEnd="@drawable/ic_section_expand"
+                android:text="@string/settings_section_diagnostics" />
         <LinearLayout
             android:id="@+id/diagnosticsOptions"
             android:layout_width="match_parent"
@@ -932,7 +723,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/test_section_hint"
-            android:textColor="@color/status_text"
+            android:textColor="@color/settings_secondary"
             android:textSize="13sp"
             android:layout_marginBottom="16dp" />
 
@@ -947,7 +738,7 @@
             android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:hint="@string/test_result_placeholder"
-            android:textColorHint="@color/status_text"
+            android:textColorHint="@color/settings_secondary"
             android:gravity="top" />
 
         <!-- Test status -->
@@ -1012,7 +803,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/logs_section_hint"
-            android:textColor="@color/status_text"
+            android:textColor="@color/settings_secondary"
             android:textSize="13sp"
             android:layout_marginBottom="12dp" />
 
@@ -1088,21 +879,15 @@
             android:paddingTop="8dp"
             android:paddingBottom="8dp">
         <!-- Update section -->
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchUpdateCheck"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/update_check_auto"
-            android:textColor="@color/key_text"
-            android:layout_marginBottom="4dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/update_check_auto_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="12dp" />
+            <LinearLayout style="@style/AdvancedSettingsGroup">
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchUpdateCheck"
+                    style="@style/AdvancedSettingsSwitch"
+                    android:text="@string/update_check_auto" />
+                <TextView
+                    style="@style/AdvancedSettingsHint"
+                    android:text="@string/update_check_auto_hint" />
+            </LinearLayout>
 
         <Button
             android:id="@+id/btnCheckUpdate"
@@ -1118,7 +903,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:textColor="@color/status_text"
+            android:textColor="@color/settings_secondary"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
 
@@ -1128,11 +913,11 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="@string/about_project"
-            android:textColor="@color/mic_idle"
-            android:textSize="13sp"
+            android:minHeight="48dp"
+            android:textColor="@color/settings_accent"
+            android:textSize="15sp"
             android:clickable="true"
-            android:focusable="true"
-            android:layout_marginBottom="24dp" />
+            android:focusable="true" />
 
         </LinearLayout>
         </LinearLayout>

@@ -39,9 +39,12 @@ data class EndpointProfiles(val profiles: List<EndpointProfile>, val activeId: S
     }
 
     /** Check the exact profiles shown in the confirmation against the current DataStore transaction. */
-    internal fun withBackup(primary: EndpointProfile, backup: EndpointProfile?): EndpointProfiles {
+    internal fun withBackup(
+        primary: EndpointProfile, backup: EndpointProfile?, needsCheck: (String) -> Boolean = { false }
+    ): EndpointProfiles {
         require(active == primary)
         if (backup != null) {
+            require(!needsCheck(primary.id) && !needsCheck(backup.id))
             require(primary.configuredForFailover && backup.configuredForFailover && primary.id != backup.id)
             require(profiles.singleOrNull { it.id == backup.id } == backup)
         }

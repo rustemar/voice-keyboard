@@ -5,4 +5,5 @@
     <string name="pp_api_format_hint">Sağlayıcı ön ayarları biçimi otomatik seçer. Özel hizmetler iki biçimden birini kullanabilir.</string>
     <string name="pp_endpoint_default_hint">Boş bırakılırsa aşağıda gösterilen varsayılan değer kullanılır. Sağlayıcının temel URL adresini de yapıştırabilirsiniz; istek yolu otomatik eklenir.</string>
     <string name="pp_model_default_hint">Boş bırakılırsa aşağıda gösterilen varsayılan model kullanılır. OpenRouter gibi ağ geçitleri sağlayıcı öneki gerektirir; örneğin openai/gpt-4o-mini.</string>
+    <string name="pp_discard_confirm">Son işlemede kaydedilmemiş değişiklikler silinsin mi?</string>
 </resources>

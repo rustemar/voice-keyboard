@@ -9,6 +9,7 @@
     <string name="local_pp_disclosure">%1$s\n\nJokaisesta uudesta paikallisesta sanelusta palvelu saa vain lopullisen tekstin ja virheenkorjauspromptisi. Ääni pysyy tässä puhelimessa. Jos muokkaus epäonnistuu, alkuperäinen teksti säilyy.</string>
     <string name="local_pp_allow">Salli</string>
     <string name="local_pp_reset">Näiden muutosten tallentaminen poistaa tekstin muokkauksen käytöstä paikallisessa sanelussa. Voit ottaa sen uudelleen käyttöön erikseen.</string>
+    <string name="local_edit_private">Ääni ja teksti pysyvät puhelimessa</string>
     <string name="local_edit_route">Ääni puhelimessa · Saneltu teksti → %1$s</string>
     <string name="local_edit_stop">Lopeta tekstin lähetys</string>
 </resources>

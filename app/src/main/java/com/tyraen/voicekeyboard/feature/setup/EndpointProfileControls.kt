@@ -26,7 +26,7 @@ internal fun EndpointProfile.displayOrigin(): String = endpoint.toHttpUrl().reda
 internal enum class BackupStep { SAVE_PRIMARY, ADD_PROFILE, SET_UP_PROFILE, CHOOSE_BACKUP }
 
 internal fun EndpointProfiles.checkedBackup(needsCheck: (String) -> Boolean) =
-    backupFor(activeId)?.takeUnless { needsCheck(it.id) }
+    backupFor(activeId)?.takeUnless { needsCheck(activeId) || needsCheck(it.id) }
 
 internal fun EndpointProfiles.backupChoices(needsCheck: (String) -> Boolean = { false }) = profiles.filter {
     it.id != activeId && it.configuredForFailover && !needsCheck(it.id)
@@ -79,6 +79,11 @@ internal class EndpointProfileControls(
         backupButton.setCompoundDrawablesRelativeWithIntrinsicBounds(
             if (backup == null) 0 else R.drawable.ic_speech_backup, 0, R.drawable.ic_section_expand, 0
         )
+    }
+
+    /** Rechecking the same credentials can suspend or restore failover without changing the profiles. */
+    fun refresh() {
+        state?.let(::bind)
     }
 
     fun setEnabled(enabled: Boolean) {
@@ -197,7 +202,7 @@ internal class EndpointProfileControls(
             }
             Action.CONFIRM_BACKUP -> {
                 val backup = current.backupChoices(checks::needsCheck).singleOrNull { it.id == value } ?: return
-                if (!active.configuredForFailover) return
+                if (!active.configuredForFailover || checks.needsCheck(active.id)) return
                 if (hasConnectionDraft()) {
                     builder.setMessage(R.string.backup_profile_save_first)
                         .setNegativeButton(android.R.string.ok, null)
@@ -217,7 +222,8 @@ internal class EndpointProfileControls(
                     builder.setTitle(R.string.backup_profile_label)
                         .setMessage(message)
                         .setPositiveButton(R.string.update_consent_enable) { _, _ ->
-                            if (stillActive() && state == current && !hasConnectionDraft()) {
+                            if (stillActive() && state == current && !hasConnectionDraft() &&
+                                !checks.needsCheck(active.id) && !checks.needsCheck(backup.id)) {
                                 change { it.setBackupProfile(active, backup) }
                             }
                         }
@@ -225,6 +231,7 @@ internal class EndpointProfileControls(
             }
             Action.CREATE, Action.RENAME -> {
                 val input = EditText(activity).apply {
+                    privateImeOptions = SettingsMode.SETUP_INPUT
                     id = R.id.editEndpointProfileName
                     setSingleLine()
                     hint = activity.getString(R.string.endpoint_profile_name)

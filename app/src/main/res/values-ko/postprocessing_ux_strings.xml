@@ -5,4 +5,5 @@
     <string name="pp_api_format_hint">공급자 사전 설정은 형식을 자동으로 선택합니다. 사용자 지정 서비스는 두 형식 중 하나를 사용할 수 있습니다.</string>
     <string name="pp_endpoint_default_hint">비워 두면 아래에 표시된 기본값을 사용합니다. 공급자의 기본 URL을 붙여 넣을 수도 있습니다. 요청 경로는 자동으로 추가됩니다.</string>
     <string name="pp_model_default_hint">비워 두면 아래에 표시된 기본 모델을 사용합니다. OpenRouter 같은 게이트웨이에는 openai/gpt-4o-mini와 같은 공급자 접두사가 필요합니다.</string>
+    <string name="pp_discard_confirm">후처리 설정에서 저장하지 않은 변경사항을 버릴까요?</string>
 </resources>

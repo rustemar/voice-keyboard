@@ -1,21 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingStart="8dp"
-    android:paddingEnd="8dp"
+    style="@style/AdvancedSettingsGroup"
     android:paddingTop="16dp"
-    android:paddingBottom="16dp">
-
+    android:paddingBottom="12dp">
 
     <TextView
         android:text="@string/dictionary_recognition_hint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/status_text"
-        android:textSize="14sp"
-        android:layout_marginTop="8dp" />
+        android:textColor="@color/settings_secondary"
+        android:textSize="14sp" />
 
     <EditText
         android:id="@+id/editVocabularyWord"
@@ -28,8 +22,16 @@
         android:singleLine="true"
         android:imeOptions="actionDone"
         android:textColor="@color/text_primary"
-        android:textColorHint="@color/status_text"
+        android:textColorHint="@color/settings_secondary"
         android:backgroundTint="@color/mic_idle" />
+
+    <TextView
+        android:id="@+id/txtVocabularyCounter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/settings_secondary"
+        android:textSize="14sp"
+        android:layout_marginTop="8dp" />
 
     <Button
         android:id="@+id/btnVocabularyAdd"
@@ -38,27 +40,17 @@
         android:minHeight="48dp"
         android:layout_marginTop="8dp"
         android:text="@string/vocabulary_add"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:backgroundTint="@color/mic_idle" />
-
-    <TextView
-        android:id="@+id/txtVocabularyCounter"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/status_text"
-        android:textSize="14sp"
-        android:layout_marginTop="8dp" />
+        android:textAllCaps="false" />
 
     <TextView
         android:id="@+id/txtVocabularyEmpty"
         android:text="@string/vocabulary_empty"
         android:gravity="center"
-        android:paddingTop="20dp"
-        android:paddingBottom="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/status_text"
+        android:textColor="@color/settings_secondary"
         android:textSize="14sp"
         android:layout_marginTop="8dp" />
 </LinearLayout>

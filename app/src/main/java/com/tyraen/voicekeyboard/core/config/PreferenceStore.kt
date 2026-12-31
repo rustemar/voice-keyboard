@@ -153,6 +153,23 @@ class PreferenceStore(private val context: Context) {
         return userPreferences(prefs, endpointProfiles(prefs))
     }
 
+    internal data class KeyboardSnapshot(
+        val prefs: UserPreferences,
+        val postProcessing: PostProcessingPreferences?,
+        val toggles: ToggleStates,
+        val vocabulary: String,
+        val dictionary: TextDictionaryPreferences
+    )
+
+    /** Keep the active server, Terminal visibility, modes and local consent on one revision. */
+    internal suspend fun loadForKeyboard(): KeyboardSnapshot {
+        val data = readEndpointSettings()
+        return KeyboardSnapshot(
+            userPreferences(data, endpointProfiles(data)), currentPostProcessing(data),
+            toggleStates(data), data[Keys.VOCABULARY].orEmpty(), textDictionary(data)
+        )
+    }
+
     suspend fun loadForSetup(): Pair<UserPreferences, EndpointProfiles> {
         val prefs = readEndpointSettings()
         val profiles = endpointProfiles(prefs)
@@ -272,43 +289,22 @@ class PreferenceStore(private val context: Context) {
         )
     }
 
-    internal suspend fun save(prefs: UserPreferences, requireCheck: Boolean): String? {
+    internal data class SavedConnection(val checkToken: String?, val activeLanguage: String)
+
+    internal suspend fun save(prefs: UserPreferences, requireCheck: Boolean): SavedConnection {
+        lateinit var language: String
         val write: (MutablePreferences) -> Unit = { data ->
-            val profiles = endpointProfiles(data)
-            val profile = profiles.active
-            check(profile.id == prefs.endpointProfileId) { "The active endpoint profile changed" }
-            require(prefs.privateCa?.matches(prefs.endpoint) != false)
-            val editedProfile = profile.copy(
-                apiKey = prefs.apiKey,
-                endpoint = prefs.endpoint,
-                model = prefs.model,
-                audioUploadFormat = prefs.audioUploadFormat,
-                authMode = prefs.authMode,
-                privateCa = prefs.privateCa
-            )
-            writeEndpointProfiles(data, profiles.withProfile(editedProfile))
-            data[Keys.LANGUAGE] = prefs.languages
-            data[Keys.ACTIVE_LANGUAGE] = prefs.effectiveLanguage
-            data[Keys.AUTO_RECORD] = prefs.autoRecord
-            data[Keys.KEEP_SCREEN_ON_WHILE_RECORDING] = prefs.keepScreenOnWhileRecording
-            data[Keys.RECORDING_SOUNDS_ENABLED] = prefs.recordingSoundsEnabled
-            data[Keys.MICROPHONE_HAPTICS_ENABLED] = prefs.microphoneHapticsEnabled
-            data[Keys.ADD_TRAILING_SPACE] = prefs.addTrailingSpace
-            data[Keys.PROMPT] = prefs.prompt
-            data[Keys.SINGLE_WORD_STRIP_PUNCT] = prefs.singleWordStripPunctuation
-            data[Keys.RETURN_TO_PREVIOUS_KEYBOARD] = prefs.returnToPreviousKeyboard
-            data[Keys.SILENCE_AUTO_STOP_ENABLED] = prefs.silenceAutoStopEnabled
-            data[Keys.SILENCE_AUTO_STOP_PAUSE_MS] =
-                SilenceAutoStopSettings.normalizePauseMs(prefs.silenceAutoStopPauseMs)
-            data[Keys.AUTO_SEND_AFTER_SILENCE_ENABLED] = prefs.autoSendAfterSilenceEnabled
+            language = writeConnection(data, endpointProfiles(data), prefs)
         }
-        if (!requireCheck) {
+        val token = if (requireCheck) {
+            withContext(Dispatchers.IO + NonCancellable) {
+                ConnectionChecks(context).writes(context.store).save(prefs.endpointProfileId, write)
+            }
+        } else {
             context.store.edit { write(it) }
-            return null
+            null
         }
-        return withContext(Dispatchers.IO + NonCancellable) {
-            ConnectionChecks(context).writes(context.store).save(prefs.endpointProfileId, write)
-        }
+        return SavedConnection(token, language)
     }
 
     internal suspend fun finishConnectionCheck(id: String, token: String, success: Boolean): Boolean =
@@ -338,7 +334,9 @@ class PreferenceStore(private val context: Context) {
         editEndpointProfiles { it.withoutProfile(id) }
 
     suspend fun setBackupProfile(primary: EndpointProfile, backup: EndpointProfile?): EndpointProfiles =
-        editEndpointProfiles { it.withBackup(primary, backup) }
+        editEndpointProfiles {
+            it.withBackup(primary, backup, ConnectionChecks(context)::needsCheck)
+        }
 
     private fun profileName(name: String): String = name.trim().also {
         require(it.isNotBlank() && it.length <= EndpointProfile.MAX_NAME_LENGTH)
@@ -403,11 +401,11 @@ class PreferenceStore(private val context: Context) {
         }
     }
 
-    suspend fun loadTextDictionary(): TextDictionaryPreferences {
-        val prefs = context.store.data.first()
-        return TextDictionaryPreferences(prefs[Keys.POSTPROCESSING_VOCABULARY] ?: "",
-            prefs[Keys.TEXT_REPLACEMENTS] ?: "")
-    }
+    private fun textDictionary(data: Preferences) = TextDictionaryPreferences(
+        data[Keys.POSTPROCESSING_VOCABULARY].orEmpty(), data[Keys.TEXT_REPLACEMENTS].orEmpty()
+    )
+
+    suspend fun loadTextDictionary(): TextDictionaryPreferences = textDictionary(context.store.data.first())
 
     suspend fun loadPostProcessingVocabulary(): String = loadTextDictionary().postProcessingVocabulary
 
@@ -429,8 +427,10 @@ class PreferenceStore(private val context: Context) {
 
     private val pendingRevocations = AtomicInteger()
 
-    suspend fun loadPostProcessing(): PostProcessingPreferences {
-        val saved = postProcessing(context.store.data.first())
+    suspend fun loadPostProcessing(): PostProcessingPreferences = currentPostProcessing(context.store.data.first())
+
+    private fun currentPostProcessing(data: Preferences): PostProcessingPreferences {
+        val saved = postProcessing(data)
         return if (pendingRevocations.get() == 0) saved else saved.copy(localConsent = "")
     }
 
@@ -589,8 +589,6 @@ class PreferenceStore(private val context: Context) {
         }
     }
 
-    suspend fun loadToggleStates(): ToggleStates = toggleStates(context.store.data.first())
-
     private fun toggleStates(prefs: Preferences): ToggleStates {
         return ToggleStates(
             fixActive = prefs[Keys.PP_FIX_ACTIVE] ?: false,
@@ -649,6 +647,32 @@ class PreferenceStore(private val context: Context) {
                 writePostProcessing(data, connections.postProcessing.toPreferences())
                 writeToggleStates(data, connections.toggles)
             }
+        }
+
+        /** The server form owns the connection, language list and prompt. Keyboard switches save
+         * independently and may have changed since that form was opened. */
+        internal fun writeConnection(
+            data: MutablePreferences, profiles: EndpointProfiles, prefs: UserPreferences
+        ): String {
+            val profile = profiles.active
+            check(profile.id == prefs.endpointProfileId) { "The active endpoint profile changed" }
+            require(prefs.privateCa?.matches(prefs.endpoint) != false)
+            val editedProfile = profile.copy(
+                apiKey = prefs.apiKey,
+                endpoint = prefs.endpoint,
+                model = prefs.model,
+                audioUploadFormat = prefs.audioUploadFormat,
+                authMode = prefs.authMode,
+                privateCa = prefs.privateCa
+            )
+            writeEndpointProfiles(data, profiles.withProfile(editedProfile))
+            // The language key may have moved on while the user was editing this form.
+            val active = prefs.copy(activeLanguage = data[Keys.ACTIVE_LANGUAGE] ?: prefs.activeLanguage)
+                .effectiveLanguage
+            data[Keys.LANGUAGE] = prefs.languages
+            data[Keys.ACTIVE_LANGUAGE] = active
+            data[Keys.PROMPT] = prefs.prompt
+            return active
         }
 
         private fun writeEndpointProfiles(data: MutablePreferences, profiles: EndpointProfiles) {

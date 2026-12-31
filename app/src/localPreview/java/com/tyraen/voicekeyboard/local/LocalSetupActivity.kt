@@ -172,14 +172,15 @@ class LocalSetupActivity : AppCompatActivity() {
             pickingLanguage = savedInstanceState?.getBoolean("pickingLanguage")
                 ?: intent.getBooleanExtra("pick_language", false)
         }
-        val screen = column().apply { setPadding(dp(24), dp(12), dp(24), dp(16)) }
+        val side = resources.getDimensionPixelSize(R.dimen.settings_side)
+        val screen = column().apply { setPadding(side, dp(12), side, dp(16)) }
         scroll = ScrollView(this).apply {
             id = R.id.setupScroll
             isFillViewport = quick != null
             if (quick != null) screen.gravity = Gravity.CENTER_VERTICAL
             addView(screen)
         }
-        actions = column().apply { setPadding(dp(24), 0, dp(24), dp(12)) }
+        actions = column().apply { setPadding(side, 0, side, dp(12)) }
         header = SettingsHeader(this)
         val root = column()
         root.addView(header, LinearLayout.LayoutParams(-1, -2))
@@ -871,7 +872,8 @@ class LocalSetupActivity : AppCompatActivity() {
         scroll.layoutParams = if (compact) LinearLayout.LayoutParams(0, -1, 1f)
             else LinearLayout.LayoutParams(-1, 0, 1f)
         actions.gravity = Gravity.CENTER_VERTICAL
-        actions.setPadding(if (compact) 0 else dp(24), 0, dp(24), if (compact) 0 else dp(12))
+        val side = resources.getDimensionPixelSize(R.dimen.settings_side)
+        actions.setPadding(if (compact) 0 else side, 0, side, if (compact) 0 else dp(12))
         actions.layoutParams = LinearLayout.LayoutParams(width, if (compact) -1 else -2)
         if (compact && editor.hasFocus()) editor.post {
             editor.bringPointIntoView(editor.selectionStart.coerceAtLeast(0))

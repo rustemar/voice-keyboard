@@ -9,6 +9,7 @@
     <string name="local_pp_disclosure">%1$s\n\nFor each new on-device dictation, this service will receive only the final text and your Fix errors prompt. Audio stays on this phone. If editing fails, you keep the original text.</string>
     <string name="local_pp_allow">Allow</string>
     <string name="local_pp_reset">Saving these changes will turn off text editing for on-device dictation. You can enable it again separately.</string>
+    <string name="local_edit_private">Audio and text stay on this phone</string>
     <string name="local_edit_route">Audio on phone · Dictated text → %1$s</string>
     <string name="local_edit_stop">Stop sending text</string>
 </resources>

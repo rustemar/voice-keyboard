@@ -1,6 +1,8 @@
 package com.tyraen.voicekeyboard.feature.setup
 
+import android.content.Intent
 import android.os.Build
+import android.speech.RecognitionService
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
@@ -33,16 +35,16 @@ internal data class SettingLink(
 
 internal fun settingLinks(
     mode: GuideMode, combined: Boolean, updates: UpdateChannel, supportsLiveDraft: Boolean = false,
-    available: (Int) -> Boolean
+    supportsRecognition: Boolean = false, available: (Int) -> Boolean
 ): List<SettingLink> = buildList {
     if (mode.hasDeviceEngine) add(SettingLink(R.string.guide_models, R.string.settings_language, GuidePage.HOME))
     if (mode.onDevice && supportsLiveDraft) {
         add(SettingLink(R.string.live_draft, R.string.guide_models, GuidePage.HOME))
     }
     if (combined) {
-        add(SettingLink(R.string.update_check, R.string.settings_title, GuidePage.HOME, R.id.btnCheckUpdate))
+        add(SettingLink(R.string.update_check, R.string.settings_section_about, GuidePage.ABOUT, R.id.btnCheckUpdate))
         if (updates.allowsCheck(manual = false)) {
-            add(SettingLink(R.string.update_check_auto, R.string.settings_title, GuidePage.HOME, R.id.switchUpdateCheck))
+            add(SettingLink(R.string.update_check_auto, R.string.settings_section_about, GuidePage.ABOUT, R.id.switchUpdateCheck))
         }
     }
     val profiles = if (mode.hasDeviceEngine) R.string.guide_remote_profiles else R.string.guide_profiles
@@ -68,6 +70,7 @@ internal fun settingLinks(
     recording(R.string.settings_auto_record, R.id.switchAutoRecord)
     recording(R.string.keep_screen_on_while_recording, R.id.switchKeepScreenOnWhileRecording)
     recording(R.string.settings_recording_sounds, R.id.switchRecordingSounds)
+    recording(R.string.settings_recording_sounds_preview, R.id.btnPreviewRecordingSounds)
     recording(R.string.settings_microphone_haptics, R.id.switchMicrophoneHaptics)
     recording(R.string.settings_silence_auto_stop, R.id.switchSilenceAutoStop)
     // Show the prerequisite when disabled. Following a search result never opts in.
@@ -83,9 +86,10 @@ internal fun settingLinks(
     }
     keyboard(R.string.guide_mic)
     if (combined) {
-        keyboard(R.string.typing_glide)
-        keyboard(R.string.typing_capitalize)
-        keyboard(R.string.typing_letters)
+        keyboard(R.string.qc_beta_title, R.id.switchQuickCorrection)
+        keyboard(R.string.typing_glide, R.id.switchGestureTyping)
+        keyboard(R.string.typing_capitalize, R.id.switchCapitalizeSentences)
+        keyboard(R.string.typing_letters, R.id.switchLettersFirst)
     }
     keyboard(R.string.keyboard_open_settings, R.id.btnEnableKeyboard)
     keyboard(R.string.keyboard_switch, R.id.btnSwitchKeyboard)
@@ -102,8 +106,12 @@ internal fun settingLinks(
     text(R.string.vocabulary_open_settings, R.id.btnVocabulary)
     text(R.string.dictionary_section_replacements, R.id.btnVocabulary, R.string.vocabulary_open_settings)
     text(R.string.pp_open_settings, R.id.btnPostProcessing)
-    if (mode.onDevice) text(R.string.local_pp_send, R.id.btnPostProcessing)
+    text(R.string.pp_prompts_title, R.id.btnPostProcessing, R.string.pp_settings_title)
+    if (mode.onDevice) text(R.string.local_pp_send, R.id.btnPostProcessing, R.string.pp_settings_title)
     if (mode.showServerTools) {
+        text(R.string.pp_translate_title, R.id.btnPostProcessing, R.string.pp_settings_title)
+        text(R.string.pp_context_enable, R.id.btnPostProcessing, R.string.pp_settings_title)
+        text(R.string.pp_terminal_visible, R.id.btnPostProcessing, R.string.pp_settings_title)
         text(R.string.dictionary_section_recognition, R.id.btnVocabulary, R.string.vocabulary_open_settings)
         text(R.string.dictionary_section_postprocessing, R.id.btnVocabulary, R.string.vocabulary_open_settings)
     }
@@ -113,7 +121,11 @@ internal fun settingLinks(
     fun advanced(label: Int) {
         add(SettingLink(label, R.string.settings_additional_features, GuidePage.MORE, R.id.btnAdvancedSettings))
     }
-    advanced(R.string.qc_beta_title)
+    if (!combined) advanced(R.string.qc_beta_title)
+    if (supportsRecognition) {
+        advanced(R.string.recognition_apps_allow)
+        if (mode.showServerTools) advanced(R.string.recognition_offline_allow)
+    }
     advanced(R.string.terminal_review_dictation)
     if (mode.showServerTools) {
         advanced(R.string.text_actions_beta_title)
@@ -141,6 +153,11 @@ internal fun settingKeywords(@StringRes title: Int, text: (Int) -> String): Stri
     R.string.typing_glide -> "swipe glide " + text(R.string.search_glide_terms)
     R.string.settings_saved_actions_position -> text(R.string.settings_saved_actions_left) + " " +
         text(R.string.settings_saved_actions_right)
+    R.string.pp_open_settings -> ProviderPresets.postProcessing.joinToString(" ") { it.name } + " " +
+        text(R.string.pp_api_key) + " " + text(R.string.pp_model) + " " + text(R.string.pp_temperature)
+    R.string.pp_translate_title -> text(R.string.pp_translate_lang) + " " + text(R.string.pp_translate_model)
+    R.string.transfer_title -> text(R.string.transfer_dictionary) + " " + text(R.string.transfer_connections) +
+        " " + text(R.string.transfer_include_keys)
     R.string.preset_label -> ProviderPresets.speechToText.joinToString(" ") { it.name }
     else -> ""
 }
@@ -153,7 +170,10 @@ internal fun matchesSetting(query: String, title: String, parent: String, keywor
 internal fun SetupActivity.showSettingsSearch(mode: GuideMode, open: (SettingLink) -> Unit) {
     val device = ServiceLocator.onDeviceSpeech
     val links = settingLinks(mode, BuildConfig.COMBINED_KEYBOARD, UpdateChannel.forBuild(BuildConfig.BUILD_TYPE),
-        supportsLiveDraft = device?.supportsLiveDraft == true) {
+        supportsLiveDraft = device?.supportsLiveDraft == true,
+        supportsRecognition = packageManager.resolveService(
+            Intent(RecognitionService.SERVICE_INTERFACE).setPackage(packageName), 0
+        ) != null) {
         findViewById<View>(it).run { isVisible && isEnabled }
     }
     val content = layoutInflater.inflate(R.layout.settings_search, null)
@@ -194,6 +214,7 @@ internal fun SetupActivity.showSettingsSearch(mode: GuideMode, open: (SettingLin
         val link = matches.getOrNull(index) ?: return@setOnItemClickListener
         dialog.dismiss()
         // The keyboard can switch models or leave on-device mode while search is open.
+        if (device?.localEnabled != mode.localEnabled) return@setOnItemClickListener
         if (link.title != R.string.live_draft || device?.supportsLiveDraft == true) open(link)
     }
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)

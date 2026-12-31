@@ -6,6 +6,6 @@
     android:layout_height="match_parent"
     android:background="@color/keyboard_bg"
     android:clipToPadding="false"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp"
+    android:paddingStart="@dimen/settings_side"
+    android:paddingEnd="@dimen/settings_side"
     android:paddingBottom="24dp" />

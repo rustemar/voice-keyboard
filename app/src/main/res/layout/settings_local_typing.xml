@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/setupLocalTyping"
+    style="@style/AdvancedSettingsGroup"
+    android:visibility="gone">
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchQuickCorrection"
+        style="@style/AdvancedSettingsSwitch"
+        android:text="@string/qc_beta_title" />
+    <TextView style="@style/AdvancedSettingsHint" android:text="@string/qc_beta_hint" />
+
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:background="@color/divider" android:layout_marginBottom="8dp" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchGestureTyping"
+        style="@style/AdvancedSettingsSwitch"
+        android:text="@string/typing_glide" />
+    <TextView android:id="@+id/typingGlideHint"
+        style="@style/AdvancedSettingsHint" android:text="@string/typing_glide_help" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchCapitalizeSentences"
+        style="@style/AdvancedSettingsSwitch"
+        android:text="@string/typing_capitalize" />
+    <TextView android:id="@+id/typingCapitalizeHint"
+        style="@style/AdvancedSettingsHint" android:text="@string/typing_capitalize_help" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchLettersFirst"
+        style="@style/AdvancedSettingsSwitch"
+        android:text="@string/typing_letters" />
+    <TextView android:id="@+id/typingLettersHint" style="@style/AdvancedSettingsHint" />
+</LinearLayout>

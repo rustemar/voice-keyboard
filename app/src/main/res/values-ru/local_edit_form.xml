@@ -9,6 +9,7 @@
     <string name="local_pp_disclosure">%1$s\n\nПосле каждой новой диктовки на телефоне сервис получит только итоговый текст и инструкцию «Исправить ошибки». Звук останется на телефоне. Если обработка не удастся, вы получите исходный текст.</string>
     <string name="local_pp_allow">Разрешить</string>
     <string name="local_pp_reset">После сохранения отправка текста с телефона отключится. Её можно будет включить заново.</string>
+    <string name="local_edit_private">Звук и текст остаются на телефоне</string>
     <string name="local_edit_route">Звук на телефоне · Текст диктовки → %1$s</string>
     <string name="local_edit_stop">Перестать отправлять текст</string>
 </resources>

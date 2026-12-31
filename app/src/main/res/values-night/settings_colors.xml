@@ -1,0 +1,5 @@
+<resources>
+    <color name="settings_secondary">#BEC0CB</color>
+    <color name="settings_success">#82D69C</color>
+    <color name="settings_error">#FF949A</color>
+</resources>

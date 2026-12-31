@@ -5,4 +5,5 @@
     <string name="pp_api_format_hint">Gotowe ustawienia dostawców wybierają format automatycznie. Własne usługi mogą używać dowolnego z tych formatów.</string>
     <string name="pp_endpoint_default_hint">Puste pole oznacza użycie wartości domyślnej pokazanej poniżej. Możesz też wkleić bazowy URL dostawcy; ścieżka żądania zostanie dodana automatycznie.</string>
     <string name="pp_model_default_hint">Puste pole oznacza użycie modelu domyślnego pokazanego poniżej. Bramki takie jak OpenRouter wymagają prefiksu dostawcy, np. openai/gpt-4o-mini.</string>
+    <string name="pp_discard_confirm">Odrzucić niezapisane zmiany w ustawieniach przetwarzania końcowego?</string>
 </resources>

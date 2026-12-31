@@ -4,12 +4,12 @@
     <string name="status_custom_server">Свой сервер</string>
     <string name="typing_glide">Набор скольжением</string>
     <string name="typing_letters">Сначала показывать клавиши с буквами</string>
-    <string name="typing_letters_help">Если выключить, при открытии клавиатуры сначала появится панель диктовки.</string>
+    <string name="typing_letters_help">Если выключить, первой откроется панель диктовки.</string>
     <string name="typing_glide_help">Ведите пальцем по буквам слова. Удерживайте кнопку языка для выбора раскладки. Знак ↝ отмечает поддерживаемые языки.</string>
     <string name="qc_hold_mic">Нажмите на микрофон, чтобы открыть панель диктовки. Удерживайте, пока диктуете, и отпустите, чтобы закончить.</string>
     <string name="typing_voice_language_help">Нажмите на код рядом с микрофоном, чтобы сменить язык диктовки. Удерживайте код, чтобы выбрать язык и модель из списка.</string>
     <string name="typing_capitalize">Заглавная буква в начале предложения</string>
-    <string name="typing_capitalize_help">Работает при нажатиях и скольжении. Чтобы изменить регистр один раз, нажмите Shift.</string>
+    <string name="typing_capitalize_help">Работает при нажатиях и скольжении. Shift меняет регистр на один символ.</string>
     <string name="search_model_terms">офлайн оффлайн без интернета без сети локально распознавание скачать загрузить импорт язык</string>
     <string name="search_glide_terms">свайп жесты ввод скольжением</string>
 </resources>

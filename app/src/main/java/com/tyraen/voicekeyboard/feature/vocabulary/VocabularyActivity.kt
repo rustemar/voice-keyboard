@@ -3,12 +3,11 @@ package com.tyraen.voicekeyboard.feature.vocabulary
 import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
-import android.text.Editable
 import android.text.TextUtils
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
 import android.widget.Button
@@ -23,26 +22,24 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.text.BidiFormatter
+import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
+import com.tyraen.voicekeyboard.feature.setup.SettingsMode
 import com.tyraen.voicekeyboard.feature.setup.setChoices
 import com.tyraen.voicekeyboard.feature.setup.setSettingsContent
+import com.tyraen.voicekeyboard.core.config.SettingsWrites
 import com.tyraen.voicekeyboard.core.config.TextDictionaryPreferences
 import com.tyraen.voicekeyboard.core.config.TextDictionaryPreferences.Companion.MAX_RECOGNITION_CHARS
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 class VocabularyActivity : AppCompatActivity() {
     private companion object {
@@ -52,9 +49,6 @@ class VocabularyActivity : AppCompatActivity() {
         const val FROM_DRAFT = "dictionary.from"
         const val TO_DRAFT = "dictionary.to"
         const val SCROLL_STATE = "dictionary.scroll"
-        // A preference write must survive Activity destruction, and snapshots keep rapid edits ordered.
-        val saveScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        val saveMutex = Mutex()
     }
 
     private val scope = MainScope()
@@ -94,7 +88,12 @@ class VocabularyActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setSettingsContent(R.layout.activity_vocabulary, R.string.vocabulary_title)
         // Local dictation uses replacements. Keep the two server dictionaries editable.
-        val initial = if (ServiceLocator.onDeviceSpeech?.localEnabled == true) 2 else 0
+        val initial = when (intent.getIntExtra(SettingsMode.EXTRA_SECTION, 0)) {
+            R.string.dictionary_section_recognition -> 0
+            R.string.dictionary_section_postprocessing -> 1
+            R.string.dictionary_section_replacements -> 2
+            else -> if (ServiceLocator.onDeviceSpeech?.localEnabled == true) 2 else 0
+        }
         section = savedInstanceState?.getInt(SECTION, initial)?.coerceIn(0, 2) ?: initial
         restoredPost = savedInstanceState?.getString(POST_DRAFT)
         @Suppress("DEPRECATION")
@@ -150,14 +149,11 @@ class VocabularyActivity : AppCompatActivity() {
         // Detached section headers are not all in Android's saved view hierarchy.
         editors.forEach { editor ->
             editor.isSaveEnabled = false
-            editor.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-                override fun afterTextChanged(s: Editable?) {
-                    editor.error = null
-                    if (::spinner.isInitialized) updateControls()
-                }
-            })
+            editor.privateImeOptions = SettingsMode.SETUP_INPUT
+            editor.doAfterTextChanged {
+                editor.error = null
+                if (::spinner.isInitialized) updateControls()
+            }
         }
         editWord.setText(state?.getString(WORD_DRAFT) ?: "")
         editPost.setText(restoredPost ?: "")
@@ -166,13 +162,19 @@ class VocabularyActivity : AppCompatActivity() {
         addWord.setOnClickListener { addRecognitionWord() }
         savePost.setOnClickListener { savePostProcessing(false) }
         addReplacement.setOnClickListener { addReplacementRule() }
+        editWord.setOnEditorActionListener { _, action, _ ->
+            action == EditorInfo.IME_ACTION_DONE && addWord.isEnabled && addWord.performClick()
+        }
+        editTo.setOnEditorActionListener { _, action, _ ->
+            action == EditorInfo.IME_ACTION_DONE && addReplacement.isEnabled && addReplacement.performClick()
+        }
     }
 
-    private fun loadDictionaries() {
+    private fun loadDictionaries(retry: Entry? = null) {
         val store = preferenceStore
         scope.launch {
             try {
-                val values = saveMutex.withLock {
+                val values = SettingsWrites.shared.readLatest {
                     Triple(store.loadVocabulary(), store.loadPostProcessingVocabulary(), store.loadTextReplacements())
                 }
                 words.clear()
@@ -182,9 +184,21 @@ class VocabularyActivity : AppCompatActivity() {
                 restoredPost = null
                 replacements.clear()
                 replacements.addAll(values.third)
+                // Keep a failed addition editable unless a newer write included it or the user
+                // has already started another entry. A failed deletion needs only the list.
+                when (retry) {
+                    is Entry.Word -> if (retry.value !in words && editWord.text.isEmpty()) {
+                        editWord.setText(retry.value)
+                    }
+                    is Entry.Replacement -> if (retry.value !in replacements &&
+                        editFrom.text.isEmpty() && editTo.text.isEmpty()) {
+                        editFrom.setText(retry.value.source)
+                        editTo.setText(retry.value.target)
+                    }
+                    null -> Unit
+                }
                 loaded = true
                 renderSection()
-                updateControls()
                 restoredScroll?.let { scroll -> recycler.post {
                     recycler.layoutManager?.onRestoreInstanceState(scroll)
                 } }
@@ -218,14 +232,14 @@ class VocabularyActivity : AppCompatActivity() {
         val projectedWords = wordChars + if (pendingWord.isEmpty()) 0 else pendingWord.length + if (words.isEmpty()) 0 else 1
         wordCounter.text = getString(R.string.vocabulary_counter, words.size, projectedWords, MAX_RECOGNITION_CHARS)
         wordCounter.setTextColor(ContextCompat.getColor(this,
-            if (projectedWords > MAX_RECOGNITION_CHARS) R.color.text_primary else R.color.status_text))
+            if (projectedWords > MAX_RECOGNITION_CHARS) R.color.settings_error else R.color.settings_secondary))
         wordEmpty.visibility = if (loaded && words.isEmpty()) View.VISIBLE else View.GONE
         addWord.isEnabled = ready && pendingWord.isNotEmpty()
         val postSize = editPost.text.length
         val postLimit = TextDictionaryPreferences.MAX_POSTPROCESSING_CHARS
         postCounter.text = getString(R.string.dictionary_postprocessing_counter, postSize, postLimit)
         postCounter.setTextColor(ContextCompat.getColor(this,
-            if (postSize > postLimit) R.color.text_primary else R.color.status_text))
+            if (postSize > postLimit) R.color.settings_error else R.color.settings_secondary))
         savePost.isEnabled = ready && postSize <= postLimit && editPost.text.toString() != savedPost
         val source = editFrom.text.toString().trim()
         val target = editTo.text.toString().trim()
@@ -234,7 +248,7 @@ class VocabularyActivity : AppCompatActivity() {
         replacementCounter.text = getString(R.string.dictionary_replacements_counter,
             replacements.size, projectedRules, TextReplacementRules.MAX_CHARS)
         replacementCounter.setTextColor(ContextCompat.getColor(this,
-            if (projectedRules > TextReplacementRules.MAX_CHARS) R.color.text_primary else R.color.status_text))
+            if (projectedRules > TextReplacementRules.MAX_CHARS) R.color.settings_error else R.color.settings_secondary))
         replacementEmpty.visibility = if (loaded && replacements.isEmpty()) View.VISIBLE else View.GONE
         addReplacement.isEnabled = ready && source.isNotEmpty() && target.isNotEmpty()
     }
@@ -257,9 +271,9 @@ class VocabularyActivity : AppCompatActivity() {
             return
         }
         words.add(word)
+        entries.append(Entry.Word(word))
         editWord.setText("")
-        renderSection()
-        persistWords()
+        persistWords(Entry.Word(word))
     }
 
     private fun addReplacementRule() {
@@ -279,15 +293,20 @@ class VocabularyActivity : AppCompatActivity() {
                     R.string.dictionary_replacement_limit
                 else -> R.string.dictionary_replacement_invalid
             }
-            if (error == TextReplacementRules.ErrorKind.EMPTY_TARGET) editTo.error = getString(message)
-            else editFrom.error = getString(message)
+            val field = when (error) {
+                TextReplacementRules.ErrorKind.EMPTY_TARGET, TextReplacementRules.ErrorKind.TARGET_TOO_LONG -> editTo
+                else -> editFrom
+            }
+            field.error = getString(message)
+            field.requestFocus()
             return
         }
         replacements.add(rule)
+        entries.append(Entry.Replacement(rule))
         editFrom.setText("")
         editTo.setText("")
-        renderSection()
-        persistReplacements()
+        if (editTo.hasFocus()) editFrom.requestFocus()
+        persistReplacements(Entry.Replacement(rule))
     }
 
     private fun removeEntry(entry: Entry) {
@@ -296,19 +315,20 @@ class VocabularyActivity : AppCompatActivity() {
             is Entry.Word -> if (words.remove(entry.value)) persistWords()
             is Entry.Replacement -> if (replacements.remove(entry.value)) persistReplacements()
         }
-        renderSection()
+        entries.remove(entry)
+        updateControls()
     }
 
-    private fun persistWords() {
+    private fun persistWords(added: Entry.Word? = null) {
         val snapshot = words.joinToString("\n")
         val store = preferenceStore
-        enqueueWrite({ store.saveVocabulary(snapshot) })
+        enqueueWrite({ store.saveVocabulary(snapshot) }, onFailure = { restoreLists(added) })
     }
 
-    private fun persistReplacements() {
+    private fun persistReplacements(added: Entry.Replacement? = null) {
         val snapshot = replacements.toList()
         val store = preferenceStore
-        enqueueWrite({ store.saveTextReplacements(snapshot) })
+        enqueueWrite({ store.saveTextReplacements(snapshot) }, onFailure = { restoreLists(added) })
     }
 
     private fun savePostProcessing(finishAfter: Boolean) {
@@ -336,19 +356,22 @@ class VocabularyActivity : AppCompatActivity() {
         })
     }
 
-    private fun enqueueWrite(write: suspend () -> Unit, onSuccess: () -> Unit = {}, onFailure: () -> Unit = {}) {
-        val context = applicationContext
-        val failed = getString(R.string.saved_texts_action_failed)
-        saveScope.launch {
-            try {
-                saveMutex.withLock { write() }
-                onSuccess()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                DiagnosticLog.recordFailure("Dictionary", "Could not save dictionary settings", error)
+    /** Reconcile an optimistic add/delete with the latest successful writes, preserving draft text. */
+    private fun restoreLists(added: Entry?) {
+        if (!loaded) return
+        restoredPost = editPost.text.toString()
+        loaded = false
+        updateControls()
+        loadDictionaries(added)
+    }
+
+    private fun enqueueWrite(write: suspend () -> Unit, onSuccess: () -> Unit = {}, onFailure: () -> Unit) {
+        // Only the UI observer is tied to this Activity. Export and a reopened dictionary await the write.
+        val save = SettingsWrites.shared.enqueue("Dictionary", write)
+        scope.launch {
+            if (save.await().isSuccess) onSuccess() else {
                 onFailure()
-                Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+                toast(R.string.settings_save_failed)
             }
         }
     }
@@ -382,7 +405,13 @@ class VocabularyActivity : AppCompatActivity() {
         outState.putInt(SECTION, section)
         outState.putString(WORD_DRAFT, editWord.text.toString())
         val postDraft = editPost.text.toString()
-        outState.putString(POST_DRAFT, if (savingPost) TextDictionary.normalizeVocabulary(postDraft) else postDraft)
+        // A rotation during the initial read must never turn the empty editor into a deletion draft.
+        outState.putString(POST_DRAFT, when {
+            !loaded -> restoredPost
+            savingPost -> TextDictionary.normalizeVocabulary(postDraft)
+            postDraft != savedPost -> postDraft
+            else -> null
+        })
         outState.putString(FROM_DRAFT, editFrom.text.toString())
         outState.putString(TO_DRAFT, editTo.text.toString())
         outState.putParcelable(SCROLL_STATE, recycler.layoutManager?.onSaveInstanceState())
@@ -421,10 +450,22 @@ class VocabularyActivity : AppCompatActivity() {
     }
 
     private class EntryAdapter(private val onDelete: (Entry) -> Unit) : RecyclerView.Adapter<EntryAdapter.Holder>() {
-        private var items: List<Entry> = emptyList()
+        private val items = mutableListOf<Entry>()
         fun submit(values: List<Entry>) {
-            items = values
+            items.clear()
+            items.addAll(values)
             notifyDataSetChanged()
+        }
+        // Keep the focused editor and scroll anchor intact when adding or removing one row.
+        fun append(entry: Entry) {
+            items.add(entry)
+            notifyItemInserted(items.lastIndex)
+        }
+        fun remove(entry: Entry) {
+            val position = items.indexOf(entry)
+            if (position < 0) return
+            items.removeAt(position)
+            notifyItemRemoved(position)
         }
         override fun getItemCount() = items.size
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {

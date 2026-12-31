@@ -74,6 +74,31 @@ class SettingsTransferStoreTest {
         compactTerminal = false, quickCorrectionEnabled = true, textActionsEnabled = true, quickCorrectionLayout = "de"
     )
 
+    @Test fun savingAServerDraftKeepsTheLatestKeyboardOptionsAndLanguage() {
+        val data = mutablePreferencesOf()
+        PreferenceStore.writeTransfer(data, SettingsTransfer(keyboard = keyboard, connections = connections()))
+        val profiles = EndpointProfiles.decode(data[registry]!!)
+        val current = profiles.active
+        val draft = UserPreferences(
+            endpointProfileId = current.id, authMode = current.authMode, apiKey = "", endpoint = current.endpoint,
+            model = "new-model", prompt = "new prompt", languages = "en, ru", activeLanguage = "en",
+            autoRecord = false, addTrailingSpace = true, autoSendAfterSilenceEnabled = true
+        )
+        val language = stringPreferencesKey("active_language")
+        val editedKeys = setOf(registry, stringPreferencesKey("prompt"))
+        val before = data.asMap().filterKeys { it !in editedKeys }
+        assertEquals("ru", PreferenceStore.writeConnection(data, profiles, draft))
+        assertEquals(before, data.asMap().filterKeys { it !in editedKeys })
+        assertEquals("new-model", EndpointProfiles.decode(data[registry]!!).active.model)
+        assertEquals("new prompt", data[stringPreferencesKey("prompt")])
+
+        // When the keyboard's choice is removed, follow the first remaining language or Auto.
+        for ((codes, expected) in listOf("fr, en" to "fr", "" to "")) {
+            PreferenceStore.writeConnection(data, profiles, draft.copy(languages = codes))
+            assertEquals(expected, data[language])
+        }
+    }
+
     @Test fun localEditingRequiresExplicitConfirmationEvenAfterImportOfIdenticalKeys() {
         val data = mutablePreferencesOf()
         val request = PostProcessingPreferences(enabled = false, apiKey = "test-key", promptFix = "Edit this")

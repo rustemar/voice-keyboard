@@ -16,8 +16,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
+        android:paddingStart="@dimen/settings_side"
+        android:paddingEnd="@dimen/settings_side"
         android:paddingTop="8dp"
         android:visibility="gone" />
 </LinearLayout>

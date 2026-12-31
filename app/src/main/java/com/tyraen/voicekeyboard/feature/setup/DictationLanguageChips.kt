@@ -125,6 +125,7 @@ internal class DictationLanguageChips(private val field: EditText, private val h
 
     private fun custom() {
         val input = EditText(context).apply {
+            privateImeOptions = SettingsMode.SETUP_INPUT
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             hint = context.getString(R.string.dictation_code_example)
         }

@@ -5,4 +5,5 @@
     <string name="pp_api_format_hint">As predefinições do fornecedor selecionam o formato automaticamente. Os serviços personalizados podem usar qualquer um dos formatos.</string>
     <string name="pp_endpoint_default_hint">Se estiver vazio, é usado o valor predefinido apresentado abaixo. Também pode colar o URL base do fornecedor; o caminho do pedido é adicionado automaticamente.</string>
     <string name="pp_model_default_hint">Se estiver vazio, é usado o modelo predefinido apresentado abaixo. Gateways como o OpenRouter exigem um prefixo do fornecedor, por exemplo openai/gpt-4o-mini.</string>
+    <string name="pp_discard_confirm">Descartar as alterações não salvas do pós-processamento?</string>
 </resources>

@@ -9,6 +9,7 @@
     <string name="local_pp_disclosure">%1$s\n\nПасля кожнай новай дыктоўкі на тэлефоне сэрвіс атрымае толькі выніковы тэкст і інструкцыю «Выправіць памылкі». Гук застанецца на тэлефоне. Калі апрацоўка не ўдасца, вы атрымаеце зыходны тэкст.</string>
     <string name="local_pp_allow">Дазволіць</string>
     <string name="local_pp_reset">Пасля захавання адпраўка тэксту з тэлефона адключыцца. Яе можна будзе ўключыць зноў.</string>
+    <string name="local_edit_private">Гук і тэкст застаюцца на тэлефоне</string>
     <string name="local_edit_route">Гук на тэлефоне · Тэкст дыктоўкі → %1$s</string>
     <string name="local_edit_stop">Спыніць адпраўку тэксту</string>
 </resources>

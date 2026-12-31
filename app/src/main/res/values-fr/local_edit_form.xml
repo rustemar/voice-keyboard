@@ -9,6 +9,7 @@
     <string name="local_pp_disclosure">%1$s\n\nPour chaque nouvelle dictée locale, ce service recevra uniquement le texte final et votre prompt de correction. L’audio restera sur ce téléphone. En cas d’échec, vous conserverez le texte d’origine.</string>
     <string name="local_pp_allow">Autoriser</string>
     <string name="local_pp_reset">L’enregistrement de ces modifications désactivera le traitement du texte des dictées locales. Vous pourrez le réactiver séparément.</string>
+    <string name="local_edit_private">Le son et le texte restent sur le téléphone</string>
     <string name="local_edit_route">Audio sur le téléphone · Texte dicté → %1$s</string>
     <string name="local_edit_stop">Arrêter l’envoi du texte</string>
 </resources>

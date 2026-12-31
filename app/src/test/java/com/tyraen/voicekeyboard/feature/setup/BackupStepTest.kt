@@ -42,6 +42,7 @@ class BackupStepTest {
         assertEquals(BackupStep.SAVE_PRIMARY, profiles.backupStep { it == primary.id })
         assertEquals(BackupStep.SET_UP_PROFILE, profiles.backupStep { it == second.id })
         assertEquals(emptyList<EndpointProfile>(), profiles.backupChoices { it == second.id })
+        assertNull(profiles.checkedBackup { it == primary.id })
         assertNull(profiles.checkedBackup { it == second.id })
         assertEquals(second, profiles.checkedBackup { false })
     }

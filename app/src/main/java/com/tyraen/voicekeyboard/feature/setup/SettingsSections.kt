@@ -8,16 +8,22 @@ import androidx.core.view.isVisible
 import com.tyraen.voicekeyboard.R
 
 /** Keeps uncommon options discoverable without making first-time setup a long form. */
-class SettingsSections(private val activity: AppCompatActivity, savedState: Bundle?) {
+class SettingsSections(
+    private val activity: AppCompatActivity,
+    savedState: Bundle?,
+    groups: List<Pair<Int, Int>> = listOf(
+        R.id.btnRecognitionDetails to R.id.recognitionDetails,
+        R.id.btnKeyboardOptions to R.id.keyboardOptions,
+        R.id.btnDiagnostics to R.id.diagnosticsOptions,
+        R.id.btnAboutOptions to R.id.aboutOptions
+    )
+) {
     private data class Section(val button: Button, val content: View)
     internal var onDiagnosticsClosed: (() -> Unit)? = null
     private val sections = mutableMapOf<Int, Section>()
 
     init {
-        bind(R.id.btnRecognitionDetails, R.id.recognitionDetails, savedState)
-        bind(R.id.btnKeyboardOptions, R.id.keyboardOptions, savedState)
-        bind(R.id.btnDiagnostics, R.id.diagnosticsOptions, savedState)
-        bind(R.id.btnAboutOptions, R.id.aboutOptions, savedState)
+        for ((button, content) in groups) bind(button, content, savedState)
     }
 
     private fun bind(buttonId: Int, contentId: Int, savedState: Bundle?) {

@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
@@ -31,6 +30,7 @@ import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
 import com.tyraen.voicekeyboard.core.config.AudioUploadFormat
 import com.tyraen.voicekeyboard.core.config.EndpointProfiles
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
+import com.tyraen.voicekeyboard.core.config.SettingsWrites
 import com.tyraen.voicekeyboard.core.config.SavedActionsPosition
 import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.core.config.SilenceAutoStopSettings
@@ -54,6 +54,7 @@ import com.tyraen.voicekeyboard.feature.update.UpdateChannel
 import com.tyraen.voicekeyboard.feature.vocabulary.VocabularyActivity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.*
+import java.io.IOException
 import java.text.NumberFormat
 
 /** Retain the whole draft together across rotation without putting keys into saved instance state. */
@@ -74,30 +75,9 @@ class SetupActivity : AppCompatActivity() {
 
         private const val PROFILE_DIALOG_STATE = "profile_dialog"
         private const val AUDIO_UPLOAD_FORMAT_STATE = "audioUploadFormat"
-        private const val COLOR_OK = "#4CAF50"
-        private const val COLOR_ERROR = "#EF4444"
-        private const val COLOR_WARN = "#FBBF24"
 
-        // A tap already admitted here must survive closing or recreating this activity. Keep all
-        // keyboard-option writes, including Apply, ordered so an older form cannot undo a new tap.
-        private val settingsWriteScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
-        private var pendingSettingsWrite: Deferred<Result<Unit>>? = null
-
-        private fun enqueueSettingsWrite(write: suspend () -> Unit): Deferred<Result<Unit>> {
-            val previous = pendingSettingsWrite
-            return settingsWriteScope.async {
-                previous?.join()
-                try {
-                    write()
-                    Result.success(Unit)
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
-                    DiagnosticLog.recordFailure("Settings", "Could not save settings", error)
-                    Result.failure(error)
-                }
-            }.also { pendingSettingsWrite = it }
-        }
+        private fun enqueueSettingsWrite(write: suspend () -> Unit) =
+            SettingsWrites.shared.enqueue("Settings", write)
     }
 
     private lateinit var spinnerTheme: Spinner
@@ -268,6 +248,29 @@ class SetupActivity : AppCompatActivity() {
         if (!serverTestAllowed) capture?.let(::cancelTestRecording)
         guide?.refreshMode()
         refreshGuideMic()
+        refreshKeyboardChoices()
+    }
+
+    /** Returning via Recents does not deliver onNewIntent. Pick up just the two options
+     * that the IME can change, leaving any unfinished provider fields intact. */
+    private fun refreshKeyboardChoices() {
+        val before = lastLoadedPreferences?.takeIf { preferencesLoaded } ?: return
+        scope.launch {
+            val current = try {
+                SettingsWrites.shared.readLatest { preferenceStore.load() }
+            } catch (_: IOException) {
+                return@launch
+            }
+            if (!preferencesLoaded || before !== lastLoadedPreferences) return@launch
+            bindingKeyboardOptions = true
+            switchSilenceAutoStop.isChecked = current.silenceAutoStopEnabled
+            bindingKeyboardOptions = false
+            if (before.languages == current.languages && activeLanguage != current.effectiveLanguage) {
+                activeLanguage = current.effectiveLanguage
+                lastLoadedPreferences = before.copy(activeLanguage = activeLanguage)
+                guide?.refreshMode()
+            }
+        }
     }
 
     private fun refreshGuideMic() {
@@ -366,7 +369,10 @@ class SetupActivity : AppCompatActivity() {
             seekSilenceAutoStopPause,
             switchAddSpace, switchSingleWordStripPunct, switchUpdateCheck
         ).forEach { it.isSaveEnabled = false }
-        listOf(editApiKey, editEndpoint, editModel, editLanguage, editPrompt).forEach { it.isSaveEnabled = false }
+        listOf(editApiKey, editEndpoint, editModel, editLanguage, editPrompt).forEach {
+            it.isSaveEnabled = false
+            it.privateImeOptions = SettingsMode.SETUP_INPUT
+        }
         txtApiStatus = findViewById(R.id.txtApiStatus)
         txtTestResult = findViewById(R.id.txtTestResult)
         txtTestStatus = findViewById(R.id.txtTestStatus)
@@ -486,60 +492,28 @@ class SetupActivity : AppCompatActivity() {
         // Not gated on isPressed: that is false for TalkBack, Switch Access and a hardware
         // keyboard, which silently dropped the change and left no way to revoke consent.
         switchUpdateCheck.setOnCheckedChangeListener { _, isChecked ->
-            if (bindingUpdateSwitch) return@setOnCheckedChangeListener
-            scope.launch { preferenceStore.setUpdateCheckEnabled(isChecked) }
+            if (!bindingUpdateSwitch && preferencesLoaded) saveOption { setUpdateCheckEnabled(isChecked) }
         }
 
-        switchAutoRecord.setOnCheckedChangeListener { _, isChecked ->
-            if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
-            val store = preferenceStore
-            enqueueSettingsWrite { store.setAutoRecord(isChecked) }
+        // A switch never commits pending changes to the provider form.
+        fun CompoundButton.saveOnChange(write: suspend PreferenceStore.(Boolean) -> Unit) {
+            setOnCheckedChangeListener { _, checked ->
+                if (!bindingKeyboardOptions && preferencesLoaded) saveOption { write(checked) }
+            }
         }
-        switchKeepScreenOnWhileRecording.setOnCheckedChangeListener { _, isChecked ->
-            if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
-            val store = preferenceStore
-            enqueueSettingsWrite { store.setKeepScreenOnWhileRecording(isChecked) }
-        }
-        switchRecordingSounds.setOnCheckedChangeListener { _, isChecked ->
-            if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
-            val store = preferenceStore
-            enqueueSettingsWrite { store.setRecordingSoundsEnabled(isChecked) }
-        }
-        switchMicrophoneHaptics.setOnCheckedChangeListener { _, isChecked ->
-            if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
-            val store = preferenceStore
-            enqueueSettingsWrite { store.setMicrophoneHapticsEnabled(isChecked) }
-        }
-        val recordingSounds = ServiceLocator.recordingSounds
-        btnPreviewRecordingSounds.setOnClickListener { recordingSounds.preview() }
-        switchAddSpace.setOnCheckedChangeListener { _, isChecked ->
-            if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
-            val store = preferenceStore
-            enqueueSettingsWrite { store.setAddTrailingSpace(isChecked) }
-        }
-        switchSingleWordStripPunct.setOnCheckedChangeListener { _, isChecked ->
-            if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
-            val store = preferenceStore
-            enqueueSettingsWrite { store.setSingleWordStripPunctuation(isChecked) }
-        }
-
-        // Keyboard options save independently of the provider form and its network validation.
-        switchReturnToPreviousKeyboard.setOnCheckedChangeListener { _, isChecked ->
-            if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
-            val store = preferenceStore
-            enqueueSettingsWrite { store.setReturnToPreviousKeyboard(isChecked) }
-        }
+        switchAutoRecord.saveOnChange(PreferenceStore::setAutoRecord)
+        switchKeepScreenOnWhileRecording.saveOnChange(PreferenceStore::setKeepScreenOnWhileRecording)
+        switchRecordingSounds.saveOnChange(PreferenceStore::setRecordingSoundsEnabled)
+        switchMicrophoneHaptics.saveOnChange(PreferenceStore::setMicrophoneHapticsEnabled)
+        switchAddSpace.saveOnChange(PreferenceStore::setAddTrailingSpace)
+        switchSingleWordStripPunct.saveOnChange(PreferenceStore::setSingleWordStripPunctuation)
+        switchReturnToPreviousKeyboard.saveOnChange(PreferenceStore::setReturnToPreviousKeyboard)
+        switchAutoSendAfterSilence.saveOnChange(PreferenceStore::setAutoSendAfterSilenceEnabled)
+        btnPreviewRecordingSounds.setOnClickListener { ServiceLocator.recordingSounds.preview() }
 
         switchSilenceAutoStop.setOnCheckedChangeListener { _, isChecked ->
             findViewById<View>(R.id.pauseOptions).isVisible = isChecked
-            if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
-            val store = preferenceStore
-            enqueueSettingsWrite { store.setSilenceAutoStopEnabled(isChecked) }
-        }
-        switchAutoSendAfterSilence.setOnCheckedChangeListener { _, isChecked ->
-            if (bindingKeyboardOptions || !preferencesLoaded) return@setOnCheckedChangeListener
-            val store = preferenceStore
-            enqueueSettingsWrite { store.setAutoSendAfterSilenceEnabled(isChecked) }
+            if (!bindingKeyboardOptions && preferencesLoaded) saveOption { setSilenceAutoStopEnabled(isChecked) }
         }
         seekSilenceAutoStopPause.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
@@ -547,8 +521,7 @@ class SetupActivity : AppCompatActivity() {
                 updateSilencePauseLabel(pauseMs)
                 if (!fromUser || bindingKeyboardOptions || !preferencesLoaded) return
                 // Covers dragging, hardware arrow keys and accessibility actions equally.
-                val store = preferenceStore
-                enqueueSettingsWrite { store.setSilenceAutoStopPauseMs(pauseMs) }
+                saveOption { setSilenceAutoStopPauseMs(pauseMs) }
             }
 
             override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
@@ -564,7 +537,7 @@ class SetupActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnTransferSettings).setOnClickListener {
             scope.launch {
-                pendingSettingsWrite?.join()
+                SettingsWrites.shared.awaitPending()
                 transferSettings.launch(Intent(this@SetupActivity, SettingsTransferActivity::class.java))
             }
         }
@@ -577,7 +550,7 @@ class SetupActivity : AppCompatActivity() {
      * The panel this keyboard shows has no letter keys, so while it is the active input method
      * the fields on this very screen cannot be typed into. Say so, and offer the way out.
      */
-    private fun refreshKeyboardStatus() {
+    internal fun refreshKeyboardStatus() {
         val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
         val enabled = try {
             imm.enabledInputMethodList.any { it.packageName == packageName }
@@ -588,14 +561,14 @@ class SetupActivity : AppCompatActivity() {
         val active = current.startsWith("$packageName/")
 
         txtKeyboardStatus.setText(if (enabled) R.string.keyboard_status_enabled else R.string.keyboard_status_disabled)
-        txtKeyboardStatus.setTextColor(Color.parseColor(if (enabled) COLOR_OK else COLOR_WARN))
+        txtKeyboardStatus.setTextColor(getColor(if (enabled) R.color.settings_success else R.color.warning_text))
         findViewById<View>(R.id.txtEnableInstructions).isVisible = !enabled
         findViewById<Button>(R.id.btnEnableKeyboard).apply {
             setText(if (enabled) R.string.settings_manage_keyboards else R.string.keyboard_open_settings)
-            if (enabled) {
-                backgroundTintList = ContextCompat.getColorStateList(this@SetupActivity, R.color.key_bg)
-                setTextColor(ContextCompat.getColor(this@SetupActivity, R.color.text_primary))
-            }
+            backgroundTintList = ContextCompat.getColorStateList(
+                this@SetupActivity, if (enabled) R.color.key_bg else R.color.mic_idle
+            )
+            setTextColor(getColor(if (enabled) R.color.text_primary else R.color.white))
         }
         txtActiveKeyboardHint.setText(R.string.settings_active_keyboard_hint)
         txtActiveKeyboardHint.isVisible = active && !AdvancedPreferences(this).quickCorrectionEnabled
@@ -616,8 +589,7 @@ class SetupActivity : AppCompatActivity() {
                 val choice = SavedActionsPosition.entries[position]
                 if (choice == savedActionsPosition) return
                 savedActionsPosition = choice
-                val store = preferenceStore
-                enqueueSettingsWrite { store.setSavedActionsPosition(choice) }
+                saveOption { setSavedActionsPosition(choice) }
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
@@ -716,7 +688,8 @@ class SetupActivity : AppCompatActivity() {
                 presetPosSetByCode = -1
                 val preset = ProviderPresets.speechToText.getOrNull(position - 1)
                 if (preset == null) {
-                    if (preferencesLoaded) sections.setExpanded(R.id.btnRecognitionDetails, true)
+                    if (guide != null && isPublicEndpoint(editEndpoint.text.toString())) clearProviderFields()
+                    sections.setExpanded(R.id.btnRecognitionDetails, true)
                     return
                 }
                 editEndpoint.setText(preset.endpoint)
@@ -800,10 +773,6 @@ class SetupActivity : AppCompatActivity() {
             labelFor = R.id.dictationLanguageAdd
         }
         btnApply.isAllCaps = false
-        // Decide whether to use a key before showing the password field and its label.
-        val form = findViewById<LinearLayout>(R.id.setupConnection)
-        form.removeView(switchNoApiKey)
-        form.addView(switchNoApiKey, form.indexOfChild(findViewById<View>(R.id.txtApiKeyLabel)))
     }
 
     private fun refreshAuthControls() {
@@ -900,10 +869,48 @@ class SetupActivity : AppCompatActivity() {
                 val saved = checkNotNull(updated)
                 if (previous.activeId == saved.activeId) profiles.bind(saved) else bindProfiles(saved)
             } else if (result.isFailure) {
-                showApiStatus(getString(R.string.settings_save_failed), Color.parseColor(COLOR_ERROR))
+                showApiStatus(getString(R.string.settings_save_failed), getColor(R.color.settings_error))
             }
             refreshConnectionControls()
         }
+    }
+
+    /** Commit in tap order even after Back. Roll back only the options if a write fails. */
+    private fun saveOption(write: suspend PreferenceStore.() -> Unit): Deferred<Result<Unit>> {
+        val store = preferenceStore
+        val save = enqueueSettingsWrite { store.write() }
+        scope.launch {
+            if (save.await().isSuccess) return@launch
+            Toast.makeText(this@SetupActivity, R.string.settings_save_failed, Toast.LENGTH_LONG).show()
+            val (prefs, position, updates) = try {
+                SettingsWrites.shared.readLatest {
+                    Triple(store.load(), store.savedActionsPosition.first(), store.isUpdateCheckEnabled())
+                }
+            } catch (_: IOException) {
+                return@launch
+            }
+            if (preferencesLoaded) bindOptions(prefs, position, updates)
+        }
+        return save
+    }
+
+    private fun bindOptions(p: UserPreferences, actionsPosition: SavedActionsPosition, updateCheckEnabled: Boolean) {
+        bindingKeyboardOptions = true
+        savedActionsPosition = actionsPosition
+        spinnerSavedActions.setSelection(actionsPosition.ordinal)
+        switchAutoRecord.isChecked = p.autoRecord
+        switchKeepScreenOnWhileRecording.isChecked = p.keepScreenOnWhileRecording
+        switchRecordingSounds.isChecked = p.recordingSoundsEnabled
+        switchMicrophoneHaptics.isChecked = p.microphoneHapticsEnabled
+        switchReturnToPreviousKeyboard.isChecked = p.returnToPreviousKeyboard
+        switchSilenceAutoStop.isChecked = p.silenceAutoStopEnabled
+        switchAutoSendAfterSilence.isChecked = p.autoSendAfterSilenceEnabled
+        seekSilenceAutoStopPause.progress = SilenceAutoStopSettings.progressForPauseMs(p.silenceAutoStopPauseMs)
+        updateSilencePauseLabel(p.silenceAutoStopPauseMs)
+        switchAddSpace.isChecked = p.addTrailingSpace
+        switchSingleWordStripPunct.isChecked = p.singleWordStripPunctuation
+        bindingKeyboardOptions = false
+        setUpdateSwitch(updateCheckEnabled)
     }
 
     private fun loadCurrentPreferences() {
@@ -915,32 +922,18 @@ class SetupActivity : AppCompatActivity() {
         editPrompt.isEnabled = false
         setKeyboardOptionsEnabled(false)
         preferencesLoad = scope.launch {
-            pendingSettingsWrite?.join()
-            val (p, savedProfiles) = preferenceStore.loadForSetup()
-            val actionsPosition = preferenceStore.savedActionsPosition.first()
-            val updateCheckEnabled = preferenceStore.isUpdateCheckEnabled()
+            val (settings, actionsPosition, updateCheckEnabled) = SettingsWrites.shared.readLatest {
+                Triple(preferenceStore.loadForSetup(), preferenceStore.savedActionsPosition.first(),
+                    preferenceStore.isUpdateCheckEnabled())
+            }
+            val (p, savedProfiles) = settings
             lastLoadedPreferences = p
             bindProfiles(savedProfiles)
             editLanguage.setText(p.languages)
             activeLanguage = p.effectiveLanguage
             editPrompt.setText(p.prompt)
             restoreRecognitionForm()
-            bindingKeyboardOptions = true
-            savedActionsPosition = actionsPosition
-            spinnerSavedActions.setSelection(actionsPosition.ordinal)
-            switchAutoRecord.isChecked = p.autoRecord
-            switchKeepScreenOnWhileRecording.isChecked = p.keepScreenOnWhileRecording
-            switchRecordingSounds.isChecked = p.recordingSoundsEnabled
-            switchMicrophoneHaptics.isChecked = p.microphoneHapticsEnabled
-            switchReturnToPreviousKeyboard.isChecked = p.returnToPreviousKeyboard
-            switchSilenceAutoStop.isChecked = p.silenceAutoStopEnabled
-            switchAutoSendAfterSilence.isChecked = p.autoSendAfterSilenceEnabled
-            seekSilenceAutoStopPause.progress = SilenceAutoStopSettings.progressForPauseMs(p.silenceAutoStopPauseMs)
-            updateSilencePauseLabel(p.silenceAutoStopPauseMs)
-            switchAddSpace.isChecked = p.addTrailingSpace
-            switchSingleWordStripPunct.isChecked = p.singleWordStripPunctuation
-            bindingKeyboardOptions = false
-            setUpdateSwitch(updateCheckEnabled)
+            bindOptions(p, actionsPosition, updateCheckEnabled)
             preferencesLoaded = true
             refreshConnectionControls()
             setKeyboardOptionsEnabled(true)
@@ -974,7 +967,6 @@ class SetupActivity : AppCompatActivity() {
         }
         if (!onlyEdits || editLanguage.text.toString() != lastLoadedPreferences?.languages) {
             putString("languages", editLanguage.text.toString())
-            putString("activeLanguage", activeLanguage)
         }
         if (!onlyEdits || editPrompt.text.toString() != lastLoadedPreferences?.prompt) {
             putString("prompt", editPrompt.text.toString())
@@ -986,7 +978,6 @@ class SetupActivity : AppCompatActivity() {
         restoredRecognitionForm = null
         form.getString("languages")?.let { editLanguage.setText(it) }
         form.getString("prompt")?.let { editPrompt.setText(it) }
-        activeLanguage = form.getString("activeLanguage", activeLanguage)
         if (form.getString("profileId") == profiles.state?.activeId) {
             form.getString("endpoint")?.let { endpoint ->
                 editEndpoint.setText(endpoint)
@@ -1019,15 +1010,17 @@ class SetupActivity : AppCompatActivity() {
             editPrompt.text.toString() == lastLoadedPreferences?.prompt
     }
 
+    private fun clearProviderFields() {
+        // A provider preset must never become the implicit destination for “my server”.
+        clearValidation()
+        editEndpoint.setText("")
+        editModel.setText("")
+        apiKeyField.load("", "")
+    }
+
     private fun prepareServer() {
         val active = profiles.state?.active ?: return
-        if (isPublicEndpoint(active.endpoint)) {
-            // A provider preset must never become the implicit destination for “my server”.
-            clearValidation()
-            editEndpoint.setText("")
-            editModel.setText("")
-            apiKeyField.load("", "")
-        }
+        if (isPublicEndpoint(active.endpoint)) clearProviderFields()
         sections.setExpanded(R.id.btnRecognitionDetails, false)
     }
 
@@ -1126,15 +1119,15 @@ class SetupActivity : AppCompatActivity() {
 
         val store = preferenceStore
         val requireCheck = guide != null
-        var checkToken: String? = null
+        lateinit var saved: PreferenceStore.SavedConnection
         val save = enqueueSettingsWrite {
-            checkToken = store.save(prefs, requireCheck)
+            saved = store.save(prefs, requireCheck)
         }.also(store::trackEndpointWrite)
         scope.launch {
             val savedSuccessfully = save.await().isSuccess
             updatingProfile = false
             if (!savedSuccessfully) {
-                showApiStatus(getString(R.string.settings_save_failed), Color.parseColor(COLOR_ERROR))
+                showApiStatus(getString(R.string.settings_save_failed), getColor(R.color.settings_error))
                 refreshConnectionControls()
                 return@launch
             }
@@ -1147,13 +1140,13 @@ class SetupActivity : AppCompatActivity() {
                 model = prefs.model, audioUploadFormat = prefs.audioUploadFormat, authMode = prefs.authMode,
                 privateCa = prefs.privateCa)
             bindProfiles(current.withProfile(savedProfile))
-            lastLoadedPreferences = prefs
-            activeLanguage = prefs.effectiveLanguage
+            lastLoadedPreferences = prefs.copy(activeLanguage = saved.activeLanguage)
+            activeLanguage = saved.activeLanguage
             if (guide != null && !prefs.speechAuthConfigured) {
                 // A user clearing the last API key must be able to save that change offline.
                 showApiStatus(getString(R.string.guide_key_removed), getColor(R.color.key_text))
             } else {
-                validationJob = scope.launch { validateSavedConnection(prefs, checkToken) }
+                validationJob = scope.launch { validateSavedConnection(prefs, saved.checkToken) }
             }
             refreshConnectionControls()
         }
@@ -1178,7 +1171,7 @@ class SetupActivity : AppCompatActivity() {
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
-                    showApiStatus(getString(R.string.settings_save_failed), Color.parseColor(COLOR_ERROR))
+                    showApiStatus(getString(R.string.settings_save_failed), getColor(R.color.settings_error))
                     return
                 }
                 if (!current || profiles.state?.activeId != prefs.endpointProfileId || hasConnectionDraft()) {
@@ -1194,15 +1187,16 @@ class SetupActivity : AppCompatActivity() {
             result.onSuccess { msg ->
                 val message = if (guide != null || prefs.authMode == SpeechAuthMode.NONE)
                     getString(R.string.stt_connection_verified) else msg
-                showApiStatus("$saved $message", Color.parseColor(COLOR_OK))
+                showApiStatus("$saved $message", getColor(R.color.settings_success))
             }.onFailure { error ->
                 val failure = getString(R.string.status_error, error.message)
                 val message = if (guide == null) "$saved $failure" else getString(R.string.guide_check_failed, failure)
-                showApiStatus(message, Color.parseColor(COLOR_ERROR))
+                showApiStatus(message, getColor(R.color.settings_error))
             }
         } finally {
             if (validationJob === currentCoroutineContext()[Job]) {
                 validationJob = null
+                profiles.refresh()
                 refreshConnectionControls()
                 guide?.revealConnectionResult()
             }
@@ -1220,11 +1214,11 @@ class SetupActivity : AppCompatActivity() {
     private fun startTestRecording() {
         if (!serverTestAllowed || !connectionEditable()) return
         if (guide != null && !guideCanContinue()) {
-            showTestStatus(getString(R.string.backup_profile_save_first), Color.parseColor(COLOR_ERROR))
+            showTestStatus(getString(R.string.backup_profile_save_first), getColor(R.color.settings_error))
             return
         }
         if (!MicPermission.isGranted(this)) {
-            showTestStatus(getString(R.string.error_mic_permission), Color.parseColor(COLOR_ERROR))
+            showTestStatus(getString(R.string.error_mic_permission), getColor(R.color.settings_error))
             if (guide != null) requestGuideMic()
             else scope.launch { MicPermission.requestOrOpenSettings(this@SetupActivity, preferenceStore) }
             return
@@ -1246,7 +1240,7 @@ class SetupActivity : AppCompatActivity() {
         if (!prefs.speechAuthConfigured) {
             showTestStatus(
                 getString(R.string.test_status_set_key, btnApply.text),
-                Color.parseColor(COLOR_ERROR)
+                getColor(R.color.settings_error)
             )
             return
         }
@@ -1259,7 +1253,7 @@ class SetupActivity : AppCompatActivity() {
         )
         if (!started) {
             session.release()
-            showTestStatus(getString(R.string.error_mic_unavailable), Color.parseColor(COLOR_ERROR))
+            showTestStatus(getString(R.string.error_mic_unavailable), getColor(R.color.settings_error))
             return
         }
         capture = session
@@ -1276,7 +1270,7 @@ class SetupActivity : AppCompatActivity() {
         btnTestClear.setActionLabel(getString(android.R.string.cancel))
         btnTestRecord.text = getString(R.string.test_stop)
         btnTestRecord.backgroundTintList = ContextCompat.getColorStateList(this, R.color.mic_transcribing)
-        showTestStatus(getString(R.string.test_status_recording), Color.parseColor(COLOR_WARN))
+        showTestStatus(getString(R.string.test_status_recording), getColor(R.color.warning_text))
     }
 
     private fun detachTestRecording() {
@@ -1294,7 +1288,7 @@ class SetupActivity : AppCompatActivity() {
         if (capture !== session) return
         detachTestRecording()
         session.release()
-        showTestStatus(getString(R.string.test_cancelled), Color.parseColor(COLOR_WARN))
+        showTestStatus(getString(R.string.test_cancelled), getColor(R.color.warning_text))
         finishTest()
     }
 
@@ -1311,7 +1305,7 @@ class SetupActivity : AppCompatActivity() {
         session.release()
 
         btnTestRecord.isEnabled = false
-        showTestStatus(getString(R.string.status_transcribing), Color.GRAY)
+        showTestStatus(getString(R.string.status_transcribing), getColor(R.color.settings_secondary))
 
         val prefs = checkNotNull(testPreferences)
 
@@ -1319,7 +1313,7 @@ class SetupActivity : AppCompatActivity() {
             try {
                 val file = finalization.result.await()
                 if (file == null || !file.exists()) {
-                    showTestStatus(getString(R.string.test_status_failed), Color.parseColor(COLOR_ERROR))
+                    showTestStatus(getString(R.string.test_status_failed), getColor(R.color.settings_error))
                     return@launch
                 }
 
@@ -1341,17 +1335,17 @@ class SetupActivity : AppCompatActivity() {
                 speechClient.transcribe(file, config).onSuccess { text ->
                     txtTestResult.text = text
                     if (text.isNotBlank()) {
-                        showTestStatus(getString(R.string.test_status_success), Color.parseColor(COLOR_OK))
+                        showTestStatus(getString(R.string.test_status_success), getColor(R.color.settings_success))
                     } else {
-                        showTestStatus(getString(R.string.test_status_no_speech), Color.parseColor(COLOR_WARN))
+                        showTestStatus(getString(R.string.test_status_no_speech), getColor(R.color.warning_text))
                     }
                 }.onFailure { error ->
-                    showTestStatus(getString(R.string.status_error, error.message), Color.parseColor(COLOR_ERROR))
+                    showTestStatus(getString(R.string.status_error, error.message), getColor(R.color.settings_error))
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                showTestStatus(getString(R.string.status_error, error.message), Color.parseColor(COLOR_ERROR))
+                showTestStatus(getString(R.string.status_error, error.message), getColor(R.color.settings_error))
             } finally {
                 finalization.cancel()
                 finishTest()
@@ -1477,7 +1471,7 @@ class SetupActivity : AppCompatActivity() {
     private fun resolveUpdateConsent() {
         scope.launch {
             when {
-                preferenceStore.isUpdateCheckEnabled() -> checkForUpdates()
+                SettingsWrites.shared.readLatest { preferenceStore.isUpdateCheckEnabled() } -> checkForUpdates()
                 // The microphone disclosure owns the first launch. Stacking this dialog on top of
                 // it buries the one the user actually has to read; ask on a later launch instead.
                 !preferenceStore.isMicDisclosureAccepted() -> Unit
@@ -1497,6 +1491,7 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun setKeyboardOptionsEnabled(enabled: Boolean) {
+        switchUpdateCheck.isEnabled = enabled
         spinnerSavedActions.isEnabled = enabled
         switchAutoRecord.isEnabled = enabled
         switchKeepScreenOnWhileRecording.isEnabled = enabled
@@ -1521,18 +1516,18 @@ class SetupActivity : AppCompatActivity() {
                 showUpdateConsentDialog()
             }
             .setPositiveButton(R.string.update_consent_enable) { _, _ ->
+                setUpdateSwitch(true)
+                val save = saveOption { setUpdateCheckEnabled(true) }
                 scope.launch {
-                    preferenceStore.setUpdateCheckEnabled(true)
-                    setUpdateSwitch(true)
-                    checkForUpdates()
+                    if (save.await().isSuccess && switchUpdateCheck.isChecked) checkForUpdates()
                 }
             }
             .setNegativeButton(R.string.update_consent_decline) { _, _ ->
-                scope.launch { preferenceStore.setUpdateConsentShown() }
+                saveOption { setUpdateConsentShown() }
             }
             .setOnCancelListener {
                 // Dismissing is a "no": nothing is enabled, and we do not nag again.
-                scope.launch { preferenceStore.setUpdateConsentShown() }
+                saveOption { setUpdateConsentShown() }
             }
             .show()
     }

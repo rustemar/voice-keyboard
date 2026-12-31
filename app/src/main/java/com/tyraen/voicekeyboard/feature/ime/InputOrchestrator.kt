@@ -13,6 +13,8 @@ import com.tyraen.voicekeyboard.core.config.ConnectionChecks
 import com.tyraen.voicekeyboard.core.config.DictationMode
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.config.PreferenceStore
+import com.tyraen.voicekeyboard.core.config.PreferenceStore.KeyboardSnapshot
+import com.tyraen.voicekeyboard.core.config.SettingsWrites
 import com.tyraen.voicekeyboard.core.config.SilenceAutoStopSettings
 import com.tyraen.voicekeyboard.core.config.TextDictionaryPreferences
 import com.tyraen.voicekeyboard.core.config.UserPreferences
@@ -135,10 +137,6 @@ class InputOrchestrator(
          */
         private val handoverScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
         private val captureHandovers = CaptureHandoverSequencer(handoverScope)
-
-        // A keyboard toggle must survive closing/rebuilding its view. Loads wait for the last
-        // narrow write, including one initiated by the previous view, before binding the switch.
-        private var silenceToggleSave: Job? = null
     }
 
     private val scope = MainScope()
@@ -169,7 +167,6 @@ class InputOrchestrator(
     private var microphoneRevision = 0L
     private var speechEndpointer: SpeechProbabilityEndpointer? = null
     private var silenceAutoStopEnabled = false
-    private var silenceToggleRevision = 0L
 
     /** Whether the input view is currently shown. Set by the host from its window callbacks. */
     var viewVisible: Boolean = false
@@ -249,7 +246,9 @@ class InputOrchestrator(
         if (onDevice != null) scope.launch {
             preferenceStore.postProcessingSettings.catch { emit(PostProcessingPreferences()) }.collect { live ->
                 editingRevision++
-                if (ppPreferences?.localConsent.orEmpty() != live.localConsent && viewVisible) {
+                val grantChanged = ppPreferences?.localConsent.orEmpty() != live.localConsent
+                val serverChanged = !isLocalEnabled() && ppPreferences != null && ppPreferences != live
+                if (viewVisible && (grantChanged || serverChanged)) {
                     if (currentPhase is InputPhase.Capturing) {
                         refreshModeAfterStop = true
                         captureAutoSendRequest?.cancel()
@@ -299,7 +298,8 @@ class InputOrchestrator(
             PpMode.TERMINAL -> if (s.terminalActive) s.copy(terminalActive = false)
                 else PreferenceStore.ToggleStates(terminalActive = true)
         }
-        saveToggleStates()
+        val selected = toggles
+        saveKeyboardChoice { saveToggleStates(selected) }
     }
 
     fun loadPreferences() {
@@ -347,31 +347,36 @@ class InputOrchestrator(
 
     private var disclosureReady = !MicPermission.requiresDisclosure
 
+    private suspend fun loadKeyboardSnapshot(): KeyboardSnapshot {
+        // A revoke or an import can also arrive from outside the write queue during this read.
+        while (true) {
+            val revision = editingRevision
+            val snapshot = SettingsWrites.shared.readLatest { preferenceStore.loadForKeyboard() }
+            if (revision == editingRevision) return snapshot
+        }
+    }
+
     private suspend fun loadPreferencesInternal() {
-        val silenceRevision = silenceToggleRevision
-        silenceToggleSave?.join()
         if (!disclosureReady) disclosureReady = preferenceStore.isMicDisclosureAccepted()
-        val loaded = withCheckedBackup(preferenceStore.load())
-        // A tap while the asynchronous load is suspended takes precedence over its snapshot.
-        preferences = if (silenceRevision == silenceToggleRevision) loaded
-            else loaded.copy(silenceAutoStopEnabled = silenceAutoStopEnabled)
-        silenceAutoStopEnabled = preferences!!.silenceAutoStopEnabled
-        if (!silenceAutoStopEnabled || preferences?.autoSendAfterSilenceEnabled != true) {
+        applyKeyboardSnapshot(loadKeyboardSnapshot())
+    }
+
+    private fun applyKeyboardSnapshot(
+        snapshot: KeyboardSnapshot, loaded: UserPreferences = withCheckedBackup(snapshot.prefs)
+    ) {
+        preferences = loaded
+        silenceAutoStopEnabled = loaded.silenceAutoStopEnabled
+        if (!silenceAutoStopEnabled || !loaded.autoSendAfterSilenceEnabled) {
             captureAutoSendRequest?.cancel()
             invalidateAutoSend()
         }
         val now = SystemClock.elapsedRealtime()
-        speechEndpointer?.setPauseMs(preferences!!.silenceAutoStopPauseMs.toLong(), now)
+        speechEndpointer?.setPauseMs(loaded.silenceAutoStopPauseMs.toLong(), now)
         speechEndpointer?.setEnabled(silenceAutoStopEnabled, now)
-        toggles = preferenceStore.loadToggleStates()
-        vocabulary = preferenceStore.loadVocabulary()
-        textDictionary = preferenceStore.loadTextDictionary()
-        // A settings change during a load must reach this same render, including a revoke
-        // while the read was suspended. Let the last show request retain its auto-start.
-        do {
-            val revision = editingRevision
-            ppPreferences = preferenceStore.loadPostProcessing()
-        } while (revision != editingRevision)
+        toggles = snapshot.toggles
+        vocabulary = snapshot.vocabulary
+        textDictionary = snapshot.dictionary
+        ppPreferences = snapshot.postProcessing
         DiagnosticLog.record(TAG, if (isLocalEnabled()) "Preferences loaded, local dictation"
             else "Preferences loaded, apiKey=${if (preferences?.apiKey.isNullOrBlank()) "EMPTY" else "SET"}, pp=${ppPreferences?.enabled}")
     }
@@ -447,17 +452,14 @@ class InputOrchestrator(
         checkingServer = true
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                val processing = preferenceStore.loadPostProcessing()
-                val savedToggles = preferenceStore.loadToggleStates()
-                // Read endpoints last, including any write already admitted by another window.
                 // No suspension between validating both profiles and committing the choice.
-                val latest = withCheckedBackup(preferenceStore.load())
+                val snapshot = loadKeyboardSnapshot()
+                val latest = withCheckedBackup(snapshot.prefs)
                 if (revision == microphoneRevision && !preferenceLoader.isLoading && viewVisible &&
                     device.localEnabled && currentPhase !is InputPhase.Capturing && !capture.isActive
                 ) {
                     if (CaptureDestination.sameServer(before, latest) && serverLabel(latest) == shown.server) {
-                        ppPreferences = processing
-                        toggles = savedToggles
+                        applyKeyboardSnapshot(snapshot, latest)
                         applyMode(device, false)
                     } else {
                         // Show the new destination and wait for an explicit tap on it.
@@ -511,22 +513,13 @@ class InputOrchestrator(
     fun toggleSilenceAutoStop(): Boolean {
         val enabled = !silenceAutoStopEnabled
         silenceAutoStopEnabled = enabled
-        silenceToggleRevision++
         if (!enabled) {
             captureAutoSendRequest?.cancel()
             invalidateAutoSend()
         }
         preferences = preferences?.copy(silenceAutoStopEnabled = enabled)
         speechEndpointer?.setEnabled(enabled, SystemClock.elapsedRealtime())
-        val previousSave = silenceToggleSave
-        silenceToggleSave = handoverScope.launch {
-            previousSave?.join()
-            try {
-                preferenceStore.setSilenceAutoStopEnabled(enabled)
-            } catch (error: java.io.IOException) {
-                DiagnosticLog.record(TAG, "Could not save silence auto-stop: ${error.javaClass.simpleName}")
-            }
-        }
+        saveKeyboardChoice { setSilenceAutoStopEnabled(enabled) }
         return enabled
     }
 
@@ -555,7 +548,7 @@ class InputOrchestrator(
 
         preferences = prefs.copy(activeLanguage = code)
         DiagnosticLog.record(TAG, "Dictation language switched to $code")
-        scope.launch(Dispatchers.IO) { preferenceStore.saveActiveLanguage(code) }
+        saveKeyboardChoice { saveActiveLanguage(code) }
         return code
     }
 
@@ -563,10 +556,15 @@ class InputOrchestrator(
 
     fun isTerminalVisible(): Boolean = !isLocalEnabled() && ppPreferences?.terminalVisible == true
 
-    private fun saveToggleStates() {
-        val snapshot = toggles
-        scope.launch(Dispatchers.IO) {
-            preferenceStore.saveToggleStates(snapshot)
+    private fun saveKeyboardChoice(write: suspend PreferenceStore.() -> Unit) {
+        val store = preferenceStore
+        val save = SettingsWrites.shared.enqueue(TAG) { store.write() }
+        // The write outlives this panel. Only a visible, surviving panel needs to roll back.
+        scope.launch {
+            if (save.await().isFailure && viewVisible) {
+                if (currentPhase is InputPhase.Capturing) refreshModeAfterStop = true
+                else refreshExternalMode()
+            }
         }
     }
 
@@ -749,15 +747,7 @@ class InputOrchestrator(
         }
     }
 
-    private data class EnqueueSnapshot(
-        val prefs: UserPreferences,
-        val postProcessing: PostProcessingPreferences?,
-        val toggles: PreferenceStore.ToggleStates,
-        val vocabulary: String,
-        val dictionary: TextDictionaryPreferences
-    )
-
-    private fun enqueueSnapshot(prefs: UserPreferences) = EnqueueSnapshot(
+    private fun enqueueSnapshot(prefs: UserPreferences) = KeyboardSnapshot(
         prefs, ppPreferences, toggles, vocabulary, textDictionary
     )
 
@@ -856,17 +846,14 @@ class InputOrchestrator(
     }
 
     /** A detached recording must not mutate a newer view's live settings while waiting for disk. */
-    private suspend fun loadEnqueueSnapshotUntilAvailable(): EnqueueSnapshot {
+    private suspend fun loadEnqueueSnapshotUntilAvailable(): KeyboardSnapshot {
         var retryDelayMs = 250L
         while (true) {
             currentCoroutineContext().ensureActive()
             try {
-                return EnqueueSnapshot(
-                    // This delayed read can observe opt-in granted after recording stopped.
-                    preferenceStore.load().copy(backupProfile = null), preferenceStore.loadPostProcessing(),
-                    preferenceStore.loadToggleStates(), preferenceStore.loadVocabulary(),
-                    preferenceStore.loadTextDictionary()
-                )
+                // This delayed read can observe opt-in granted after recording stopped.
+                val snapshot = loadKeyboardSnapshot()
+                return snapshot.copy(prefs = snapshot.prefs.copy(backupProfile = null))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -878,7 +865,7 @@ class InputOrchestrator(
     }
 
     private fun enqueue(
-        file: File, durationMs: Long, quietRecording: Boolean, snapshot: EnqueueSnapshot,
+        file: File, durationMs: Long, quietRecording: Boolean, snapshot: KeyboardSnapshot,
         contextToken: Long?, editor: DictationOrigin,
         identity: ProcessingQueue.WorkIdentity, autoSendRequest: AutoSendPolicy.Request?,
         route: OnDeviceSpeech.Route?, early: OnDeviceSpeech.Early?, localEditing: PostProcessingPreferences?

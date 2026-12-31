@@ -9,6 +9,7 @@
     <string name="local_pp_disclosure">%1$s\n\nEn cada nuevo dictado local, este servicio solo recibirá el texto final y tu prompt de corrección. El audio se quedará en este teléfono. Si falla la edición, conservarás el texto original.</string>
     <string name="local_pp_allow">Permitir</string>
     <string name="local_pp_reset">Al guardar estos cambios se desactivará la edición del texto del dictado local. Podrás volver a activarla por separado.</string>
+    <string name="local_edit_private">El audio y el texto se quedan en el teléfono</string>
     <string name="local_edit_route">Audio en el teléfono · Texto dictado → %1$s</string>
     <string name="local_edit_stop">Dejar de enviar texto</string>
 </resources>

@@ -5,4 +5,5 @@
     <string name="pp_api_format_hint">प्रदाता प्रीसेट अपने आप प्रारूप चुनते हैं। कस्टम सेवाएँ इनमें से किसी भी प्रारूप का उपयोग कर सकती हैं।</string>
     <string name="pp_endpoint_default_hint">खाली होने पर नीचे दिखाया गया डिफ़ॉल्ट मान उपयोग होता है। आप प्रदाता का बेस URL भी पेस्ट कर सकते हैं; अनुरोध पथ अपने आप जुड़ जाता है।</string>
     <string name="pp_model_default_hint">खाली होने पर नीचे दिखाया गया डिफ़ॉल्ट मॉडल उपयोग होता है। OpenRouter जैसे गेटवे को प्रदाता प्रीफ़िक्स चाहिए, जैसे openai/gpt-4o-mini।</string>
+    <string name="pp_discard_confirm">क्या पोस्ट-प्रोसेसिंग के बिना सेव किए गए बदलाव हटा दें?</string>
 </resources>

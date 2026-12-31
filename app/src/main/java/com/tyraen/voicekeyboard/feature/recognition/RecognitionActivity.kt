@@ -21,6 +21,7 @@ import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.feature.setup.AdvancedSettingsActivity
 import com.tyraen.voicekeyboard.feature.setup.MicPermission
 import com.tyraen.voicekeyboard.feature.setup.MicrophonePermissionActivity
+import com.tyraen.voicekeyboard.feature.setup.SettingsMode
 import com.tyraen.voicekeyboard.feature.setup.SetupActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.MainScope
@@ -35,7 +36,9 @@ class RecognitionActivity : AppCompatActivity() {
     private var recognizer: SpeechRecognizer? = null
     private var listening = false
     private var requestActive = false
-    private var firstResume = true
+    private var launchRequest = false
+    private var returningFromSettings = false
+    private var openSetup = false
     private var generation = 0L
     private lateinit var options: AdvancedPreferences
     private lateinit var access: RecognitionAccess
@@ -55,6 +58,10 @@ class RecognitionActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED)
+        // Android can recreate this window behind Settings after a theme or language change.
+        // Only a fresh invocation by a caller can start a request automatically.
+        launchRequest = savedInstanceState == null
+        returningFromSettings = savedInstanceState != null
         options = AdvancedPreferences(this)
         access = RecognitionAccess.create(this, options)
         inputMode = intent.readRecognitionInput()
@@ -78,7 +85,12 @@ class RecognitionActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnRecognitionCancel).setOnClickListener { dispose(); finish() }
         settings = findViewById(R.id.btnRecognitionAdvanced)
         settings.setOnClickListener {
-            startActivity(Intent(this, AdvancedSettingsActivity::class.java))
+            returningFromSettings = true
+            val destination = if (openSetup) Intent(this, SetupActivity::class.java) else {
+                val section = if (useOnce.isShown) R.string.recognition_offline_allow else R.string.recognition_apps_allow
+                Intent(this, AdvancedSettingsActivity::class.java).putExtra(SettingsMode.EXTRA_SECTION, section)
+            }
+            startActivity(destination)
         }
         stopObservingMode = ServiceLocator.onDeviceSpeech?.observeMode {
             if (!RecognitionAccess.serverMode() && (requestActive || consentProfile != null)) {
@@ -89,14 +101,18 @@ class RecognitionActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (firstResume) {
-            firstResume = false
+        if (launchRequest) {
+            launchRequest = false
             startRecognition()
-        } else if (useOnce.visibility == View.VISIBLE) {
-            // Returning from settings must never start recording on its own.
+        } else if (!requestActive && (returningFromSettings || useOnce.visibility == View.VISIBLE)) {
+            returningFromSettings = false
+            // Refresh the setup hint without recording or granting one-time consent.
             if (!options.recognitionEnabled) showError(R.string.recognition_disabled)
+            else if (!inputMode.allowedInWindow) rejectRequest(inputMode)
             else if (!RecognitionAccess.serverMode()) showError(R.string.recognition_server_only)
-            else if (options.allowProviderForOfflineRequests) showError(R.string.recognition_start)
+            else if (useOnce.visibility != View.VISIBLE || options.allowProviderForOfflineRequests) {
+                showError(R.string.recognition_start)
+            }
         }
     }
 
@@ -135,7 +151,7 @@ class RecognitionActivity : AppCompatActivity() {
             }
             if (generation != attempt || isFinishing || isDestroyed) return@launch
             requestActive = false
-            progress.visibility = View.GONE
+            progress.visibility = View.INVISIBLE
             when (decision) {
                 RecognitionAccess.Denied.DISABLED -> showError(R.string.recognition_disabled)
                 RecognitionAccess.Denied.SERVER_ONLY -> showError(R.string.recognition_server_only)
@@ -190,7 +206,7 @@ class RecognitionActivity : AppCompatActivity() {
                     button.isEnabled = true
                     button.setText(R.string.test_stop)
                     status.setText(R.string.status_recording)
-                    progress.visibility = View.GONE
+                    progress.visibility = View.INVISIBLE
                 }
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(rmsdB: Float) {}
@@ -242,16 +258,13 @@ class RecognitionActivity : AppCompatActivity() {
     private fun showError(message: Int) {
         dispose()
         status.setText(message)
-        progress.visibility = View.GONE
+        progress.visibility = View.INVISIBLE
         useOnce.visibility = View.GONE
         button.visibility = View.VISIBLE
         button.isEnabled = true
         button.setText(R.string.recognition_start)
-        val setup = message == R.string.recognition_server_only || message == R.string.guide_save
-        settings.setText(if (setup) R.string.guide_settings else R.string.settings_additional_features)
-        settings.setOnClickListener {
-            startActivity(Intent(this, if (setup) SetupActivity::class.java else AdvancedSettingsActivity::class.java))
-        }
+        openSetup = message == R.string.recognition_server_only || message == R.string.guide_save
+        settings.setText(if (openSetup) R.string.guide_settings else R.string.settings_additional_features)
     }
 
     private fun dispose() {

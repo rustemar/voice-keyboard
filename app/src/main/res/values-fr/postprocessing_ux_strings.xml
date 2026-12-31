@@ -5,4 +5,5 @@
     <string name="pp_api_format_hint">Les préréglages des fournisseurs sélectionnent automatiquement le format. Les services personnalisés peuvent utiliser l’un ou l’autre format.</string>
     <string name="pp_endpoint_default_hint">Si le champ est vide, la valeur par défaut affichée ci-dessous est utilisée. Vous pouvez aussi coller l’URL de base du fournisseur ; le chemin de la requête est ajouté automatiquement.</string>
     <string name="pp_model_default_hint">Si le champ est vide, le modèle par défaut affiché ci-dessous est utilisé. Les passerelles comme OpenRouter nécessitent un préfixe de fournisseur, par exemple openai/gpt-4o-mini.</string>
+    <string name="pp_discard_confirm">Abandonner les modifications non enregistrées du post-traitement ?</string>
 </resources>

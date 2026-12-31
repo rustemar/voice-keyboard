@@ -9,6 +9,7 @@
     <string name="local_pp_disclosure">%1$s\n\n每次在本机完成新的听写后，此服务只会收到最终文字和你的纠错提示词。音频保留在本机。如果编辑失败，你仍可使用原文。</string>
     <string name="local_pp_allow">允许</string>
     <string name="local_pp_reset">保存这些更改会关闭本机听写的文字编辑功能。你可以单独重新启用它。</string>
+    <string name="local_edit_private">音频和文字均留在本机</string>
     <string name="local_edit_route">音频留在本机 · 听写文本 → %1$s</string>
     <string name="local_edit_stop">停止发送文字</string>
 </resources>

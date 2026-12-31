@@ -113,4 +113,46 @@ class SettingsSearchTest {
             assertEquals(R.id.btnRecognitionDetails, shown.single { it.target == id }.expand)
         }
     }
+
+    @Test fun updateActionsOpenTheirOwnPageAndRespectTheUpdateChannel() {
+        for (combined in listOf(false, true)) for (channel in UpdateChannel.entries) {
+            val links = settingLinks(GuideMode(true, false), combined, channel) { true }
+            val updates = links.filter { it.page == GuidePage.ABOUT }
+            val expected = buildSet {
+                if (combined) add(R.id.btnCheckUpdate)
+                if (combined && channel == UpdateChannel.STABLE) add(R.id.switchUpdateCheck)
+            }
+            assertEquals(expected, updates.map { it.target }.toSet())
+            assertTrue(updates.all { it.parent == R.string.settings_section_about })
+        }
+    }
+
+    @Test fun textSettingsMatchTheCurrentSpeechRoute() {
+        for (local in listOf(null, false, true)) {
+            val links = settingLinks(GuideMode(local, serverReady = true), true, UpdateChannel.STABLE) { true }
+            val text = links.filter { it.target == R.id.btnPostProcessing }
+            assertTrue(text.all { it.page == GuidePage.TEXT })
+            assertTrue(text.any { it.title == R.string.pp_prompts_title })
+            assertEquals(local == true, text.any { it.title == R.string.local_pp_send })
+            for (id in listOf(R.string.pp_translate_title, R.string.pp_context_enable, R.string.pp_terminal_visible)) {
+                assertEquals(local != true, text.any { it.title == id })
+            }
+        }
+        val words = settingKeywords(R.string.pp_open_settings) { "Ключ API" }
+        assertTrue(matchesSetting("ключ Claude", "Постобработка", "Текст", words))
+    }
+
+    @Test fun typingResultsIdentifyTheIndividualSwitches() {
+        val links = settingLinks(GuideMode(true, false), true, UpdateChannel.STABLE) { true }
+        for ((title, target) in mapOf(
+            R.string.qc_beta_title to R.id.switchQuickCorrection,
+            R.string.typing_glide to R.id.switchGestureTyping,
+            R.string.typing_capitalize to R.id.switchCapitalizeSentences,
+            R.string.typing_letters to R.id.switchLettersFirst
+        )) {
+            val link = links.single { it.title == title }
+            assertEquals(GuidePage.KEYBOARD, link.page)
+            assertEquals(target, link.target)
+        }
+    }
 }

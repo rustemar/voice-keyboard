@@ -5,4 +5,5 @@
     <string name="pp_api_format_hint">プロバイダーのプリセットを選ぶと、形式が自動設定されます。カスタムサービスはどちらの形式も使用できます。</string>
     <string name="pp_endpoint_default_hint">空欄の場合は、下に表示された既定値を使用します。プロバイダーのベース URL を貼り付けることもできます。リクエストパスは自動で追加されます。</string>
     <string name="pp_model_default_hint">空欄の場合は、下に表示された既定のモデルを使用します。OpenRouter などのゲートウェイでは、openai/gpt-4o-mini のようなプロバイダーの接頭辞が必要です。</string>
+    <string name="pp_discard_confirm">後処理の未保存の変更を破棄しますか？</string>
 </resources>

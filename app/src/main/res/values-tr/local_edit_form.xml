@@ -9,6 +9,7 @@
     <string name="local_pp_disclosure">%1$s\n\nTelefonda yapacağınız her yeni diktede bu hizmete yalnızca son metin ve hata düzeltme promptunuz gönderilir. Ses bu telefonda kalır. Düzenleme başarısız olursa özgün metin korunur.</string>
     <string name="local_pp_allow">İzin ver</string>
     <string name="local_pp_reset">Bu değişiklikleri kaydettiğinizde telefonda dikte edilen metni düzenleme özelliği kapanır. Özelliği ayrıca yeniden açabilirsiniz.</string>
+    <string name="local_edit_private">Ses ve metin telefonda kalır</string>
     <string name="local_edit_route">Ses telefonda · Dikte metni → %1$s</string>
     <string name="local_edit_stop">Metin göndermeyi durdur</string>
 </resources>

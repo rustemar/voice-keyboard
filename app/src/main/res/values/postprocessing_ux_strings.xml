@@ -5,4 +5,5 @@
     <string name="pp_api_format_hint">Provider presets select the format automatically. Custom services may use either format.</string>
     <string name="pp_endpoint_default_hint">When empty, uses the default shown below. You can also paste your provider’s base URL; the request path is added automatically.</string>
     <string name="pp_model_default_hint">When empty, uses the default shown below. Gateways such as OpenRouter require a vendor prefix, e.g. openai/gpt-4o-mini.</string>
+    <string name="pp_discard_confirm">Discard unsaved post-processing changes?</string>
 </resources>
