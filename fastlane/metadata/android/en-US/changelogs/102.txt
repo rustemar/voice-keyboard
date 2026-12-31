@@ -1,0 +1,5 @@
+TinyASR now recognizes some short phrases that previously returned no text. If on-device dictation still comes back empty, the keyboard briefly shows “No text recognized”.
+
+You can tap Done to finish quick setup without dictating a test phrase.
+
+Cloud Emoji mode now asks the provider to add at most one emoji when the tone is clear and leave neutral messages unchanged.

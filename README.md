@@ -10,7 +10,7 @@ Voice Keyboard is an open-source Android speech-to-text keyboard with offline di
 | **Use a provider** | Android 7.0+ and your own API key for Groq, Google Gemini, OpenAI, Mistral or OpenRouter | Your selected service or an enabled backup receives the recording. Usage charges may apply. |
 | **Use my server** | Android 7.0+ and a compatible speech server, such as a self-hosted Whisper server | Your server or an enabled backup receives the recording. You can use a LAN, a VPN or a server running on the phone. |
 
-**Upgrading?** Your current dictation mode stays selected. Turn on **Advanced settings** to see all controls. [Read the upgrade notes](#upgrading-to-231).
+**Upgrading?** Your current dictation mode stays selected. Turn on **Advanced settings** to see all controls. [Read the upgrade notes](#upgrading-to-232).
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Voice Keyboard dictation panel" width="260">
@@ -26,7 +26,7 @@ Voice Keyboard is an open-source Android speech-to-text keyboard with offline di
 
 1. **Check the language.** You can change it before downloading. The app shows one recommended model from Hugging Face and its size. Tap **Download and start** and keep the screen open until verification finishes. You can pause and resume the download. If the model is already installed, tap **Continue**.
 2. **Enable Voice Keyboard.** Review the microphone notice and grant microphone access. Enable Voice Keyboard in Android’s keyboard list, return to the app and select Voice Keyboard in the picker.
-3. **Try a phrase.** A text field opens with the keyboard ready. Tap the microphone, say a few words and tap again to stop.
+3. **Finish setup.** Tap **Done** to start dictating in other apps. To try it here first, tap the microphone, say a few words and tap again to stop.
 
 ### Other options
 
@@ -61,16 +61,18 @@ Turn on **Advanced settings** for the full menu, including model management, ser
 
 <a id="upgrading-to-230"></a>
 
-### Upgrading to 2.3.1
+<a id="upgrading-to-231"></a>
+
+### Upgrading to 2.3.2
 
 Install the signed update over your current installation. Finish any pending recordings first. You can [export settings](#transfer-your-dictionary-or-settings) as a precaution. Uninstalling clears private app data, including downloaded models and saved texts.
 
-- **From 2.3.0 or 2.2.2** — Your models and language choices stay in place. To try another language, open **Dictation language** and search by name or code.
+- **From 2.3.1, 2.3.0 or 2.2.2** — Your models and language choices stay in place. To try another language, open **Dictation language** and search by name or code.
 - **From 2.2.1** — Your current layout and any saved choice of left or right for the **Saved texts** buttons carry over. Choose **Keyboard and appearance → Saved text button position → Automatic** to follow the interface language.
 - **From 2.2.0, 2.1.0, 2.0.2, 2.0.1 or 2.0.0** — Your dictation mode, models and saved connections carry over on the same supported phone. If **Auto-start recording** is on in server mode, the [microphone key in HeliBoard](#using-it-with-another-keyboard) now starts dictation without a second tap. Turn on **Advanced settings** to see the full menu.
 - **From 1.21.0** — Your configured active speech server stays selected. To move dictation offline on a compatible phone, choose **On this phone**, install a model and finish setup. Review automatic recording, backup and text processing settings before dictating.
 - **From 2.0.0-alpha.3** — The preview checks for updates only when you tap **Check for updates**. You can install the stable APK from that screen or download it separately. Your existing choice of mode and installed models carry over on the same supported phone. Stable updates skip previews. If you previously enabled automatic checks in 1.21.0, they resume. Turn on **Advanced settings** to review **Check GitHub for updates**.
-- Android version codes are 92 for both 1.21.0 and 2.0.0-alpha.3, 93 for 2.0.0, 94 for 2.0.1, 95 for 2.0.2, 96 for 2.1.0, 97 for 2.2.0, 98 for 2.2.1, 99 for 2.2.2, 100 for 2.3.0 and 101 for 2.3.1. Android normally blocks installing an earlier APK over this update. The separate Voice Keyboard Local test app has its own data.
+- Android version codes are 92 for both 1.21.0 and 2.0.0-alpha.3, 93 for 2.0.0, 94 for 2.0.1, 95 for 2.0.2, 96 for 2.1.0, 97 for 2.2.0, 98 for 2.2.1, 99 for 2.2.2, 100 for 2.3.0, 101 for 2.3.1 and 102 for 2.3.2. Android normally blocks installing an earlier APK over this update. The separate Voice Keyboard Local test app has its own data.
 - The optional [Android speech service for other apps](#voice-input-for-other-apps) returned in 2.0.0. It requires server mode. If you enabled it in 1.21.0 and then installed a preview, review **Let apps start dictation**. Your earlier permission can apply again in server mode.
 
 ### Offline dictation
@@ -128,7 +130,7 @@ In server mode, choose a [text provider](#optional-text-provider) and select the
 | --- | --- |
 | Fix | Corrects spelling and punctuation and removes filler words. |
 | Shorten | Condenses the text while keeping the main points. |
-| Emoji | Adds emoji to your message. |
+| Emoji | Asks the provider to add at most one emoji when the tone is clear and leave neutral messages unchanged. |
 | Rhyme | Rewrites the text as verse. |
 | Translate | Translates into the target language shown on the key, such as →EN. |
 | Terminal | Generates a shell command for you to review. Enable **Show terminal mode button** to use it. |
@@ -345,7 +347,7 @@ If an in-app download stops or you tap **Cancel**, choose **Update** again to re
 
 ## Building from source
 
-For the complete APK, follow the [source and build instructions](SOURCE.md). The [2.3.1 application snapshot](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.3.1.zip) contains the app, build scripts and a manifest. The restoration tool verifies and extracts 128 unchanged dependency files from the [shared source archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip). It ignores the older application code in that archive.
+For the complete APK, follow the [source and build instructions](SOURCE.md). The [2.3.2 application snapshot](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.3.2.zip) contains the app, build scripts and a manifest. The restoration tool verifies and extracts 128 unchanged dependency files from the [shared source archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip). It ignores the older application code in that archive.
 
 For a quick development build of the server keyboard, use JDK 17 and Android SDK Platform 34. Set `ANDROID_HOME` or specify `sdk.dir` in `local.properties`.
 
