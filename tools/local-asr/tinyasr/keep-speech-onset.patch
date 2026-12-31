@@ -8,7 +8,24 @@
 +                    self.open0 = after_silence(self.open0, n);
                      self.eou_tried_to = 0;
                      self.drain_old();
-@@ -403,2 +402,20 @@
+@@ -333,7 +332,14 @@
+             let a = self.open0.saturating_sub(self.ctx).max(self.base_frame);
+             let cg = self.ctx_graph.as_ref();
+-            let (tk, map) = match pre {
+-                Some((map, (enc, te))) => (self.m.asr.search(&enc, te, self.lang, self.beam, false, cg), map),
++            // The end-of-turn head saw only the start of the pause. If its shorter
++            // window yields no text, decode this same piece with the usual padding.
++            let cached = pre.and_then(|(map, (enc, te))| {
++                let tokens = self.m.asr.search(&enc, te, self.lang, self.beam, false, cg);
++                can_reuse_turn(&tokens).then_some((tokens, map))
++            });
++            let (tk, map) = match cached {
++                Some(piece) => piece,
+                 None => {
++                    heard = None;
+                     let (x, map) = compress(self.audio_slice(a, b), self.vf_slice(a, b), a as i64);
+                     (self.m.asr.full(&x, self.lang, self.beam, false, cg), map)
+@@ -403,2 +409,35 @@
 +// Voice Keyboard, 2026-12-30 (#34). Silero can flag speech several frames late.
 +// Keep the same second of leading audio as compress(), even when the caller
 +// checks for a result every 256 ms. Never reopen a completed piece.
@@ -25,6 +42,21 @@
 +    }
 +    assert_eq!(after_silence(open, 250), 225); // bounded even after ten seconds
 +    assert_eq!(after_silence(240, 250), 240); // a previous piece ended here
++}
++
++// Voice Keyboard, 2026-12-31 (#35). The turn boundary itself is not a word.
++fn can_reuse_turn(tokens: &[Token]) -> bool {
++    tokens.iter().any(|token| token.id != crate::text::EOU_TOKEN)
++}
++
++#[test]
++fn retry_empty_turn_but_keep_recognized_speech() {
++    let token = |id| Token { id, frame: 0, logp: 0.0 };
++    let end = crate::text::EOU_TOKEN;
++    assert!(!can_reuse_turn(&[]));
++    assert!(!can_reuse_turn(&[token(end)]));
++    assert!(can_reuse_turn(&[token(97)]));
++    assert!(can_reuse_turn(&[token(97), token(end)]));
 +}
 +
  /// Frame halfway between word j and j + 1.
