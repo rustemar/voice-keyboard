@@ -6,7 +6,7 @@ Voice Keyboard is an open-source Android speech-to-text keyboard with offline di
 
 | Choose | What you need | Where your speech goes |
 | --- | --- | --- |
-| **On this phone** | Android 10+ running on 64-bit ARM (ARM64) and a downloaded or imported speech model | Your phone transcribes the recording offline. No account or API key required. |
+| **On this phone** | Android 10+ running on 64-bit ARM (ARM64) and a downloaded or imported speech model | Speech recognition runs offline without an account or API key. [Sending text for editing](#optional-text-provider) is a separate choice. |
 | **Use a provider** | Android 7.0+ and your own API key for Groq, Google Gemini, OpenAI, Mistral or OpenRouter | Your selected service or an enabled backup receives the recording. Usage charges may apply. |
 | **Use my server** | Android 7.0+ and a compatible speech server, such as a self-hosted Whisper server | Your server or an enabled backup receives the recording. You can use a LAN, a VPN or a server running on the phone. |
 
@@ -85,9 +85,9 @@ Choose [Cohere Transcribe 2.0 Nano](tools/local-asr/README.md#transcribe-20-nano
 
 Keep the screen open while the app downloads the model from Hugging Face and verifies each file. To [use files you already have](tools/local-asr/README.md#downloading-or-importing-models), tap **Import** in **Manage models**. The speed test uses a bundled recording and runs offline. To compare accuracy, install two models and open **On-device models → Manage models**. Choose **Downloaded** (or **Downloads** if a transfer is incomplete), then **Compare on one recording**. Record up to 30 seconds to see both transcripts on your phone. The app discards the sample after comparison or cancellation and keeps the results out of **Saved texts**.
 
-Before recording, check the idle voice panel. It shows the selected speech model, the primary provider or **Custom server**. On a compatible phone, tap the phone or cloud icon to check the destination and choose **On this phone** or **On a server**. You can also switch in settings once you have a selected model and a verified server profile. If a server is active, downloading a model in **Manage models** leaves that server selected. Tap **Use phone for dictation** on the installed model to switch. Saving a server profile alone also leaves the mode unchanged.
+Before recording, check the idle voice panel. It shows the selected speech model, the primary provider or **Custom server**. If you allow [editing after on-device dictation](#optional-text-provider), it also shows where the text goes. On a compatible phone, tap the phone or cloud icon to check the destination and choose **On this phone** or **On a server**. You can also switch in settings once you have a selected model and a verified server profile. If a server is active, downloading a model in **Manage models** leaves that server selected. Tap **Use phone for dictation** on the installed model to switch. Saving a server profile alone also leaves the mode unchanged.
 
-**Each recording keeps its original mode.** A failed on-device recording stays local. Earlier server recordings can still upload after you switch to **On this phone**, including when you tap the [red resend button](#background-dictation-and-recovery).
+**Each recording keeps its original mode.** On-device audio stays on the phone even if recognition fails. Earlier server recordings can still upload after you switch to **On this phone**, including when you tap the [red resend button](#background-dictation-and-recovery).
 
 Under **On-device models**, use **Add language** to save another language and model. Tap the language code beside the microphone to switch, or hold it to choose. Local recordings can last up to ten minutes. With **Transcribe while recording** enabled, GigaAM v4 and Transcribe 2.0 Nano can start processing after 25 seconds. The text appears after you stop.
 
@@ -117,7 +117,7 @@ If the letter keys are missing, turn on **Keyboard and appearance → Slide to t
 #### Background dictation and recovery
 
 - Start the next recording while earlier ones are transcribing. Tap **×** to cancel only the latest unfinished dictation, even during text processing or while it is waiting for retry. Hiding the keyboard can finish and queue a recording. To discard it before upload, tap **×** while recording.
-- The keyboard keeps queued audio in private storage. Temporary connection failures, rate limits and server errors can trigger automatic retries even after an app restart. Local recognition failures wait for a manual retry.
+- The keyboard keeps queued audio in private storage. Server recordings can retry automatically after connection failures, rate limits or server errors, even after an app restart. Local recognition failures wait for a manual retry. Retried on-device recordings skip text editing.
 - **Tap the red resend button** to retry all eligible waiting recordings from both modes. This can send earlier server recordings even in **On this phone** mode. Correct any rejected key or reinstall a missing model first.
 - **Hold the red resend button twice** to delete waiting recordings from both modes. Active retries continue. If more than 50 recordings are waiting after failures, the app can remove the oldest ones, including those that had no connection on the first attempt. See [how the queue works](PRIVACY.md#queued-recordings-and-retries).
 - If the original text field is unavailable or the app recovers a recording after a restart, open **Saved texts** from the keyboard counter. Results appear newest first and survive restarts. Inserting or deleting a result removes it. **Copy** puts it on the system clipboard and leaves the saved entry in place.
@@ -125,7 +125,9 @@ If the letter keys are missing, turn on **Keyboard and appearance → Slide to t
 
 ### Post-processing
 
-In server mode, choose a [text provider](#optional-text-provider) and select the editing action on the keyboard for each recording. On-device dictation skips these actions. Pending server recordings keep their original editing options. To stop new editing stages for them, [turn off post-processing](PRIVACY.md#transcribed-text). On Android 8+, hold a mode button for a description.
+With **On this phone**, you can [allow a text provider](#optional-text-provider) to edit each new transcript using one instruction. Audio stays on the phone. Leave this off for fully offline dictation.
+
+In server mode, select an editing action on the keyboard for each recording. Pending server recordings keep their original editing options. To stop new editing stages for them, [turn off post-processing](PRIVACY.md#transcribed-text). On Android 8+, hold a mode button for a description.
 
 | Mode | What it does |
 | --- | --- |
@@ -144,7 +146,7 @@ Line breaks and control characters stay blocked in terminal results and pastes. 
 
 Customize the prompts for Fix, Shorten and Emoji. The modes share a temperature setting. The app strips `<think>` blocks from responses and retries without a custom temperature if a model rejects it.
 
-**[Recent dictation context](PRIVACY.md#recent-dictation-context)** is off by default. If enabled, later dictation edits can send up to five recent server dictations from the same app to your text provider, even across chats. These can include results you never inserted. Deleting a saved text or switching to offline dictation leaves the in-memory context intact. Turn the option off to clear it. Opening the keyboard in another app also clears it. After 30 minutes without a new entry the keyboard discards it before reuse.
+**[Recent dictation context](PRIVACY.md#recent-dictation-context)** is off by default. In server mode, enabling it can send up to five recent server dictations from the same app to your text provider for later edits, even across chats. These can include results you never inserted. Deleting a saved text or switching to offline dictation leaves the in-memory context intact. Turn the option off to clear it. Opening the keyboard in another app also clears it. After 30 minutes without a new entry the keyboard discards it before reuse.
 
 ### Keyboard
 
@@ -223,15 +225,24 @@ This option is off by default. If you normally dictate through your own computer
 
 ### Optional text provider
 
-Text processing is available in server mode and starts off. You can choose a text provider independently of your speech profile. Text processing sends text and instructions without audio.
+Text editing starts off in both modes. Turn on **Advanced settings** and open **Text and vocabulary → Post-processing (optional)**. The two modes share the provider, endpoint, API key, model, temperature and **Fix errors prompt**. You enable each mode separately.
 
-1. Open **Text and vocabulary → Post-processing (optional)** and turn on **Enable post-processing**.
-2. Choose **Anthropic (Claude)**, **OpenAI**, **OpenRouter**, **Groq**, **Mistral**, **DeepSeek** or **Google Gemini**. You can also enter a custom OpenAI-compatible endpoint and model.
-3. Enter the text provider’s API key and tap **Save and check key** to send a short test prompt. Choose a mode on the keyboard when you dictate.
+**On this phone**
+
+1. Choose a text provider, enter its API key and review the **Fix errors prompt**. You can write your own instruction.
+2. Tap **Save and enable…**. Check the destination and tap **Allow**. For each new dictation, the provider receives your instruction and the final text after local replacements. Audio, partial transcripts, vocabulary lists and recent dictations stay out of the request.
+
+To turn editing off, tap **Stop sending text** on the main screen. Switching modes alone keeps your choice. If editing fails, the keyboard uses the local transcript and skips **Send after a pause**. [Learn how permission and retries work](PRIVACY.md#editing-after-on-device-dictation).
+
+**On a server**
+
+Turn on **Enable post-processing**, choose a text provider and enter its API key. Tap **Save and check key** to send a short test prompt. Choose a [mode on the keyboard](#post-processing) when you dictate.
+
+Both modes support **Anthropic (Claude)**, **OpenAI**, **OpenRouter**, **Groq**, **Mistral**, **DeepSeek** and **Google Gemini**. You can also enter a custom OpenAI-compatible endpoint and model.
 
 The Gemini preset uses `gemini-3.5-flash-lite`. Direct OpenAI requests default to `gpt-6-luna` when **Model** is blank. OpenRouter requires a full model ID such as `openai/gpt-4o-mini`.
 
-**Translation model** applies to both Translate and Rhyme. Selecting a preset resets this field. Leave it blank to reuse the main model with Gemini or OpenRouter. The field’s hint shows the effective default.
+**Translation model** applies to both Translate and Rhyme. Selecting a preset in server mode resets this field. Leave it blank to reuse the main model with Gemini or OpenRouter. The field’s hint shows the effective default.
 
 ### Personal dictionary
 
@@ -240,12 +251,12 @@ Open **Text and vocabulary → Custom vocabulary** to choose how the keyboard ha
 | Section | When to use it | Limit |
 | --- | --- | --- |
 | Recognition hints | Send names and spellings with server dictations and server microphone tests. Your speech model may ignore them. | 600 characters |
-| Post-processing vocabulary | Give your text provider a longer spelling list for editing and selected-text actions. | 20,000 characters |
+| Post-processing vocabulary | Give your text provider a longer spelling list for server dictation edits and selected-text actions. | 20,000 characters |
 | Local replacements | Replace an exact word or phrase on the device, even with text processing off. | 5,000 rules, 100,000 characters total |
 
 Local rules match whole words or phrases regardless of case and preserve the replacement’s spelling. They run once before optional text processing. Replacements never trigger more replacements. In languages without spaces between words, use complete phrases with clear boundaries. Both keyboard dictation modes use these rules. Selected-text actions and [voice input requested by other apps](#voice-input-for-other-apps) skip them.
 
-Text processing receives the corrected transcript. Recognition hints, post-processing vocabulary and replacement terms used in that transcript can also guide spelling. Terminal mode omits these references. Speech and text requests exclude the full replacement list. Queued recordings keep a private copy of their original dictionary settings for retries.
+In either mode, optional text editing sends the corrected transcript, including replacement words. In server mode, recognition hints, post-processing vocabulary and replacement terms used in that transcript can also guide spelling. Terminal mode omits these references. Speech and text requests exclude the full replacement list. Queued recordings keep a private copy of their original dictionary settings for retries.
 
 ### Transfer your dictionary or settings
 
@@ -259,7 +270,7 @@ If **Saved text button position** is **Automatic**, files that include **Keyboar
 
 **API keys are excluded by default.** With version 1.20.2 or later on both devices, select **Recognition and post-processing → Include API keys** to transfer them too. The JSON file is unencrypted. Anyone who gets a copy can use the keys, including those for inactive profiles. A key saved in a keyless profile stays out of the export. Save the file in a private local folder that does not sync, transfer it securely and delete unneeded copies.
 
-Importing **Dictionary** or **Keyboard and interface** leaves your keys in place. Finish or discard pending **server** recordings before importing **Recognition and post-processing**. This replaces all speech profiles and text provider settings. Pending server recordings cannot use the new profiles, even at the same address. The [import](PRIVACY.md#manual-export-and-import) restores keys from the file if included and clears the old keys otherwise.
+Importing **Dictionary** or **Keyboard and interface** leaves your keys in place. Finish or discard pending **server** recordings before importing **Recognition and post-processing**. This replaces all speech profiles and text provider settings and turns off sending text from on-device dictation. Pending server recordings cannot use the new profiles, even at the same address. The [import](PRIVACY.md#manual-export-and-import) restores keys from the file if included and clears the old keys otherwise.
 
 If export stops, check the field named in the warning. Keep keys out of prompts and dictionary entries. Server addresses with embedded logins or fragments are unsupported. The default export accepts API version and language parameters. Other server query parameters can contain credentials and require **Include API keys**.
 
@@ -321,9 +332,9 @@ If an in-app download stops or you tap **Cancel**, choose **Update** again to re
 
 **Can I dictate in airplane mode?** Yes, after installing a compatible model and choosing **On this phone**. Try a short phrase in a notes app first. If you see a cloud icon, new recordings use the selected server and can wait for a connection.
 
-**Why does an offline keyboard request internet access?** The same APK supports model downloads, optional GitHub updates and server connections. You can import a model from a local file, leave automatic checks off and dictate offline. Review any [older queued server recordings](#background-dictation-and-recovery) before switching.
+**Why does an offline keyboard request internet access?** The same APK supports model downloads, optional GitHub updates and server connections. You can import a model from a local file and leave automatic checks and [text editing](#optional-text-provider) off. Review any [older queued server recordings](#background-dictation-and-recovery) before switching.
 
-**Can I translate offline?** Voice Keyboard translates through an optional text provider in server mode. Offline dictation supports local spelling replacements. It skips remote editing and translation.
+**Can I translate offline?** Translation needs a text provider. The Translate button is available in server mode. For offline corrections, use [local replacements](#personal-dictionary).
 
 **How can I make offline recognition faster?** Open **On-device models → Manage models** and choose **Test speed** or **Test again** for an installed model with a built-in audio sample. Compare scores for the same recording language. A score below 1× means recognition took longer than the recording. Try a smaller model or close other apps to free memory.
 
@@ -340,10 +351,10 @@ If an in-app download stops or you tap **Cancel**, choose **Update** again to re
 
 ## Privacy
 
-- **On this phone** keeps new recordings and transcripts on the device. The app you type into can still use or send the inserted text. [Model downloads](PRIVACY.md#on-device-dictation) contact Hugging Face and its delivery services.
+- **On this phone** keeps audio on the device. The keyboard sends new transcripts to a text provider only with [your permission](PRIVACY.md#editing-after-on-device-dictation). The app you type into can still use or send the inserted text. [Model downloads](PRIVACY.md#on-device-dictation) contact Hugging Face and its delivery services.
 - **On a server** sends audio to the selected speech server or an [authorized backup](#automatic-backup-profile) if the primary is unreachable before upload. It receives the whole recording, including background sounds, and any recognition hints. See [how Groq handles recordings](PRIVACY.md#groqcloud) for retention, training and the Zero Data Retention setting.
 - **On your device**, the keyboard saves queued audio privately. [Uploads and retries](#background-dictation-and-recovery) can continue after you close the keyboard. The app deletes queued audio after inserting or saving the result. Saved texts stay until you insert or delete them.
-- **[Text processing](PRIVACY.md#transcribed-text)** is off by default. When you use it, your text provider receives the transcript or selected passage, instructions and applicable spelling references. [Recent context](PRIVACY.md#recent-dictation-context) requires a separate opt-in and applies only to dictation edits.
+- **[Text processing](PRIVACY.md#transcribed-text)** is off by default. When you use it, your text provider receives the transcript or selected passage, instructions and applicable spelling references. [Recent context](PRIVACY.md#recent-dictation-context) requires a separate opt-in and applies only to server dictation edits.
 - **No ads, analytics or telemetry.** The app shows a microphone notice before requesting Android permission. See the [full privacy policy](PRIVACY.md) for storage, permissions and provider data use. Review [logs](PRIVACY.md#diagnostic-log) and [crash reports](PRIVACY.md#crash-reports) before sharing them, especially after an upgrade.
 
 ## Building from source

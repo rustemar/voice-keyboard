@@ -123,7 +123,7 @@
     <string name="pp_prompt_shorten_label">Промпт сокращения</string>
     <string name="pp_prompt_emoji_label">Промпт эмодзи</string>
     <string name="pp_prompt_suffix_label">Инструкция вывода</string>
-    <string name="pp_prompt_suffix_hint">Добавляется к каждому промпту</string>
+    <string name="pp_prompt_suffix_hint">Добавляется к промптам только в режиме «На сервере»</string>
     <string name="pp_translate">Перевод</string>
     <string name="pp_translate_into">Перевести на %1$s</string>
     <string name="pp_translate_title">Перевод</string>

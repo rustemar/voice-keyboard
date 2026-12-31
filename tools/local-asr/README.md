@@ -14,7 +14,12 @@ Once you have a selected model and verified server, you can also switch modes
 on the main settings screen. Downloading a model alone leaves server mode
 active if you were using a server.
 
-New on-device recordings stay local, including when a model fails.
+On-device audio stays on the phone even if recognition fails. By default,
+transcripts stay local too. If you [allow text editing](../../README.md#optional-text-provider),
+the keyboard shows the recipient before recording and sends the final text
+after local replacements with your instruction. If editing fails, you keep
+the local transcript. Tap **Stop sending text** on the main screen to turn
+editing off.
 Earlier server recordings can still upload or retry after a mode change.
 See the [upgrade notes](../../PREVIEW.md) and [privacy policy](../../PRIVACY.md#on-device-dictation).
 

@@ -1,4 +1,4 @@
-Dictate a message, then switch to the letter keys to correct a word without changing keyboards. Tap the microphone to start and tap again to stop, or hold it while you speak.
+Dictate a message and correct a word with the letter keys. Tap the microphone to start and tap again to stop, or hold it while you speak.
 
 <b>Offline dictation without an account or API key</b>
 On Android 10+ with 64-bit ARM, your phone can turn speech into text even in airplane mode. Download a speech model from Hugging Face or import the files yourself.
@@ -7,7 +7,7 @@ On Android 10+ with 64-bit ARM, your phone can turn speech into text even in air
 
 <b>Already using a server?</b> Updating keeps your server selected. To switch, tap <b>On this phone</b> in Voice Keyboard. If prompted, install a model and tap <b>Use phone for dictation</b>. If you only download a model under <b>Manage models</b>, new recordings still go to your server.
 
-The idle voice panel shows your model, provider or <b>Custom server</b>. Change the language or tap <b>Try dictation</b> on the main screen. Turn on <b>Advanced settings</b> for the full menu.
+Before recording, check the model or provider on the voice panel. Change the language or tap <b>Try dictation</b> on the main screen. Turn on <b>Advanced settings</b> for the full menu.
 
 <ul>
 <li>Choose from 75 dictation languages. One 489 MB download of Cohere Transcribe 2.0 Nano covers 14 of them. Other models include Telegram TinyASR, GigaAM, NVIDIA Parakeet and Whisper.</li>
@@ -21,7 +21,7 @@ Slide across letters to type a word. Hold the language key to find the six layou
 <ul>
 <li>Tap to type on 15 layouts. Use punctuation keys, hold Backspace to delete faster or return to your previous keyboard with one tap.</li>
 <li>Start recording when the keyboard opens or stop after a pause. Both options are off by default.</li>
-<li>Start another recording while the first one is being transcribed. Open Saved texts for results that finish after you leave a field.</li>
+<li>Start another recording while the first is transcribed. Open Saved texts for results that finish after you leave a field.</li>
 <li>Choose a light or dark theme and one of 18 interface languages.</li>
 </ul>
 
@@ -31,12 +31,14 @@ On Android 7.0+, use automatic speech recognition (ASR) with your own server or 
 <ul>
 <li>Save several profiles and switch between them. For a self-hosted HTTPS server, you can select a private certificate authority.</li>
 <li>Choose an optional backup provider for new recordings if the primary server is unreachable.</li>
-<li>Connect a text provider to proofread, shorten or translate your dictation. Review edits to selected text before applying them. These features require server mode.</li>
-<li>Let other apps request a transcript through Android’s speech service or a dictation window. This option is off by default and requires a verified server connection in server mode.</li>
+<li>Connect a text provider to proofread, shorten or translate dictation. Server mode also lets you preview edits to selected text.</li>
+<li>Let other apps request dictation through Android’s speech service or a dictation window. This is off by default and needs a verified server connection.</li>
 </ul>
 
 <b>Privacy and updates</b>
-On-device dictation keeps new recordings and transcripts on your phone. The app you type into receives the text. Server dictation sends audio and recognition hints to your chosen server or an enabled backup. Optional text editing sends text to your text provider. Older server recordings can still upload or retry after a switch to offline dictation.
+On-device dictation keeps audio on your phone. Text stays local by default. With separate permission, your text provider receives each final transcript and your instruction. Check the recipient on the keyboard. Tap <b>Stop sending text</b> on the main screen to turn this off.
+
+The app you type into receives the text. In server mode your server or an enabled backup receives audio and recognition hints. Older server recordings can still upload after you switch modes.
 
 No ads, analytics or tracking. Android backup is disabled. You can export your settings and dictionary to an unencrypted file. API keys are excluded by default.
 

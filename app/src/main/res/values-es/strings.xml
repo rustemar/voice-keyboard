@@ -123,7 +123,7 @@
     <string name="pp_prompt_shorten_label">Prompt de acortamiento</string>
     <string name="pp_prompt_emoji_label">Prompt de emoji</string>
     <string name="pp_prompt_suffix_label">Instrucción de salida</string>
-    <string name="pp_prompt_suffix_hint">Se añade a cada prompt</string>
+    <string name="pp_prompt_suffix_hint">Se añade a los prompts solo en modo servidor</string>
     <string name="pp_translate">Traducir</string>
     <string name="pp_translate_into">Traducir al %1$s</string>
     <string name="pp_translate_title">Traducción</string>
