@@ -229,6 +229,24 @@ data class ParkedRecording(
         private fun legacyCreatedAt(id: String): Long =
             id.removePrefix("parked_").substringBefore('_').toLongOrNull() ?: 0L
 
+        /** Losing an optional list must not orphan the WAV or replace an already pinned pair. */
+        private fun readCandidates(o: JSONObject): List<Language> {
+            if (o.optString("endpoint") != OnDeviceSpeech.ENDPOINT) return emptyList()
+            val list = o.optJSONArray("candidates") ?: return emptyList()
+            if (list.length() < 2 || o.opt("languageResolved") !is Boolean) return emptyList()
+            val pairs = List(list.length()) { index ->
+                val pair = list.optJSONObject(index) ?: return emptyList()
+                val model = pair.opt("model") as? String ?: return emptyList()
+                val code = pair.opt("language") as? String ?: return emptyList()
+                if (model.isBlank() || code.isBlank()) return emptyList()
+                Language(model, code)
+            }
+            val saved = Language(o.optString("model"), o.optString("language"))
+            return pairs.takeIf {
+                if (o.optBoolean("languageResolved")) saved in it else it.first() == saved
+            }.orEmpty()
+        }
+
         fun fromJson(text: String): ParkedRecording? = try {
             val o = JSONObject(text)
             val ppObj = o.optJSONObject("pp")
@@ -248,14 +266,7 @@ data class ParkedRecording(
                 )
             }
             val f = o.getJSONObject("flags")
-            val candidates = o.optJSONArray("candidates")?.takeIf {
-                o.optString("endpoint") == OnDeviceSpeech.ENDPOINT
-            }?.let { list ->
-                List(list.length()) { index ->
-                    val pair = list.getJSONObject(index)
-                    Language(pair.getString("model"), pair.getString("language"))
-                }
-            }.orEmpty()
+            val candidates = readCandidates(o)
             ParkedRecording(
                 id = o.getString("id"),
                 audioPath = o.getString("audioPath"),
