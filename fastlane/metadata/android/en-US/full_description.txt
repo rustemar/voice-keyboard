@@ -7,7 +7,7 @@ On Android 10+ with 64-bit ARM, your phone can turn speech into text even in air
 
 <b>Already using a server?</b> Updating keeps your server selected. To switch, tap <b>On this phone</b> in Voice Keyboard. If prompted, install a model and tap <b>Use phone for dictation</b>. If you only download a model under <b>Manage models</b>, new recordings still go to your server.
 
-Before recording, check the model or provider on the voice panel. Change the language or tap <b>Try dictation</b> on the main screen. Turn on <b>Advanced settings</b> for the full menu.
+Before recording, check the model, provider or <b>Custom server</b> on the voice panel. Change the language or tap <b>Try dictation</b> on the main screen. Turn on <b>Advanced settings</b> for the full menu.
 
 <ul>
 <li>Choose from 75 dictation languages. One 489 MB download of Cohere Transcribe 2.0 Nano covers 14 of them. Other models include Telegram TinyASR, GigaAM, NVIDIA Parakeet and Whisper.</li>
