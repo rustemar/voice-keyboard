@@ -58,6 +58,10 @@ On 2026-12-30 Voice Keyboard modified the TinyASR file decoder to retain
 up to one second of audio before speech detection. The application source
 includes the change in tools/local-asr/tinyasr/keep-speech-onset.patch.
 
+On 2026-12-31 Voice Keyboard changed how TinyASR handles short recordings.
+If the first result is empty but the model found evidence of words, the
+decoder can check the recording again with additional silence.
+
 The Android adapter uses the TinyASR Rust C API. Its voice activity
 detector reads 16 kHz weights extracted from the same Silero VAD snapshot
 as the keyboard. See silero-LICENSE.txt for the MIT notice.
