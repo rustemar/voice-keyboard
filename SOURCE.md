@@ -73,7 +73,7 @@ own key using Android Build Tools before installing it on a test device.
 Android only accepts updates with a matching signing key. Uninstalling an
 existing copy deletes its private data. Keep backups secure.
 
-## Inspect or reuse the sources
+## Reproduce the TinyLID model
 
 The development tree after 2.3.2 includes the [TinyLID header](tools/local-asr/tinyasr/tinylid.h)
 from [TinyASR 39021c5](https://github.com/dkaraush/tinyasr/blob/39021c5372df3d311c9968583c60331e03ab097b/include/tinylid.h)
@@ -84,7 +84,20 @@ decompress [tinylid.bin.gz](https://huggingface.co/TelegramMessenger/TinyASR/res
 with `gzip -dc`. See the [original weights](https://huggingface.co/TelegramMessenger/TinyASR/tree/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/checkpoints/float32/tinylid)
 and [component notice](app/src/localPreview/assets/third_party/tinyasr-NOTICE.txt).
 
-- Already downloaded the second file? Place it under
+To regenerate the detector from the floating-point checkpoint, put `model.safetensors`
+and `config.json` from the original weights link in a directory called `checkpoint`.
+This optional check uses Python 3 and NumPy (tested with 3.10 and 2.2.6).
+Building the app itself uses the checked-in detector and requires neither
+the checkpoint nor NumPy for this step.
+
+```sh
+python3 tools/local-asr/tinyasr/export_tinylid.py checkpoint tinylid.bin
+cmp tinylid.bin app/src/localPreview/assets/tinylid.bin
+```
+
+## Inspect or reuse the sources
+
+- Already downloaded the shared dependency archive? Place it under
   `~/.cache/voice-keyboard/sources/` using the SHA-256 above as the filename,
   without an extension, and run `python3 tools/sources/restore.py --offline`.
   Use `--cache DIR` to select another cache. This option only controls source
