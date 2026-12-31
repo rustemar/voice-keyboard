@@ -73,6 +73,22 @@ class TinyLanguagesTest {
         }
     }
 
+    @Test fun growingRecordingScoresEachSilentWindowOnlyOnce() {
+        val windows = TinyLanguages.Windows()
+        val observed = mutableSetOf<Pair<Int, Int>>()
+        val rate = 16000
+        for (seconds in listOf(4) + (12..592 step 10)) {
+            val selected = windows.identify(seconds * rate) { offset, count ->
+                assertTrue(observed.add(offset to count))
+                if (offset >= 580 * rate) floatArrayOf(.1f, .8f) else FloatArray(0)
+            }
+            assertEquals(if (seconds == 592) 1 else null, selected)
+        }
+        assertEquals(60, observed.size)
+        // A new microphone session must never reuse the previous language or silence.
+        assertEquals(0, TinyLanguages.Windows().identify(4 * rate) { _, _ -> floatArrayOf(.7f, .1f) })
+    }
+
     @Test fun silenceCanDelayTheFirstWordBeyondTheInitialWindow() {
         val rate = 16000
         val windows = mutableListOf<Pair<Int, Int>>()

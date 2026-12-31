@@ -55,22 +55,28 @@ object TinyAsrEngine {
         }
     }
 
-    internal suspend fun detectPrefix(audio: File, samples: Int, candidates: List<String>) = lock.withLock {
+    internal suspend fun detectPrefix(
+        audio: File, samples: Int, candidates: List<String>, windows: TinyLanguages.Windows = TinyLanguages.Windows()
+    ) = lock.withLock {
         loadLibrary()
-        val lid = assets.open("tinylid.bin").use { it.readBytes() }
-        check(MessageDigest.getInstance("SHA-256").digest(lid).joinToString("") { "%02x".format(it) } == LID_SHA256)
-        val vad = SileroVoiceDetector.readVerifiedModel(assets)
+        val lid by lazy(LazyThreadSafetyMode.NONE) {
+            assets.open("tinylid.bin").use { it.readBytes() }.also { bytes ->
+                check(MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) } == LID_SHA256)
+            }
+        }
+        val vad by lazy(LazyThreadSafetyMode.NONE) { SileroVoiceDetector.readVerifiedModel(assets) }
         val threads = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
         val codes = candidates.toTypedArray()
+        val coroutine = currentCoroutineContext()
         RandomAccessFile(audio, "r").use { input ->
-            TinyLanguages.identify(samples) { offset, count ->
-                currentCoroutineContext().ensureActive()
+            windows.identify(samples) { offset, count ->
+                coroutine.ensureActive()
                 val bytes = ByteArray(count * PcmUploadSource.BYTES_PER_SAMPLE)
                 input.seek(PcmUploadSource.HEADER_BYTES + offset.toLong() * PcmUploadSource.BYTES_PER_SAMPLE)
                 input.readFully(bytes)
                 val scores = if (bytes.all { it == 0.toByte() }) FloatArray(0)
                     else nativeDetect(lid, vad, bytes, codes, threads)
-                currentCoroutineContext().ensureActive()
+                coroutine.ensureActive()
                 scores
             }?.let { candidates[it] }
         }

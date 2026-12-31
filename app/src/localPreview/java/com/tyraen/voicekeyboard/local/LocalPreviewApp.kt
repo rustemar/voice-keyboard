@@ -70,10 +70,11 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         SpeechBenchmark.interruptForDictation()
         val model = LocalModels.all.find { it.id == route.model } ?: return null
         if (model.engine == Engine.TINY && liveDraft) {
+            val codes = route.candidates.map { TinyLanguages.detectorCode(it.language) }
+            val windows = TinyLanguages.Windows()
             return TinyCapture(earlyScope, route, SystemClock::elapsedRealtime,
                 detect = { file, samples ->
-                    val codes = route.candidates.map { TinyLanguages.detectorCode(it.language) }
-                    val detected = TinyAsrEngine.detectPrefix(file, samples, codes)
+                    val detected = TinyAsrEngine.detectPrefix(file, samples, codes, windows)
                     detected?.let { route.candidates.getOrNull(codes.indexOf(it)) }
                 },
                 open = { choice ->

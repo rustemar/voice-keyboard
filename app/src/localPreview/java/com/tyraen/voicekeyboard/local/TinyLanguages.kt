@@ -41,6 +41,17 @@ internal object TinyLanguages {
         return best.takeIf { scores[it] >= .25f && scores[it] >= 2 * second }
     }
 
+    /** One capture and candidate order. Keep only the scores of immutable PCM ranges. */
+    class Windows {
+        private val scores = mutableMapOf<Pair<Int, Int>, FloatArray>()
+
+        fun identify(samples: Int, predict: (Int, Int) -> FloatArray?): Int? =
+            TinyLanguages.identify(samples) { offset, count ->
+                val key = offset to count
+                scores[key] ?: predict(offset, count)?.also { scores[key] = it }
+            }
+    }
+
     /** A weak prediction keeps the manual choice. An entirely silent window has no prediction yet. */
     inline fun identify(samples: Int, predict: (offset: Int, count: Int) -> FloatArray?): Int? {
         val rate = PcmUploadSource.SAMPLE_RATE
