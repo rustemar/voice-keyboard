@@ -13,6 +13,7 @@ import android.os.Looper
 import android.text.InputType
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -27,11 +28,14 @@ import android.widget.ImageButton
 import android.widget.ArrayAdapter
 import android.widget.ListPopupWindow
 import android.widget.ListView
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.WindowInsetsControllerCompat
 import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
@@ -135,6 +139,9 @@ class DictationInputMethod : InputMethodService() {
         return createInputView()
     }
 
+    private lateinit var textRoute: TextView
+    private var displayedConsent: String? = null
+
     private fun createInputView(): View {
         choiceMenu?.dismiss()
         stopClipboardMonitor()
@@ -162,6 +169,25 @@ class DictationInputMethod : InputMethodService() {
         val fullPanel = LayoutInflater.from(themedContext).inflate(R.layout.input_panel, null) as ConstraintLayout
         compactTerminalPanel = CompactTerminalPanel(fullPanel)
         val view = compactTerminalPanel.root
+        // The same disclosure stays visible on letters, in compact mode and while older work runs.
+        // When the user hasn't opted in it takes no space.
+        displayedConsent = null
+        val routeLabel = TextView(themedContext).apply {
+            gravity = Gravity.CENTER
+            textSize = 14f
+            setTextColor(ContextCompat.getColor(context, R.color.key_text))
+            val pad = (resources.displayMetrics.density * 4).toInt()
+            setPadding(2 * pad, pad, 2 * pad, 0)
+            visibility = View.GONE
+        }
+        textRoute = routeLabel
+        val keyboard = LinearLayout(themedContext).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = themedContext.resources.configuration.layoutDirection
+            setBackgroundColor(ContextCompat.getColor(context, R.color.keyboard_bg))
+            addView(routeLabel, -1, -2)
+            addView(view, -1, -2)
+        }
         // The IME window can retain its original direction after an in-app language change.
         view.layoutDirection = themedContext.resources.configuration.layoutDirection
         matchNavigationBarToPanel(themedContext)
@@ -199,6 +225,7 @@ class DictationInputMethod : InputMethodService() {
             },
             onPhaseChanged = { phase ->
                 view.keepScreenOn = orchestrator.shouldKeepScreenOn
+                refreshModeKey()
                 if (phase is InputPhase.Capturing) choiceMenu?.dismiss()
                 panel.transitionTo(phase)
                 quickCorrectionPanel?.showRecording(phase is InputPhase.Capturing)
@@ -222,6 +249,14 @@ class DictationInputMethod : InputMethodService() {
             },
             onFailedCountChanged = { count -> panel.updateFailedCount(count) },
             onCancellableWorkChanged = { available -> panel.updateCancellableWork(available) },
+            shownConsent = { displayedConsent?.takeIf { routeLabel.isShown && textRoute === routeLabel } },
+            afterRecipientShown = { start ->
+                // Render the actual recipient before an automatic recording can claim consent.
+                routeLabel.doOnPreDraw {
+                    routeLabel.post { if (textRoute === routeLabel && routeLabel.isShown) start() }
+                }
+                routeLabel.invalidate()
+            },
             onPreferencesLoaded = {
                 // A manual recording can start while the saved setting is still loading.
                 view.keepScreenOn = orchestrator.shouldKeepScreenOn
@@ -290,6 +325,9 @@ class DictationInputMethod : InputMethodService() {
             onNotice = { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
         )
         quickCorrectionPanel?.let { letters ->
+            routeLabel.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+                letters.reserveAboveKeyboard(if (routeLabel.isShown) bottom - top else 0)
+            }
             if (BuildConfig.COMBINED_KEYBOARD) {
                 letters.showQueue(ServiceLocator.transcriptionQueue.pendingCount)
                 bindLanguageKey(letters.dictationKey)
@@ -303,7 +341,7 @@ class DictationInputMethod : InputMethodService() {
             }
         }
         refreshExperimentalControls()
-        return view
+        return keyboard
     }
 
     override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
@@ -553,7 +591,7 @@ class DictationInputMethod : InputMethodService() {
             orchestrator.viewVisible = true
             // Both setup editors require a mic gesture. Search starts on letters when enabled.
             val ownEditor = currentInputEditorInfo?.takeIf { it.packageName == packageName }?.privateImeOptions
-            val searching = ownEditor == SettingsMode.LANGUAGE_SEARCH
+            val searching = ownEditor == SettingsMode.LANGUAGE_SEARCH || ownEditor == SettingsMode.SETUP_INPUT
             val skipAutoStart = returningFromModeSetup || searching || ownEditor == SettingsMode.QUICK_EDITOR
             returningFromModeSetup = false
             if (orchestrator.isLocalEnabled()) {
@@ -623,7 +661,25 @@ class DictationInputMethod : InputMethodService() {
     }
 
     private fun refreshModeKey() {
-        panel.renderDictationMode(orchestrator.dictationModes())
+        val modes = orchestrator.dictationModes()
+        panel.renderDictationMode(modes)
+        val label = textRoute
+        val grant = orchestrator.localEditing()?.localConsent?.takeIf { modes.local && modes.model != null }
+        val recipient = modes.textRecipient
+        if (grant == null || recipient == null) {
+            displayedConsent = null
+            label.visibility = View.GONE
+            label.tag = null
+            quickCorrectionPanel?.reserveAboveKeyboard(0)
+        } else if (label.tag != grant || displayedConsent != grant) {
+            displayedConsent = null
+            label.tag = grant
+            label.text = label.context.getString(R.string.local_edit_route, recipient)
+            label.visibility = View.VISIBLE
+            label.doOnPreDraw {
+                if (textRoute === label && label.isShown && label.tag == grant) displayedConsent = grant
+            }
+        }
     }
 
     private fun showDictationMenu(key: View) {
@@ -635,7 +691,8 @@ class DictationInputMethod : InputMethodService() {
         suspendAutomaticReturn()
         val setup = key.context.getString(R.string.mode_setup)
         val options = listOf(
-            key.context.getString(R.string.guide_device) + " · " + (shown.model ?: setup),
+            key.context.getString(R.string.guide_device) + " · " + (shown.model ?: setup) +
+                (shown.recipientDetail?.let { "\n" + key.context.getString(R.string.local_edit_route, it) } ?: ""),
             key.context.getString(R.string.guide_remote) + " · " + (shown.server ?: setup)
         )
         showChoiceMenu(key, options, shown.selectedIndex) { index ->
@@ -1151,7 +1208,7 @@ class DictationInputMethod : InputMethodService() {
         var editor: Long? = null
         var announcingTouch = false
         var heldOnLetters = false
-        var startRevision: Long? = null
+        var startRevision: Pair<Long, String?>? = null
 
         fun sameEditor() = keyboardVisible && owner === orchestrator && button.isShown &&
             editor != null && editor == editorSessionToken && clipboardInputViewStarted

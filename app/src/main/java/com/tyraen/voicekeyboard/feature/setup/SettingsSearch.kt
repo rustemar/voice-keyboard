@@ -96,8 +96,9 @@ internal fun settingLinks(
     text(R.string.settings_single_word_strip_punct, R.id.switchSingleWordStripPunct)
     text(R.string.vocabulary_open_settings, R.id.btnVocabulary)
     text(R.string.dictionary_section_replacements, R.id.btnVocabulary, R.string.vocabulary_open_settings)
+    text(R.string.pp_open_settings, R.id.btnPostProcessing)
+    if (mode.onDevice) text(R.string.local_pp_send, R.id.btnPostProcessing)
     if (mode.showServerTools) {
-        text(R.string.pp_open_settings, R.id.btnPostProcessing)
         text(R.string.dictionary_section_recognition, R.id.btnVocabulary, R.string.vocabulary_open_settings)
         text(R.string.dictionary_section_postprocessing, R.id.btnVocabulary, R.string.vocabulary_open_settings)
     }
@@ -148,6 +149,7 @@ internal fun SetupActivity.showSettingsSearch(mode: GuideMode, open: (SettingLin
     }
     val content = layoutInflater.inflate(R.layout.settings_search, null)
     val query = content.findViewById<EditText>(R.id.searchQuery)
+    query.privateImeOptions = SettingsMode.SETUP_INPUT
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         query.imeOptions = query.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
         query.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO

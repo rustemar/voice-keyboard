@@ -66,7 +66,9 @@ class ProcessingQueue internal constructor(
     private val checkpointEditorDelivery: suspend (PendingTranscript) -> Unit = {},
     private val discardEditorCheckpoint: suspend (String) -> Unit = {},
     private val onDeviceSpeech: OnDeviceSpeech? = null,
-    private val needsConnectionCheck: (String) -> Boolean = { false }
+    private val needsConnectionCheck: (String) -> Boolean = { false },
+    private val editLocalText: suspend (String, PostProcessingPreferences) -> Result<String> =
+        { _, _ -> error("Local text editing is unavailable") }
 ) {
     constructor(
         speechClient: SpeechToTextClient,
@@ -94,7 +96,8 @@ class ProcessingQueue internal constructor(
         pendingTranscriptStore::checkpointEditorDelivery,
         pendingTranscriptStore::discardEditorCheckpoint,
         onDeviceSpeech,
-        needsConnectionCheck
+        needsConnectionCheck,
+        postProcessingClient::processLocal
     )
 
     enum class ProcessingPhase { TRANSCRIBING, POST_PROCESSING }
@@ -137,6 +140,7 @@ class ProcessingQueue internal constructor(
         private const val MAX_RETRY_BACKOFF_MS = 5 * 60_000L
         /** Transcripts up to this length may legitimately post-process to nothing ("um, uh"). */
         private const val FILLER_MAX_CHARS = 25
+        private const val LOCAL_EDIT_TIMEOUT_MS = 15_000L
 
         private val BILLING_429_MARKERS = listOf("insufficient_quota", "credit_balance", "spend_limit", "usage_limit")
 
@@ -212,7 +216,9 @@ class ProcessingQueue internal constructor(
         /** Only a fresh capture can change providers. Never add a backup to old recordings. */
         val backupProfile: EndpointProfile? = null,
         /** A switched recording is bound to the backup on any further retries. */
-        val backupForId: String? = null
+        val backupForId: String? = null,
+        /** A single live capture can authorize editing. No retries, sidecar or restored item. */
+        val localEditing: PostProcessingPreferences? = null
     )
 
     // The preference for *new* recordings must never reroute captured audio, including retries.
@@ -724,7 +730,14 @@ class ProcessingQueue internal constructor(
         if (hasPostProcessing) {
             setPhase(ProcessingPhase.POST_PROCESSING)
         }
-        val processed = if (local) cleanedText else maybePostProcess(cleanedText, item, prepared.vocabulary) {
+        val processed = if (local) {
+            val grant = item.localEditing?.takeUnless { item.isReplay || cleanedText.isBlank() }
+            if (grant == null) cleanedText else editFinalLocalText(item, cleanedText, grant) ?: run {
+                pipelineSucceeded = false
+                invalidatePendingAutoSend("local_edit_fallback")
+                cleanedText
+            }
+        } else maybePostProcess(cleanedText, item, prepared.vocabulary) {
             pipelineSucceeded = false
             invalidatePendingAutoSend("post_processing_fallback")
         }
@@ -762,6 +775,35 @@ class ProcessingQueue internal constructor(
         } finally {
             committingWork.remove(item.workId)
             pushCancellableWork()
+        }
+    }
+
+    /** The text service receives no vocabulary, history, audio or speech profile. */
+    private suspend fun editFinalLocalText(
+        item: QueueItem, text: String, grant: PostProcessingPreferences
+    ): String? {
+        try {
+            return withTimeoutOrNull(LOCAL_EDIT_TIMEOUT_MS) {
+                if (!loadPostProcessing().permitsLocalRequest(grant)) return@withTimeoutOrNull null
+                checkActive(item)
+                setPhase(ProcessingPhase.POST_PROCESSING)
+                if (!canAccessEndpoint(grant.resolvedEndpoint())) return@withTimeoutOrNull null
+                checkActive(item)
+                if (!loadPostProcessing().permitsLocalRequest(grant)) return@withTimeoutOrNull null
+                checkActive(item)
+                val edited = editLocalText(text, grant).getOrThrow()
+                checkActive(item)
+                if (!loadPostProcessing().permitsLocalRequest(grant)) return@withTimeoutOrNull null
+                PostProcessingArtifactStripper.strip(edited).takeIf { result ->
+                    result.none { it.isISOControl() && it !in "\r\n\t" } &&
+                        result.any { !it.isWhitespace() && it.category != CharCategory.FORMAT }
+                }
+            }
+        } catch (e: Exception) {
+            // A nested timeout is a provider failure. Explicit cancellation still owns the job.
+            checkActive(item)
+            DiagnosticLog.record(TAG, "Local editing unavailable, keeping transcript")
+            return null
         }
     }
 

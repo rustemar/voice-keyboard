@@ -53,7 +53,9 @@ class SettingsSearchTest {
         assertTrue(links.any { it.title == R.string.guide_models })
         assertEquals(GuidePage.PROFILES, links.single { it.title == R.string.settings_language }.page)
         assertTrue(links.any { it.target == R.id.btnVocabulary })
-        assertFalse(links.any { it.target == R.id.btnPostProcessing || it.target == R.id.setupServerTest })
+        assertTrue(links.any { it.title == R.string.local_pp_send && it.target == R.id.btnPostProcessing })
+        assertFalse(links.any { it.target == R.id.setupServerTest ||
+            it.title == R.string.dictionary_section_postprocessing || it.title == R.string.dictionary_section_recognition })
         assertFalse(links.any { it.title == R.string.text_actions_beta_title || it.title == R.string.terminal_compact_show })
     }
 

@@ -6,6 +6,7 @@ import android.content.Context
 internal object SettingsMode {
     const val QUICK_EDITOR = "com.tyraen.voicekeyboard.quickStart"
     const val LANGUAGE_SEARCH = "com.tyraen.voicekeyboard.languageSearch"
+    const val SETUP_INPUT = "com.tyraen.voicekeyboard.setupInput"
     private const val SEEN = "seen"
     private const val ADVANCED = "advanced_settings"
 

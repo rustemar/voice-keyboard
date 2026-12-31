@@ -24,10 +24,12 @@ import com.tyraen.voicekeyboard.feature.audio.MicrophoneCaptureSession
 import com.tyraen.voicekeyboard.feature.audio.SileroVoiceDetector
 import com.tyraen.voicekeyboard.feature.audio.SpeechProbabilityEndpointer
 import com.tyraen.voicekeyboard.feature.setup.MicPermission
+import com.tyraen.voicekeyboard.feature.postprocessing.localRecipient
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import com.tyraen.voicekeyboard.feature.transcription.WhisperPromptBuilder
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.catch
 import java.io.File
 
 /**
@@ -36,7 +38,8 @@ import java.io.File
  */
 internal class CaptureDestination private constructor(
     val local: OnDeviceSpeech.Route?,
-    private val provider: UserPreferences?
+    private val provider: UserPreferences?,
+    val localEditing: PostProcessingPreferences? = null
 ) {
     companion object {
         /** UI labels can be identical even when the recipient or its backup has changed. */
@@ -48,12 +51,14 @@ internal class CaptureDestination private constructor(
 
         fun pin(
             device: OnDeviceSpeech?, loaded: UserPreferences?, combined: Boolean = device != null,
-            expectsLocalEngine: Boolean = combined
+            expectsLocalEngine: Boolean = combined,
+            displayedEditing: PostProcessingPreferences? = null
         ): CaptureDestination? {
             if (expectsLocalEngine && device == null) return null
             if (device?.localEnabled == true) {
                 val route = device.selectedRoute() ?: return null
-                return CaptureDestination(route, null)
+                val grant = displayedEditing?.takeIf { loaded != null && it.permitsLocalRequest(it) }
+                return CaptureDestination(route, null, grant)
             }
             // In the combined keyboard, wait for the user's active server before opening the mic.
             if (combined && loaded == null) return null
@@ -95,6 +100,8 @@ class InputOrchestrator(
     private val onEmptyLocalDictation: () -> Unit = {},
     private val onFailedCountChanged: (Int) -> Unit = {},
     private val onPreferencesLoaded: () -> Unit = {},
+    private val shownConsent: () -> String? = { null },
+    private val afterRecipientShown: (() -> Unit) -> Unit = { it() },
     /** The user tapped the mic without RECORD_AUDIO; the host should start the permission flow. */
     private val onPermissionNeeded: () -> Unit = {},
     /** False in fields where dictation must not start, such as passwords; asked on every start. */
@@ -136,6 +143,7 @@ class InputOrchestrator(
     private var preferences: UserPreferences? = null
 
     private val preferenceLoader = ImePreferenceLoader(::loadPreferencesInternal)
+    private var editingRevision = 0L
     private var ppPreferences: PostProcessingPreferences? = null
     private var vocabulary: String = ""
     private var textDictionary = TextDictionaryPreferences()
@@ -229,6 +237,20 @@ class InputOrchestrator(
 
     init {
         processingQueue.bindListener(queueListener)
+        if (onDevice != null) scope.launch {
+            preferenceStore.postProcessingSettings.catch { emit(PostProcessingPreferences()) }.collect { live ->
+                editingRevision++
+                if (ppPreferences?.localConsent.orEmpty() != live.localConsent && viewVisible) {
+                    if (currentPhase is InputPhase.Capturing) {
+                        refreshModeAfterStop = true
+                        captureAutoSendRequest?.cancel()
+                    } else if (!preferenceLoader.isLoading) {
+                        microphoneRevision++
+                        refreshExternalMode()
+                    }
+                }
+            }
+        }
     }
 
     /** Retry with the credentials of each recording's original speech profile. */
@@ -279,6 +301,7 @@ class InputOrchestrator(
 
     fun reloadAndAutoStart(allowAutoStart: Boolean = true) {
         val revision = microphoneRevision
+        val editor = editorSessionToken()
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             if (!preferenceLoader.load()) return@launch
             onPreferencesLoaded()
@@ -302,10 +325,13 @@ class InputOrchestrator(
             // The load suspends. If the panel was hidden in the meantime, starting now would
             // record with no window on screen until the next show/hide. Without permission the
             // idle panel is also better than an error on every appearance; the mic tap asks.
-            if (allowAutoStart && preferences?.autoRecord == true && viewVisible && revision == microphoneRevision &&
-                currentPhase is InputPhase.Ready && hasMicPermission() && voiceAllowed()
-            ) {
-                beginCapture(userInitiated = false)
+            if (allowAutoStart && preferences?.autoRecord == true) {
+                val start = {
+                    if (viewVisible && revision == microphoneRevision && editor == editorSessionToken() &&
+                        currentPhase is InputPhase.Ready &&
+                        hasMicPermission() && voiceAllowed()) beginCapture(userInitiated = false)
+                }
+                if (isLocalEnabled() && localEditing() != null) afterRecipientShown(start) else start()
             }
         }
     }
@@ -328,10 +354,15 @@ class InputOrchestrator(
         val now = SystemClock.elapsedRealtime()
         speechEndpointer?.setPauseMs(preferences!!.silenceAutoStopPauseMs.toLong(), now)
         speechEndpointer?.setEnabled(silenceAutoStopEnabled, now)
-        ppPreferences = if (isLocalEnabled()) null else preferenceStore.loadPostProcessing()
         toggles = preferenceStore.loadToggleStates()
         vocabulary = preferenceStore.loadVocabulary()
         textDictionary = preferenceStore.loadTextDictionary()
+        // A settings change during a load must reach this same render, including a revoke
+        // while the read was suspended. Let the last show request retain its auto-start.
+        do {
+            val revision = editingRevision
+            ppPreferences = preferenceStore.loadPostProcessing()
+        } while (revision != editingRevision)
         DiagnosticLog.record(TAG, if (isLocalEnabled()) "Preferences loaded, local dictation"
             else "Preferences loaded, apiKey=${if (preferences?.apiKey.isNullOrBlank()) "EMPTY" else "SET"}, pp=${ppPreferences?.enabled}")
     }
@@ -352,6 +383,11 @@ class InputOrchestrator(
         }
     }
 
+    internal fun localEditing(): PostProcessingPreferences? {
+        captureDestination?.let { return it.localEditing }
+        return ppPreferences?.takeIf { it.permitsLocalRequest(it) }
+    }
+
     internal fun dictationModes(): DictationModes {
         val loaded = preferences?.takeIf { !preferenceLoader.isLoading && !checkingServer }
         return DictationModes(
@@ -361,7 +397,10 @@ class InputOrchestrator(
             loading = loaded == null,
             provider = loaded?.let { DictationMode.providerName(it.endpoint) },
             canSwitch = onDevice != null,
-            route = onDevice?.selectedRoute()
+            route = onDevice?.selectedRoute(),
+            textRecipient = localEditing()?.localRecipient(context, compact = true),
+            recipientDetail = localEditing()?.localRecipient(context),
+            editingGrant = localEditing()?.localConsent
         )
     }
 
@@ -376,7 +415,6 @@ class InputOrchestrator(
         if (action == DictationModes.Action.SWITCH) {
             if (wantLocal) {
                 if (device.selectedRoute() == null) return DictationModes.Action.SETUP
-                ppPreferences = null
                 applyMode(device, true)
             } else {
                 checkServerAndSwitch(device, checkNotNull(preferences), shown)
@@ -431,7 +469,10 @@ class InputOrchestrator(
         (!isLocalEnabled() || !disclosureReady))
 
     /** A long press scheduled on letters cannot authorize a different destination later. */
-    internal fun pendingMicrophoneStart(): Long? = microphoneRevision.takeUnless { isCaptureLoading() }
+    internal fun pendingMicrophoneStart(): Pair<Long, String?>? {
+        if (isCaptureLoading()) return null
+        return microphoneRevision to shownConsent().takeIf { isLocalEnabled() }
+    }
 
     private fun missingRecognitionMessage() =
         if (isLocalEnabled()) R.string.local_missing_model else R.string.error_api_key_missing
@@ -596,7 +637,8 @@ class InputOrchestrator(
             }
             loaded = withCheckedBackup(loaded)
         }
-        val destination = CaptureDestination.pin(onDevice, loaded, combined, ServiceLocator.expectsLocalEngine)
+        val destination = CaptureDestination.pin(onDevice, loaded, combined, ServiceLocator.expectsLocalEngine,
+            localEditing()?.takeIf { it.localConsent == shownConsent() })
         if (destination == null && !isLocalEnabled()) return // The provider is still loading.
         if (destination == null || (destination.local == null && loaded?.speechAuthConfigured == false)) {
             DiagnosticLog.record(TAG, "beginCapture: speech recognition not configured")
@@ -662,6 +704,7 @@ class InputOrchestrator(
         }
         captureAutoSendRequest = createAutoSendRequest(
             !preferenceLoader.isLoading && preferences?.autoSendAfterSilenceEnabled == true &&
+                (route == null || localEditing() == null || destination.localEditing != null) &&
                 silenceAutoStopEnabled && (route != null || !toggles.terminalActive)
         )
         lateinit var identity: ProcessingQueue.WorkIdentity
@@ -769,7 +812,7 @@ class InputOrchestrator(
                 val upload = prepared.file
                 DiagnosticLog.record(TAG, "finishCapture, file=${upload.name}, size=${upload.length()}, dur=${pending.durationMs}ms")
                 enqueue(upload, pending.durationMs, quietRecording, readySnapshot,
-                    contextToken, editorToken, identity, autoSendRequest, route, early)
+                    contextToken, editorToken, identity, autoSendRequest, route, early, destination.localEditing)
                 transferred = true
                 prepared.markEnqueued()
                 ownedFile = null // The process-wide queue now owns it.
@@ -819,7 +862,7 @@ class InputOrchestrator(
         file: File, durationMs: Long, quietRecording: Boolean, snapshot: EnqueueSnapshot,
         contextToken: Long?, editorToken: Long?,
         identity: ProcessingQueue.WorkIdentity, autoSendRequest: AutoSendPolicy.Request?,
-        route: OnDeviceSpeech.Route?, early: OnDeviceSpeech.Early?
+        route: OnDeviceSpeech.Route?, early: OnDeviceSpeech.Early?, localEditing: PostProcessingPreferences?
     ) {
         val prefs = snapshot.prefs
         if (route == null && !prefs.speechAuthConfigured && currentPhase !is InputPhase.Capturing) {
@@ -853,6 +896,7 @@ class InputOrchestrator(
         val s = snapshot.toggles
         val item = ProcessingQueue.QueueItem(
             earlyRecognition = early,
+            localEditing = localEditing,
             audioFile = file,
             transcriptionConfig = config,
             endpointProfileId = prefs.endpointProfileId,

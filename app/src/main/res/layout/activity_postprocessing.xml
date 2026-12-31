@@ -12,67 +12,104 @@
         android:paddingStart="24dp" android:paddingEnd="24dp"
         android:paddingTop="12dp" android:paddingBottom="24dp">
 
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_setup_description"
-            android:textColor="@color/status_text"
-            android:textSize="13sp"
-            android:layout_marginBottom="24dp" />
-
-        <!-- Enable post-processing -->
         <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchPpEnabled"
+            android:id="@+id/switchPpLocal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/pp_enable"
+            android:text="@string/local_pp_send"
             android:textColor="@color/key_text"
-            android:textSize="16sp"
-            android:layout_marginBottom="24dp" />
-
-        <!-- Use recent dictations as post-processing context -->
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchPpContextEnabled"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_context_enable"
-            android:textColor="@color/key_text"
-            android:textSize="14sp"
+            android:visibility="gone"
+            android:saveEnabled="false"
             android:layout_marginBottom="8dp" />
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_context_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="24dp" />
-
-        <!-- Show terminal mode button -->
-        <CheckBox
-            android:id="@+id/checkTerminalVisible"
+            android:id="@+id/txtPpLocal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/pp_terminal_visible"
-            android:textColor="@color/key_text"
-            android:textSize="14sp"
-            android:buttonTint="@color/mic_idle"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_terminal_visible_hint"
             android:textColor="@color/status_text"
             android:textSize="14sp"
-            android:layout_marginBottom="24dp" />
+            android:visibility="gone"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:id="@+id/txtPpShared"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/local_pp_shared"
+            android:textColor="@color/status_text"
+            android:textSize="14sp"
+            android:visibility="gone"
+            android:layout_marginBottom="16dp" />
+
+        <LinearLayout
+            android:id="@+id/ppServerMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/pp_setup_description"
+                android:textColor="@color/status_text"
+                android:textSize="13sp"
+                android:layout_marginBottom="24dp" />
+
+            <!-- Enable post-processing -->
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchPpEnabled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/pp_enable"
+                android:textColor="@color/key_text"
+                android:textSize="16sp"
+                android:layout_marginBottom="24dp" />
+
+            <!-- Use recent dictations as post-processing context -->
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchPpContextEnabled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/pp_context_enable"
+                android:textColor="@color/key_text"
+                android:textSize="14sp"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/pp_context_hint"
+                android:textColor="@color/status_text"
+                android:textSize="14sp"
+                android:layout_marginBottom="24dp" />
+
+            <!-- Show terminal mode button -->
+            <CheckBox
+                android:id="@+id/checkTerminalVisible"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/pp_terminal_visible"
+                android:textColor="@color/key_text"
+                android:textSize="14sp"
+                android:buttonTint="@color/mic_idle"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/pp_terminal_visible_hint"
+                android:textColor="@color/status_text"
+                android:textSize="14sp"
+                android:layout_marginBottom="24dp" />
+
+        </LinearLayout>
 
         <!-- Provider -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:labelFor="@id/spinnerProvider"
+            android:id="@+id/ppFormatTitle"
             android:text="@string/pp_api_format"
             android:textColor="@color/key_text"
             android:textSize="14sp" />
@@ -84,6 +121,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:id="@+id/ppFormatHint"
             android:text="@string/pp_api_format_hint"
             android:textColor="@color/status_text"
             android:textSize="14sp"
@@ -108,53 +146,63 @@
             android:backgroundTint="@color/mic_idle"
             android:layout_marginBottom="16dp" />
 
-        <!-- Provider preset: fills dialect + endpoint + model -->
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/ppService"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:labelFor="@id/spinnerLlmPreset"
-            android:text="@string/preset_label"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <Spinner
-            android:id="@+id/spinnerLlmPreset"
-            style="@style/Widget.VoiceKeyboard.Choice"
-            android:layout_marginBottom="16dp" />
+            android:orientation="vertical">
 
-        <!-- Endpoint -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/editPpEndpoint"
-            android:text="@string/pp_endpoint"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_endpoint_default_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <EditText
-            android:minHeight="48dp"
-            android:id="@+id/editPpEndpoint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textUri"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="16dp" />
-        <TextView
-            android:id="@+id/txtPpEndpointWarning"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/endpoint_unencrypted_warning"
-            android:textColor="@color/warning_text"
-            android:textSize="14sp"
-            android:layout_marginTop="-12dp"
-            android:layout_marginBottom="16dp"
-            android:visibility="gone" />
+            <!-- Provider preset: fills dialect + endpoint + model -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/spinnerLlmPreset"
+                android:text="@string/preset_label"
+                android:textColor="@color/key_text"
+                android:textSize="14sp" />
+            <Spinner
+                android:id="@+id/spinnerLlmPreset"
+                style="@style/Widget.VoiceKeyboard.Choice"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Endpoint -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/editPpEndpoint"
+                android:id="@+id/ppEndpointTitle"
+                android:text="@string/pp_endpoint"
+                android:textColor="@color/key_text"
+                android:textSize="14sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/ppEndpointHint"
+                android:text="@string/pp_endpoint_default_hint"
+                android:textColor="@color/status_text"
+                android:textSize="14sp"
+                android:layout_marginBottom="4dp" />
+            <EditText
+                android:minHeight="48dp"
+                android:id="@+id/editPpEndpoint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textUri"
+                android:textColor="@color/text_primary"
+                android:backgroundTint="@color/mic_idle"
+                android:layout_marginBottom="16dp" />
+            <TextView
+                android:id="@+id/txtPpEndpointWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/endpoint_unencrypted_warning"
+                android:textColor="@color/warning_text"
+                android:textSize="14sp"
+                android:layout_marginTop="-12dp"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone" />
+
+        </LinearLayout>
 
         <!-- Model -->
         <TextView
@@ -216,79 +264,87 @@
             android:background="@color/divider"
             android:layout_marginBottom="16dp" />
 
-        <!-- Translation section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_translate_title"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
-
-        <!-- Translate language -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/spinnerTranslateLang"
-            android:text="@string/pp_translate_lang"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <Spinner
-            android:id="@+id/spinnerTranslateLang"
-            style="@style/Widget.VoiceKeyboard.Choice"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Translate model -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/editTranslateModel"
-            android:text="@string/pp_translate_model"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_translate_model_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <EditText
-            android:minHeight="48dp"
-            android:id="@+id/editTranslateModel"
+        <LinearLayout
+            android:id="@+id/ppTranslation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="text|textNoSuggestions"
-            android:importantForAutofill="no"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="24dp" />
+            android:orientation="vertical">
 
-        <!-- Divider -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/divider"
-            android:layout_marginBottom="16dp" />
+            <!-- Translation section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/pp_translate_title"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
 
-        <!-- Prompts section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_prompts_title"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            <!-- Translate language -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/spinnerTranslateLang"
+                android:text="@string/pp_translate_lang"
+                android:textColor="@color/key_text"
+                android:textSize="14sp" />
+            <Spinner
+                android:id="@+id/spinnerTranslateLang"
+                style="@style/Widget.VoiceKeyboard.Choice"
+                android:layout_marginBottom="16dp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_prompts_description"
-            android:textColor="@color/status_text"
-            android:textSize="13sp"
-            android:layout_marginBottom="16dp" />
+            <!-- Translate model -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/editTranslateModel"
+                android:text="@string/pp_translate_model"
+                android:textColor="@color/key_text"
+                android:textSize="14sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/pp_translate_model_hint"
+                android:textColor="@color/status_text"
+                android:textSize="14sp"
+                android:layout_marginBottom="4dp" />
+            <EditText
+                android:minHeight="48dp"
+                android:id="@+id/editTranslateModel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text|textNoSuggestions"
+                android:importantForAutofill="no"
+                android:textColor="@color/text_primary"
+                android:backgroundTint="@color/mic_idle"
+                android:layout_marginBottom="24dp" />
+
+            <!-- Divider -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/divider"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Prompts section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/pp_prompts_title"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/pp_prompts_description"
+                android:textColor="@color/status_text"
+                android:textSize="13sp"
+                android:layout_marginBottom="16dp" />
+
+        </LinearLayout>
 
         <!-- Fix prompt -->
         <TextView
@@ -309,69 +365,77 @@
             android:backgroundTint="@color/mic_idle"
             android:layout_marginBottom="16dp" />
 
-        <!-- Shorten prompt -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/editPromptShorten"
-            android:text="@string/pp_prompt_shorten_label"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <EditText
-            android:minHeight="48dp"
-            android:id="@+id/editPromptShorten"
+        <LinearLayout
+            android:id="@+id/ppOtherPrompts"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textMultiLine"
-            android:minLines="3"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="16dp" />
+            android:orientation="vertical">
 
-        <!-- Emoji prompt -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/editPromptEmoji"
-            android:text="@string/pp_prompt_emoji_label"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <EditText
-            android:minHeight="48dp"
-            android:id="@+id/editPromptEmoji"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textMultiLine"
-            android:minLines="3"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="16dp" />
+            <!-- Shorten prompt -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/editPromptShorten"
+                android:text="@string/pp_prompt_shorten_label"
+                android:textColor="@color/key_text"
+                android:textSize="14sp" />
+            <EditText
+                android:minHeight="48dp"
+                android:id="@+id/editPromptShorten"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textMultiLine"
+                android:minLines="3"
+                android:textColor="@color/text_primary"
+                android:backgroundTint="@color/mic_idle"
+                android:layout_marginBottom="16dp" />
 
-        <!-- Suffix prompt -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/editPromptSuffix"
-            android:text="@string/pp_prompt_suffix_label"
-            android:textColor="@color/key_text"
-            android:textSize="14sp" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/pp_prompt_suffix_hint"
-            android:textColor="@color/status_text"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <EditText
-            android:minHeight="48dp"
-            android:id="@+id/editPromptSuffix"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textMultiLine"
-            android:minLines="2"
-            android:textColor="@color/text_primary"
-            android:backgroundTint="@color/mic_idle"
-            android:layout_marginBottom="24dp" />
+            <!-- Emoji prompt -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/editPromptEmoji"
+                android:text="@string/pp_prompt_emoji_label"
+                android:textColor="@color/key_text"
+                android:textSize="14sp" />
+            <EditText
+                android:minHeight="48dp"
+                android:id="@+id/editPromptEmoji"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textMultiLine"
+                android:minLines="3"
+                android:textColor="@color/text_primary"
+                android:backgroundTint="@color/mic_idle"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Suffix prompt -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/editPromptSuffix"
+                android:text="@string/pp_prompt_suffix_label"
+                android:textColor="@color/key_text"
+                android:textSize="14sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/pp_prompt_suffix_hint"
+                android:textColor="@color/status_text"
+                android:textSize="14sp"
+                android:layout_marginBottom="4dp" />
+            <EditText
+                android:minHeight="48dp"
+                android:id="@+id/editPromptSuffix"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textMultiLine"
+                android:minLines="2"
+                android:textColor="@color/text_primary"
+                android:backgroundTint="@color/mic_idle"
+                android:layout_marginBottom="24dp" />
+
+        </LinearLayout>
 
         <Button
             android:id="@+id/btnPpApply"

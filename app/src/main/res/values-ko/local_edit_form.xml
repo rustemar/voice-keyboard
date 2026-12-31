@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">기기에서 인식한 텍스트 전송</string>
+    <string name="local_pp_off">서버에서 편집하도록 허용할 때까지 텍스트는 이 휴대전화에만 남습니다.</string>
+    <string name="local_pp_on">기기에서 음성을 인식하면 최종 텍스트와 지시 사항이 %1$s 서비스로 전송됩니다. 음성은 이 휴대전화에 남습니다.</string>
+    <string name="local_pp_shared">두 받아쓰기 모드에서 텍스트 처리 서비스, 모델, 오류 수정 프롬프트를 함께 사용합니다.</string>
+    <string name="local_pp_review">저장하고 사용…</string>
+    <string name="local_pp_confirm">%1$s 서비스로 텍스트를 보낼까요?</string>
+    <string name="local_pp_disclosure">%1$s\n\n앞으로 기기에서 받아쓰기를 할 때마다 최종 텍스트와 오류 수정 프롬프트만 이 서비스로 전송됩니다. 음성은 이 휴대전화에 남습니다. 편집에 실패하면 원문을 사용합니다.</string>
+    <string name="local_pp_allow">허용</string>
+    <string name="local_pp_reset">변경사항을 저장하면 기기에서 인식한 텍스트의 편집 기능이 꺼집니다. 나중에 별도로 다시 켤 수 있습니다.</string>
+    <string name="local_edit_route">음성은 기기에 · 텍스트 → %1$s</string>
+    <string name="local_edit_stop">텍스트 전송 중지</string>
+</resources>

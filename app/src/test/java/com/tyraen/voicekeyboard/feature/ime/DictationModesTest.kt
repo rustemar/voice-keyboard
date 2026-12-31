@@ -13,6 +13,14 @@ class DictationModesTest {
     )
     private val remote = phone.copy(local = false)
 
+    @Test fun queuedModeChoiceCannotStartSendingTextElsewhere() {
+        val shown = remote.copy(textRecipient = "Custom server", recipientDetail = "a.test", editingGrant = "one")
+        assertEquals(Action.SWITCH, shown.action(true, shown, false))
+        assertEquals(Action.IGNORE, shown.copy(editingGrant = "two").action(true, shown, false))
+        assertEquals(Action.IGNORE, remote.action(true, shown, false))
+        assertEquals(Action.IGNORE, shown.action(true, remote, false))
+    }
+
     private fun label(id: Int) = when (id) {
         R.string.guide_device -> "On this phone"
         R.string.guide_remote -> "On a server"

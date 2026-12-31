@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Send text from on-device dictation</string>
+    <string name="local_pp_off">Text stays on this phone unless you allow a server to edit it.</string>
+    <string name="local_pp_on">For on-device dictation, %1$s receives the final text and your instruction. Audio stays on this phone.</string>
+    <string name="local_pp_shared">Both dictation modes use the same text provider, model and Fix errors prompt.</string>
+    <string name="local_pp_review">Save and enable…</string>
+    <string name="local_pp_confirm">Send text to %1$s?</string>
+    <string name="local_pp_disclosure">%1$s\n\nFor each new on-device dictation, this service will receive only the final text and your Fix errors prompt. Audio stays on this phone. If editing fails, you keep the original text.</string>
+    <string name="local_pp_allow">Allow</string>
+    <string name="local_pp_reset">Saving these changes will turn off text editing for on-device dictation. You can enable it again separately.</string>
+    <string name="local_edit_route">Audio on phone · Text → %1$s</string>
+    <string name="local_edit_stop">Stop sending text</string>
+</resources>

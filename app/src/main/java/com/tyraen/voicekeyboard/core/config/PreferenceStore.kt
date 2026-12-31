@@ -22,12 +22,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 
 private val Context.store: DataStore<Preferences> by preferencesDataStore(
     name = "settings",
@@ -111,6 +113,7 @@ class PreferenceStore(private val context: Context) {
 
         // Post-processing config
         val PP_ENABLED = booleanPreferencesKey("pp_enabled")
+        val LOCAL_TEXT_CONSENT = stringPreferencesKey("local_text_consent")
         val PP_PROVIDER = stringPreferencesKey("pp_provider")
         val PP_API_KEY = stringPreferencesKey("pp_api_key")
         val PP_ENDPOINT = stringPreferencesKey("pp_endpoint")
@@ -422,25 +425,34 @@ class PreferenceStore(private val context: Context) {
         context.store.edit { it[Keys.TEXT_REPLACEMENTS] = encoded }
     }
 
-    suspend fun loadPostProcessing(): PostProcessingPreferences = postProcessing(context.store.data.first())
+    internal val postProcessingSettings = context.store.data.map { postProcessing(it) }.distinctUntilChanged()
 
-    private fun postProcessing(prefs: Preferences): PostProcessingPreferences {
-        return PostProcessingPreferences(
-            enabled = prefs[Keys.PP_ENABLED] ?: false,
-            provider = prefs[Keys.PP_PROVIDER] ?: PostProcessingPreferences.PROVIDER_CLAUDE,
-            apiKey = prefs[Keys.PP_API_KEY] ?: "",
-            endpoint = prefs[Keys.PP_ENDPOINT] ?: "",
-            model = prefs[Keys.PP_MODEL] ?: "",
-            temperature = prefs[Keys.PP_TEMPERATURE] ?: PostProcessingPreferences.DEFAULT_TEMPERATURE,
-            promptFix = prefs[Keys.PP_PROMPT_FIX] ?: "",
-            promptShorten = prefs[Keys.PP_PROMPT_SHORTEN] ?: "",
-            promptEmoji = prefs[Keys.PP_PROMPT_EMOJI] ?: "",
-            promptSuffix = prefs[Keys.PP_PROMPT_SUFFIX] ?: "",
-            translateLang = prefs[Keys.PP_TRANSLATE_LANG] ?: "en",
-            translateModel = prefs[Keys.PP_TRANSLATE_MODEL] ?: "",
-            terminalVisible = prefs[Keys.PP_TERMINAL_VISIBLE] ?: false,
-            contextEnabled = prefs[Keys.PP_CONTEXT_ENABLED] ?: false
-        )
+    private val pendingRevocations = AtomicInteger()
+
+    suspend fun loadPostProcessing(): PostProcessingPreferences {
+        val saved = postProcessing(context.store.data.first())
+        return if (pendingRevocations.get() == 0) saved else saved.copy(localConsent = "")
+    }
+
+    /** Only an explicit confirmation of the displayed settings can issue a fresh grant. */
+    internal suspend fun saveAndEnableLocalEditing(
+        previous: PostProcessingPreferences, prefs: PostProcessingPreferences
+    ): Boolean {
+        var saved = false
+        context.store.edit { saved = confirmLocalEditing(it, previous, prefs) }
+        return saved
+    }
+
+    /** Block requests immediately, even when the durable revoke waits behind an earlier save. */
+    internal fun revokeLocalEditing(): suspend () -> Unit {
+        pendingRevocations.incrementAndGet()
+        return {
+            try {
+                context.store.edit { it.remove(Keys.LOCAL_TEXT_CONSENT) }
+            } finally {
+                pendingRevocations.decrementAndGet()
+            }
+        }
     }
 
     suspend fun savePostProcessing(prefs: PostProcessingPreferences) {
@@ -633,6 +645,7 @@ class PreferenceStore(private val context: Context) {
                 data[Keys.LANGUAGE] = connections.languages
                 data[Keys.ACTIVE_LANGUAGE] = connections.activeLanguage
                 data[Keys.PROMPT] = connections.prompt
+                data.remove(Keys.LOCAL_TEXT_CONSENT)
                 writePostProcessing(data, connections.postProcessing.toPreferences())
                 writeToggleStates(data, connections.toggles)
             }
@@ -648,7 +661,38 @@ class PreferenceStore(private val context: Context) {
             data.remove(Keys.AUDIO_UPLOAD_FORMAT)
         }
 
-        private fun writePostProcessing(data: MutablePreferences, prefs: PostProcessingPreferences) {
+        internal fun postProcessing(prefs: Preferences): PostProcessingPreferences {
+            return PostProcessingPreferences(
+                localConsent = prefs[Keys.LOCAL_TEXT_CONSENT].orEmpty(),
+                enabled = prefs[Keys.PP_ENABLED] ?: false,
+                provider = prefs[Keys.PP_PROVIDER] ?: PostProcessingPreferences.PROVIDER_CLAUDE,
+                apiKey = prefs[Keys.PP_API_KEY] ?: "",
+                endpoint = prefs[Keys.PP_ENDPOINT] ?: "",
+                model = prefs[Keys.PP_MODEL] ?: "",
+                temperature = prefs[Keys.PP_TEMPERATURE] ?: PostProcessingPreferences.DEFAULT_TEMPERATURE,
+                promptFix = prefs[Keys.PP_PROMPT_FIX] ?: "",
+                promptShorten = prefs[Keys.PP_PROMPT_SHORTEN] ?: "",
+                promptEmoji = prefs[Keys.PP_PROMPT_EMOJI] ?: "",
+                promptSuffix = prefs[Keys.PP_PROMPT_SUFFIX] ?: "",
+                translateLang = prefs[Keys.PP_TRANSLATE_LANG] ?: "en",
+                translateModel = prefs[Keys.PP_TRANSLATE_MODEL] ?: "",
+                terminalVisible = prefs[Keys.PP_TERMINAL_VISIBLE] ?: false,
+                contextEnabled = prefs[Keys.PP_CONTEXT_ENABLED] ?: false
+            )
+        }
+
+        internal fun confirmLocalEditing(
+            data: MutablePreferences, previous: PostProcessingPreferences, prefs: PostProcessingPreferences
+        ): Boolean {
+            if (postProcessing(data) != previous || !prefs.canEditLocalText()) return false
+            writePostProcessing(data, prefs)
+            data[Keys.LOCAL_TEXT_CONSENT] = java.util.UUID.randomUUID().toString()
+            return true
+        }
+
+        internal fun writePostProcessing(data: MutablePreferences, prefs: PostProcessingPreferences) {
+            // A stale form, a restore or a change back to an old endpoint must never re-grant access.
+            if (!postProcessing(data).sameLocalSettings(prefs)) data.remove(Keys.LOCAL_TEXT_CONSENT)
             data[Keys.PP_ENABLED] = prefs.enabled
             data[Keys.PP_PROVIDER] = prefs.provider
             data[Keys.PP_API_KEY] = prefs.apiKey

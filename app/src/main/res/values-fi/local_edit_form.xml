@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Lähetä paikallisen sanelun teksti</string>
+    <string name="local_pp_off">Teksti pysyy tässä puhelimessa, ellet salli sen muokkaamista palvelimella.</string>
+    <string name="local_pp_on">Paikallisessa sanelussa %1$s saa lopullisen tekstin ja ohjeesi. Ääni pysyy tässä puhelimessa.</string>
+    <string name="local_pp_shared">Molemmat sanelutilat käyttävät samaa tekstipalvelua, mallia ja virheenkorjauspromptia.</string>
+    <string name="local_pp_review">Tallenna ja ota käyttöön…</string>
+    <string name="local_pp_confirm">Lähetetäänkö teksti palveluun %1$s?</string>
+    <string name="local_pp_disclosure">%1$s\n\nJokaisesta uudesta paikallisesta sanelusta palvelu saa vain lopullisen tekstin ja virheenkorjauspromptisi. Ääni pysyy tässä puhelimessa. Jos muokkaus epäonnistuu, alkuperäinen teksti säilyy.</string>
+    <string name="local_pp_allow">Salli</string>
+    <string name="local_pp_reset">Näiden muutosten tallentaminen poistaa tekstin muokkauksen käytöstä paikallisessa sanelussa. Voit ottaa sen uudelleen käyttöön erikseen.</string>
+    <string name="local_edit_route">Ääni puhelimessa · Teksti → %1$s</string>
+    <string name="local_edit_stop">Lopeta tekstin lähetys</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">फ़ोन पर पहचाना गया पाठ भेजें</string>
+    <string name="local_pp_off">जब तक आप किसी सर्वर को पाठ संपादित करने की अनुमति नहीं देते, तब तक पाठ इसी फ़ोन पर रहता है।</string>
+    <string name="local_pp_on">फ़ोन पर वाक् पहचान के बाद अंतिम पाठ और आपका निर्देश %1$s को भेजे जाते हैं। ऑडियो इसी फ़ोन पर रहता है।</string>
+    <string name="local_pp_shared">डिक्टेशन के दोनों मोड में पाठ संपादित करने वाली सेवा, मॉडल और त्रुटि सुधार प्रॉम्प्ट एक ही हैं।</string>
+    <string name="local_pp_review">सहेजें और चालू करें…</string>
+    <string name="local_pp_confirm">क्या %1$s को पाठ भेजें?</string>
+    <string name="local_pp_disclosure">%1$s\n\nइस फ़ोन पर हर नए डिक्टेशन के बाद इस सेवा को सिर्फ़ अंतिम पाठ और आपका त्रुटि सुधार प्रॉम्प्ट भेजा जाएगा। ऑडियो इसी फ़ोन पर रहेगा। अगर संपादन विफल रहा, तो आपको मूल पाठ मिलेगा।</string>
+    <string name="local_pp_allow">अनुमति दें</string>
+    <string name="local_pp_reset">इन बदलावों को सहेजने पर फ़ोन पर पहचाने गए पाठ का संपादन बंद हो जाएगा। आप इसे अलग से फिर चालू कर सकते हैं।</string>
+    <string name="local_edit_route">ऑडियो फ़ोन पर · पाठ → %1$s</string>
+    <string name="local_edit_stop">पाठ भेजना बंद करें</string>
+</resources>

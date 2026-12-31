@@ -74,6 +74,48 @@ class SettingsTransferStoreTest {
         compactTerminal = false, quickCorrectionEnabled = true, textActionsEnabled = true, quickCorrectionLayout = "de"
     )
 
+    @Test fun localEditingRequiresExplicitConfirmationEvenAfterImportOfIdenticalKeys() {
+        val data = mutablePreferencesOf()
+        val request = PostProcessingPreferences(enabled = false, apiKey = "test-key", promptFix = "Edit this")
+        PreferenceStore.writePostProcessing(data, request.copy(localConsent = "forged"))
+        assertEquals("", PreferenceStore.postProcessing(data).localConsent)
+        assertFalse(PreferenceStore.confirmLocalEditing(data, request, request.copy(apiKey = "")))
+        assertTrue(PreferenceStore.confirmLocalEditing(data, request, request))
+        val granted = PreferenceStore.postProcessing(data)
+        assertTrue(granted.permitsLocalRequest(granted))
+        assertFalse(granted.enabled)
+        val exported = TransferPostProcessing.from(granted, includeApiKeys = true)
+        assertEquals("", exported.toPreferences().localConsent)
+        PreferenceStore.writeTransfer(data, SettingsTransfer(dictionary = dictionary, keyboard = keyboard))
+        assertTrue(PreferenceStore.postProcessing(data).permitsLocalRequest(granted))
+        val base = connections()
+        PreferenceStore.writeTransfer(data, SettingsTransfer(connections = base.copy(
+            profiles = base.profiles.map { TransferProfile.from(it.newProfile(), includeApiKeys = true) },
+            postProcessing = exported
+        )))
+        assertFalse(PreferenceStore.postProcessing(data).permitsLocalRequest(granted))
+        assertFalse(PreferenceStore.confirmLocalEditing(data, granted, granted))
+        assertTrue(PreferenceStore.confirmLocalEditing(data, request, request))
+        assertFalse(PreferenceStore.postProcessing(data).permitsLocalRequest(granted))
+    }
+
+    @Test fun changingAndRestoringSharedFieldsCannotReactivateAnOldCapture() {
+        val p = PostProcessingPreferences(apiKey = "test-key", endpoint = "https://text.test/v1/messages")
+        for (changed in listOf(p.copy(model = "other"), p.copy(endpoint = p.endpoint + "/path"),
+            p.copy(provider = "openai"), p.copy(apiKey = "another"), p.copy(promptFix = "other"),
+            p.copy(temperature = .8f))) {
+            val data = mutablePreferencesOf()
+            assertTrue(PreferenceStore.confirmLocalEditing(data, PostProcessingPreferences(), p))
+            val granted = PreferenceStore.postProcessing(data)
+            assertFalse(changed.copy(localConsent = granted.localConsent).permitsLocalRequest(granted))
+            PreferenceStore.writePostProcessing(data, granted.copy(enabled = true, contextEnabled = true))
+            assertTrue(PreferenceStore.postProcessing(data).permitsLocalRequest(granted))
+            PreferenceStore.writePostProcessing(data, changed)
+            PreferenceStore.writePostProcessing(data, granted)
+            assertEquals("", PreferenceStore.postProcessing(data).localConsent)
+        }
+    }
+
     @Test fun `automatic placement clears a previous physical override and partial transfers leave it alone`() {
         val key = booleanPreferencesKey("saved_actions_left")
         val data = mutablePreferencesOf()

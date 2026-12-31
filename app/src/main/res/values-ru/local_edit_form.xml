@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Отправлять текст после диктовки на телефоне</string>
+    <string name="local_pp_off">Текст остаётся на телефоне, пока вы не разрешите обработку на сервере.</string>
+    <string name="local_pp_on">После диктовки на телефоне %1$s получит итоговый текст и вашу инструкцию. Звук останется на телефоне.</string>
+    <string name="local_pp_shared">В обоих режимах диктовки используются одни и те же сервис, модель и инструкция «Исправить ошибки».</string>
+    <string name="local_pp_review">Сохранить и включить…</string>
+    <string name="local_pp_confirm">Разрешить отправку текста?\n%1$s</string>
+    <string name="local_pp_disclosure">%1$s\n\nПосле каждой новой диктовки на телефоне сервис получит только итоговый текст и инструкцию «Исправить ошибки». Звук останется на телефоне. Если обработка не удастся, вы получите исходный текст.</string>
+    <string name="local_pp_allow">Разрешить</string>
+    <string name="local_pp_reset">После сохранения отправка текста с телефона отключится. Её можно будет включить заново.</string>
+    <string name="local_edit_route">Звук на телефоне · Текст → %1$s</string>
+    <string name="local_edit_stop">Перестать отправлять текст</string>
+</resources>

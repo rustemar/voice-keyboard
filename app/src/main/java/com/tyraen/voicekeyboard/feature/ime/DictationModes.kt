@@ -11,7 +11,10 @@ internal data class DictationModes(
     val loading: Boolean,
     val provider: String?,
     val canSwitch: Boolean,
-    val route: OnDeviceSpeech.Route? = null
+    val route: OnDeviceSpeech.Route? = null,
+    val textRecipient: String? = null,
+    val recipientDetail: String? = textRecipient,
+    val editingGrant: String? = null
 ) {
     enum class Action { IGNORE, SETUP, SWITCH }
 
@@ -46,7 +49,8 @@ internal data class DictationModes(
         val displayed = if (wantLocal) shown.model else shown.server
         return when {
             destination == null -> Action.SETUP
-            wantLocal && route != shown.route -> Action.IGNORE
+            wantLocal && (route != shown.route || textRecipient != shown.textRecipient ||
+                editingGrant != shown.editingGrant) -> Action.IGNORE
             destination != displayed || wantLocal == local -> Action.IGNORE
             else -> Action.SWITCH
         }

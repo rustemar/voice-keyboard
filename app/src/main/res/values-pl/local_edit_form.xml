@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Wysyłaj tekst z dyktowania na telefonie</string>
+    <string name="local_pp_off">Tekst pozostaje na telefonie, dopóki nie zezwolisz na jego edycję na serwerze.</string>
+    <string name="local_pp_on">Podczas dyktowania na telefonie usługa „%1$s” otrzymuje tekst końcowy i Twoją instrukcję. Nagranie pozostaje na telefonie.</string>
+    <string name="local_pp_shared">Oba tryby dyktowania korzystają z tego samego dostawcy usług tekstowych, modelu i promptu korekty błędów.</string>
+    <string name="local_pp_review">Zapisz i włącz…</string>
+    <string name="local_pp_confirm">Wysłać tekst do usługi „%1$s”?</string>
+    <string name="local_pp_disclosure">%1$s\n\nPo każdym nowym dyktowaniu na telefonie ta usługa otrzyma tylko tekst końcowy i Twój prompt korekty błędów. Nagranie pozostanie na telefonie. Jeśli edycja się nie powiedzie, zachowasz oryginalny tekst.</string>
+    <string name="local_pp_allow">Zezwól</string>
+    <string name="local_pp_reset">Zapisanie tych zmian wyłączy edycję tekstu podczas dyktowania na telefonie. Możesz ją ponownie włączyć osobno.</string>
+    <string name="local_edit_route">Dźwięk na telefonie · Tekst → %1$s</string>
+    <string name="local_edit_stop">Przestań wysyłać tekst</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Text aus lokalen Diktaten senden</string>
+    <string name="local_pp_off">Der Text bleibt auf diesem Telefon, solange Sie die Bearbeitung auf einem Server nicht erlauben.</string>
+    <string name="local_pp_on">Bei lokalen Diktaten erhält %1$s den fertigen Text und Ihre Anweisung. Die Aufnahme bleibt auf diesem Telefon.</string>
+    <string name="local_pp_shared">Beide Diktiermodi verwenden denselben Textanbieter, dasselbe Modell und denselben Fehlerkorrektur-Prompt.</string>
+    <string name="local_pp_review">Speichern und aktivieren…</string>
+    <string name="local_pp_confirm">Text an %1$s senden?</string>
+    <string name="local_pp_disclosure">%1$s\n\nBei jedem neuen lokalen Diktat erhält dieser Dienst nur den fertigen Text und Ihren Fehlerkorrektur-Prompt. Die Aufnahme bleibt auf diesem Telefon. Schlägt die Bearbeitung fehl, bleibt der ursprüngliche Text erhalten.</string>
+    <string name="local_pp_allow">Erlauben</string>
+    <string name="local_pp_reset">Beim Speichern wird die Textbearbeitung für lokale Diktate ausgeschaltet. Sie können sie separat wieder aktivieren.</string>
+    <string name="local_edit_route">Audio auf dem Telefon · Text → %1$s</string>
+    <string name="local_edit_stop">Textversand stoppen</string>
+</resources>

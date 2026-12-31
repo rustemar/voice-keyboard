@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Адпраўляць тэкст пасля дыктоўкі на тэлефоне</string>
+    <string name="local_pp_off">Тэкст застаецца на тэлефоне, пакуль вы не дазволіце апрацоўку на серверы.</string>
+    <string name="local_pp_on">Пасля дыктоўкі на тэлефоне %1$s атрымае выніковы тэкст і вашу інструкцыю. Гук застанецца на тэлефоне.</string>
+    <string name="local_pp_shared">У абодвух рэжымах дыктоўкі выкарыстоўваюцца адны і тыя ж сэрвіс, мадэль і інструкцыя «Выправіць памылкі».</string>
+    <string name="local_pp_review">Захаваць і ўключыць…</string>
+    <string name="local_pp_confirm">Адпраўляць тэкст у %1$s?</string>
+    <string name="local_pp_disclosure">%1$s\n\nПасля кожнай новай дыктоўкі на тэлефоне сэрвіс атрымае толькі выніковы тэкст і інструкцыю «Выправіць памылкі». Гук застанецца на тэлефоне. Калі апрацоўка не ўдасца, вы атрымаеце зыходны тэкст.</string>
+    <string name="local_pp_allow">Дазволіць</string>
+    <string name="local_pp_reset">Пасля захавання адпраўка тэксту з тэлефона адключыцца. Яе можна будзе ўключыць зноў.</string>
+    <string name="local_edit_route">Гук на тэлефоне · Тэкст → %1$s</string>
+    <string name="local_edit_stop">Спыніць адпраўку тэксту</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Enviar el texto del dictado local</string>
+    <string name="local_pp_off">El texto se queda en este teléfono a menos que permitas que un servidor lo edite.</string>
+    <string name="local_pp_on">En el dictado local, %1$s recibe el texto final y tu instrucción. El audio se queda en este teléfono.</string>
+    <string name="local_pp_shared">Ambos modos de dictado usan el mismo proveedor de texto, el mismo modelo y el mismo prompt de corrección.</string>
+    <string name="local_pp_review">Guardar y activar…</string>
+    <string name="local_pp_confirm">¿Enviar el texto a %1$s?</string>
+    <string name="local_pp_disclosure">%1$s\n\nEn cada nuevo dictado local, este servicio solo recibirá el texto final y tu prompt de corrección. El audio se quedará en este teléfono. Si falla la edición, conservarás el texto original.</string>
+    <string name="local_pp_allow">Permitir</string>
+    <string name="local_pp_reset">Al guardar estos cambios se desactivará la edición del texto del dictado local. Podrás volver a activarla por separado.</string>
+    <string name="local_edit_route">Audio en el teléfono · Texto → %1$s</string>
+    <string name="local_edit_stop">Dejar de enviar texto</string>
+</resources>

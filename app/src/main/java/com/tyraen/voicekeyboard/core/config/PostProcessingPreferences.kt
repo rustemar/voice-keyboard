@@ -17,7 +17,9 @@ data class PostProcessingPreferences(
     val translateLang: String = "en",
     val translateModel: String = "",
     val terminalVisible: Boolean = false,
-    val contextEnabled: Boolean = false
+    val contextEnabled: Boolean = false,
+    /** Device-only grant. Never transferred or restored with a recording. */
+    val localConsent: String = ""
 ) {
     companion object {
         const val PROVIDER_OPENAI = "openai"
@@ -175,6 +177,21 @@ data class PostProcessingPreferences(
     /** The stored address with a pasted base URL completed to the full request path. */
     fun resolvedEndpoint(): String =
         ApiEndpoint.complete(endpoint, defaultPath(provider)).ifBlank { defaultEndpoint(provider) }
+
+    internal fun sameLocalSettings(other: PostProcessingPreferences): Boolean =
+        provider == other.provider && apiKey == other.apiKey &&
+            resolvedEndpoint() == other.resolvedEndpoint() && resolvedModel() == other.resolvedModel() &&
+            resolvedPromptFix() == other.resolvedPromptFix() && temperature == other.temperature
+
+    internal fun canEditLocalText(): Boolean {
+        val url = resolvedEndpoint().toHttpUrlOrNull() ?: return false
+        return apiKey.isNotBlank() && url.username.isEmpty() && url.password.isEmpty() &&
+            (provider == PROVIDER_OPENAI || provider == PROVIDER_CLAUDE)
+    }
+
+    internal fun permitsLocalRequest(snapshot: PostProcessingPreferences): Boolean =
+        localConsent.isNotBlank() && localConsent == snapshot.localConsent &&
+            canEditLocalText() && sameLocalSettings(snapshot)
 
     /** A queued prompt may only use the credentials and destination still approved now. */
     internal fun permitsRequest(snapshot: PostProcessingPreferences): Boolean {

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">إرسال النص الناتج عن الإملاء على الهاتف</string>
+    <string name="local_pp_off">يبقى النص على هذا الهاتف ما لم تسمح لخادم بتعديله.</string>
+    <string name="local_pp_on">عند الإملاء على الهاتف، تتلقى خدمة %1$s النص النهائي وتعليمتك. يبقى الصوت على هذا الهاتف.</string>
+    <string name="local_pp_shared">يستخدم وضعا الإملاء مزوّد معالجة النصوص نفسه والنموذج نفسه وتعليمة تصحيح الأخطاء نفسها.</string>
+    <string name="local_pp_review">حفظ وتفعيل…</string>
+    <string name="local_pp_confirm">إرسال النص إلى %1$s؟</string>
+    <string name="local_pp_disclosure">%1$s\n\nمع كل إملاء جديد على الهاتف، ستتلقى هذه الخدمة النص النهائي وتعليمة تصحيح الأخطاء فقط. يبقى الصوت على هذا الهاتف. إذا تعذّر التعديل، فستحتفظ بالنص الأصلي.</string>
+    <string name="local_pp_allow">سماح</string>
+    <string name="local_pp_reset">سيؤدي حفظ هذه التغييرات إلى إيقاف تعديل النص عند الإملاء على الهاتف. يمكنك إعادة تفعيله بشكل مستقل.</string>
+    <string name="local_edit_route">الصوت على الهاتف · النص ← %1$s</string>
+    <string name="local_edit_stop">إيقاف إرسال النص</string>
+</resources>

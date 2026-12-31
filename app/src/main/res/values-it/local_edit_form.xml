@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Invia il testo delle dettature locali</string>
+    <string name="local_pp_off">Il testo resta su questo telefono finché non autorizzi un server a modificarlo.</string>
+    <string name="local_pp_on">Per le dettature locali, %1$s riceve il testo finale e le tue istruzioni. L’audio resta su questo telefono.</string>
+    <string name="local_pp_shared">Entrambe le modalità di dettatura usano lo stesso servizio, lo stesso modello e lo stesso prompt di correzione degli errori.</string>
+    <string name="local_pp_review">Salva e attiva…</string>
+    <string name="local_pp_confirm">Inviare il testo a %1$s?</string>
+    <string name="local_pp_disclosure">%1$s\n\nPer ogni nuova dettatura locale, questo servizio riceverà solo il testo finale e il tuo prompt di correzione degli errori. L’audio resterà su questo telefono. Se la modifica non riesce, manterrai il testo originale.</string>
+    <string name="local_pp_allow">Consenti</string>
+    <string name="local_pp_reset">Salvando queste modifiche disattiverai l’elaborazione del testo per le dettature locali. Potrai riattivarla separatamente.</string>
+    <string name="local_edit_route">Audio sul telefono · Testo → %1$s</string>
+    <string name="local_edit_stop">Interrompi l’invio del testo</string>
+</resources>

@@ -42,6 +42,8 @@ import com.tyraen.voicekeyboard.feature.audio.MicrophoneGate
 import com.tyraen.voicekeyboard.feature.audio.PcmUploadSource
 import com.tyraen.voicekeyboard.feature.setup.EXTRA_QUICK_START
 import com.tyraen.voicekeyboard.feature.setup.MicPermission
+import com.tyraen.voicekeyboard.feature.postprocessing.localEditingLabel
+import kotlinx.coroutines.flow.catch
 import com.tyraen.voicekeyboard.feature.setup.MicrophonePermissionActivity
 import com.tyraen.voicekeyboard.feature.setup.RESULT_OTHER_OPTIONS
 import com.tyraen.voicekeyboard.feature.setup.RESULT_QUICK_DONE
@@ -246,6 +248,16 @@ class LocalSetupActivity : AppCompatActivity() {
         back.isEnabled = restore || guide != null
         app.options.registerOnSharedPreferenceChangeListener(statsObserver)
         scope.launch { app.liveProgress.collect { showStats() } }
+        scope.launch {
+            ServiceLocator.preferenceStore.postProcessingSettings
+                .catch { if (it !is java.io.IOException) throw it }
+                .collect {
+                    textSettingsReady = true
+                    textRoute = it.localEditingLabel(this@LocalSetupActivity)
+                    wizardRoute?.text = accessHint()
+                    refreshSetup()
+                }
+        }
         scope.launch { LocalModels.cleanInterruptedImports(app) }
         if (guide == null && !testOnly) scope.launch {
             ServiceLocator.parkedRecordingStore.recordings.collect { recordings ->
@@ -742,7 +754,7 @@ class LocalSetupActivity : AppCompatActivity() {
         if (!simple) SpeechBenchmark.saved(this, model)?.let {
             card.label(getString(R.string.wizard_speed, it.speed), 14)
         }
-        wizard.label(getString(R.string.wizard_local), 14)
+        wizardRoute = wizard.label(accessHint(), 14)
         if (granted && micDisclosed) wizard.label("✓  " + getString(R.string.local_mic_ok), 16, true)
         else wizard.button(micAction(), action = ::requestMic)
         if (enabled) {
@@ -882,13 +894,19 @@ class LocalSetupActivity : AppCompatActivity() {
         }
     }
 
+    private var textRoute: String? = null
+    private var textSettingsReady = false
+    private var wizardRoute: TextView? = null
+    private fun accessHint() = listOfNotNull(getString(R.string.wizard_local), textRoute).joinToString("\n")
+
     private fun refreshSetup() {
         val local = app.localEnabled
-        intro.setText(when {
-            !local -> if (testOnly) R.string.guide_remote else R.string.wizard_remote
-            app.selectedRoute() == null -> R.string.local_missing_model
-            else -> R.string.mode_local_hint
-        })
+        intro.text = when {
+            !local -> getString(if (testOnly) R.string.guide_remote else R.string.wizard_remote)
+            app.selectedRoute() == null -> getString(R.string.local_missing_model)
+            !textSettingsReady -> ""
+            else -> textRoute ?: getString(R.string.mode_local_hint)
+        }
         serverHint.visibility = if (local) View.GONE else View.VISIBLE
         val granted = micDisclosed && MicPermission.isGranted(this)
         val enabled = keyboardEnabled()

@@ -443,6 +443,17 @@ class QuickCorrectionPanel(
         maxOf(dp(80), editor.lineHeight * 2 + editor.compoundPaddingTop + editor.compoundPaddingBottom)
     } ?: 0
 
+    private var extraHeight = 0
+
+    internal fun reserveAboveKeyboard(pixels: Int) {
+        if (extraHeight == pixels) return
+        extraHeight = pixels
+        if (visible && compactHeight) {
+            resize()
+            overlay.requestLayout()
+        }
+    }
+
     private fun resize() {
         header.layoutParams.height = headerHeight
         footer.layoutParams.height = keyHeight
@@ -457,7 +468,7 @@ class QuickCorrectionPanel(
         val available = CorrectionKeyboardGeometry.availableHeight(
             viewport = minOf(displayHeight, configuredHeight),
             constrained = compactHeight,
-            editorReserve = dp(96)
+            editorReserve = dp(96) + extraHeight
         )
         val rows = when {
             glide != null && page == Page.LAYOUTS -> GlideLayouts.count

@@ -196,7 +196,10 @@ class InputPanelController(rootView: View) {
         val current = if (options.local) options.model else options.server
         val detail = current ?: if (options.loading) "…" else context.getString(R.string.mode_setup)
         modeKey.setImageResource(if (options.local) R.drawable.ic_dictation_phone else R.drawable.ic_guide_cloud)
-        modeKey.contentDescription = "$title · $detail. " + context.getString(R.string.guide_change)
+        val editing = options.textRecipient?.takeIf { options.local }?.let {
+            context.getString(R.string.local_edit_route, it) + ". "
+        }.orEmpty()
+        modeKey.contentDescription = "$title · $detail. " + editing + context.getString(R.string.guide_change)
         ViewCompat.setTooltipText(modeKey, modeKey.contentDescription)
         updateModeAvailability()
     }

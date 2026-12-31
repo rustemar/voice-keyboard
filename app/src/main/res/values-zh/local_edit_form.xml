@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">发送本机识别的文字</string>
+    <string name="local_pp_off">除非你允许服务器编辑文字，否则文字只保留在本机。</string>
+    <string name="local_pp_on">在本机识别语音时，%1$s 会收到最终文字和你的指令。音频保留在本机。</string>
+    <string name="local_pp_shared">两种听写模式共用文字处理服务、模型和纠错提示词。</string>
+    <string name="local_pp_review">保存并启用…</string>
+    <string name="local_pp_confirm">将文字发送给 %1$s？</string>
+    <string name="local_pp_disclosure">%1$s\n\n每次在本机完成新的听写后，此服务只会收到最终文字和你的纠错提示词。音频保留在本机。如果编辑失败，你仍可使用原文。</string>
+    <string name="local_pp_allow">允许</string>
+    <string name="local_pp_reset">保存这些更改会关闭本机听写的文字编辑功能。你可以单独重新启用它。</string>
+    <string name="local_edit_route">音频留在本机 · 文字 → %1$s</string>
+    <string name="local_edit_stop">停止发送文字</string>
+</resources>

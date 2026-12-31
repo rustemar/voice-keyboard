@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">端末で認識したテキストを送信</string>
+    <string name="local_pp_off">サーバーでの編集を許可するまで、テキストはこの端末内にとどまります。</string>
+    <string name="local_pp_on">端末で音声を認識した後、確定したテキストと指示を %1$s に送信します。音声は端末内にとどまります。</string>
+    <string name="local_pp_shared">どちらの音声入力モードでも、同じテキスト処理サービス、モデル、エラー修正プロンプトを使います。</string>
+    <string name="local_pp_review">保存して有効にする…</string>
+    <string name="local_pp_confirm">%1$s にテキストを送信しますか？</string>
+    <string name="local_pp_disclosure">%1$s\n\n今後、端末で音声入力するたびに、確定したテキストとエラー修正プロンプトだけをこのサービスに送信します。音声は端末内にとどまります。編集に失敗した場合は元のテキストを使います。</string>
+    <string name="local_pp_allow">許可</string>
+    <string name="local_pp_reset">変更を保存すると、端末で認識したテキストの編集がオフになります。後から個別に有効にできます。</string>
+    <string name="local_edit_route">音声は端末内 · テキスト → %1$s</string>
+    <string name="local_edit_stop">テキストの送信を停止</string>
+</resources>

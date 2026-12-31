@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Telefonda tanınan metni gönder</string>
+    <string name="local_pp_off">Bir sunucunun metni düzenlemesine izin vermediğiniz sürece metin bu telefonda kalır.</string>
+    <string name="local_pp_on">Telefonda dikte ederken son metin ve talimatınız %1$s hizmetine gönderilir. Ses bu telefonda kalır.</string>
+    <string name="local_pp_shared">Her iki dikte modu da aynı metin hizmetini, modeli ve hata düzeltme promptunu kullanır.</string>
+    <string name="local_pp_review">Kaydet ve etkinleştir…</string>
+    <string name="local_pp_confirm">Metin %1$s hizmetine gönderilsin mi?</string>
+    <string name="local_pp_disclosure">%1$s\n\nTelefonda yapacağınız her yeni diktede bu hizmete yalnızca son metin ve hata düzeltme promptunuz gönderilir. Ses bu telefonda kalır. Düzenleme başarısız olursa özgün metin korunur.</string>
+    <string name="local_pp_allow">İzin ver</string>
+    <string name="local_pp_reset">Bu değişiklikleri kaydettiğinizde telefonda dikte edilen metni düzenleme özelliği kapanır. Özelliği ayrıca yeniden açabilirsiniz.</string>
+    <string name="local_edit_route">Ses telefonda · Metin → %1$s</string>
+    <string name="local_edit_stop">Metin göndermeyi durdur</string>
+</resources>

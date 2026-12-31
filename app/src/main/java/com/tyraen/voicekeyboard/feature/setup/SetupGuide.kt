@@ -28,8 +28,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.catch
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.tyraen.voicekeyboard.BuildConfig
+import com.tyraen.voicekeyboard.app.ServiceLocator
+import com.tyraen.voicekeyboard.feature.postprocessing.localRecipient
+import com.tyraen.voicekeyboard.feature.postprocessing.PostProcessingActivity
 import com.tyraen.voicekeyboard.core.config.DictationMode
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
@@ -214,8 +218,25 @@ internal class SetupGuide(
         }
     }
 
+    private var recipient: String? = null
+    private var textSettingsReady = false
+
     init {
         host.onBackPressedDispatcher.addCallback(host, back)
+        if (device != null) host.lifecycleScope.launch {
+            ServiceLocator.preferenceStore.postProcessingSettings
+                .catch { if (it !is IOException) throw it }
+                .collect { prefs ->
+                    val next = prefs.takeIf { it.permitsLocalRequest(it) }?.localRecipient(host)
+                    if (!textSettingsReady || recipient != next) {
+                        recipient = next
+                        textSettingsReady = true
+                        if (page == GuidePage.HOME) refreshMode()
+                        if (page == GuidePage.START) show(GuidePage.START, restoring = true)
+                        if (device.localEnabled) updateEditingHint()
+                    }
+                }
+        }
         scroll.isVisible = false
         listOf(R.id.setupTitle, R.id.inputDivider, R.id.recognitionTitle, R.id.keyboardDivider,
             R.id.btnKeyboardOptions, R.id.btnAboutOptions, R.id.aboutOptions).forEach { visible(it, false) }
@@ -485,12 +506,18 @@ internal class SetupGuide(
         if (lastLocalMode == mode.localEnabled) return
         lastLocalMode = mode.localEnabled
         visible(R.id.setupServerTest, mode.showServerTools)
-        visible(R.id.btnPostProcessing, mode.showServerTools)
-        visible(R.id.txtPostProcessingHint, mode.showServerTools)
+        if (mode.onDevice) updateEditingHint()
+        else host.findViewById<TextView>(R.id.txtPostProcessingHint).setText(R.string.settings_postprocessing_hint)
         host.findViewById<View>(R.id.btnTestRecord).isEnabled = mode.showServerTools && editingAllowed()
         val diagnostics = host.findViewById<Button>(R.id.btnDiagnostics)
         diagnostics.setText(if (mode.onDevice) R.string.logs_section_title else R.string.settings_section_diagnostics)
         sections.setExpanded(R.id.btnDiagnostics, host.findViewById<View>(R.id.diagnosticsOptions).isVisible)
+    }
+
+    private fun updateEditingHint() {
+        host.findViewById<TextView>(R.id.txtPostProcessingHint).text = recipient?.let {
+            host.getString(R.string.local_pp_on, it)
+        } ?: if (textSettingsReady) label(R.string.local_pp_off) else ""
     }
 
     private fun openLocal(wizard: Boolean, pickLanguage: Boolean = false, test: Boolean = false, quick: Boolean = false) {
@@ -531,8 +558,11 @@ internal class SetupGuide(
         fun option(local: Boolean, title: Int, detail: String?) {
             val selected = detail != null && local == mode.onDevice
             val name = (if (selected) "✓ " else "") + label(title)
-            val subtitle = if (local && !advanced) label(R.string.simple_offline)
-                else detail ?: label(R.string.mode_setup)
+            val subtitle = when {
+                local && recipient != null && !mode.onDevice -> host.getString(R.string.local_edit_route, recipient)
+                local && !advanced && recipient == null && textSettingsReady -> label(R.string.simple_offline)
+                else -> detail ?: label(R.string.mode_setup)
+            }
             val button = row.item(name, subtitle, primary = selected) {
                 if (page != GuidePage.HOME || !editingAllowed() || selected) return@item
                 if (detail == null) return@item openModeSetup(local)
@@ -568,11 +598,23 @@ internal class SetupGuide(
         option(false, R.string.guide_remote, server)
         heading.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         val hint = when {
+            mode.onDevice && recipient != null -> host.getString(R.string.local_pp_on, recipient)
+            mode.onDevice && !textSettingsReady && model != null -> ""
             mode.onDevice && model != null -> label(R.string.mode_local_hint)
             mode.useSavedServer -> serverHint(profiles, backup)
             else -> label(R.string.guide_not_configured)
         }
         heading.caption(hint).apply { gravity = Gravity.CENTER }
+        if (mode.onDevice && recipient != null) {
+            heading.item(label(R.string.local_edit_stop), plain = true) {
+                val result = PostProcessingActivity.stopLocalEditing()
+                host.lifecycleScope.launch {
+                    if (result.await().isFailure) {
+                        Toast.makeText(host, R.string.settings_save_failed, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
     }
 
     private fun serverLabel(profiles: EndpointProfiles, backup: EndpointProfile?) =
@@ -703,8 +745,8 @@ internal class SetupGuide(
         }
         heading.item(label(R.string.guide_speech), icon = R.drawable.ic_silence_timer) { navigate(GuidePage.RECORDING) }
         heading.item(label(R.string.settings_section_keyboard), icon = R.drawable.ic_keyboard_switch) { navigate(GuidePage.KEYBOARD) }
-        val textHint = if (mode.showServerTools) label(R.string.pp_settings_title) else null
-        heading.item(label(R.string.guide_text), textHint, icon = R.drawable.ic_fix_text) { navigate(GuidePage.TEXT) }
+        heading.item(label(R.string.guide_text), label(R.string.pp_settings_title),
+            icon = R.drawable.ic_fix_text) { navigate(GuidePage.TEXT) }
         val moreHint = listOf(label(R.string.transfer_title), label(R.string.logs_section_title)).joinToString(" · ")
         heading.item(label(R.string.guide_more), moreHint, icon = R.drawable.ic_compact_panel) {
             navigate(GuidePage.MORE)
@@ -804,9 +846,11 @@ internal class SetupGuide(
     }
 
     private fun onDeviceOption(primary: Boolean) {
-        val hint = if (support == LocalSpeechSupport.LIMITED_MEMORY) R.string.guide_low
-            else R.string.guide_on_device_hint
-        heading.item(label(R.string.guide_device), label(hint),
+        val hint = listOfNotNull(
+            label(R.string.guide_low).takeIf { support == LocalSpeechSupport.LIMITED_MEMORY },
+            recipient?.let { host.getString(R.string.local_edit_route, it) }
+        ).joinToString("\n").ifBlank { if (textSettingsReady) label(R.string.guide_on_device_hint) else "" }
+        heading.item(label(R.string.guide_device), hint,
             icon = R.drawable.ic_mic, primary = primary) { openLocal(wizard = true) }
     }
 

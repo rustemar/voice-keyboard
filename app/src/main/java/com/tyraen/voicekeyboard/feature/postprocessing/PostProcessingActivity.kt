@@ -7,13 +7,18 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.widget.*
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.text.BidiFormatter
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.feature.setup.setChoices
 import com.tyraen.voicekeyboard.feature.setup.setSettingsContent
 import com.tyraen.voicekeyboard.app.ServiceLocator
+import com.tyraen.voicekeyboard.feature.setup.SettingsMode
 import com.tyraen.voicekeyboard.core.config.PostProcessingPreferences
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
@@ -22,6 +27,16 @@ import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
 import com.tyraen.voicekeyboard.core.network.ApiEndpoint
 import com.tyraen.voicekeyboard.core.ui.ApiKeyField
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.catch
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.io.IOException
+
+/** Keep an unsaved connection and its key together in memory only, never in the saved Bundle. */
+internal class LocalEditingForm : ViewModel() {
+    var original: PostProcessingPreferences? = null
+    var draft: PostProcessingPreferences? = null
+    var custom = false
+}
 
 class PostProcessingActivity : AppCompatActivity() {
 
@@ -30,6 +45,9 @@ class PostProcessingActivity : AppCompatActivity() {
         // share an order, so an older form snapshot cannot overwrite a newer toggle tap.
         private val settingsWriteScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
         private var pendingSettingsWrite: Deferred<Result<Unit>>? = null
+
+        internal fun stopLocalEditing(): Deferred<Result<Unit>> =
+            enqueueSettingsWrite(ServiceLocator.preferenceStore.revokeLocalEditing())
 
         private fun enqueueSettingsWrite(write: suspend () -> Unit): Deferred<Result<Unit>> {
             val previous = pendingSettingsWrite
@@ -49,6 +67,8 @@ class PostProcessingActivity : AppCompatActivity() {
     }
 
     private lateinit var scrollView: ScrollView
+    private lateinit var switchLocal: CompoundButton
+    private lateinit var txtLocal: TextView
     private lateinit var switchEnabled: CompoundButton
     private lateinit var switchContextEnabled: CompoundButton
     private lateinit var checkTerminalVisible: CheckBox
@@ -85,8 +105,44 @@ class PostProcessingActivity : AppCompatActivity() {
     /** Position the code itself put the preset spinner at; its echo callback is ignored. */
     private var presetPosSetByCode = -1
     private val scope = MainScope()
+    private val draft by lazy { ViewModelProvider(this)[LocalEditingForm::class.java] }
+    private val local by lazy { ServiceLocator.onDeviceSpeech?.localEnabled == true }
+    private var saved: PostProcessingPreferences? = null
+    private var confirm: AlertDialog? = null
+    private var stopObservingMode: (() -> Unit)? = null
+
+    override fun onStart() {
+        super.onStart()
+        val device = ServiceLocator.onDeviceSpeech ?: return
+        // The IME can change the speech route while the form is open in another window.
+        stopObservingMode = device.observeMode { if (local != device.localEnabled) recreate() }
+        if (local != device.localEnabled) recreate()
+    }
+
+    override fun onStop() {
+        stopObservingMode?.invoke()
+        stopObservingMode = null
+        super.onStop()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        if (local && !loadingPreferences) {
+            draft.original = saved
+            draft.custom = spinnerLlmPreset.selectedItemPosition == 0
+            draft.draft = saved?.copy(
+                provider = providers[spinnerProvider.selectedItemPosition],
+                endpoint = editEndpoint.text.toString(),
+                apiKey = apiKeyField.valueFor(),
+                model = editModel.text.toString(),
+                temperature = PostProcessingPreferences.parseTemperature(editTemperature.text.toString()),
+                promptFix = editPromptFix.text.toString()
+            )
+        }
+        super.onSaveInstanceState(outState)
+    }
 
     override fun onDestroy() {
+        confirm?.dismiss()
         super.onDestroy()
         scope.cancel()
     }
@@ -109,6 +165,8 @@ class PostProcessingActivity : AppCompatActivity() {
 
     private fun bindViews() {
         scrollView = findViewById(R.id.scrollPp)
+        switchLocal = findViewById(R.id.switchPpLocal)
+        txtLocal = findViewById(R.id.txtPpLocal)
         switchEnabled = findViewById(R.id.switchPpEnabled)
         switchContextEnabled = findViewById(R.id.switchPpContextEnabled)
         checkTerminalVisible = findViewById(R.id.checkTerminalVisible)
@@ -142,6 +200,24 @@ class PostProcessingActivity : AppCompatActivity() {
         editTranslateModel = findViewById(R.id.editTranslateModel)
         btnApply = findViewById(R.id.btnPpApply)
         txtStatus = findViewById(R.id.txtPpStatus)
+        for (field in listOf(editEndpoint, editApiKey, editModel, editTemperature, editTranslateModel,
+            editPromptFix, editPromptShorten, editPromptEmoji, editPromptSuffix)) {
+            field.privateImeOptions = SettingsMode.SETUP_INPUT
+        }
+        if (local) {
+            findViewById<View>(R.id.ppServerMode).isVisible = false
+            findViewById<View>(R.id.ppTranslation).isVisible = false
+            findViewById<View>(R.id.ppOtherPrompts).isVisible = false
+            findViewById<View>(R.id.txtPpShared).isVisible = true
+            // Choose the recipient before entering a key. Changing origins clears the key.
+            val service = findViewById<View>(R.id.ppService)
+            val form = service.parent as LinearLayout
+            form.removeView(service)
+            form.addView(service, form.indexOfChild(findViewById<View>(R.id.ppServerMode)))
+            for (field in listOf(editModel, editTemperature, editPromptFix)) field.isSaveEnabled = false
+            editPromptFix.maxLines = 6
+            btnApply.setText(R.string.local_pp_review)
+        }
     }
 
     private fun setupProviderSpinner() {
@@ -178,6 +254,7 @@ class PostProcessingActivity : AppCompatActivity() {
                 }
                 presetPosSetByCode = -1
                 if (loadingPreferences) return
+                if (local) showCustomFields(position == 0)
                 val preset = ProviderPresets.postProcessing.getOrNull(position - 1) ?: return
                 preset.provider?.let { spinnerProvider.setSelection(providers.indexOf(it)) }
                 editEndpoint.setText(preset.endpoint)
@@ -194,16 +271,38 @@ class PostProcessingActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {
                 apiKeyField.clearIfChanged()
                 txtEndpointWarning.isVisible = ApiEndpoint.isUnencrypted(s?.toString() ?: "")
+                if (local && !loadingPreferences && spinnerLlmPreset.selectedItemPosition == 0) {
+                    PostProcessingPreferences.providerFor(s.toString().trim())?.let {
+                        spinnerProvider.setSelection(providers.indexOf(it))
+                    }
+                }
                 updatePresetSelection()
                 updateModelHints()
             }
         })
     }
 
-    private fun updatePresetSelection() {
+    private fun showCustomFields(show: Boolean) {
+        for (id in listOf(R.id.ppEndpointTitle, R.id.ppEndpointHint, R.id.editPpEndpoint,
+            R.id.ppFormatTitle, R.id.spinnerProvider, R.id.ppFormatHint)) {
+            findViewById<View>(id).isVisible = show
+        }
+    }
+
+    private fun updatePresetSelection(retainCustom: Boolean = false) {
         if (spinnerLlmPreset.adapter == null) return
         val provider = providers.getOrNull(spinnerProvider.selectedItemPosition) ?: return
-        val pos = ProviderPresets.postProcessingIndexOf(editEndpoint.text.toString().trim(), provider) + 1
+        val address = editEndpoint.text.toString().trim()
+        val pos = if (local) {
+            // Never collapse a custom address mid-edit, or hide overrides on a known host.
+            if (!loadingPreferences) return
+            val endpoint = address.ifBlank { PostProcessingPreferences.defaultEndpoint(provider) }
+            val index = if (retainCustom) -1 else ProviderPresets.postProcessing.indexOfFirst {
+                it.endpoint == endpoint && it.provider == provider
+            }
+            showCustomFields(index < 0)
+            index + 1
+        } else ProviderPresets.postProcessingIndexOf(address, provider) + 1
         if (spinnerLlmPreset.selectedItemPosition != pos) {
             // Recognizing a service must not act like the user selected its preset: model and
             // translation overrides remain untouched while loading or editing an address.
@@ -236,6 +335,18 @@ class PostProcessingActivity : AppCompatActivity() {
         btnApply.setOnClickListener { saveAndValidate() }
         editModel.doAfterTextChanged { updateModelHints() }
 
+        switchLocal.setOnCheckedChangeListener { _, checked ->
+            val pp = saved ?: return@setOnCheckedChangeListener
+            val active = pp.permitsLocalRequest(pp)
+            if (checked == active) return@setOnCheckedChangeListener
+            // Keep the switch in its saved state until a choice has actually been committed.
+            switchLocal.isChecked = active
+            if (checked) {
+                if (local) saveAndValidate()
+            } else {
+                observeSettingsWrite(stopLocalEditing())
+            }
+        }
         switchEnabled.setOnCheckedChangeListener { _, isChecked ->
             if (loadingPreferences) return@setOnCheckedChangeListener
             if (!isChecked) ServiceLocator.transcriptionQueue.clearPostProcessingContext()
@@ -272,42 +383,68 @@ class PostProcessingActivity : AppCompatActivity() {
         btnApply.isEnabled = false
         scope.launch {
             pendingSettingsWrite?.join()
-            val pp = preferenceStore.loadPostProcessing()
-            switchEnabled.isChecked = pp.enabled
-            switchContextEnabled.isChecked = pp.contextEnabled
-            checkTerminalVisible.isChecked = pp.terminalVisible
-
-            suppressProviderChange = true
-            val providerIndex = providers.indexOf(pp.provider).coerceAtLeast(0)
-            spinnerProvider.setSelection(providerIndex)
-            suppressProviderChange = false
-
-            editEndpoint.setText(pp.endpoint)
-            apiKeyField.load(pp.apiKey, pp.resolvedEndpoint())
-            editModel.setText(pp.model)
-            editTemperature.setText(pp.temperature.toString())
-
-            editEndpoint.hint = PostProcessingPreferences.defaultEndpoint(pp.provider)
-
-            editPromptFix.setText(pp.promptFix.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_FIX })
-            editPromptShorten.setText(pp.promptShorten.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_SHORTEN })
-            editPromptEmoji.setText(pp.resolvedPromptEmoji())
-            editPromptSuffix.setText(pp.promptSuffix.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_SUFFIX })
-
-            spinnerTranslateLang.setSelection(TranscriptionLocale.positionOf(pp.translateLang))
-            editTranslateModel.setText(pp.translateModel)
-            updatePresetSelection()
-            updateModelHints()
-            loadingPreferences = false
-            switchEnabled.isEnabled = true
-            switchContextEnabled.isEnabled = true
-            checkTerminalVisible.isEnabled = true
-            btnApply.isEnabled = true
+            preferenceStore.postProcessingSettings.catch { error ->
+                if (error !is IOException) throw error
+                showSaveFailure()
+            }.collect { pp ->
+                val previous = saved
+                saved = pp
+                if (previous != pp) confirm?.dismiss()
+                if (previous == null || (local && !previous.sameLocalSettings(pp))) {
+                    val retained = draft.draft?.takeIf { local && draft.original == pp }
+                    draft.draft = null
+                    draft.original = null
+                    populate(retained ?: pp, retained != null && draft.custom)
+                }
+                val active = pp.permitsLocalRequest(pp)
+                switchLocal.isVisible = local || active
+                switchLocal.isChecked = active
+                txtLocal.isVisible = local || active
+                txtLocal.text = if (active) getString(R.string.local_pp_on, pp.localRecipient(this@PostProcessingActivity))
+                    else getString(R.string.local_pp_off)
+                if (local) btnApply.setText(if (active) R.string.dictionary_save else R.string.local_pp_review)
+            }
         }
     }
 
+    private fun populate(pp: PostProcessingPreferences, retainCustom: Boolean) {
+        loadingPreferences = true
+        switchEnabled.isChecked = pp.enabled
+        switchContextEnabled.isChecked = pp.contextEnabled
+        checkTerminalVisible.isChecked = pp.terminalVisible
+
+        suppressProviderChange = true
+        val providerIndex = providers.indexOf(pp.provider).coerceAtLeast(0)
+        spinnerProvider.setSelection(providerIndex)
+        suppressProviderChange = false
+
+        editEndpoint.setText(pp.endpoint)
+        apiKeyField.load(pp.apiKey, pp.resolvedEndpoint())
+        editModel.setText(pp.model)
+        editTemperature.setText(pp.temperature.toString())
+
+        editEndpoint.hint = PostProcessingPreferences.defaultEndpoint(pp.provider)
+
+        editPromptFix.setText(pp.promptFix.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_FIX })
+        editPromptShorten.setText(pp.promptShorten.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_SHORTEN })
+        editPromptEmoji.setText(pp.resolvedPromptEmoji())
+        editPromptSuffix.setText(pp.promptSuffix.ifBlank { PostProcessingPreferences.DEFAULT_PROMPT_SUFFIX })
+
+        spinnerTranslateLang.setSelection(TranscriptionLocale.positionOf(pp.translateLang))
+        editTranslateModel.setText(pp.translateModel)
+        updatePresetSelection(retainCustom)
+        updateModelHints()
+        loadingPreferences = false
+        switchEnabled.isEnabled = true
+        switchContextEnabled.isEnabled = true
+        checkTerminalVisible.isEnabled = true
+        btnApply.isEnabled = true
+    }
+
     private fun saveAndValidate() {
-        if (loadingPreferences) return
+        if (loadingPreferences || confirm != null || !btnApply.isEnabled) return
+        val previous = saved ?: return
+        if (local != (ServiceLocator.onDeviceSpeech?.localEnabled == true)) return
         var provider = providers[spinnerProvider.selectedItemPosition]
         val rawEndpoint = editEndpoint.text.toString().trim()
 
@@ -327,9 +464,7 @@ class PostProcessingActivity : AppCompatActivity() {
         val endpoint = ApiEndpoint.complete(rawEndpoint, PostProcessingPreferences.defaultPath(provider))
         if (endpoint != rawEndpoint) editEndpoint.setText(endpoint)
 
-
-        val prefs = PostProcessingPreferences(
-            enabled = switchEnabled.isChecked,
+        val connection = previous.copy(
             provider = provider,
             apiKey = apiKeyField.valueFor(endpoint.ifBlank { PostProcessingPreferences.defaultEndpoint(provider) }).trim(),
             endpoint = endpoint,
@@ -337,7 +472,12 @@ class PostProcessingActivity : AppCompatActivity() {
             temperature = PostProcessingPreferences.parseTemperature(editTemperature.text.toString()),
             // The fields are prefilled with the defaults; saving that text verbatim would pin the
             // user to this version's wording. Blank means "follow the shipped default".
-            promptFix = PostProcessingPreferences.normalizePrompt(editPromptFix.text.toString(), PostProcessingPreferences.DEFAULT_PROMPT_FIX),
+            promptFix = PostProcessingPreferences.normalizePrompt(editPromptFix.text.toString(), PostProcessingPreferences.DEFAULT_PROMPT_FIX)
+        )
+        if (local) return reviewLocalEditing(previous, connection)
+
+        val prefs = connection.copy(
+            enabled = switchEnabled.isChecked,
             promptShorten = PostProcessingPreferences.normalizePrompt(editPromptShorten.text.toString(), PostProcessingPreferences.DEFAULT_PROMPT_SHORTEN),
             promptEmoji = PostProcessingPreferences.normalizePrompt(editPromptEmoji.text.toString(), PostProcessingPreferences.DEFAULT_PROMPT_EMOJI),
             promptSuffix = PostProcessingPreferences.normalizePrompt(editPromptSuffix.text.toString(), PostProcessingPreferences.DEFAULT_PROMPT_SUFFIX),
@@ -347,6 +487,63 @@ class PostProcessingActivity : AppCompatActivity() {
             contextEnabled = switchContextEnabled.isChecked
         )
 
+        if (previous.permitsLocalRequest(previous) && !previous.sameLocalSettings(prefs)) {
+            confirm = AlertDialog.Builder(this).setMessage(R.string.local_pp_reset)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.dictionary_save) { _, _ -> saveServer(prefs, switchedNote) }
+                .setOnDismissListener { confirm = null }.show()
+        } else saveServer(prefs, switchedNote)
+    }
+
+    private fun reviewLocalEditing(previous: PostProcessingPreferences, prefs: PostProcessingPreferences) {
+        val url = prefs.resolvedEndpoint().toHttpUrlOrNull()
+        if (url == null || url.username.isNotEmpty() || url.password.isNotEmpty()) {
+            editEndpoint.error = getString(R.string.server_invalid_address)
+            editEndpoint.requestFocus()
+            return
+        }
+        if (prefs.apiKey.isBlank()) {
+            editApiKey.error = getString(R.string.server_key_required)
+            editApiKey.requestFocus()
+            return
+        }
+        if (previous.permitsLocalRequest(prefs)) return finish()
+        val bidi = BidiFormatter.getInstance(resources.configuration.locales[0])
+        val origin = bidi.unicodeWrap(url.redact().removeSuffix("/..."))
+        val body = getString(R.string.local_pp_disclosure, origin) +
+            if (ApiEndpoint.isUnencrypted(prefs.resolvedEndpoint())) "\n\n" + getString(R.string.endpoint_unencrypted_warning) else ""
+        confirm = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.local_pp_confirm, prefs.localRecipient(this, compact = true)))
+            .setMessage(body)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.local_pp_allow) { _, _ -> enableLocalEditing(previous, prefs) }
+            .setOnDismissListener { confirm = null }.show()
+    }
+
+    private fun enableLocalEditing(previous: PostProcessingPreferences, prefs: PostProcessingPreferences) {
+        val device = ServiceLocator.onDeviceSpeech ?: return
+        if (!device.localEnabled || saved != previous) return
+        val store = preferenceStore
+        val queue = ServiceLocator.transcriptionQueue
+        switchLocal.isEnabled = false
+        btnApply.isEnabled = false
+        // No key probe or transcript is sent by this confirmation. A changed form must be reviewed again.
+        val write = enqueueSettingsWrite {
+            check(device.localEnabled && store.saveAndEnableLocalEditing(previous, prefs))
+            if (previous.provider != prefs.provider || previous.resolvedEndpoint() != prefs.resolvedEndpoint()) {
+                queue.clearPostProcessingContext()
+            }
+        }
+        scope.launch {
+            if (write.await().isSuccess) finish() else {
+                switchLocal.isEnabled = true
+                btnApply.isEnabled = true
+                showSaveFailure()
+            }
+        }
+    }
+
+    private fun saveServer(prefs: PostProcessingPreferences, switchedNote: String?) {
         val saved = listOfNotNull(switchedNote, getString(R.string.pp_saved)).joinToString("\n")
 
         btnApply.isEnabled = false

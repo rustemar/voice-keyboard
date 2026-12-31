@@ -5,13 +5,20 @@ import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.network.awaitResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okio.BufferedSink
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 
 class PostProcessingClient(
     private val httpClient: OkHttpClient,
@@ -20,6 +27,15 @@ class PostProcessingClient(
 
     companion object {
         private const val TAG = "PostProcessing"
+
+        // A self-hosted service may log a request in an unrelated error. Only recognize
+        // explicit rejections, never a model name or an echoed JSON field.
+        private val TEMPERATURE_REJECTION = Regex(
+            """^(?:the )?(?:temperature(?: parameter)?(?: is)? (?:unsupported|not supported|deprecated|""" +
+                """invalid|not allowed|not permitted|not accepted|must be|cannot be set|does not support)|""" +
+                """(?:unsupported|unknown|invalid)(?: (?:parameter|argument|value)(?: for)?)?:? temperature|""" +
+                """(?:this )?model does not (?:support|accept)(?: the)? temperature)(?:[.,:;!\s]|$)"""
+        )
 
         /**
          * Turns an HTTP failure into the line shown under the Apply button. The provider's own
@@ -49,34 +65,22 @@ class PostProcessingClient(
         prompt: PromptParts,
         prefs: PostProcessingPreferences,
         modelOverride: String? = null
+    ): Result<String> = submit(prompt, prefs, modelOverride, local = false)
+
+    /** Local dictation authorizes only this final transcript and the one visible instruction. */
+    suspend fun processLocal(text: String, prefs: PostProcessingPreferences): Result<String> =
+        submit(PromptParts(prefs.resolvedPromptFix(), text), prefs, modelOverride = null, local = true)
+
+    private suspend fun submit(
+        prompt: PromptParts, prefs: PostProcessingPreferences, modelOverride: String?, local: Boolean
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
-            // The retry reuses the whole prompt. It can contain history that the user
-            // has since disabled. A settings validation probe carries no user text.
-            val beforeRetry: suspend () -> Unit = {
-                if (loadPreferences != null) {
-                    val live = loadPreferences.invoke()
-                    check(live.permitsRequest(prefs) && (!prefs.contextEnabled || live.contextEnabled))
-                }
-            }
-            val model = modelOverride ?: prefs.resolvedModel()
-            val result = when (prefs.provider) {
-                PostProcessingPreferences.PROVIDER_CLAUDE -> callClaude(
-                    systemInstruction = prompt.systemInstruction,
-                    userText = prompt.userText,
-                    prefs = prefs,
-                    model = model,
-                    beforeRetry = beforeRetry,
-                    maxTokens = 16384
-                )
-                else -> callOpenAI(
-                    systemInstruction = prompt.systemInstruction,
-                    userText = prompt.userText,
-                    prefs = prefs,
-                    model = model,
-                    beforeRetry = beforeRetry,
-                    maxTokens = null
-                )
+            if (local) require(prompt.userText.isNotBlank())
+            val result = complete(prompt.systemInstruction, prompt.userText, prefs,
+                modelOverride ?: prefs.resolvedModel(), local)
+            if (local) {
+                checkLocalConsent(prefs)
+                check(result.isNotBlank())
             }
             DiagnosticLog.record(TAG, "Success: ${result.length} characters")
             Result.success(result)
@@ -86,7 +90,8 @@ class PostProcessingClient(
             // Provider error bodies can echo the selected passage. Keep editor text out of logs.
             val failure = if (e is ApiException) "HTTP ${e.statusCode}" else e.javaClass.simpleName
             DiagnosticLog.recordFailure(TAG, "Failed: $failure")
-            Result.failure(e)
+            // The local fallback never needs provider text, even in an exception.
+            Result.failure(if (local) IOException("Text processing unavailable") else e)
         }
     }
 
@@ -94,7 +99,7 @@ class PostProcessingClient(
         prefs: PostProcessingPreferences
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
-            callOpenAIOrClaude("Reply with exactly: OK", prefs, maxTokens = 50)
+            complete(null, "Reply with exactly: OK", prefs, prefs.resolvedModel(), local = false)
             DiagnosticLog.record(TAG, "Validation success")
             Result.success("API key is valid.")
         } catch (e: CancellationException) {
@@ -112,123 +117,129 @@ class PostProcessingClient(
         }
     }
 
-    private suspend fun callOpenAIOrClaude(prompt: String, prefs: PostProcessingPreferences, maxTokens: Int): String {
-        return when (prefs.provider) {
-            PostProcessingPreferences.PROVIDER_CLAUDE -> callClaude(systemInstruction = null, userText = prompt, prefs = prefs, maxTokens = maxTokens)
-            // No token cap here: OpenAI's reasoning models reject max_tokens outright, and the
-            // "Reply with exactly: OK" probe is tiny anyway. Claude requires it.
-            else -> callOpenAI(systemInstruction = null, userText = prompt, prefs = prefs, maxTokens = null)
-        }
-    }
-
-    private suspend fun callOpenAI(
+    private suspend fun complete(
         systemInstruction: String?,
         userText: String,
         prefs: PostProcessingPreferences,
-        model: String = prefs.resolvedModel(),
-        maxTokens: Int? = null,
-        beforeRetry: suspend () -> Unit = {}
+        model: String,
+        local: Boolean
     ): String {
+        val claude = prefs.provider == PostProcessingPreferences.PROVIDER_CLAUDE
         val messages = JSONArray()
-        if (systemInstruction != null) {
-            messages.put(JSONObject().apply {
-                put("role", "system")
-                put("content", systemInstruction)
-            })
+        if (!claude && systemInstruction != null) {
+            messages.put(JSONObject().put("role", "system").put("content", systemInstruction))
         }
-        messages.put(JSONObject().apply {
-            put("role", "user")
-            put("content", userText)
-        })
-
-        fun body(withTemperature: Boolean) = JSONObject().apply {
+        messages.put(JSONObject().put("role", "user").put("content", userText))
+        val body = JSONObject().apply {
             put("model", model)
-            if (model == PostProcessingPreferences.OPENAI_LUNA_MODEL && prefs.usesDirectOpenAi()) {
-                put("reasoning_effort", "none")
-            }
-            if (withTemperature) put("temperature", prefs.resolvedTemperature().toDouble())
-            if (maxTokens != null) put("max_tokens", maxTokens)
             put("messages", messages)
-        }
-
-        var (code, responseBody) = postOpenAI(prefs, body(withTemperature = true))
-        // OpenAI's reasoning models (o-series, gpt-5 family) accept only the default temperature
-        // and answer 400 to anything else. Retrying without the field keeps them usable.
-        if (code == 400 && responseBody.contains("temperature", ignoreCase = true)) {
-            beforeRetry()
-            DiagnosticLog.record(TAG, "Model rejects temperature, retrying without it")
-            val retry = postOpenAI(prefs, body(withTemperature = false))
-            code = retry.first
-            responseBody = retry.second
-        }
-        if (code !in 200..299) throw ApiException(code, responseBody)
-
-        return PostProcessingResponseParser.openAiText(responseBody)
-    }
-
-    private suspend fun postOpenAI(prefs: PostProcessingPreferences, body: JSONObject): Pair<Int, String> {
-        val request = Request.Builder()
-            .url(prefs.resolvedEndpoint())
-            .addHeader("Authorization", "Bearer ${prefs.apiKey}")
-            .addHeader("Content-Type", "application/json")
-            .post(body.toString().toRequestBody("application/json".toMediaType()))
-            .build()
-        return httpClient.newCall(request).awaitResponse { response ->
-            val text = response.body?.string() ?: throw Exception("Empty response")
-            response.code to text
-        }
-    }
-
-    private suspend fun callClaude(
-        systemInstruction: String?,
-        userText: String,
-        prefs: PostProcessingPreferences,
-        model: String = prefs.resolvedModel(),
-        maxTokens: Int,
-        beforeRetry: suspend () -> Unit = {}
-    ): String {
-        fun body(withTemperature: Boolean) = JSONObject().apply {
-            put("model", model)
-            put("max_tokens", maxTokens)
-            // Anthropic accepts 0..1; the settings field allows up to 2 for OpenAI-style APIs.
-            if (withTemperature) put("temperature", prefs.resolvedTemperature().toDouble().coerceIn(0.0, 1.0))
-            if (systemInstruction != null) {
-                put("system", systemInstruction)
+            val temperature = prefs.resolvedTemperature().toDouble()
+            if (claude) {
+                if (systemInstruction != null) put("system", systemInstruction)
+                put("temperature", temperature.coerceIn(0.0, 1.0))
+                put("max_tokens", if (systemInstruction == null) 50 else 16384)
+            } else {
+                // OpenAI's reasoning models reject max_tokens, even on credential checks.
+                put("temperature", temperature)
+                if (model == PostProcessingPreferences.OPENAI_LUNA_MODEL && prefs.usesDirectOpenAi()) {
+                    put("reasoning_effort", "none")
+                }
             }
-            put("messages", JSONArray().apply {
-                put(JSONObject().apply {
-                    put("role", "user")
-                    put("content", userText)
-                })
-            })
         }
 
-        var (code, responseBody) = postClaude(prefs, body(withTemperature = true))
-        // Newer Claude models reject sampling parameters with a 400; without this retry
-        // post-processing would quietly fall back to the raw transcript on them.
-        if (code == 400 && responseBody.contains("temperature", ignoreCase = true)) {
-            beforeRetry()
+        // Only one explicit retry. Some models don't accept a custom temperature.
+        var (code, response) = post(prefs, body, local)
+        if (code == 400 && rejectsTemperature(response, local)) {
+            // Settings validation carries no user text. Local consent is checked in post.
+            if (!local && systemInstruction != null && loadPreferences != null) {
+                val live = loadPreferences.invoke()
+                check(live.permitsRequest(prefs) && (!prefs.contextEnabled || live.contextEnabled))
+            }
             DiagnosticLog.record(TAG, "Model rejects temperature, retrying without it")
-            val retry = postClaude(prefs, body(withTemperature = false))
+            body.remove("temperature")
+            val retry = post(prefs, body, local)
             code = retry.first
-            responseBody = retry.second
+            response = retry.second
         }
-        if (code !in 200..299) throw ApiException(code, responseBody)
-
-        return PostProcessingResponseParser.claudeText(responseBody)
+        if (code !in 200..299) throw ApiException(code, response)
+        return if (claude) PostProcessingResponseParser.claudeText(response, requireComplete = local)
+            else PostProcessingResponseParser.openAiText(response, requireComplete = local)
     }
 
-    private suspend fun postClaude(prefs: PostProcessingPreferences, body: JSONObject): Pair<Int, String> {
-        val request = Request.Builder()
-            .url(prefs.resolvedEndpoint())
-            .addHeader("x-api-key", prefs.apiKey)
-            .addHeader("anthropic-version", "2023-06-01")
-            .addHeader("Content-Type", "application/json")
-            .post(body.toString().toRequestBody("application/json".toMediaType()))
-            .build()
-        return httpClient.newCall(request).awaitResponse { response ->
-            val text = response.body?.string() ?: throw Exception("Empty response")
+    private fun rejectsTemperature(response: String, local: Boolean): Boolean {
+        if (!response.contains("temperature", ignoreCase = true)) return false
+        if (!local) return true
+        // Some gateways echo the original request in unrelated errors. Don't replay it
+        // unless the parameter or an explicit rejection message identifies temperature.
+        val detail = when (response.trimStart().firstOrNull()) {
+            '{' -> {
+                val error = runCatching { JSONObject(response).optJSONObject("error") }.getOrNull()
+                val parameter = error?.opt("param") as? String
+                if (parameter != null) return parameter.equals("temperature", ignoreCase = true)
+                PostProcessingResponseParser.errorMessage(response) ?: return false
+            }
+            '<', '[' -> return false
+            else -> response.trim()
+        }.lowercase()
+        val plain = detail.filterNot { it == '\'' || it == '"' || it == '`' }
+        return TEMPERATURE_REJECTION.containsMatchIn(plain)
+    }
+
+    private suspend fun post(
+        prefs: PostProcessingPreferences, body: JSONObject, local: Boolean
+    ): Pair<Int, String> {
+        val payload = body.toString().toRequestBody("application/json".toMediaType())
+        val request = Request.Builder().url(prefs.resolvedEndpoint()).apply {
+            if (prefs.provider == PostProcessingPreferences.PROVIDER_CLAUDE) {
+                addHeader("x-api-key", prefs.apiKey)
+                addHeader("anthropic-version", "2023-06-01")
+            } else {
+                addHeader("Authorization", "Bearer ${prefs.apiKey}")
+            }
+            addHeader("Content-Type", "application/json")
+            // A 503 with Retry-After: 0 can replay a buffered POST even with connection retries off.
+            post(if (!local) payload else object : RequestBody() {
+                override fun isOneShot() = true
+                override fun contentType() = payload.contentType()
+                override fun contentLength() = payload.contentLength()
+                override fun writeTo(sink: BufferedSink) = payload.writeTo(sink)
+            })
+        }.build()
+        val client = if (local) {
+            checkLocalConsent(prefs)
+            localClient(prefs)
+        } else httpClient
+        return client.newCall(request).awaitResponse { response ->
+            val text = response.body?.string() ?: throw IOException("Empty response")
             response.code to text
         }
+    }
+
+    private suspend fun checkLocalConsent(prefs: PostProcessingPreferences) {
+        currentCoroutineContext().ensureActive()
+        check(loadPreferences?.invoke()?.permitsLocalRequest(prefs) == true)
+    }
+
+    private fun localClient(prefs: PostProcessingPreferences): OkHttpClient {
+        // OkHttp may queue a call or wait for DNS/TLS. Recheck after each wait, on its own
+        // worker thread. Interceptors must throw IOException to report a refusal safely.
+        val guard = Interceptor { chain ->
+            try {
+                runBlocking { checkLocalConsent(prefs) }
+            } catch (_: Exception) {
+                throw IOException("Local text processing no longer permitted")
+            }
+            if (chain.call().isCanceled() || chain.request().url != chain.call().request().url) {
+                throw IOException("Local text request changed or cancelled")
+            }
+            chain.proceed(chain.request())
+        }
+        return httpClient.newBuilder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .retryOnConnectionFailure(false)
+            .addInterceptor(guard)
+            .addNetworkInterceptor(guard)
+            .build()
     }
 }

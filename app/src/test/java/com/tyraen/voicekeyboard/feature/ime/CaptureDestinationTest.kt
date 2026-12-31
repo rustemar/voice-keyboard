@@ -44,6 +44,20 @@ class CaptureDestinationTest {
     )
     private val postProcessing = PostProcessingPreferences(enabled = true, apiKey = "pp-key")
 
+    @Test fun localEditingRequiresAVisibleGrantWhenTheMicrophoneOpens() {
+        val prefs = postProcessing.copy(enabled = false, localConsent = "grant")
+        assertNull(CaptureDestination.pin(device, null, displayedEditing = prefs)!!.localEditing)
+        assertNull(CaptureDestination.pin(device, server, displayedEditing = postProcessing)!!.localEditing)
+        val plain = CaptureDestination.pin(device, server)!!
+        assertNull(plain.postProcessing(prefs))
+        assertNull(plain.localEditing)
+        val authorized = CaptureDestination.pin(device, server, displayedEditing = prefs)!!
+        assertSame(prefs, authorized.localEditing)
+        assertNull(authorized.postProcessing(postProcessing))
+        device.localEnabled = false
+        assertNull(CaptureDestination.pin(device, server, displayedEditing = prefs)!!.localEditing)
+    }
+
     @Test fun serverSwitchRevalidatesBothDestinationsEvenWhenTheLabelsMatch() {
         val backup = checkNotNull(server.backupProfile)
         for (changed in listOf(

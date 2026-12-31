@@ -46,6 +46,9 @@ class ProcessingQueueConnectivityTest {
         val pendingChecks = mutableSetOf<String>()
         var speechError: Throwable? = null
         var profilesUnavailable = false
+        var processing = PostProcessingPreferences()
+        val localRequests = mutableListOf<String>()
+        var reply: suspend () -> Result<String> = { Result.success("edited") }
         var selected = OnDeviceSpeech.Route("small", "ru")
         var detect: suspend (List<Language>) -> Language = { error("Unexpected language detection") }
         var profiles = EndpointProfiles(listOf(
@@ -82,11 +85,16 @@ class ProcessingQueueConnectivityTest {
                 if (profilesUnavailable) throw java.io.IOException("Profile storage unavailable")
                 profiles
             },
-            { assertFalse(onDevice); PostProcessingPreferences() },
+            { assertFalse(onDevice); processing },
             { saved += it.text }, test.backgroundScope, { 0L },
             canAccessEndpoint = { endpointChecks += it; policy.canAccessEndpoint(it) },
             onDeviceSpeech = device,
-            needsConnectionCheck = { assertFalse(onDevice); it in pendingChecks }
+            needsConnectionCheck = { assertFalse(onDevice); it in pendingChecks },
+            editLocalText = { text, grant ->
+                assertTrue(processing.permitsLocalRequest(grant))
+                localRequests += text
+                reply()
+            }
         )
 
         fun item(name: String, endpoint: String) = ProcessingQueue.QueueItem(
@@ -103,6 +111,111 @@ class ProcessingQueueConnectivityTest {
             transcriptionConfig = TranscriptionConfig("", OnDeviceSpeech.ENDPOINT, selected.model, selected.language, "",
                 candidates = selected.candidates)
         )
+    }
+
+    private val grant = PostProcessingPreferences(apiKey = "test-key", endpoint = "http://127.0.0.1:8000/v1",
+        provider = "openai", promptFix = "format", contextEnabled = true, localConsent = "first grant")
+
+    @Test fun localEditingReceivesOnlyFinalReplacedTextAndDoesNotNeedSpeechServer() = runTest {
+        val f = Fixture(this, combined = true)
+        f.processing = grant
+        val item = f.deviceItem("word").copy(localEditing = grant, vocabulary = "hints",
+            postProcessingVocabulary = "private", backupProfile = f.profiles.active,
+            replacementRules = TextDictionary.encodeRules(listOf(TextReplacementRules.Rule("word", "fixed"))))
+        f.queue.enqueue(item)
+        runCurrent()
+        assertEquals(listOf("fixed"), f.localRequests)
+        assertEquals(listOf(grant.resolvedEndpoint()), f.endpointChecks)
+        assertEquals(listOf("word" to OnDeviceSpeech.ENDPOINT), f.requested)
+        assertEquals(listOf("edited"), f.saved)
+        assertTrue(f.store.recordings.value.isEmpty())
+    }
+
+    @Test fun consentCannotBeAddedLaterOrReusedForReplaysAndNeverGoesToDisk() = runTest {
+        val f = Fixture(this, combined = true)
+        f.processing = grant
+        f.queue.enqueue(f.deviceItem("plain"))
+        f.queue.enqueue(f.deviceItem("replay").copy(isReplay = true, localEditing = grant))
+        f.queue.enqueue(f.deviceItem("revoked").copy(localEditing = grant.copy(localConsent = "old")))
+        runCurrent()
+        assertEquals(listOf("plain", "replay", "revoked"), f.saved)
+        assertTrue(f.endpointChecks.isEmpty())
+        val item = f.deviceItem("restored").copy(localEditing = grant)
+        val record = checkNotNull(f.store.park(item, item.audioFile, ParkedRecording.State.QUEUED, 0))
+        val stored = record.toJson()
+        for (marker in listOf("first grant", "format", "test-key", "127.0.0.1")) assertFalse(marker in stored)
+        val restarted = Fixture(this, f.dir, combined = true)
+        restarted.processing = grant
+        restarted.queue.bootstrap()
+        runCurrent()
+        assertEquals(listOf("restored"), restarted.saved)
+        assertTrue(restarted.localRequests.isEmpty())
+        assertTrue(restarted.endpointChecks.isEmpty())
+    }
+
+    @Test fun shortLocalTextSurvivesFailedOrRevokedEditingOnceWithoutAutomaticSend() = runTest {
+        for (reason in listOf("timeout", "error", "blank", "reasoning", "revoked", "offline",
+            "invisible", "controls", "success")) {
+            val f = Fixture(this, combined = true)
+            val original = if (reason == "offline") grant.copy(endpoint = "https://api.openai.com/v1") else grant
+            f.processing = original
+            val policy = AutoSendPolicy()
+            val send = policy.prepare(true)!!
+            val inserted = mutableListOf<String>()
+            var dispatched = false
+            val listener = object : ProcessingQueue.Listener by EmptyResultListener() {
+                override fun onTextReady(text: String, addTrailingSpace: Boolean, editorSessionToken: Long,
+                    autoSendRequest: AutoSendPolicy.Request?): Boolean {
+                    assertEquals(56L, editorSessionToken)
+                    inserted += text
+                    dispatched = policy.dispatchOnce(autoSendRequest) { true }
+                    return true
+                }
+            }
+            f.queue.bindListener(listener)
+            f.reply = {
+                when (reason) {
+                    "timeout" -> { kotlinx.coroutines.delay(60_000); Result.success("late") }
+                    "error" -> Result.failure(java.net.SocketTimeoutException())
+                    "blank" -> Result.success(" ")
+                    "invisible" -> Result.success("<think>private</think>\u200B\uFEFF")
+                    "controls" -> Result.success("a\u0000")
+                    "success" -> Result.success("می\u200Cروم")
+                    "reasoning" -> Result.success("<think>private</think>")
+                    "revoked" -> { f.processing = grant.copy(localConsent = "new"); Result.success("late") }
+                    else -> throw AssertionError(reason)
+                }
+            }
+            val item = f.deviceItem("yes").copy(localEditing = original, autoSendRequest = send, editorSessionToken = 56L,
+                replacementRules = TextDictionary.encodeRules(listOf(TextReplacementRules.Rule("yes", "ok"))))
+            f.queue.enqueue(item)
+            runCurrent()
+            advanceTimeBy(65_000)
+            runCurrent()
+            assertEquals(reason, listOf(if (reason == "success") "می\u200Cروم" else "ok"), inserted)
+            assertEquals(reason, reason == "success", dispatched)
+            assertTrue(reason, f.saved.isEmpty())
+            assertFalse(reason, send.isPending)
+            assertTrue(reason, f.store.recordings.value.isEmpty())
+            assertEquals(reason, if (reason == "offline") 0 else 1, f.localRequests.size)
+        }
+    }
+
+    @Test fun cancellationDuringEditingDiscardsTheRecordingWithoutInsertingTheFallback() = runTest {
+        val f = Fixture(this, combined = true)
+        f.processing = grant
+        f.reply = { kotlinx.coroutines.awaitCancellation() }
+        val item = f.deviceItem().copy(localEditing = grant)
+        f.queue.enqueue(item)
+        runCurrent()
+        assertEquals(listOf("word"), f.localRequests)
+        assertTrue(f.queue.cancelLatest())
+        runCurrent()
+        advanceTimeBy(60_000)
+        runCurrent()
+        assertTrue(f.saved.isEmpty())
+        assertTrue(f.store.recordings.value.isEmpty())
+        assertFalse(item.audioFile.exists())
     }
 
     @Test fun `trial waits for handover and fresh local speech but not background retries or server work`() = runTest {

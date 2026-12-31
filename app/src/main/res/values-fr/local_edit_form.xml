@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Envoyer le texte des dictées locales</string>
+    <string name="local_pp_off">Le texte reste sur ce téléphone tant que vous n’autorisez pas un serveur à le modifier.</string>
+    <string name="local_pp_on">Pour les dictées locales, %1$s reçoit le texte final et votre consigne. L’audio reste sur ce téléphone.</string>
+    <string name="local_pp_shared">Les deux modes de dictée utilisent le même service, le même modèle et le même prompt de correction.</string>
+    <string name="local_pp_review">Enregistrer et activer…</string>
+    <string name="local_pp_confirm">Envoyer le texte à %1$s ?</string>
+    <string name="local_pp_disclosure">%1$s\n\nPour chaque nouvelle dictée locale, ce service recevra uniquement le texte final et votre prompt de correction. L’audio restera sur ce téléphone. En cas d’échec, vous conserverez le texte d’origine.</string>
+    <string name="local_pp_allow">Autoriser</string>
+    <string name="local_pp_reset">L’enregistrement de ces modifications désactivera le traitement du texte des dictées locales. Vous pourrez le réactiver séparément.</string>
+    <string name="local_edit_route">Audio sur le téléphone · Texte → %1$s</string>
+    <string name="local_edit_stop">Arrêter l’envoi du texte</string>
+</resources>
