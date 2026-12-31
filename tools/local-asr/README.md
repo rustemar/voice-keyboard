@@ -1,4 +1,4 @@
-# Voice Keyboard 2.4.0 · On-device dictation
+# Voice Keyboard 2.4.1 · On-device dictation
 
 Server dictation and [gesture typing](../glide/README.md) work on Android 7+.
 On-device speech needs Android 10 or later and 64-bit ARM. The keyboard checks
@@ -98,7 +98,7 @@ and partial downloads.
 
 Some Telegram TinyASR packs support multiple languages. You can add a
 shortcut for each language without downloading the pack again.
-TinyASR uses one language per recording. GigaAM, NVIDIA Parakeet
+TinyASR usually uses one language per recording. GigaAM, NVIDIA Parakeet
 and Nano automatically detect the spoken language within their supported
 sets. Compatible Whisper models appear last. **Whisper Base** and
 **Small** cover 69 catalog languages. **Large v3 Turbo** also supports
@@ -126,6 +126,11 @@ appears when the installed TinyASR packs cover at least two spoken
 languages. For English and Spanish you can use the single EN / ES / IT / PT
 pack. For English and Arabic, install an English pack and the Arabic pack.
 
+To dictate in English and Arabic together, select just those two languages.
+Pause when you switch languages. After you stop, the keyboard looks for
+a change of language between phrases and combines the results into one text.
+A short phrase or a switch without a pause can be missed.
+
 The keyboard uses the language and pack you chose for each entry.
 Pick one writing system per language. Speech alone cannot tell TinyASR
 which script to use. Short phrases and similar languages can be hard to
@@ -143,7 +148,9 @@ Silero finds speech in the first four seconds. If the result is uncertain
 and there is more audio, the detector examines up to twelve seconds from
 the start. After a long initial pause it skips windows of silence until
 it finds speech. It compares the scores for the selected languages.
-TinyASR always receives the full recording, including the opening words.
+The keyboard keeps the full recording, including the opening words.
+For English and Arabic together, it checks the phrases on the phone and
+only divides the audio at a pause when confident about both languages.
 
 ## Live preview
 
@@ -155,7 +162,8 @@ It follows new words as you speak. Scroll back to read earlier words
 and return to the bottom to follow along again. The draft may change
 or lag behind your voice. When you use language detection, the keyboard
 waits for a confident match before showing a draft. You may finish
-a short recording before any words appear.
+a short recording before any words appear. During English and Arabic
+dictation, the draft uses the first language detected until you stop.
 
 Only the final text goes into the app after you stop. If you move
 the cursor or switch editors and the keyboard can no longer insert

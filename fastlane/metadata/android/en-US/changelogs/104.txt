@@ -1,0 +1,5 @@
+Settings are grouped by task. Before recording, the keyboard status shows a shorter model name and the text recipient if editing is enabled. This leaves more room for the draft.
+
+TinyASR detects short Arabic phrases more reliably when choosing between English and Arabic. Select just those two languages and pause when switching to dictate in both in one recording.
+
+Your models, languages and settings stay in place.

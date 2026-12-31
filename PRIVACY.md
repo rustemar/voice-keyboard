@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.4.0 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
+**Voice Keyboard** is an [open-source Android keyboard](https://github.com/rustemar/voice-keyboard). Version 2.4.1 supports [on-device dictation](#on-device-dictation) on Android 10+ running on 64-bit ARM. You can also use a provider or your own speech server on Android 7.0+.
 
 _Last updated 2026-12-31_
 
@@ -43,7 +43,7 @@ Switching to a server allows the keyboard to send new recordings to the active s
 
 In on-device mode, **Try dictation** opens a text field for ordinary keyboard dictation. The keyboard chooses the dictation mode before opening the microphone. For on-device dictation, it uses the selected model and language, applies local replacement rules and any [authorized edit](#editing-after-on-device-dictation), then inserts the result or keeps it in [Saved texts](#saved-dictations). GigaAM v4 and Cohere Transcribe 2.0 Nano can start transcribing while you record. Partial transcripts stay in memory during processing. Nano detects the spoken language on the phone. Telegram TinyASR runs on the phone without a Telegram account.
 
-To use **Detect for each recording** with TinyASR, choose **Download and enable** to get TinyLID from Hugging Face (about 4 MB), or **Import and enable** to use the original file. Opening the language picker, recording and retrying a dictation never start a download. TinyLID examines speech at the start of the recording on your phone. The keyboard keeps the selected languages, their installed packs and the final choice with the queued recording for retries. Detecting a language makes no network request and leaves your preferred language unchanged.
+To use **Detect for each recording** with TinyASR, choose **Download and enable** to get TinyLID from Hugging Face (about 4 MB), or **Import and enable** to use the original file. Opening the language picker, recording and retrying a dictation never start a download. TinyLID examines speech at the start of the recording on your phone. If you select only English and Arabic, it also checks phrases on the phone after you stop. For retries, the keyboard keeps the selected languages, their installed packs and the final choice with the queued recording, including any language changes and their positions. Detecting a language makes no network request and leaves your preferred language unchanged.
 
 With **Live preview** enabled, TinyASR displays a temporary draft inside the keyboard while you speak. The draft stays in memory. The keyboard clears it when you stop or cancel. It never sends draft words to the app or a text provider. The usual [recording and retry rules](#queued-recordings-and-retries) still apply to the audio.
 
@@ -57,7 +57,7 @@ After a download or import, the app can test recognition speed using a bundled G
 
 #### Editing after on-device dictation
 
-**Send text from on-device dictation** is off by default, even if you already use editing in server mode. In [post-processing settings](README.md#optional-text-provider), review the destination and tap **Allow** to enable it. The main screen and keyboard show where the text goes before recording.
+**Send text from on-device dictation** is off by default, even if you already use editing in server mode. In [post-processing settings](README.md#optional-text-provider), review the destination and tap **Allow** to enable it. The main settings screen and the keyboard status show where the text goes before recording. On the letter keyboard, hold the microphone to see the destination as you start dictation.
 
 When enabled, this sends your **Fix errors prompt** and the final transcript after local replacements to your text provider for each new dictation, including **Try dictation**. The request uses your API key and includes model settings. It excludes audio, partial transcripts, recent dictations, dictionary lists, selected or surrounding text and the separate **Output instruction**. Words added by local rules can appear in the transcript. The [provider’s policies](#other-providers) apply.
 
@@ -216,7 +216,7 @@ The next time you open settings, the app offers to save, share or dismiss the re
 
 ## Permissions
 
-The following permissions apply to version 2.4.0. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
+The following permissions apply to version 2.4.1. The [alpha.3 privacy policy](https://github.com/rustemar/voice-keyboard/blob/preview-2.0.0-alpha.3/PRIVACY.md) describes the earlier preview, which omitted voice input for other apps.
 
 | Permission | Purpose |
 |---|---|

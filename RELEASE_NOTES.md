@@ -1,17 +1,15 @@
-v2.4.0 — Language detection, live preview and optional text editing
+v2.4.1 — Clearer settings, more room for drafts and English–Arabic dictation
 
-TinyASR can detect one language per recording from the languages you choose, even across installed packs. Download or import TinyLID once (about 4 MB) to use it offline.
+Settings are grouped by task. The main screen shows where your text goes after on-device dictation and lets you stop sending it with one tap.
 
-Turn on **Live preview** in TinyASR to see a draft on the keyboard as you speak. Only the final text goes into the app.
+Before recording, the keyboard status shows a shorter model name and, if you enabled text editing, the recipient. Removing the extra line above the draft leaves more room to read it.
 
-With any on-device model, you can let a text provider edit the final transcript using your instruction. Audio stays on your phone. If the service fails, you still get the local text. Tap **Stop sending text** on the main screen to turn editing off.
+TinyASR detects short Arabic phrases more reliably when choosing between English and Arabic. To dictate in both languages in one recording, select just those two languages and pause when switching. The keyboard combines the phrases after you stop. Short phrases can still be misidentified.
 
-**Upgrading** — Install over your current copy. Your models, languages and settings stay in place. All three options start off.
+**Upgrading** — Install over your current copy. Your models, languages and settings stay in place.
 
 **Download and source**
 
-[VoiceKeyboard.apk](https://github.com/rustemar/voice-keyboard/releases/download/v2.4.0/VoiceKeyboard.apk) · [2.4.0 application source](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.4.0.zip) · [Shared dependency archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip) · [Build instructions](https://github.com/rustemar/voice-keyboard/blob/v2.4.0/SOURCE.md)
+[VoiceKeyboard.apk](https://github.com/rustemar/voice-keyboard/releases/download/v2.4.1/VoiceKeyboard.apk) · [2.4.1 application source](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.4.1.zip) · [Shared dependency archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip) · [Build instructions](https://github.com/rustemar/voice-keyboard/blob/v2.4.1/SOURCE.md)
 
-Use the v2.4.0 source for the application and the alpha.3 archive only for dependencies.
-
-Thanks to @nukeador for proposing [language detection per recording](https://github.com/rustemar/voice-keyboard/issues/36) and [live preview](https://github.com/rustemar/voice-keyboard/issues/37), @iTzFaisal for describing [English and Arabic across separate packs](https://github.com/rustemar/voice-keyboard/issues/36#issuecomment-8239564595), and @Akilaydin for suggesting [text editing after on-device dictation](https://github.com/rustemar/voice-keyboard/issues/38).
+Use the v2.4.1 source for the application and the alpha.3 archive only for dependencies.
