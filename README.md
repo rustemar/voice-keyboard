@@ -111,6 +111,7 @@ If the letter keys are missing, turn on **Keyboard and appearance → Slide to t
 - **Recording feedback.** Adjust sounds and vibration independently. The screen stays on while you dictate unless you disable that option. You can still lock it yourself.
 - **Languages.** Configure several dictation languages to show a language key. Tap to cycle or hold to pick one. Built-in formatting hints follow supported languages. Custom prompts stay as written. Language support depends on your speech model.
 - **One language per recording.** With TinyASR, open **Dictation language → Detect for each recording** and choose additional languages from installed packs. [Detection works offline](tools/local-asr/README.md#detect-a-tinyasr-language-for-each-recording). Short phrases can be ambiguous. The keyboard keeps your manual choice when unsure.
+- **Live preview.** With TinyASR, turn on [Live preview](tools/local-asr/README.md#live-preview) in **On-device models** to see words on the keyboard as you speak. The draft can change. The keyboard inserts the final text once you stop.
 - **Your words.** Add names, spelling hints and local replacement rules to your [personal dictionary](#personal-dictionary). For searches, you can drop the final period from single words.
 - **Unwanted phrases.** The keyboard can trim stray subtitle credits and checks for speech on the device before discarding phrases like “Thank you” that a model can invent during silence. The filter works without text processing and leaves existing saved texts alone.
 

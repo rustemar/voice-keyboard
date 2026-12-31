@@ -45,6 +45,8 @@ In on-device mode, **Try dictation** opens a text field for ordinary keyboard di
 
 If you enable **Detect for each recording** with TinyASR, the bundled TinyLID detector examines speech at the start of the recording on your phone. The keyboard keeps the selected languages, their installed packs and the final choice with the queued recording for retries. Detecting a language makes no network request and leaves your preferred language unchanged.
 
+With **Live preview** enabled, TinyASR displays a temporary draft inside the keyboard while you speak. The draft stays in memory. The keyboard clears it when you stop or cancel. It never sends draft words to the app or a text provider. The usual [recording and retry rules](#queued-recordings-and-retries) still apply to the audio.
+
 On-device speech recognition sends no audio to a provider. By default, the keyboard also keeps the transcript on the phone. Selected-text actions require server mode. The app where you insert text can still use or send it. If you later switch to server mode and ask the keyboard to edit that text, the [selected passage](#optional-correction-tools) goes to your text provider.
 
 Choosing **On this phone** leaves other network features available. These include model downloads, [connection checks](#network-requests), [GitHub updates](#updates) and retries of earlier server recordings.

@@ -136,6 +136,24 @@ the start. After a long initial pause it skips windows of silence until
 it finds speech. It compares the scores for the selected languages.
 TinyASR always receives the full recording, including the opening words.
 
+## Live preview
+
+With a TinyASR pack selected, open **Advanced settings → On-device models**
+and turn on **Live preview**. This optional setting can use more battery.
+
+The draft appears on the keyboard when the first words are ready.
+It follows new words as you speak. Scroll back to read earlier words
+and return to the bottom to follow along again. The draft may change
+or lag behind your voice. When you use language detection, the keyboard
+waits for a confident match before showing a draft. You may finish
+a short recording before any words appear.
+
+Only the final text goes into the app after you stop. If you move
+the cursor or switch editors and the keyboard can no longer insert
+the text safely, look in **Saved texts**. Cancel to discard the recording.
+If live recognition fails, the keyboard can recover the final text
+from the recording on your phone.
+
 ## Transcribe 2.0 Nano
 
 New in 2.1.0, **Transcribe 2.0 Nano** is an optional 489 MB download
