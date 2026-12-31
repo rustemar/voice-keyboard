@@ -9,5 +9,5 @@
     <string name="dictation_optional">Dictation Languages (optional)</string>
     <string name="tiny_auto">Auto</string>
     <string name="tiny_detect">Detect for each recording</string>
-    <string name="tiny_languages_hint">Choose other languages you speak. If unsure, TinyASR uses %1$s.</string>
+    <string name="tiny_languages_hint">%1$s is included and used when the language is unclear. Choose other languages below.</string>
 </resources>

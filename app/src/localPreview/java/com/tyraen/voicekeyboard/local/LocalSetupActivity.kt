@@ -256,7 +256,13 @@ class LocalSetupActivity : AppCompatActivity() {
             }
         }
         render()
-        if (pickingLanguage) pickDictationLanguage()
+        val pickerState = savedStateRegistry.consumeRestoredStateForKey(DETECTION_PICKER)
+        val route = pickerState?.takeIf { app.localEnabled && it.getLong("revision") == app.choiceRevision }
+            ?.let { app.selectedRoute() }
+        if (route != null) {
+            val first = Language(route.model, route.language)
+            configureDetection(first, TinyLanguages.alternatives(installedModels(), first), pickerState)
+        } else if (pickingLanguage) pickDictationLanguage()
         if (testOnly && quick == null && savedInstanceState == null) {
             editor.post {
                 if (!isFinishing && editor.isShown && app.localEnabled && MicPermission.isGranted(this) &&
@@ -294,7 +300,7 @@ class LocalSetupActivity : AppCompatActivity() {
                 return@languageDialog
             }
             if (code == TINY_AUTO) {
-                configureDetection(Language(active.id, current), alternatives, ::finish)
+                configureDetection(Language(active.id, current), alternatives)
                 return@languageDialog
             }
             val chosen = route.candidates.firstOrNull { it.language == code }?.let(TinyLanguages::model)
@@ -312,9 +318,10 @@ class LocalSetupActivity : AppCompatActivity() {
         }
     }
 
-    private fun configureDetection(first: Language, alternatives: List<Language>, close: () -> Unit) {
+    private fun configureDetection(first: Language, alternatives: List<Language>, restored: Bundle? = null) {
         val revision = app.choiceRevision
-        showDetectionPicker(first, alternatives, app.savedCandidates(), close) { pairs ->
+        fun close() = if (pickingLanguage) finish() else showHome()
+        showDetectionPicker(first, alternatives, app.savedCandidates(), revision, restored, ::close) { pairs ->
             if (app.localEnabled && revision == app.choiceRevision) {
                 if (pairs.isEmpty()) app.clearDetection()
                 else if (!app.useDetection(pairs)) {
@@ -926,7 +933,9 @@ class LocalSetupActivity : AppCompatActivity() {
             }
         }, detail = { code ->
             when {
-                code == TINY_AUTO -> app.selectedRoute()?.candidates?.takeIf { it.isNotEmpty() }?.let(TinyLanguages::summary)
+                code == TINY_AUTO -> app.selectedRoute()?.candidates?.takeIf { it.isNotEmpty() }?.let {
+                    TinyLanguages.summary(it) + " · " + getString(R.string.tiny_edit)
+                }
                 code == "auto" && TINY_AUTO in codes -> "Whisper"
                 code in available -> getString(R.string.local_available)
                 else -> null
@@ -1049,7 +1058,7 @@ class LocalSetupActivity : AppCompatActivity() {
                     languageDialog(codes, if (candidates.isEmpty()) first.language else TINY_AUTO, model = active) { next ->
                         if (!app.localEnabled || revision != app.choiceRevision) return@languageDialog
                         if (next == TINY_AUTO) {
-                            configureDetection(first, alternatives, ::showHome)
+                            configureDetection(first, alternatives)
                         } else {
                             val pair = candidates.firstOrNull { it.language == next }
                             val pack = app.remembered(next)

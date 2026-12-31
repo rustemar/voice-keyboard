@@ -61,5 +61,6 @@
     <string name="local_install">Baixar e usar</string>
     <string name="local_english_tip">Vários modelos oferecem suporte ao inglês. Escolha um que já esteja no telefone para evitar outro download.</string>
     <string name="local_percent">%1$d%% de %2$d MB</string>
+    <string name="tiny_edit">Editar</string>
     <string name="tiny_off">Desativar</string>
 </resources>

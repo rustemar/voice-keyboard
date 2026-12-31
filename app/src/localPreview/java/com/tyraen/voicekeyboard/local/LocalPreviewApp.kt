@@ -134,10 +134,10 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     internal fun savedCandidates(): List<Language> =
         TinyLanguages.installed(options.getString("tinyCandidates", null)) { LocalModels.installed(this, it) }
 
-    internal fun clearDetection() {
-        val first = selectedRoute()?.candidates?.firstOrNull()
+    internal fun clearDetection(first: Language? = selectedRoute()?.candidates?.firstOrNull()) {
         if (first != null) {
-            remembered(first.language)?.takeIf { it.id != first.model }?.let { activate(it, first.language) }
+            val manual = remembered(first.language) ?: checkNotNull(TinyLanguages.model(first))
+            if (manual != LocalModels.selected(this)) activate(manual, first.language)
         }
         options.edit().remove("tinyCandidates").remove("tinyAuto")
             .putLong("choiceRevision", choiceRevision + 1).apply()
@@ -145,12 +145,9 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
 
     /** Reinstalling a package for an old recording must not add it back to new recordings. */
     internal fun removeDetectionPack(remaining: List<Language>, detecting: Boolean) {
-        if (detecting && remaining.isNotEmpty() && LocalModels.selected(this) == null) {
-            val first = remaining.first()
-            if (remaining.size >= 2 && useDetection(remaining)) return
-            activate(remembered(first.language) ?: checkNotNull(TinyLanguages.model(first)), first.language)
-        }
-        if (remaining.size < 2) return clearDetection()
+        // After deletion selectedRoute() can no longer recover the previous fallback.
+        if (remaining.size < 2) return clearDetection(remaining.firstOrNull()?.takeIf { detecting })
+        if (detecting && LocalModels.selected(this) == null && useDetection(remaining)) return
         options.edit().putString("tinyCandidates", TinyLanguages.encode(remaining))
             .putBoolean("tinyAuto", detecting).putLong("choiceRevision", choiceRevision + 1).apply()
     }

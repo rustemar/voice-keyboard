@@ -61,5 +61,6 @@
     <string name="local_install">다운로드 후 사용</string>
     <string name="local_english_tip">여러 모델이 영어를 지원합니다. 휴대전화에 있는 모델을 선택하면 다시 다운로드할 필요가 없습니다.</string>
     <string name="local_percent">%2$d MB 중 %1$d%%</string>
+    <string name="tiny_edit">수정</string>
     <string name="tiny_off">끄기</string>
 </resources>

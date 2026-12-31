@@ -99,5 +99,6 @@
     <string name="local_english_tip">Английский есть в нескольких моделях. Можно выбрать уже скачанную.</string>
     <string name="local_percent">%1$d%% из %2$d МБ</string>
     <string name="local_verifying">Проверяем файлы…</string>
+    <string name="tiny_edit">Изменить</string>
     <string name="tiny_off">Выключить</string>
 </resources>

@@ -7,5 +7,5 @@
     <string name="dictation_optional">Dikte dilleri (isteğe bağlı)</string>
     <string name="tiny_auto">Otomatik</string>
     <string name="tiny_detect">Her kayıtta dili algıla</string>
-    <string name="tiny_languages_hint">Konuştuğunuz diğer dilleri seçin. TinyASR emin değilse %1$s dilini kullanır.</string>
+    <string name="tiny_languages_hint">Ana dil (%1$s) zaten seçili. Dil belirlenemezse bu dil kullanılır. Diğer dilleri seçin.</string>
 </resources>

@@ -7,5 +7,5 @@
     <string name="dictation_optional">لغات الإملاء (اختياري)</string>
     <string name="tiny_auto">تلقائي</string>
     <string name="tiny_detect">تحديد اللغة لكل تسجيل</string>
-    <string name="tiny_languages_hint">اختر اللغات الأخرى التي تتحدثها. عند الشك، سيستخدم TinyASR اللغة التالية %1$s.</string>
+    <string name="tiny_languages_hint">اللغة الأساسية (%1$s) محددة بالفعل وتُستخدم عند تعذّر تحديد اللغة. اختر لغات أخرى.</string>
 </resources>

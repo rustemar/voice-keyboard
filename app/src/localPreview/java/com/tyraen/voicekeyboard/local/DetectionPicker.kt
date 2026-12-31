@@ -1,5 +1,6 @@
 package com.tyraen.voicekeyboard.local
 
+import android.os.Bundle
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -12,10 +13,12 @@ import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
 
+internal const val DETECTION_PICKER = "tinyLanguagePicker"
+
 /** The current language stays available for uncertain recordings. Only add installed alternatives. */
 internal fun LocalSetupActivity.showDetectionPicker(
     first: Language, alternatives: List<Language>, saved: List<Language>,
-    cancel: () -> Unit, save: (List<Language>) -> Unit
+    revision: Long, restored: Bundle?, cancel: () -> Unit, save: (List<Language>) -> Unit
 ) {
     val bidi = BidiFormatter.getInstance(resources.configuration.locales[0])
     val choices = LinearLayout(this).apply {
@@ -44,7 +47,7 @@ internal fun LocalSetupActivity.showDetectionPicker(
             textSize = 16f
             setTextColor(getColor(R.color.text_primary))
             minHeight = dp(48)
-            isChecked = pair in saved
+            isChecked = restored?.getBoolean(pair.model + ":" + pair.language) ?: (pair in saved)
             choices.addView(this, LinearLayout.LayoutParams(-1, -2))
         }
     }
@@ -52,7 +55,17 @@ internal fun LocalSetupActivity.showDetectionPicker(
         override fun onDestroy(owner: LifecycleOwner) = dialog.dismiss()
     }
     lifecycle.addObserver(observer)
-    dialog.setOnDismissListener { lifecycle.removeObserver(observer) }
+    // Keep unsaved choices across rotation, without changing any dictation preference.
+    savedStateRegistry.registerSavedStateProvider(DETECTION_PICKER) {
+        Bundle().apply {
+            putLong("revision", revision)
+            for ((pair, box) in boxes) putBoolean(pair.model + ":" + pair.language, box.isChecked)
+        }
+    }
+    dialog.setOnDismissListener {
+        savedStateRegistry.unregisterSavedStateProvider(DETECTION_PICKER)
+        lifecycle.removeObserver(observer)
+    }
     dialog.show()
     val confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
     confirm.isEnabled = boxes.values.any { it.isChecked }

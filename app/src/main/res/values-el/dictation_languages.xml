@@ -7,5 +7,5 @@
     <string name="dictation_optional">Γλώσσες υπαγόρευσης (προαιρετικά)</string>
     <string name="tiny_auto">Αυτόματα</string>
     <string name="tiny_detect">Ανίχνευση σε κάθε ηχογράφηση</string>
-    <string name="tiny_languages_hint">Επιλέξτε τις άλλες γλώσσες που μιλάτε. Αν υπάρχει αμφιβολία, το TinyASR θα χρησιμοποιήσει τη γλώσσα %1$s.</string>
+    <string name="tiny_languages_hint">Η κύρια γλώσσα (%1$s) έχει ήδη επιλεγεί και θα χρησιμοποιείται σε περίπτωση αμφιβολίας. Επιλέξτε άλλες γλώσσες.</string>
 </resources>

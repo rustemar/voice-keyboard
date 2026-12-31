@@ -61,5 +61,6 @@
     <string name="local_install">下载并使用</string>
     <string name="local_english_tip">多个模型支持英语。选择手机上已有的模型即可免去再次下载。</string>
     <string name="local_percent">%2$d MB 的 %1$d%%</string>
+    <string name="tiny_edit">编辑</string>
     <string name="tiny_off">关闭</string>
 </resources>

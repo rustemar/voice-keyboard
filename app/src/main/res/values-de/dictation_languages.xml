@@ -7,5 +7,5 @@
     <string name="dictation_optional">Diktatsprachen (optional)</string>
     <string name="tiny_auto">Auto</string>
     <string name="tiny_detect">Bei jeder Aufnahme erkennen</string>
-    <string name="tiny_languages_hint">Wähle die weiteren Sprachen aus, die du sprichst. Im Zweifel verwendet TinyASR %1$s.</string>
+    <string name="tiny_languages_hint">%1$s ist bereits ausgewählt und wird im Zweifel verwendet. Wähle weitere Sprachen aus.</string>
 </resources>

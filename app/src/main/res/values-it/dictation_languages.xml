@@ -7,5 +7,5 @@
     <string name="dictation_optional">Lingue di dettatura (facoltativo)</string>
     <string name="tiny_auto">Auto</string>
     <string name="tiny_detect">Rileva per ogni registrazione</string>
-    <string name="tiny_languages_hint">Scegli le altre lingue che parli. In caso di dubbio TinyASR userà la lingua %1$s.</string>
+    <string name="tiny_languages_hint">La lingua principale (%1$s) è inclusa e viene usata in caso di dubbio. Scegli altre lingue.</string>
 </resources>

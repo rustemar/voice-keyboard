@@ -7,5 +7,5 @@
     <string name="dictation_optional">语音输入语言（可选）</string>
     <string name="tiny_auto">自动</string>
     <string name="tiny_detect">每次录音时识别语言</string>
-    <string name="tiny_languages_hint">请选择您还会说的其他语言。如果无法确定，TinyASR 将使用%1$s。</string>
+    <string name="tiny_languages_hint">已包含主要语言（%1$s）。无法确定语言时将使用此语言。请选择其他语言。</string>
 </resources>

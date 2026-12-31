@@ -7,5 +7,5 @@
     <string name="dictation_optional">Мовы дыктоўкі (неабавязкова)</string>
     <string name="tiny_auto">Аўта</string>
     <string name="tiny_detect">Вызначаць для кожнага запісу</string>
-    <string name="tiny_languages_hint">Выберыце, на якіх яшчэ мовах вы размаўляеце. Калі ёсць сумневы, TinyASR выбера мову %1$s.</string>
+    <string name="tiny_languages_hint">Асноўная мова — %1$s. Пры сумневах будзе выбрана яна. Дадайце іншыя мовы.</string>
 </resources>

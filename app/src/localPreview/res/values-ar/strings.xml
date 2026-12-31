@@ -61,5 +61,6 @@
     <string name="local_install">تنزيل واستخدام</string>
     <string name="local_english_tip">تدعم عدة نماذج الإنجليزية. اختر نموذجًا على هاتفك لتجنّب تنزيل آخر.</string>
     <string name="local_percent">%1$d%% من %2$d ميغابايت</string>
+    <string name="tiny_edit">تعديل</string>
     <string name="tiny_off">إيقاف</string>
 </resources>

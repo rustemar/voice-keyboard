@@ -7,5 +7,5 @@
     <string name="dictation_optional">Języki dyktowania (opcjonalnie)</string>
     <string name="tiny_auto">Auto</string>
     <string name="tiny_detect">Wykrywaj przy każdym nagraniu</string>
-    <string name="tiny_languages_hint">Wybierz pozostałe języki, którymi się posługujesz. W razie wątpliwości TinyASR wybierze język %1$s.</string>
+    <string name="tiny_languages_hint">Język główny (%1$s) jest już wybrany i będzie używany w razie wątpliwości. Wybierz inne języki.</string>
 </resources>

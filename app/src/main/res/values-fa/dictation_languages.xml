@@ -7,5 +7,5 @@
     <string name="dictation_optional">زبان‌های تایپ صوتی (اختیاری)</string>
     <string name="tiny_auto">خودکار</string>
     <string name="tiny_detect">تشخیص زبان برای هر ضبط</string>
-    <string name="tiny_languages_hint">زبان‌های دیگری را که صحبت می‌کنید انتخاب کنید. اگر TinyASR مطمئن نباشد، از %1$s استفاده می‌کند.</string>
+    <string name="tiny_languages_hint">زبان اصلی (%1$s) از قبل انتخاب شده است و در صورت تردید به کار می‌رود. زبان‌های دیگر را انتخاب کنید.</string>
 </resources>

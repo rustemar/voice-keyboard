@@ -61,5 +61,6 @@
     <string name="local_install">Λήψη και χρήση</string>
     <string name="local_english_tip">Αρκετά μοντέλα υποστηρίζουν αγγλικά. Επιλέξτε ένα που υπάρχει ήδη στο τηλέφωνο για να αποφύγετε νέα λήψη.</string>
     <string name="local_percent">%1$d%% από %2$d MB</string>
+    <string name="tiny_edit">Επεξεργασία</string>
     <string name="tiny_off">Απενεργοποίηση</string>
 </resources>

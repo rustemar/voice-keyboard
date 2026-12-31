@@ -61,5 +61,6 @@
     <string name="local_install">Спампаваць і выбраць</string>
     <string name="local_english_tip">Некалькі мадэляў падтрымліваюць англійскую. Выберыце ўжо спампаваную мадэль.</string>
     <string name="local_percent">%1$d%% з %2$d МБ</string>
+    <string name="tiny_edit">Змяніць</string>
     <string name="tiny_off">Выключыць</string>
 </resources>

@@ -100,5 +100,6 @@
     <string name="local_english_tip">English is included in several models. Select one already on your phone to avoid another download.</string>
     <string name="local_percent">%1$d%% of %2$d MB</string>
     <string name="local_verifying">Verifying files…</string>
+    <string name="tiny_edit">Edit</string>
     <string name="tiny_off">Turn off</string>
 </resources>
