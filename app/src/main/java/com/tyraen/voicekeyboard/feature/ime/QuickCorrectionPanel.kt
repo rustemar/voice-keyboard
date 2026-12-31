@@ -475,20 +475,33 @@ class QuickCorrectionPanel(
 
     private fun resize() {
         header.layoutParams.height = headerHeight
-        footer.layoutParams.height = keyHeight
         instructionEditor?.layoutParams?.height = instructionHeight()
         // The host measures this foreground sheet by its own content, not the previous panel.
         // Keep the bottom action row pinned while the alphabet scrolls in short windows.
         val displayHeight = context.resources.displayMetrics.heightPixels.coerceAtLeast(1)
         val configuredHeight = context.resources.configuration.screenHeightDp
             .takeIf { it > 0 }?.let(::dp) ?: displayHeight
-        // Leave space for the receiving editor in landscape and short split windows. The
-        // alphabet can scroll; its pinned action row should not replace the whole host app.
+        // Fit a three-row alphabet above the pinned space bar, including when
+        // the text recipient takes up an extra line. Taller pages can scroll.
+        val fit = compactHeight && page == Page.KEYS && !symbols && !isInstructionMode &&
+            omitDigits && layout.rows.size == 3 && body.childCount == 3
         val available = CorrectionKeyboardGeometry.availableHeight(
             viewport = minOf(displayHeight, configuredHeight),
             constrained = compactHeight,
-            editorReserve = dp(96) + extraHeight
+            editorReserve = dp(if (fit) 64 else 96) + extraHeight
         )
+        val padding = overlay.paddingTop + overlay.paddingBottom
+        val fittedHeight = if (fit) CorrectionKeyboardGeometry.fitAlphabetKeys(
+            available, padding + headerHeight + 4 * rowGap, keyHeight, dp(34)
+        ) else keyHeight
+        if (fit) for (index in 0 until body.childCount) {
+            val row = body.getChildAt(index)
+            row.layoutParams = row.layoutParams.apply { height = fittedHeight + rowGap }
+        }
+        footer.layoutParams = footer.layoutParams.apply { height = fittedHeight }
+        footer.getChildAt(0)?.let { row ->
+            row.layoutParams = row.layoutParams.apply { height = fittedHeight }
+        }
         val rows = when {
             glide != null && page == Page.LAYOUTS -> GlideLayouts.count
             symbols -> QuickCorrectionLayouts.symbols.size
@@ -498,9 +511,9 @@ class QuickCorrectionPanel(
             header = headerHeight + rowGap,
             instruction = instructionHeight(),
             keyRows = rows,
-            keyHeight = keyHeight,
+            keyHeight = fittedHeight,
             rowGap = rowGap,
-            padding = overlay.paddingTop + overlay.paddingBottom + keyHeight,
+            padding = padding + fittedHeight,
             available = available
         ))
         root.requestLayout()
