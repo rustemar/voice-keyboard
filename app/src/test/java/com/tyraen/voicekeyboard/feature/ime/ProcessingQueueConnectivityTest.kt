@@ -155,7 +155,7 @@ class ProcessingQueueConnectivityTest {
 
     @Test fun shortLocalTextSurvivesFailedOrRevokedEditingOnceWithoutAutomaticSend() = runTest {
         for (reason in listOf("timeout", "error", "blank", "reasoning", "revoked", "offline",
-            "invisible", "controls", "success")) {
+            "invisible", "controls", "truncated", "orphan", "success")) {
             val f = Fixture(this, combined = true)
             val original = if (reason == "offline") grant.copy(endpoint = "https://api.openai.com/v1") else grant
             f.processing = original
@@ -182,6 +182,8 @@ class ProcessingQueueConnectivityTest {
                     "controls" -> Result.success("a\u0000")
                     "success" -> Result.success("می\u200Cروم")
                     "reasoning" -> Result.success("<think>private</think>")
+                    "truncated" -> Result.success("<think>private")
+                    "orphan" -> Result.success("private</ANALYSIS> edited")
                     "revoked" -> { f.processing = grant.copy(localConsent = "new"); Result.success("late") }
                     else -> throw AssertionError(reason)
                 }

@@ -801,7 +801,7 @@ class ProcessingQueue internal constructor(
                 val edited = editLocalText(text, grant).getOrThrow()
                 checkActive(item)
                 if (!loadPostProcessing().permitsLocalRequest(grant)) return@withTimeoutOrNull null
-                PostProcessingArtifactStripper.strip(edited).takeIf { result ->
+                PostProcessingArtifactStripper.localEdit(edited)?.takeIf { result ->
                     result.none { it.isISOControl() && it !in "\r\n\t" } &&
                         result.any { !it.isWhitespace() && it.category != CharCategory.FORMAT }
                 }

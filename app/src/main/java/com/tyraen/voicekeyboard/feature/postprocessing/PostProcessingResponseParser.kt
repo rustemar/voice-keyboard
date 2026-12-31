@@ -27,7 +27,9 @@ object PostProcessingResponseParser {
         val choice = choices.optJSONObject(0) ?: throw ProviderException("Response has no choice")
         val message = choice.optJSONObject("message")
             ?: throw ProviderException("Response has no message")
-        if (requireComplete && (!json.isNull("error") || !message.isNull("refusal") ||
+        if (requireComplete && (!json.isNull("error") || !choice.isNull("error") ||
+                !message.isNull("error") || !message.isNull("refusal") ||
+                !message.isNull("function_call") || (message.optJSONArray("tool_calls")?.length() ?: 0) > 0 ||
                 (choice.has("finish_reason") && choice.opt("finish_reason") != "stop"))) {
             throw ProviderException("Incomplete completion")
         }
@@ -99,7 +101,8 @@ object PostProcessingResponseParser {
                 // A local edit replaces an already usable transcript. Never splice together
                 // the surviving pieces of a malformed or refused completion.
                 if (requireComplete) {
-                    if (part == null || !part.isNull("refusal") || (part.has("type") && type == null)) {
+                    if (part == null || !part.isNull("error") || !part.isNull("refusal") ||
+                        (part.has("type") && type == null)) {
                         throw ProviderException("Invalid completion part")
                     }
                     if (type == "thinking" || type == "redacted_thinking" || type == "reasoning") return@mapNotNull null

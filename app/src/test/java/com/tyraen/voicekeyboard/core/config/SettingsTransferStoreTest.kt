@@ -99,6 +99,21 @@ class SettingsTransferStoreTest {
         assertFalse(PreferenceStore.postProcessing(data).permitsLocalRequest(granted))
     }
 
+    @Test fun localEditingKeepsTheTranslationOverrideOnlyForTheOriginalService() {
+        val data = mutablePreferencesOf()
+        val a = PostProcessingPreferences(apiKey = "test-key", endpoint = "https://a.test/v1/messages",
+            translateModel = "private-model")
+        PreferenceStore.writePostProcessing(data, a)
+        assertTrue(PreferenceStore.confirmLocalEditing(data, a, a.copy(promptFix = "Edit")))
+        val same = PreferenceStore.postProcessing(data)
+        assertEquals("private-model", same.resolvedTranslateModel())
+        val b = same.copy(endpoint = "https://b.test/v1/messages", model = "second")
+        assertTrue(PreferenceStore.confirmLocalEditing(data, same, b))
+        val switched = PreferenceStore.postProcessing(data)
+        assertEquals("", switched.translateModel)
+        assertEquals("second", switched.resolvedTranslateModel())
+    }
+
     @Test fun changingAndRestoringSharedFieldsCannotReactivateAnOldCapture() {
         val p = PostProcessingPreferences(apiKey = "test-key", endpoint = "https://text.test/v1/messages")
         for (changed in listOf(p.copy(model = "other"), p.copy(endpoint = p.endpoint + "/path"),

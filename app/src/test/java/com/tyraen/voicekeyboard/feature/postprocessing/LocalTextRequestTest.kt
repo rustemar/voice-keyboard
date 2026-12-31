@@ -236,6 +236,10 @@ class LocalTextRequestTest {
                 MockResponse().setBody("""{"choices":[{"message":{"content":null}}]}"""),
                 MockResponse().setBody("""{"choices":[{"message":{"content":" "}}]}"""),
                 MockResponse().setBody("""{"choices":[{"message":{"content":"bad","refusal":"No"}}]}"""),
+                MockResponse().setBody("""{"choices":[{"error":{"message":"failed"},"message":{"content":"cut"}}]}"""),
+                MockResponse().setBody("""{"choices":[{"message":{"content":"cut","error":"failed"}}]}"""),
+                MockResponse().setBody("""{"choices":[{"message":{"content":"cut","tool_calls":[{}]}}]}"""),
+                MockResponse().setBody("""{"choices":[{"message":{"content":[{"text":"cut","error":"failed"}]}}]}"""),
                 MockResponse().setBody("""{"choices":[{"finish_reason":"length","message":{"content":"cut"}}]}"""),
                 MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
             )

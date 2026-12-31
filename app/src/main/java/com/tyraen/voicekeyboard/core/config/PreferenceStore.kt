@@ -685,7 +685,11 @@ class PreferenceStore(private val context: Context) {
             data: MutablePreferences, previous: PostProcessingPreferences, prefs: PostProcessingPreferences
         ): Boolean {
             if (postProcessing(data) != previous || !prefs.canEditLocalText()) return false
-            writePostProcessing(data, prefs)
+            // Translation shares the connection but its model is hidden in the local form.
+            // Never forward the previous provider's private model name to a new endpoint.
+            val sameProvider = previous.provider == prefs.provider &&
+                previous.resolvedEndpoint() == prefs.resolvedEndpoint()
+            writePostProcessing(data, if (sameProvider) prefs else prefs.copy(translateModel = ""))
             data[Keys.LOCAL_TEXT_CONSENT] = java.util.UUID.randomUUID().toString()
             return true
         }

@@ -31,6 +31,12 @@ object PostProcessingArtifactStripper {
     private val REASONING_BLOCK =
         Regex("""<(think|thinking|reasoning|reason|thought|analysis)>.*?</\1>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
 
+    private val REASONING_TAG =
+        Regex("""</?(?:think|thinking|reasoning|reason|thought|analysis)\b""", RegexOption.IGNORE_CASE)
+
+    /** A local transcript is already usable. Keep it if the service left an unfinished thought. */
+    fun localEdit(text: String): String? = strip(text).takeUnless(REASONING_TAG::containsMatchIn)
+
     fun strip(text: String): String {
         if (text.isBlank()) return text
         var s = text
