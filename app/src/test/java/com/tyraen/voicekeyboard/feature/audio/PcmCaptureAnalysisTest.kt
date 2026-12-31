@@ -20,10 +20,10 @@ class PcmCaptureAnalysisTest {
         }
     }
 
-    @Test fun coldStartupCanQueueTwoSecondsOfShortNonblockingReads() {
+    @Test fun coldStartupCanQueueEightSecondsOfShortNonblockingReads() {
         val started = CountDownLatch(1)
         val warm = CountDownLatch(1)
-        val drained = CountDownLatch(201)
+        val drained = CountDownLatch(801)
         val closed = CountDownLatch(1)
         val analysis = PcmCaptureAnalysis({ _, _, _ ->
             started.countDown()
@@ -34,7 +34,7 @@ class PcmCaptureAnalysisTest {
             val chunk = ShortArray(160)
             analysis.offer(chunk, chunk.size, 0)
             started.waitForTest()
-            repeat(200) { analysis.offer(chunk, chunk.size, (it + 1) * 10L) }
+            repeat(800) { analysis.offer(chunk, chunk.size, (it + 1) * 10L) }
             warm.countDown()
             drained.waitForTest()
         } finally {
@@ -79,6 +79,14 @@ class PcmCaptureAnalysisTest {
     }
 
     @Test fun `slow analysis overflow disables detection without blocking the producer`() {
+        checkOverflow(capacity = 1, sampleLimit = 8)
+    }
+
+    @Test fun sampleBudgetAlsoLimitsASmallNumberOfLongReads() {
+        checkOverflow(capacity = 8, sampleLimit = 1)
+    }
+
+    private fun checkOverflow(capacity: Int, sampleLimit: Int) {
         val entered = CountDownLatch(1)
         val release = CountDownLatch(1)
         val closed = CountDownLatch(1)
@@ -90,7 +98,8 @@ class PcmCaptureAnalysisTest {
                 release.awaitUninterruptibly()
             },
             onClosed = { closed.countDown() },
-            capacity = 1
+            capacity = capacity,
+            sampleLimit = sampleLimit
         )
         try {
             analysis.offer(shortArrayOf(1), 1, 10)

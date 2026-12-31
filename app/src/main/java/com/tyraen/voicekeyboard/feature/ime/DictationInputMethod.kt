@@ -252,7 +252,10 @@ class DictationInputMethod : InputMethodService() {
                 }
             },
             onAmplitude = { level -> panel.animator.adjustForAmplitude(level) },
-            onDraft = draft::render,
+            onDraft = { value ->
+                if (quickCorrectionPanel?.showDraft(value) == true) draft.render(null)
+                else draft.render(value)
+            },
             onQueueCountChanged = { count ->
                 panel.updateQueueCount(count)
                 quickCorrectionPanel?.showQueue(count)

@@ -12,7 +12,7 @@ import com.tyraen.voicekeyboard.R
 import kotlin.math.roundToInt
 
 /** A read-only view of the current microphone session. It never has an editor connection. */
-internal class LiveDraftPanel(context: Context) : LinearLayout(context) {
+internal class LiveDraftPanel(context: Context, singleLine: Boolean = false) : LinearLayout(context) {
     private val pad = (8 * resources.displayMetrics.density).roundToInt()
     private val words = TextView(context).apply {
         textSize = 16f
@@ -55,7 +55,7 @@ internal class LiveDraftPanel(context: Context) : LinearLayout(context) {
         }, LayoutParams(-2, -2))
         viewport.isVerticalScrollBarEnabled = true
         viewport.addView(words, -1, -2)
-        val lines = if (resources.configuration.screenHeightDp <= 420) 1 else 2
+        val lines = if (singleLine || resources.configuration.screenHeightDp <= 420) 1 else 2
         addView(viewport, LayoutParams(0, words.lineHeight * lines, 1f))
     }
 

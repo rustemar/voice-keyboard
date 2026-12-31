@@ -118,6 +118,7 @@ class QuickCorrectionPanel(
     val microphone: View get() = close
     private var voiceCode: String? = null
     private var recording = false
+    private val draft = LiveDraftPanel(context, singleLine = true)
     private val recordingLabel = KeyButton(15f).apply {
         setText(R.string.status_recording)
         isClickable = false
@@ -190,6 +191,7 @@ class QuickCorrectionPanel(
             setOnClickListener { if (page == Page.LAYOUTS) render() else showLayouts() }
         }
         header.addView(recordingLabel, LinearLayout.LayoutParams(0, -1, 1f))
+        header.addView(draft, LinearLayout.LayoutParams(0, -1, 1f))
         header.addView(language, LinearLayout.LayoutParams(0, -1, 1f))
         configureHeaderIcon(more, R.id.btnQuickCorrectionCharacters, R.drawable.ic_correction_more,
             R.string.qc_more_characters) { if (page == Page.CHARACTERS) render() else showCharacters() }
@@ -366,9 +368,19 @@ class QuickCorrectionPanel(
         }
     }
 
+    // Reuse the recording status on short screens so a draft cannot push
+    // the bottom row under the space bar or move the held microphone.
+    fun showDraft(value: String?): Boolean {
+        if (!compactHeight || !visible || !recording) return false
+        draft.render(value)
+        recordingLabel.visibility = if (draft.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        return true
+    }
+
     fun showRecording(active: Boolean) {
         if (recording == active || !visible || isInstructionMode || !BuildConfig.GLIDE_PREVIEW) return
         recording = active
+        if (!active) draft.render(null)
         recordingLabel.visibility = if (active) View.VISIBLE else View.GONE
         dictationKey.isEnabled = !active
         close.setBackgroundResource(if (active) R.drawable.mic_button_recording else R.drawable.correction_control_key)
