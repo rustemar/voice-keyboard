@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">Nachrichten nach einer Pause automatisch senden</string>
     <string name="search_server_terms">Server Adresse URL API Endpunkt</string>
     <string name="search_terminal_terms">Terminal Kommandozeile Befehlszeile Shell prüfen bestätigen</string>
+    <string name="search_detection_terms">automatische Spracherkennung Sprache erkennen</string>
+    <string name="search_formatting_terms">Formatierungsanweisungen Anweisungen zur Formatierung</string>
+    <string name="search_space_terms">Leerzeichen nach dem Diktat einfügen</string>
+    <string name="search_punctuation_terms">kein Punkt nach einem Wort Satzzeichen Zeichensetzung</string>
+    <string name="search_saved_buttons_terms">Tasten für gespeicherte Texte</string>
 </resources>

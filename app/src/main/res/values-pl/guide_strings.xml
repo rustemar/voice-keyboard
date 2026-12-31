@@ -49,4 +49,5 @@
     <string name="mode_local_hint">Nowe nagrania są przetwarzane na telefonie.</string>
     <string name="mode_remote_hint">Nowe nagrania są wysyłane do %1$s.</string>
     <string name="preview_update_hint">Tylko ręczne sprawdzanie w GitHub, także wersji testowych.</string>
+    <string name="guide_text_recipient">Gdy edycja tekstu jest aktywna, transkrypcja trafia do %1$s.</string>
 </resources>

@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">إرسال الرسائل تلقائيًا بعد وقفة</string>
     <string name="search_server_terms">عنوان الخادم رابط السيرفر URL API</string>
     <string name="search_terminal_terms">الطرفية سطر الأوامر مراجعة تأكيد</string>
+    <string name="search_detection_terms">تحديد اللغة تلقائيًا اكتشاف اللغة التلقائي</string>
+    <string name="search_formatting_terms">تعليمات التنسيق</string>
+    <string name="search_space_terms">إضافة مسافة بعد الإملاء</string>
+    <string name="search_punctuation_terms">بدون نقطة بعد كلمة واحدة علامات الترقيم</string>
+    <string name="search_saved_buttons_terms">أزرار النصوص المحفوظة</string>
 </resources>

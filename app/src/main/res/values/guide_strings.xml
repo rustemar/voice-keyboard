@@ -49,4 +49,5 @@
     <string name="mode_local_hint">New dictations stay on this phone.</string>
     <string name="mode_remote_hint">New dictations go to %1$s.</string>
     <string name="preview_update_hint">Check manually on GitHub, including prereleases.</string>
+    <string name="guide_text_recipient">When text editing is active, %1$s receives the transcript.</string>
 </resources>

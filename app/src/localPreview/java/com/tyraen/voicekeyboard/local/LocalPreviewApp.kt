@@ -6,6 +6,7 @@ import com.tyraen.voicekeyboard.feature.setup.KeyboardNotices
 import android.os.SystemClock
 import androidx.core.app.LocaleManagerCompat
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.core.config.applyAndVerify
 import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
 import com.tyraen.voicekeyboard.app.DictationApp
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
@@ -32,7 +33,7 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     // A prior Local installation must keep processing dictation on the device after upgrade.
     override var localEnabled: Boolean
         get() = options.getBoolean("localEnabled", true)
-        set(value) { options.edit().putBoolean("localEnabled", value).apply() }
+        set(value) { options.edit().putBoolean("localEnabled", value).applyAndVerify(this, options) }
 
     override fun observeMode(onChange: () -> Unit): () -> Unit {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->

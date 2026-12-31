@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">аўтаадпраўка аўтаматычна адпраўляць паведамленні пасля паўзы</string>
     <string name="search_server_terms">адрас сервера URL API</string>
     <string name="search_terminal_terms">тэрмінал камандны радок абалонка праверка пацвярджэнне</string>
+    <string name="search_detection_terms">аўтавызначэнне мовы аўтаматычнае вызначэнне мовы</string>
+    <string name="search_formatting_terms">інструкцыі па фарматаванні</string>
+    <string name="search_space_terms">дадаць прабел пасля дыктоўкі</string>
+    <string name="search_punctuation_terms">без кропкі пасля аднаго слова пунктуацыя</string>
+    <string name="search_saved_buttons_terms">кнопкі захаваных тэкстаў</string>
 </resources>

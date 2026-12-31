@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">envío automático enviar mensajes después de una pausa</string>
     <string name="search_server_terms">dirección del servidor URL API endpoint</string>
     <string name="search_terminal_terms">terminal línea de comandos shell revisar confirmar</string>
+    <string name="search_detection_terms">detección automática del idioma</string>
+    <string name="search_formatting_terms">instrucciones de formato</string>
+    <string name="search_space_terms">añadir espacio después del dictado</string>
+    <string name="search_punctuation_terms">sin punto después de una palabra puntuación</string>
+    <string name="search_saved_buttons_terms">botones de texto guardado</string>
 </resources>

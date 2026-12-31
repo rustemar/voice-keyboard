@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_save_failed">Impossible d’enregistrer les paramètres. Réessayez.</string>
+    <string name="settings_load_failed">Impossible de charger les paramètres.</string>
+    <string name="settings_load_retry">Réessayer</string>
 </resources>

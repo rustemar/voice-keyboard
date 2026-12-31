@@ -49,4 +49,5 @@
     <string name="mode_local_hint">Yeni kayıtlar bu telefonda işlenir.</string>
     <string name="mode_remote_hint">Yeni kayıtlar %1$s adresine gönderilir.</string>
     <string name="preview_update_hint">Test sürümleri dahil yalnızca elle GitHub üzerinden kontrol edilir.</string>
+    <string name="guide_text_recipient">Metin düzenleme etkinken tanınan metin %1$s hizmetine gönderilir.</string>
 </resources>

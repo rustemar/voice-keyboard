@@ -13,14 +13,15 @@ class AdvancedPreferences(private val context: Context) {
         set(value) {
             val edit = preferences.edit().putBoolean(RECOGNITION_ENABLED, value)
             if (!value) edit.remove(RECOGNITION_OFFLINE_ALLOWED)
-            edit.apply()
+            edit.applyAndVerify(context, preferences)
         }
 
     /** Only the visible dictation window may use this opt-in. Never transfer it between devices. */
     var allowProviderForOfflineRequests: Boolean
         get() = recognitionEnabled && preferences.getBoolean(RECOGNITION_OFFLINE_ALLOWED, false)
         set(value) {
-            preferences.edit().putBoolean(RECOGNITION_OFFLINE_ALLOWED, value && recognitionEnabled).apply()
+            preferences.edit().putBoolean(RECOGNITION_OFFLINE_ALLOWED, value && recognitionEnabled)
+                .applyAndVerify(context, preferences)
         }
 
     var compactTerminal: Boolean
@@ -30,7 +31,7 @@ class AdvancedPreferences(private val context: Context) {
     /** Direct insertion is a per-device choice. Settings transfer must never disable review. */
     var reviewTerminalDictation: Boolean
         get() = preferences.getBoolean(REVIEW_TERMINAL_DICTATION, true)
-        set(value) { preferences.edit().putBoolean(REVIEW_TERMINAL_DICTATION, value).apply() }
+        set(value) { preferences.edit().putBoolean(REVIEW_TERMINAL_DICTATION, value).applyAndVerify(context, preferences) }
 
     var quickCorrectionEnabled: Boolean
         get() = preferences.getBoolean(QUICK_CORRECTION_ENABLED, BuildConfig.GLIDE_PREVIEW)

@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.config.PreferenceStore
+import java.io.IOException
 
 /** The one place that knows how to obtain RECORD_AUDIO, shared by the setup screen and the keyboard. */
 object MicPermission {
@@ -33,6 +34,22 @@ object MicPermission {
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
+    /** A failed read is distinct from a first launch. Do not start a consent flow on failure. */
+    internal suspend fun disclosureAccepted(activity: Activity, store: PreferenceStore): Boolean? = try {
+        store.isMicDisclosureAccepted()
+    } catch (_: IOException) {
+        Toast.makeText(activity, R.string.settings_load_failed, Toast.LENGTH_LONG).show()
+        null
+    }
+
+    internal suspend fun acceptDisclosure(activity: Activity, store: PreferenceStore): Boolean = try {
+        store.setMicDisclosureAccepted()
+        true
+    } catch (_: IOException) {
+        Toast.makeText(activity, R.string.settings_save_failed, Toast.LENGTH_LONG).show()
+        false
+    }
+
     /**
      * Show the system prompt, or, once the system will not show it any more ("Don't ask again"),
      * open the app's settings page with a hint. Callers decide *when* to ask; this decides *how*.
@@ -41,12 +58,17 @@ object MicPermission {
     suspend fun requestOrOpenSettings(activity: Activity, store: PreferenceStore): Boolean {
         if (isGranted(activity)) return false
         if (MicPermission.requiresDisclosure &&
-            activity !is MicrophonePermissionActivity && !store.isMicDisclosureAccepted()
+            activity !is MicrophonePermissionActivity && !(disclosureAccepted(activity, store) ?: return false)
         ) {
             activity.startActivity(Intent(activity, MicrophonePermissionActivity::class.java))
             return true
         }
-        val deniedForever = store.isMicPermissionDeniedForever()
+        val deniedForever = try {
+            store.isMicPermissionDeniedForever()
+        } catch (_: IOException) {
+            Toast.makeText(activity, R.string.settings_load_failed, Toast.LENGTH_LONG).show()
+            return false
+        }
         val canPrompt = !deniedForever ||
             ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO)
         if (canPrompt) {
@@ -73,10 +95,12 @@ object MicPermission {
      */
     suspend fun recordResult(activity: Activity, store: PreferenceStore, grantResults: IntArray) {
         if (grantResults.isEmpty()) return
-        if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            store.setMicPermissionDeniedForever(false)
-        } else if (!ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO)) {
-            store.setMicPermissionDeniedForever(true)
+        val granted = grantResults[0] == PackageManager.PERMISSION_GRANTED
+        if (!granted && ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO)) return
+        try {
+            store.setMicPermissionDeniedForever(!granted)
+        } catch (_: IOException) {
+            Toast.makeText(activity, R.string.settings_save_failed, Toast.LENGTH_LONG).show()
         }
     }
 }

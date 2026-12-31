@@ -49,4 +49,5 @@
     <string name="mode_local_hint">Les nouveaux enregistrements sont traités sur ce téléphone.</string>
     <string name="mode_remote_hint">Les nouveaux enregistrements sont envoyés à %1$s.</string>
     <string name="preview_update_hint">Vérification manuelle sur GitHub, versions de test incluses.</string>
+    <string name="guide_text_recipient">Quand la modification du texte est active, %1$s reçoit la transcription.</string>
 </resources>

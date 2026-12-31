@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">автоотправка автоматически отправлять сообщения после паузы</string>
     <string name="search_server_terms">адрес сервера URL API</string>
     <string name="search_terminal_terms">терминал командная строка оболочка проверка подтверждение команд</string>
+    <string name="search_detection_terms">автоопределение языка автоматическое определение языка распознавать язык</string>
+    <string name="search_formatting_terms">инструкции по форматированию форматирование текста подсказка для распознавания</string>
+    <string name="search_space_terms">добавить пробел после диктовки пробелы</string>
+    <string name="search_punctuation_terms">без точки после одного слова убрать точку пунктуация знаки препинания</string>
+    <string name="search_saved_buttons_terms">кнопки сохранённых текстов сохранённый текст</string>
 </resources>

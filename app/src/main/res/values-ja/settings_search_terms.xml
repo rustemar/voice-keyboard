@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">自動送信 無音後にメッセージを送信</string>
     <string name="search_server_terms">サーバーアドレス サーバーのURL APIエンドポイント</string>
     <string name="search_terminal_terms">ターミナル 端末 コマンドライン シェル 確認</string>
+    <string name="search_detection_terms">言語の自動検出 言語を自動判別 自動認識</string>
+    <string name="search_formatting_terms">書式設定の指示 フォーマット</string>
+    <string name="search_space_terms">音声入力後にスペースを追加 空白</string>
+    <string name="search_punctuation_terms">単語の後に句点を付けない 句読点</string>
+    <string name="search_saved_buttons_terms">保存したテキストのボタン 保存済みテキストのボタン</string>
 </resources>

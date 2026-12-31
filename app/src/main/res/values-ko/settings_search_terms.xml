@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">자동 전송 말이 멈추면 메시지 보내기</string>
     <string name="search_server_terms">서버 주소 URL API 엔드포인트</string>
     <string name="search_terminal_terms">터미널 명령줄 명령 프롬프트 셸 검토 확인</string>
+    <string name="search_detection_terms">자동 언어 감지 언어 자동 인식</string>
+    <string name="search_formatting_terms">서식 지정 지침</string>
+    <string name="search_space_terms">받아쓰기 후 공백 추가 띄어쓰기</string>
+    <string name="search_punctuation_terms">한 단어 뒤에 마침표 생략 문장 부호</string>
+    <string name="search_saved_buttons_terms">저장된 텍스트 버튼</string>
 </resources>

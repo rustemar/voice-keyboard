@@ -49,4 +49,5 @@
     <string name="mode_local_hint">Le nuove registrazioni vengono elaborate sul telefono.</string>
     <string name="mode_remote_hint">Le nuove registrazioni vengono inviate a %1$s.</string>
     <string name="preview_update_hint">Verifica manuale su GitHub, incluse le versioni di prova.</string>
+    <string name="guide_text_recipient">Quando la modifica del testo è attiva, %1$s riceve la trascrizione.</string>
 </resources>

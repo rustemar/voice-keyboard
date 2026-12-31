@@ -49,4 +49,5 @@
     <string name="mode_local_hint">Новые записи распознаются на телефоне.</string>
     <string name="mode_remote_hint">Новые записи отправляются на %1$s.</string>
     <string name="preview_update_hint">Только вручную. Включает тестовые версии с GitHub.</string>
+    <string name="guide_text_recipient">При включённой обработке распознанный текст получает %1$s.</string>
 </resources>

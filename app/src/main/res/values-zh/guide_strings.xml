@@ -50,4 +50,5 @@
     <string name="mode_local_hint">新录音在本机上处理。</string>
     <string name="mode_remote_hint">新录音将发送至 %1$s。</string>
     <string name="preview_update_hint">仅手动在 GitHub 上检查更新，包括预发布版本。</string>
+    <string name="guide_text_recipient">启用文本编辑时，识别出的文字会发送给 %1$s。</string>
 </resources>

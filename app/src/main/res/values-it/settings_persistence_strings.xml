@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_save_failed">Impossibile salvare le impostazioni. Riprova.</string>
+    <string name="settings_load_failed">Impossibile caricare le impostazioni.</string>
+    <string name="settings_load_retry">Riprova</string>
 </resources>

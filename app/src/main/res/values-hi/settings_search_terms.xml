@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">विराम के बाद अपने आप संदेश भेजें</string>
     <string name="search_server_terms">सर्वर का पता यूआरएल URL API</string>
     <string name="search_terminal_terms">टर्मिनल कमांड लाइन शेल समीक्षा पुष्टि</string>
+    <string name="search_detection_terms">भाषा की स्वचालित पहचान अपने आप पहचानें</string>
+    <string name="search_formatting_terms">फ़ॉर्मेटिंग के निर्देश</string>
+    <string name="search_space_terms">डिक्टेशन के बाद स्पेस जोड़ें</string>
+    <string name="search_punctuation_terms">एक शब्द के बाद पूर्ण विराम नहीं विराम चिह्न</string>
+    <string name="search_saved_buttons_terms">सहेजे गए टेक्स्ट के बटन</string>
 </resources>

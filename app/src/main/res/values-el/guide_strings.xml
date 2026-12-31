@@ -49,4 +49,5 @@
     <string name="mode_local_hint">Οι νέες εγγραφές αναγνωρίζονται στο τηλέφωνο.</string>
     <string name="mode_remote_hint">Οι νέες εγγραφές αποστέλλονται στο %1$s.</string>
     <string name="preview_update_hint">Μόνο μη αυτόματος έλεγχος στο GitHub, μαζί με δοκιμαστικές εκδόσεις.</string>
+    <string name="guide_text_recipient">Όταν η επεξεργασία κειμένου είναι ενεργή, το κείμενο αποστέλλεται στο %1$s.</string>
 </resources>

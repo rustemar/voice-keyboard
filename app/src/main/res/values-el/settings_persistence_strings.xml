@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_save_failed">Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων. Δοκιμάστε ξανά.</string>
+    <string name="settings_load_failed">Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων.</string>
+    <string name="settings_load_retry">Δοκιμάστε ξανά</string>
 </resources>

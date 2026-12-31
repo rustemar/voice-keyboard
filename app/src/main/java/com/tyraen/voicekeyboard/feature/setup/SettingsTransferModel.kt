@@ -130,9 +130,16 @@ internal class SettingsTransferModel(application: Application) : AndroidViewMode
 
     fun applyImport(confirmed: SettingsTransfer) = runTask(R.string.transfer_save_error) {
         SettingsWrites.shared.awaitPending()
-        withContext(Dispatchers.IO) { store.importSettings(confirmed) }
-        // A new text provider must never receive context collected for the old one.
-        if (confirmed.connections != null) ServiceLocator.transcriptionQueue.clearPostProcessingContext()
+        // The store can commit even if this window disappears during the write.
+        // Invalidate the old provider's history before the switch and drop any
+        // text collected while the import was pending, including on cancellation.
+        val queue = if (confirmed.connections != null) ServiceLocator.transcriptionQueue else null
+        queue?.clearPostProcessingContext()
+        try {
+            withContext(Dispatchers.IO) { store.importSettings(confirmed) }
+        } finally {
+            queue?.clearPostProcessingContext()
+        }
         imported = true
     }
 

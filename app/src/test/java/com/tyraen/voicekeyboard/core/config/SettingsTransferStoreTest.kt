@@ -13,10 +13,12 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.IOException
 
 class SettingsTransferStoreTest {
     @get:Rule val temporary = TemporaryFolder()
@@ -274,6 +276,23 @@ class SettingsTransferStoreTest {
             assertEquals(true, data[booleanPreferencesKey("pp_translate_active")])
             assertEquals("keep", data[hints])
             assertEquals(true, data[update])
+        }
+    }
+
+    @Test fun `damaged stored profiles block replacement before any import side effects`() {
+        val transfer = SettingsTransfer(dictionary = dictionary, keyboard = keyboard, connections = connections())
+        val legacy = mutablePreferencesOf(speechKey to "old-key")
+        assertNull(PreferenceStore.storedEndpointProfiles(legacy))
+        for (data in listOf(
+            mutablePreferencesOf(registry to "{", speechKey to "old-key", hints to "old words"),
+            mutablePreferencesOf(booleanPreferencesKey(registry.name) to false)
+        )) {
+            val before = data.asMap().toMap()
+            assertThrows(IOException::class.java) { PreferenceStore.storedEndpointProfiles(data) }
+            assertThrows(IOException::class.java) {
+                PreferenceStore.writeTransfer(data, transfer) { error("Unexpected pending check") }
+            }
+            assertEquals(before, data.asMap())
         }
     }
 

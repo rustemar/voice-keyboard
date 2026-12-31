@@ -9,6 +9,7 @@ import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.logging.FaultCapture
 import com.tyraen.voicekeyboard.feature.audio.MicrophoneCaptureSession
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -45,7 +46,12 @@ open class DictationApp : Application() {
             } catch (e: Exception) {
                 DiagnosticLog.recordFailure("App", "Could not load saved dictations", e)
             }
-            ServiceLocator.preferenceStore.normalizeStoredPrompts()
+            try {
+                ServiceLocator.preferenceStore.normalizeStoredPrompts()
+            } catch (e: IOException) {
+                // A failed migration must not crash every entry point or reset saved profiles.
+                DiagnosticLog.recordFailure("App", "Could not normalize saved prompts", e)
+            }
             MicrophoneCaptureSession.deleteLegacyRecordings(this@DictationApp)
             // Releases 1.17.0 and 1.17.1 saved the per-app keyboard selection here.
             try {

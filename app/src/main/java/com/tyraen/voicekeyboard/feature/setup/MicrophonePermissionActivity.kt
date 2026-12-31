@@ -22,6 +22,8 @@ import kotlinx.coroutines.launch
 class MicrophonePermissionActivity : AppCompatActivity() {
 
     private val scope = MainScope()
+    private var requestingPermission = false
+    private var permissionAnswered = false
     private val preferenceStore get() = ServiceLocator.preferenceStore
 
     override fun attachBaseContext(newBase: Context) {
@@ -30,16 +32,30 @@ class MicrophonePermissionActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (!MicPermission.requiresDisclosure && MicPermission.isGranted(this)) {
+        // The system sends its answer once. A recreation while saving that answer
+        // must not wait for another callback or launch a second permission prompt.
+        if (savedInstanceState?.getBoolean("permissionAnswered") == true ||
+            (!MicPermission.requiresDisclosure && MicPermission.isGranted(this))) {
             finish()
             return
         }
         // Relaunched (e.g. a configuration change the manifest does not absorb) while the
         // system prompt is up: its result reaches this instance, nothing to ask again.
-        if (savedInstanceState != null) return
+        requestingPermission = savedInstanceState?.getBoolean("requestingPermission") == true
+        if (requestingPermission) return
         scope.launch {
-            if (preferenceStore.isMicDisclosureAccepted()) request() else showDisclosure()
+            when (MicPermission.disclosureAccepted(this@MicrophonePermissionActivity, preferenceStore)) {
+                true -> request()
+                false -> showDisclosure()
+                null -> finish()
+            }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("requestingPermission", requestingPermission)
+        outState.putBoolean("permissionAnswered", permissionAnswered)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onDestroy() {
@@ -55,8 +71,9 @@ class MicrophonePermissionActivity : AppCompatActivity() {
             .setOnCancelListener { finish() }
             .setPositiveButton(R.string.mic_disclosure_continue) { _, _ ->
                 scope.launch {
-                    preferenceStore.setMicDisclosureAccepted()
-                    request()
+                    if (MicPermission.acceptDisclosure(this@MicrophonePermissionActivity, preferenceStore)) {
+                        request()
+                    } else finish()
                 }
             }
             .setNeutralButton(R.string.mic_disclosure_privacy) { _, _ ->
@@ -69,11 +86,13 @@ class MicrophonePermissionActivity : AppCompatActivity() {
 
     private suspend fun request() {
         // The settings page never calls back, so there is nothing to wait for in that case.
-        if (!MicPermission.requestOrOpenSettings(this, preferenceStore)) finish()
+        requestingPermission = MicPermission.requestOrOpenSettings(this, preferenceStore)
+        if (!requestingPermission) finish()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        permissionAnswered = true
         scope.launch {
             MicPermission.recordResult(this@MicrophonePermissionActivity, preferenceStore, grantResults)
             finish()

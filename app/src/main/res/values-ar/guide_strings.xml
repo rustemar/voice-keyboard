@@ -50,4 +50,5 @@
     <string name="mode_local_hint">تتم معالجة التسجيلات الجديدة على هذا الهاتف.</string>
     <string name="mode_remote_hint">تُرسل التسجيلات الجديدة إلى %1$s.</string>
     <string name="preview_update_hint">التحقق يدويًا فقط على GitHub، بما في ذلك الإصدارات التجريبية.</string>
+    <string name="guide_text_recipient">عند تفعيل تحرير النص، يتلقى %1$s النص المُملَى.</string>
 </resources>

@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">automaattinen lähetys lähetä viestit tauon jälkeen</string>
     <string name="search_server_terms">palvelimen osoite URL API</string>
     <string name="search_terminal_terms">pääte terminaali komentorivi komentotulkki tarkistus vahvistus</string>
+    <string name="search_detection_terms">automaattinen kielen tunnistus kielentunnistus</string>
+    <string name="search_formatting_terms">muotoiluohjeet</string>
+    <string name="search_space_terms">lisää välilyönti sanelun jälkeen</string>
+    <string name="search_punctuation_terms">ei pistettä yhden sanan jälkeen välimerkit</string>
+    <string name="search_saved_buttons_terms">tallennetun tekstin painikkeet</string>
 </resources>

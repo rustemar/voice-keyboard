@@ -50,4 +50,5 @@
     <string name="mode_local_hint">नई रिकॉर्डिंग इसी फ़ोन पर प्रोसेस होती हैं।</string>
     <string name="mode_remote_hint">नई रिकॉर्डिंग %1$s पर भेजी जाती हैं।</string>
     <string name="preview_update_hint">टेस्ट वर्शन सहित अपडेट के लिए GitHub पर केवल मैन्युअल जाँच करें।</string>
+    <string name="guide_text_recipient">टेक्स्ट संपादन चालू होने पर बोला गया टेक्स्ट %1$s को भेजा जाता है।</string>
 </resources>

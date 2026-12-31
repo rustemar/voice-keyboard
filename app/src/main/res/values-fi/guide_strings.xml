@@ -49,4 +49,5 @@
     <string name="mode_local_hint">Uudet tallenteet käsitellään puhelimessa.</string>
     <string name="mode_remote_hint">Uudet tallenteet lähetetään osoitteeseen %1$s.</string>
     <string name="preview_update_hint">Tarkista GitHubista vain käsin, myös ennakkoversiot.</string>
+    <string name="guide_text_recipient">Kun tekstin muokkaus on käytössä, tunnistettu teksti lähetetään palveluun %1$s.</string>
 </resources>

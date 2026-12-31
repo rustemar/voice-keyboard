@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">ارسال خودکار پیام پس از مکث</string>
     <string name="search_server_terms">نشانی سرور آدرس سرور URL API</string>
     <string name="search_terminal_terms">ترمینال خط فرمان پوسته بازبینی تأیید</string>
+    <string name="search_detection_terms">تشخیص خودکار زبان</string>
+    <string name="search_formatting_terms">دستورالعمل قالب‌بندی</string>
+    <string name="search_space_terms">افزودن فاصله بعد از تایپ صوتی</string>
+    <string name="search_punctuation_terms">بدون نقطه بعد از یک کلمه علائم نگارشی</string>
+    <string name="search_saved_buttons_terms">دکمه‌های متن‌های ذخیره‌شده</string>
 </resources>

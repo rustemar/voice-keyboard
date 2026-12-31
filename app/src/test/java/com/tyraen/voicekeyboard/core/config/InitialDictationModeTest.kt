@@ -1,9 +1,12 @@
 package com.tyraen.voicekeyboard.core.config
 
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
+import java.io.IOException
 
 class InitialDictationModeTest {
     private val source = emptyPreferences()
@@ -28,6 +31,18 @@ class InitialDictationModeTest {
         val migration = InitialDictationMode({ choice != null }, { server.copy(authMode = SpeechAuthMode.API_KEY) }, { choice = it })
         assertSame(source, migration.migrate(source))
         assertEquals(true, choice)
+    }
+
+    @Test fun damagedProfilesDoNotPersistAnInitialRoute() = runBlocking {
+        val key = stringPreferencesKey("speech_endpoint_profiles")
+        val encoded = EndpointProfiles(listOf(server), "missing").encode()
+        val data = mutablePreferencesOf(key to encoded)
+        var choice: Boolean? = null
+        val migration = InitialDictationMode({ choice != null },
+            { PreferenceStore.storedEndpointProfiles(it)?.active ?: server }, { choice = it })
+        assertTrue(runCatching { migration.migrate(data) }.exceptionOrNull() is IOException)
+        assertNull(choice)
+        assertEquals(encoded, data[key])
     }
 
     @Test fun explicitChoiceIsNeverOverwritten() = runBlocking {

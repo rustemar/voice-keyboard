@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_save_failed">Не удалось сохранить настройки. Попробуйте ещё раз.</string>
+    <string name="settings_load_failed">Не удалось загрузить настройки.</string>
+    <string name="settings_load_retry">Повторить</string>
 </resources>

@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
@@ -170,10 +171,26 @@ class PreferenceStore(private val context: Context) {
         )
     }
 
-    suspend fun loadForSetup(): Pair<UserPreferences, EndpointProfiles> {
+    /** A single successful read gates the initial form, microphone prompt and update check. */
+    internal class SetupSnapshot(
+        val user: UserPreferences,
+        val profiles: EndpointProfiles,
+        val actionsPosition: SavedActionsPosition,
+        val updatesEnabled: Boolean,
+        val updateConsentShown: Boolean,
+        val micDisclosed: Boolean
+    )
+
+    internal suspend fun loadForSetup(): SetupSnapshot {
         val prefs = readEndpointSettings()
         val profiles = endpointProfiles(prefs)
-        return userPreferences(prefs, profiles) to profiles
+        return SetupSnapshot(
+            userPreferences(prefs, profiles), profiles,
+            SavedActionsPosition.fromOverride(prefs[Keys.SAVED_ACTIONS_LEFT]),
+            updatesEnabled = prefs[Keys.UPDATE_CHECK_ENABLED] == true,
+            updateConsentShown = prefs[Keys.UPDATE_CONSENT_SHOWN] == true,
+            micDisclosed = prefs[Keys.MIC_DISCLOSURE_ACCEPTED] == true
+        )
     }
 
     suspend fun loadEndpointProfiles(): EndpointProfiles = endpointProfiles(readEndpointSettings())
@@ -352,7 +369,7 @@ class PreferenceStore(private val context: Context) {
     )
 
     internal fun endpointProfiles(data: Preferences): EndpointProfiles {
-        data[Keys.ENDPOINT_PROFILES]?.let { return EndpointProfiles.decode(it) }
+        storedEndpointProfiles(data)?.let { return it }
         // Existing settings become the first profile after the normal DataStore migrations.
         val default = newEndpointProfile(EndpointProfile.DEFAULT_ID, "")
         val original = default.copy(
@@ -566,12 +583,6 @@ class PreferenceStore(private val context: Context) {
         }
     }
 
-    /** Whether the one-time "may I check for updates?" dialog has been answered. */
-    suspend fun isUpdateConsentShown(): Boolean {
-        val prefs = context.store.data.first()
-        return prefs[Keys.UPDATE_CONSENT_SHOWN] ?: false
-    }
-
     suspend fun setUpdateConsentShown() {
         context.store.edit { data ->
             data[Keys.UPDATE_CONSENT_SHOWN] = true
@@ -605,6 +616,14 @@ class PreferenceStore(private val context: Context) {
     }
 
     internal companion object {
+        /** Only a missing registry belongs to an installation using the legacy keys. */
+        internal fun storedEndpointProfiles(data: Preferences): EndpointProfiles? {
+            val key: Preferences.Key<*> = Keys.ENDPOINT_PROFILES
+            val encoded = data[key] ?: return null
+            if (encoded !is String) throw IOException("Invalid speech profile registry")
+            return EndpointProfiles.decode(encoded)
+        }
+
         private fun writeSavedActionsPosition(data: MutablePreferences, position: SavedActionsPosition) {
             val left = position.leftOverride
             if (left == null) data.remove(Keys.SAVED_ACTIONS_LEFT) else data[Keys.SAVED_ACTIONS_LEFT] = left
@@ -617,6 +636,9 @@ class PreferenceStore(private val context: Context) {
             beforeProfileImport: (List<String>) -> Unit = {}
         ) {
             SettingsTransferCodec.validate(transfer)
+            // A damaged registry may still contain recoverable credentials. Check before
+            // replacing any sections or registering pending connection checks.
+            if (transfer.connections != null) storedEndpointProfiles(data)
             transfer.dictionary?.let {
                 data[Keys.VOCABULARY] = it.recognitionHints
                 data[Keys.POSTPROCESSING_VOCABULARY] = it.postProcessingVocabulary

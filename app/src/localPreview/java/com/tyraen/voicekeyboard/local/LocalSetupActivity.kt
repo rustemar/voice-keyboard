@@ -31,6 +31,8 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.lifecycle.Lifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.tyraen.voicekeyboard.core.config.isKeyboardEnabled
+import com.tyraen.voicekeyboard.core.config.isKeyboardSelected
 import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
@@ -288,7 +290,7 @@ class LocalSetupActivity : AppCompatActivity() {
         if (testOnly && quick == null && savedInstanceState == null) {
             editor.post {
                 if (!isFinishing && editor.isShown && app.localEnabled && MicPermission.isGranted(this) &&
-                    keyboardSelected() && editor.requestFocus()) ime.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
+                    isKeyboardSelected() && editor.requestFocus()) ime.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
             }
         }
     }
@@ -328,7 +330,7 @@ class LocalSetupActivity : AppCompatActivity() {
             val chosen = route.candidates.firstOrNull { it.language == code }?.let(TinyLanguages::model)
             val candidate = if (code == "auto") automatic else app.remembered(code) ?: chosen ?: preferredFor(code)
             if (candidate != null && LocalModels.installed(this, candidate) &&
-                (code == "auto" || (micDisclosed && MicPermission.isGranted(this) && keyboardEnabled()))) {
+                (code == "auto" || (micDisclosed && MicPermission.isGranted(this) && isKeyboardEnabled()))) {
                 if (app.activate(candidate, code)) setResult(RESULT_OK) else toast(R.string.local_missing)
                 finish()
             } else if (code != "auto") {
@@ -446,7 +448,7 @@ class LocalSetupActivity : AppCompatActivity() {
 
     private fun QuickStart.step(state: LocalGuide) = next(
         selectionRevision(), state.access, LocalModels.installed(this@LocalSetupActivity, state.candidate),
-        micDisclosed, MicPermission.isGranted(this@LocalSetupActivity), keyboardEnabled(), keyboardSelected()
+        micDisclosed, MicPermission.isGranted(this@LocalSetupActivity), isKeyboardEnabled(), isKeyboardSelected()
     )
 
     private fun showQuickStart(state: LocalGuide, flow: QuickStart) {
@@ -713,11 +715,6 @@ class LocalSetupActivity : AppCompatActivity() {
         }
     }
 
-    private fun keyboardEnabled() = ime.enabledInputMethodList.any { it.packageName == packageName }
-
-    private fun keyboardSelected() = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-        ?.substringBefore('/') == packageName
-
     private fun requestMic() {
         // An Android grant from a previous installation does not imply acceptance of the disclosure.
         startActivity(Intent(this, MicrophonePermissionActivity::class.java))
@@ -752,7 +749,7 @@ class LocalSetupActivity : AppCompatActivity() {
     private fun showAccess(state: LocalGuide) {
         val model = state.candidate
         val granted = MicPermission.isGranted(this)
-        val enabled = keyboardEnabled()
+        val enabled = isKeyboardEnabled()
         val installed = LocalModels.installed(this, model)
         val ready = state.canFinish(installed, granted, enabled, micDisclosed)
         header.setTitle(if (ready && app.localEnabled) R.string.simple_ready else R.string.wizard_access)
@@ -768,7 +765,7 @@ class LocalSetupActivity : AppCompatActivity() {
         else wizard.button(micAction(), action = ::requestMic)
         if (enabled) {
             wizard.label("✓  " + getString(R.string.local_enabled), 16, true)
-            if (keyboardSelected()) wizard.label("✓  " + getString(R.string.wizard_keyboard_selected))
+            if (isKeyboardSelected()) wizard.label("✓  " + getString(R.string.wizard_keyboard_selected))
             else wizard.button(getString(R.string.wizard_select), secondary = true, action = ::selectKeyboard)
         } else {
             wizard.label(getString(R.string.wizard_keyboard_hint), 14)
@@ -786,7 +783,7 @@ class LocalSetupActivity : AppCompatActivity() {
     private fun finishGuide(state: LocalGuide) {
         if (committing || operation != null || state != guide) return
         if (!state.canFinish(LocalModels.installed(this, state.candidate),
-                MicPermission.isGranted(this), keyboardEnabled(), micDisclosed)) {
+                MicPermission.isGranted(this), isKeyboardEnabled(), micDisclosed)) {
             render()
             return
         }
@@ -795,7 +792,7 @@ class LocalSetupActivity : AppCompatActivity() {
             try {
                 micDisclosed = ServiceLocator.preferenceStore.isMicDisclosureAccepted()
                 if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || isFinishing) return@launch
-                if (!micDisclosed || !MicPermission.isGranted(this@LocalSetupActivity) || !keyboardEnabled()) return@launch
+                if (!micDisclosed || !MicPermission.isGranted(this@LocalSetupActivity) || !isKeyboardEnabled()) return@launch
                 // Never overwrite an intervening route/language change or open a different IME.
                 if (quick?.let { it.step(state) != QuickStart.Step.READY } == true) return@launch
                 if (!app.activate(state.candidate, state.language)) {
@@ -810,7 +807,7 @@ class LocalSetupActivity : AppCompatActivity() {
                     showTrialActions()
                     showHome()
                     editor.post {
-                        if (!isFinishing && editor.isShown && keyboardSelected() && app.localEnabled &&
+                        if (!isFinishing && editor.isShown && isKeyboardSelected() && app.localEnabled &&
                             editor.requestFocus()) ime.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
                     }
                     return@launch
@@ -919,16 +916,16 @@ class LocalSetupActivity : AppCompatActivity() {
         }
         serverHint.visibility = if (local) View.GONE else View.VISIBLE
         val granted = micDisclosed && MicPermission.isGranted(this)
-        val enabled = keyboardEnabled()
+        val enabled = isKeyboardEnabled()
         if (quick != null && guide == null) {
-            val ready = local && granted && enabled && keyboardSelected() && app.selectedRoute() != null
+            val ready = local && granted && enabled && isKeyboardSelected() && app.selectedRoute() != null
             header.setTitle(if (ready) R.string.guide_complete else R.string.guide_try)
             trialHint.visibility = if (ready) View.VISIBLE else View.GONE
         }
         mic.text = micAction()
         mic.visibility = if (enabled && !granted) View.VISIBLE else View.GONE
         if (testOnly) switchKeyboard.setText(R.string.wizard_select)
-        switchKeyboard.visibility = if (enabled && (!testOnly || !keyboardSelected())) View.VISIBLE else View.GONE
+        switchKeyboard.visibility = if (enabled && (!testOnly || !isKeyboardSelected())) View.VISIBLE else View.GONE
         enable.visibility = if (enabled) View.GONE else View.VISIBLE
         showStats()
     }

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_save_failed">Could not save settings. Try again.</string>
+    <string name="settings_load_failed">Could not load settings.</string>
+    <string name="settings_load_retry">Try again</string>
 </resources>

@@ -49,4 +49,5 @@
     <string name="mode_local_hint">Новыя запісы распазнаюцца на тэлефоне.</string>
     <string name="mode_remote_hint">Новыя запісы адпраўляюцца на %1$s.</string>
     <string name="preview_update_hint">Праверка на GitHub толькі ўручную, уключаючы тэставыя версіі.</string>
+    <string name="guide_text_recipient">Калі рэдагаванне ўключана, %1$s атрымлівае распазнаны тэкст.</string>
 </resources>

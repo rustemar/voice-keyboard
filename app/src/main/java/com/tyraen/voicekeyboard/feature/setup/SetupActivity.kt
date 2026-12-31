@@ -22,6 +22,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.tyraen.voicekeyboard.core.config.isKeyboardEnabled
+import com.tyraen.voicekeyboard.core.config.isKeyboardSelected
 import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.app.ServiceLocator
@@ -221,11 +223,7 @@ class SetupActivity : AppCompatActivity() {
         }
         if (savedInstanceState == null) readSetupShortcut(intent)
         loadCurrentPreferences()
-        if (guide == null) showMicDisclosureIfNeeded()
         checkPendingCrashReport()
-        if (guide == null || (BuildConfig.COMBINED_KEYBOARD && updateChannel.allowsCheck(manual = false))) {
-            resolveUpdateConsent()
-        }
     }
 
     private var stopObservingMode: (() -> Unit)? = null
@@ -247,7 +245,7 @@ class SetupActivity : AppCompatActivity() {
         refreshKeyboardStatus()
         if (!serverTestAllowed) capture?.let(::cancelTestRecording)
         guide?.refreshMode()
-        refreshGuideMic()
+        if (preferencesLoaded) refreshGuideMic()
         refreshKeyboardChoices()
     }
 
@@ -275,7 +273,9 @@ class SetupActivity : AppCompatActivity() {
 
     private fun refreshGuideMic() {
         val ui = guide ?: return
-        scope.launch { ui.refreshMic(preferenceStore.isMicDisclosureAccepted()) }
+        scope.launch {
+            ui.refreshMic(MicPermission.disclosureAccepted(this@SetupActivity, preferenceStore) == true)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -551,14 +551,8 @@ class SetupActivity : AppCompatActivity() {
      * the fields on this very screen cannot be typed into. Say so, and offer the way out.
      */
     internal fun refreshKeyboardStatus() {
-        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-        val enabled = try {
-            imm.enabledInputMethodList.any { it.packageName == packageName }
-        } catch (_: Exception) {
-            false
-        }
-        val current = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD) ?: ""
-        val active = current.startsWith("$packageName/")
+        val enabled = isKeyboardEnabled()
+        val active = isKeyboardSelected()
 
         txtKeyboardStatus.setText(if (enabled) R.string.keyboard_status_enabled else R.string.keyboard_status_disabled)
         txtKeyboardStatus.setTextColor(getColor(if (enabled) R.color.settings_success else R.color.warning_text))
@@ -922,23 +916,42 @@ class SetupActivity : AppCompatActivity() {
         editPrompt.isEnabled = false
         setKeyboardOptionsEnabled(false)
         preferencesLoad = scope.launch {
-            val (settings, actionsPosition, updateCheckEnabled) = SettingsWrites.shared.readLatest {
-                Triple(preferenceStore.loadForSetup(), preferenceStore.savedActionsPosition.first(),
-                    preferenceStore.isUpdateCheckEnabled())
+            val settings = try {
+                SettingsWrites.shared.readLatest { preferenceStore.loadForSetup() }
+            } catch (error: IOException) {
+                DiagnosticLog.recordFailure("Settings", "Could not load preferences", error)
+                if (!isFinishing && !isDestroyed) {
+                    // Recreate to restart the recipient observer as well as the failed read.
+                    AlertDialog.Builder(this@SetupActivity)
+                        .setMessage(R.string.settings_load_failed)
+                        .setPositiveButton(R.string.settings_load_retry) { _, _ -> recreate() }
+                        .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
+                        .setOnCancelListener { finish() }
+                        .show()
+                }
+                return@launch
             }
-            val (p, savedProfiles) = settings
+            val initial = lastLoadedPreferences == null
+            val p = settings.user
             lastLoadedPreferences = p
-            bindProfiles(savedProfiles)
+            bindProfiles(settings.profiles)
             editLanguage.setText(p.languages)
             activeLanguage = p.effectiveLanguage
             editPrompt.setText(p.prompt)
             restoreRecognitionForm()
-            bindOptions(p, actionsPosition, updateCheckEnabled)
+            bindOptions(p, settings.actionsPosition, settings.updatesEnabled)
             preferencesLoaded = true
             refreshConnectionControls()
             setKeyboardOptionsEnabled(true)
             editLanguage.isEnabled = true
             editPrompt.isEnabled = true
+            guide?.refreshMic(settings.micDisclosed)
+            if (initial) {
+                if (guide == null && !settings.micDisclosed) showMicDisclosure()
+                if (guide == null || (BuildConfig.COMBINED_KEYBOARD && updateChannel.allowsCheck(manual = false))) {
+                    resolveUpdateConsent(settings)
+                }
+            }
             profiles.restoreDialog(restoredProfileDialog)
             restoredProfileDialog = null
             setupShortcut?.let { local ->
@@ -1205,7 +1218,7 @@ class SetupActivity : AppCompatActivity() {
 
     private fun requestGuideMic() {
         scope.launch {
-            if (preferenceStore.isMicDisclosureAccepted()) {
+            if (MicPermission.disclosureAccepted(this@SetupActivity, preferenceStore) ?: return@launch) {
                 MicPermission.requestOrOpenSettings(this@SetupActivity, preferenceStore)
             } else showMicDisclosure()
         }
@@ -1226,7 +1239,7 @@ class SetupActivity : AppCompatActivity() {
 
         if (guide != null) {
             scope.launch {
-                val disclosed = preferenceStore.isMicDisclosureAccepted()
+                val disclosed = MicPermission.disclosureAccepted(this@SetupActivity, preferenceStore) ?: return@launch
                 if (!serverTestAllowed || !btnTestRecord.isShown || !guideCanContinue() || isFinishing || isDestroyed ||
                     !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return@launch
                 if (disclosed) beginRecordingTest() else showMicDisclosure()
@@ -1468,18 +1481,14 @@ class SetupActivity : AppCompatActivity() {
      * remembered; the "Check for updates" button stays available either way, and every offer
      * repeats the disclosure before anything is downloaded.
      */
-    private fun resolveUpdateConsent() {
-        scope.launch {
-            when {
-                SettingsWrites.shared.readLatest { preferenceStore.isUpdateCheckEnabled() } -> checkForUpdates()
-                // The microphone disclosure owns the first launch. Stacking this dialog on top of
-                // it buries the one the user actually has to read; ask on a later launch instead.
-                !preferenceStore.isMicDisclosureAccepted() -> Unit
-                // A user returning from Android keyboard settings can still be in quick setup.
-                guide != null && !SettingsMode.seen(this@SetupActivity) &&
-                    ServiceLocator.onDeviceSpeech?.let { it.localEnabled && it.localModelTitle == null } == true -> Unit
-                !preferenceStore.isUpdateConsentShown() -> showUpdateConsentDialog()
-            }
+    private fun resolveUpdateConsent(settings: PreferenceStore.SetupSnapshot) {
+        when {
+            settings.updatesEnabled -> checkForUpdates()
+            // Never stack the update offer on top of the microphone disclosure or quick setup.
+            !settings.micDisclosed -> Unit
+            guide != null && !SettingsMode.seen(this) &&
+                ServiceLocator.onDeviceSpeech?.let { it.localEnabled && it.localModelTitle == null } == true -> Unit
+            !settings.updateConsentShown -> showUpdateConsentDialog()
         }
     }
 
@@ -1546,12 +1555,6 @@ class SetupActivity : AppCompatActivity() {
      * First launch only: explain what the microphone is for, then ask once. Later launches never
      * re-prompt on their own; the test button and the keyboard's mic ask when the user acts.
      */
-    private fun showMicDisclosureIfNeeded() {
-        scope.launch {
-            if (!preferenceStore.isMicDisclosureAccepted()) showMicDisclosure()
-        }
-    }
-
     private fun showMicDisclosure() {
         AlertDialog.Builder(this)
             .setTitle(R.string.mic_disclosure_title)
@@ -1560,7 +1563,7 @@ class SetupActivity : AppCompatActivity() {
             .apply { if (guide != null) setNegativeButton(android.R.string.cancel, null) }
             .setPositiveButton(R.string.mic_disclosure_continue) { _, _ ->
                 scope.launch {
-                    preferenceStore.setMicDisclosureAccepted()
+                    if (!MicPermission.acceptDisclosure(this@SetupActivity, preferenceStore)) return@launch
                     refreshGuideMic()
                     MicPermission.requestOrOpenSettings(this@SetupActivity, preferenceStore)
                 }

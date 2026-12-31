@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">envoi automatique envoyer les messages après une pause</string>
     <string name="search_server_terms">adresse du serveur URL API point de terminaison</string>
     <string name="search_terminal_terms">terminal ligne de commande shell vérifier confirmer</string>
+    <string name="search_detection_terms">détection automatique de la langue</string>
+    <string name="search_formatting_terms">instructions de mise en forme formatage</string>
+    <string name="search_space_terms">ajouter une espace après la dictée</string>
+    <string name="search_punctuation_terms">pas de point après un mot ponctuation</string>
+    <string name="search_saved_buttons_terms">boutons du texte enregistré</string>
 </resources>

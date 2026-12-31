@@ -50,4 +50,5 @@
     <string name="mode_local_hint">새 녹음은 이 휴대전화에서 처리됩니다.</string>
     <string name="mode_remote_hint">새 녹음은 %1$s(으)로 전송됩니다.</string>
     <string name="preview_update_hint">테스트 버전을 포함해 GitHub에서 수동으로만 확인합니다.</string>
+    <string name="guide_text_recipient">텍스트 편집이 활성화되면 인식된 텍스트가 %1$s 서비스로 전송됩니다.</string>
 </resources>

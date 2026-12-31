@@ -87,7 +87,7 @@ class AdvancedSettingsActivity : AppCompatActivity() {
             if (enabled) {
                 scope.launch {
                     val store = ServiceLocator.preferenceStore
-                    if (!store.isMicDisclosureAccepted()) {
+                    if (!(MicPermission.disclosureAccepted(this@AdvancedSettingsActivity, store) ?: return@launch)) {
                         if (options.recognitionEnabled && RecognitionAccess.serverMode() && !isFinishing) {
                             startActivity(Intent(this@AdvancedSettingsActivity, MicrophonePermissionActivity::class.java))
                         }

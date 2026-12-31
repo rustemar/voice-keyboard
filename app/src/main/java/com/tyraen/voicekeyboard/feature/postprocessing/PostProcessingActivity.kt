@@ -377,7 +377,7 @@ class PostProcessingActivity : AppCompatActivity() {
             SettingsWrites.shared.awaitPending()
             preferenceStore.postProcessingSettings.catch { error ->
                 if (error !is IOException) throw error
-                Toast.makeText(this@PostProcessingActivity, R.string.settings_save_failed, Toast.LENGTH_LONG).show()
+                Toast.makeText(this@PostProcessingActivity, R.string.settings_load_failed, Toast.LENGTH_LONG).show()
                 finish()
             }.collect { pp ->
                 val previous = saved
@@ -405,6 +405,9 @@ class PostProcessingActivity : AppCompatActivity() {
                         if (local && pp.promptFix.isNotBlank()) sections.setExpanded(R.id.btnPpPrompts, true)
                     }
                     when (requested) {
+                        R.string.local_pp_send -> if (local || active) {
+                            scrollView.doOnPreDraw { scrollView.scrollTo(0, findViewById<View>(R.id.ppLocalMode).top) }
+                        }
                         R.string.pp_terminal_visible, R.string.pp_context_enable -> if (!local) {
                             val target = if (requested == R.string.pp_terminal_visible) checkTerminalVisible else switchContextEnabled
                             scrollView.doOnPreDraw {

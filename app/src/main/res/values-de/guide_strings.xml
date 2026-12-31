@@ -49,4 +49,5 @@
     <string name="mode_local_hint">Neue Aufnahmen werden auf diesem Telefon verarbeitet.</string>
     <string name="mode_remote_hint">Neue Aufnahmen gehen an %1$s.</string>
     <string name="preview_update_hint">Nur manuell auf GitHub prüfen, auch auf Vorabversionen.</string>
+    <string name="guide_text_recipient">Bei aktiver Textbearbeitung erhält %1$s den erkannten Text.</string>
 </resources>

@@ -3,7 +3,10 @@ package com.tyraen.voicekeyboard.core.config
 import com.tyraen.voicekeyboard.core.network.PrivateCa
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
+import org.json.JSONTokener
+import java.io.IOException
 
 data class EndpointProfile(
     val id: String,
@@ -96,24 +99,40 @@ data class EndpointProfiles(val profiles: List<EndpointProfile>, val activeId: S
     }
 
     internal companion object {
-        fun decode(encoded: String): EndpointProfiles {
-            val root = JSONObject(encoded)
+        private fun invalidRegistry(): Nothing = throw IOException("Invalid speech profile registry")
+
+        // Android's getString coerces numbers and JSON null into strings, even for credentials.
+        private fun JSONObject.requiredText(name: String): String = opt(name) as? String ?: invalidRegistry()
+
+        /** A damaged registry must never fall back to the legacy server or an arbitrary first entry. */
+        fun decode(encoded: String): EndpointProfiles = try {
+            val parser = JSONTokener(encoded)
+            val root = parser.nextValue() as? JSONObject ?: invalidRegistry()
+            if (parser.nextClean() != '\u0000') invalidRegistry()
+            val activeId = root.requiredText("activeId")
             val entries = root.getJSONArray("profiles")
+            val ids = mutableSetOf<String>()
             val profiles = List(entries.length()) { index ->
                 val profile = entries.getJSONObject(index)
+                val id = profile.requiredText("id")
+                if (id.isBlank() || !ids.add(id)) invalidRegistry()
                 EndpointProfile(
-                    id = profile.getString("id"),
-                    name = profile.getString("name"),
-                    apiKey = profile.getString("apiKey"),
-                    endpoint = profile.getString("endpoint"),
-                    model = profile.getString("model"),
+                    id = id,
+                    name = profile.requiredText("name"),
+                    apiKey = profile.requiredText("apiKey"),
+                    endpoint = profile.requiredText("endpoint"),
+                    model = profile.requiredText("model"),
                     audioUploadFormat = AudioUploadFormat.fromStorage(profile.optString("audioUploadFormat")),
                     authMode = SpeechAuthMode.fromStorage(profile.optString("authMode")),
                     privateCa = PrivateCa.readFrom(profile),
                     backupProfileId = profile.opt("backupProfileId") as? String
                 )
             }
-            return EndpointProfiles(profiles, root.getString("activeId"))
+            if (activeId !in ids) invalidRegistry()
+            EndpointProfiles(profiles, activeId)
+        } catch (_: JSONException) {
+            // Parser messages may include the whole registry, including API keys.
+            invalidRegistry()
         }
     }
 }

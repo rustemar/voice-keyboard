@@ -2,10 +2,13 @@ package com.tyraen.voicekeyboard.core.config
 
 import com.tyraen.voicekeyboard.core.network.PrivateCa
 import com.tyraen.voicekeyboard.feature.setup.displayOrigin
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.io.IOException
 
 class EndpointProfilesTest {
     private val home = EndpointProfile(
@@ -15,6 +18,26 @@ class EndpointProfilesTest {
         "remote", "Remote", "key", "https://remote.test/transcribe", "cloud", AudioUploadFormat.WAV
     )
     private val initial = EndpointProfiles(listOf(home, remote), home.id)
+
+    @Test fun `damaged registry is a read error and never exposes parser input`() {
+        val encoded = initial.encode()
+        val invalidKey = JSONObject(encoded).apply {
+            getJSONArray("profiles").getJSONObject(1).put("apiKey", JSONObject.NULL)
+        }
+        for (invalid in listOf(
+            """{"apiKey":"private-example","profiles":[""",
+            encoded + "trailing",
+            invalidKey.toString(),
+            """{"activeId":"missing","profiles":[]}""",
+            initial.copy(activeId = "missing").encode(),
+            initial.copy(profiles = listOf(home, remote, remote)).encode(),
+            initial.copy(profiles = listOf(home, remote.copy(id = " "))).encode()
+        )) {
+            val error = assertThrows(IOException::class.java) { EndpointProfiles.decode(invalid) }
+            assertFalse(error.message.orEmpty().contains("private-example"))
+            assertNull(error.cause)
+        }
+    }
 
     @Test fun `backup consent survives reload and applies only to the selected primary`() {
         assertNull(initial.backupFor(home.id))

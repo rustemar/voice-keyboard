@@ -120,7 +120,7 @@ class SettingsSearchTest {
     @Test fun livePreviewOpensTheActiveModelCardOnlyWhenSupported() {
         for (local in listOf(null, false, true)) for (supported in listOf(false, true)) {
             val links = settingLinks(GuideMode(local, serverReady = true), true, UpdateChannel.STABLE,
-                supportsLiveDraft = supported) { true }
+                supportsLiveDraft = supported, localReady = supported) { true }
             val drafts = links.filter { it.title == R.string.live_draft }
             if (local == true && supported) {
                 val models = links.single { it.title == R.string.guide_models }
@@ -148,6 +148,26 @@ class SettingsSearchTest {
             val link = index.search("кнопок $side").single()
             assertEquals(GuidePage.KEYBOARD, link.page)
             assertEquals(R.id.spinnerSavedActions, link.target)
+        }
+    }
+
+    @Test fun revokingLocalEditingRemainsDiscoverableAfterSwitchingToServerDictation() {
+        val labels = mapOf(R.string.local_edit_stop to "Stop sending text")
+        for (local in listOf(false, true)) for (editing in listOf(false, true)) {
+            val links = settingLinks(GuideMode(local, true), true, UpdateChannel.STABLE, localEditing = editing) { true }
+            val result = SettingsIndex(links, { labels[it].orEmpty() }).search("stop sending text")
+            if (local || editing) {
+                assertEquals(R.string.local_pp_send, result.single().title)
+                assertEquals(R.id.btnPostProcessing, result.single().target)
+            } else assertTrue(result.isEmpty())
+        }
+    }
+
+    @Test fun foldingAccentsPreservesMeaningfulMarksInOtherScripts() {
+        for ((label, different) in listOf("が" to "か", "и" to "й", "у" to "ў", "क" to "का")) {
+            val index = search(R.string.settings_theme to label)
+            assertEquals(R.id.spinnerTheme, index.search(label).single().target)
+            assertTrue(index.search(different).isEmpty())
         }
     }
 
@@ -180,10 +200,12 @@ class SettingsSearchTest {
     @Test fun hiddenOptionsOpenTheirPrerequisiteOrStayOutOfResults() {
         val mode = GuideMode(localEnabled = false, serverReady = true)
         val hidden = settingLinks(mode, true, UpdateChannel.STABLE) { false }
-        assertFalse(hidden.any { it.target in setOf(R.id.switchNoApiKey, R.id.editApiKey, R.id.btnPrivateCa) })
+        assertFalse(hidden.any { it.target in setOf(R.id.switchNoApiKey, R.id.editApiKey,
+            R.id.btnPrivateCa, R.id.btnOpenRouterModel) })
         assertEquals(R.id.switchSilenceAutoStop,
             hidden.single { it.title == R.string.settings_auto_send_after_silence }.target)
         val shown = settingLinks(mode, true, UpdateChannel.STABLE) { true }
+        assertEquals(R.id.btnOpenRouterModel, shown.single { it.title == R.string.stt_openrouter_choose_model }.target)
         assertEquals(R.id.switchAutoSendAfterSilence,
             shown.single { it.title == R.string.settings_auto_send_after_silence }.target)
         for (id in listOf(R.id.btnPrivateCa, R.id.editPrompt, R.id.editEndpoint, R.id.editModel, R.id.spinnerAudioUploadFormat)) {

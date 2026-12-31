@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_save_failed">تنظیمات ذخیره نشد. دوباره امتحان کنید.</string>
+    <string name="settings_load_failed">تنظیمات بارگیری نشد.</string>
+    <string name="settings_load_retry">تلاش مجدد</string>
 </resources>

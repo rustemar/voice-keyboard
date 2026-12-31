@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">自动发送 停顿后发送消息</string>
     <string name="search_server_terms">服务器地址 网址 URL API 端点</string>
     <string name="search_terminal_terms">终端 命令行 Shell 检查 确认</string>
+    <string name="search_detection_terms">自动检测语言 语言自动识别 自动识别语言</string>
+    <string name="search_formatting_terms">格式说明 格式化指令</string>
+    <string name="search_space_terms">语音输入后添加空格 听写后加空格</string>
+    <string name="search_punctuation_terms">单个词后不加句号 标点符号</string>
+    <string name="search_saved_buttons_terms">已保存文本的按钮 保存文本按钮</string>
 </resources>

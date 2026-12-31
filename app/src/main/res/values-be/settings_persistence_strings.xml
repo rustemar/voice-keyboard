@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_save_failed">Не ўдалося захаваць налады. Паспрабуйце яшчэ раз.</string>
+    <string name="settings_load_failed">Не ўдалося загрузіць налады.</string>
+    <string name="settings_load_retry">Паўтарыць</string>
 </resources>

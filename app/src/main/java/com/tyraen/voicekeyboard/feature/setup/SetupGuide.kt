@@ -31,6 +31,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.catch
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.tyraen.voicekeyboard.core.config.isKeyboardEnabled
 import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.feature.postprocessing.localRecipient
@@ -222,21 +223,26 @@ internal class SetupGuide(
     }
 
     private var recipient: String? = null
+    private var serverEditing: String? = null
     private var textSettingsReady = false
 
     init {
         host.onBackPressedDispatcher.addCallback(host, back)
-        if (device != null) host.lifecycleScope.launch {
+        host.lifecycleScope.launch {
             ServiceLocator.preferenceStore.postProcessingSettings
                 .catch { if (it !is IOException) throw it }
                 .collect { prefs ->
                     val next = prefs.takeIf { it.permitsLocalRequest(it) }?.localRecipient(host)
-                    if (!textSettingsReady || recipient != next) {
+                    // Server editing uses the keyboard mode buttons, independently of local consent.
+                    val remote = prefs.takeIf { it.permitsRequest(it) }?.localRecipient(host)
+                    if (!textSettingsReady || recipient != next || serverEditing != remote) {
                         recipient = next
+                        serverEditing = remote
                         textSettingsReady = true
                         if (page == GuidePage.HOME) refreshMode()
-                        if (page == GuidePage.START) show(GuidePage.START, restoring = true)
-                        if (device.localEnabled) updateEditingHint()
+                        val current = page
+                        if (current == GuidePage.START || current == GuidePage.ENABLE) show(current, restoring = true)
+                        if (device?.localEnabled == true) updateEditingHint()
                     }
                 }
         }
@@ -294,8 +300,7 @@ internal class SetupGuide(
         val granted = accepted && MicPermission.isGranted(host)
         mic?.setText(if (granted) R.string.guide_granted else R.string.guide_mic)
         mic?.isEnabled = !granted
-        val imm = host.getSystemService(InputMethodManager::class.java)
-        val enabled = imm?.enabledInputMethodList?.any { it.packageName == host.packageName } == true
+        val enabled = host.isKeyboardEnabled()
         keyboardEnabled = enabled
         micGranted = granted
         refreshReadiness()
@@ -458,7 +463,7 @@ internal class SetupGuide(
                         val recipient = backup?.let {
                             host.getString(R.string.guide_backup, origin, it.displayOrigin())
                         } ?: origin
-                        heading.caption(host.getString(R.string.guide_destination, recipient))
+                        heading.caption(withEditingHint(host.getString(R.string.guide_destination, recipient)))
                     }
                     footer.caption(label(R.string.guide_done_hint))
                     later = footer.item(label(R.string.guide_later), plain = true) { navigate(GuidePage.HOME) }
@@ -659,8 +664,12 @@ internal class SetupGuide(
     private fun serverHint(profiles: EndpointProfiles, backup: EndpointProfile?): String {
         val origin = profiles.active.displayOrigin()
         val recipient = backup?.let { host.getString(R.string.guide_backup, origin, it.displayOrigin()) } ?: origin
-        return host.getString(R.string.mode_remote_hint, recipient)
+        return withEditingHint(host.getString(R.string.mode_remote_hint, recipient))
     }
+
+    private fun withEditingHint(audio: String): String = serverEditing?.let {
+        audio + "\n" + host.getString(R.string.guide_text_recipient, it)
+    } ?: audio
 
     private fun LinearLayout.advancedSwitch() {
         addView(MaterialSwitch(host).apply {
@@ -747,10 +756,14 @@ internal class SetupGuide(
         if (mode.hasDeviceEngine) {
             modePicker(profiles, mode, localModel)
         } else {
-            heading.caption(if (mode.useSavedServer)
-                listOf(label(R.string.guide_remote), active.displayOrigin(), active.model)
+            val backup = profiles.checkedBackup(::needsCheck)
+            val origin = backup?.let {
+                host.getString(R.string.guide_backup, active.displayOrigin(), it.displayOrigin())
+            } ?: active.displayOrigin()
+            heading.caption(if (mode.useSavedServer) withEditingHint(
+                listOf(label(R.string.guide_remote), origin, active.model)
                     .filter { it.isNotBlank() }.joinToString(" · ")
-            else label(R.string.guide_not_configured))
+            ) else label(R.string.guide_not_configured))
         }
         fun display(profile: EndpointProfile) = profile.name.ifBlank { label(R.string.endpoint_profile_default) }
         val route = when {
@@ -952,7 +965,7 @@ internal class SetupGuide(
             setBackgroundResource(ripple.resourceId)
             contentDescription = label(R.string.settings_search_hint)
             ViewCompat.setTooltipText(this, contentDescription)
-            setOnClickListener { host.showSettingsSearch(mode, ::openSetting) }
+            setOnClickListener { host.showSettingsSearch(mode, recipient != null, ::openSetting) }
         }, dp(48), dp(48))
         addView(row, -1, -2)
     }

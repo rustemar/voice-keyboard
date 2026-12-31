@@ -49,4 +49,5 @@
     <string name="mode_local_hint">صداهای جدید روی همین گوشی می‌مانند.</string>
     <string name="mode_remote_hint">صداهای جدید به %1$s فرستاده می‌شوند.</string>
     <string name="preview_update_hint">نسخه‌های جدید و آزمایشی را به‌صورت دستی در GitHub بررسی کنید.</string>
+    <string name="guide_text_recipient">وقتی ویرایش متن فعال است، متن تشخیص‌داده‌شده به %1$s فرستاده می‌شود.</string>
 </resources>

@@ -8,4 +8,9 @@
     <string name="search_auto_send_terms">otomatik gönderme duraklamadan sonra mesaj gönder</string>
     <string name="search_server_terms">sunucu adresi URL API uç noktası</string>
     <string name="search_terminal_terms">terminal komut satırı kabuk gözden geçir onayla</string>
+    <string name="search_detection_terms">otomatik dil algılama dili otomatik algıla</string>
+    <string name="search_formatting_terms">biçimlendirme talimatları</string>
+    <string name="search_space_terms">dikteden sonra boşluk ekle</string>
+    <string name="search_punctuation_terms">tek kelimeden sonra nokta koyma noktalama</string>
+    <string name="search_saved_buttons_terms">kaydedilen metin düğmeleri</string>
 </resources>
