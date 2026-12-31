@@ -101,8 +101,8 @@ android {
         applicationId = "com.tyraen.voicekeyboard"
         minSdk = 24
         targetSdk = 34
-        versionCode = 102
-        versionName = "2.3.2"
+        versionCode = 103
+        versionName = "2.4.0"
         buildConfigField("boolean", "GLIDE_PREVIEW", "false")
         buildConfigField("boolean", "COMBINED_KEYBOARD", "false")
     }
