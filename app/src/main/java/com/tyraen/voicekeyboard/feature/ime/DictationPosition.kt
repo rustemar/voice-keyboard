@@ -36,7 +36,11 @@ internal class DictationPosition {
     }
 
     fun capture(target: DictationTarget): DictationAnchor {
-        if (start < 0 || end < 0) return DictationAnchor(target, false)
+        // Termux exposes no cursor (-1, -1). Respect explicit direct insertion
+        // while the same terminal session remains untouched. Delivery still
+        // checks the target, review setting, pipeline outcome and safe characters.
+        val directTerminal = target == DictationTarget.TERMINAL_DIRECT && start == -1 && end == -1
+        if (!directTerminal && (start < 0 || end < 0)) return DictationAnchor(target, false)
         anchor?.let {
             if (it.target == target) return it
             it.revoke()

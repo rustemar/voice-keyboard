@@ -7,7 +7,7 @@ class DictationPositionTest {
     private val cursor = DictationPosition()
     private fun capture() = cursor.capture(DictationTarget.EDITOR)
 
-    @Test fun `unknown offsets never authorize delivery but the next capture can use a real callback`() {
+    @Test fun `unknown editor offsets never authorize delivery but the next capture can use a real callback`() {
         val unknown = capture()
         cursor.selection(-1, -1, 4, 4)
         assertFalse(unknown.valid)
@@ -16,6 +16,22 @@ class DictationPositionTest {
         cursor.selection(4, 4, -1, 4)
         assertFalse(known.valid)
         assertFalse(capture().valid)
+    }
+
+    @Test fun directTerminalWithoutSelectionRetainsManualOptInOnlyUntilAnEditOrSessionChange() {
+        assertFalse(cursor.capture(DictationTarget.TERMINAL_REVIEW).valid)
+        val first = cursor.capture(DictationTarget.TERMINAL_DIRECT)
+        assertTrue(first.valid)
+        cursor.edited()
+        assertFalse(first.valid)
+        val second = cursor.capture(DictationTarget.TERMINAL_DIRECT)
+        cursor.reset()
+        assertFalse(second.valid)
+        val third = cursor.capture(DictationTarget.TERMINAL_DIRECT)
+        cursor.selection(-1, -1, 2, 2)
+        assertFalse(third.valid)
+        cursor.reset(-1, 3)
+        assertFalse(cursor.capture(DictationTarget.TERMINAL_DIRECT).valid)
     }
 
     @Test fun `moving away and back invalidates every earlier capture`() {

@@ -1275,10 +1275,8 @@ class LocalSetupActivity : AppCompatActivity() {
                     .setPositiveButton(R.string.local_remove) { _, _ ->
                         startOperation {
                             try {
-                                val revision = app.choiceRevision
-                                val fallback = app.selectedRoute()?.candidates?.firstOrNull()
                                 LocalModels.delete(app, detector)
-                                app.clearDetection(fallback.takeIf { revision == app.choiceRevision })
+                                app.clearMissingDetection()
                             } catch (_: java.io.IOException) {
                                 toast(R.string.local_io)
                             }
@@ -1519,6 +1517,7 @@ class LocalSetupActivity : AppCompatActivity() {
     private fun transfer(
         model: Model, uri: Uri? = null, revision: Long = selectionRevision(), restoring: Boolean = isRecovery(model)
     ) = startOperation {
+        if (model === TinyCatalog.detector) app.clearMissingDetection()
         val target = if (restoring) null else downloadLanguage(model, revision, uri == null)
         transferProblems.remove(model)
         render(model, uri != null)

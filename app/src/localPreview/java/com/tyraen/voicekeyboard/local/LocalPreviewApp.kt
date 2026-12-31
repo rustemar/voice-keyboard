@@ -98,6 +98,7 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     override fun onCreate() {
         super.onCreate()
         TinyAsrEngine.initialize(applicationContext)
+        clearMissingDetection()
     }
 
     private fun languageKey(model: Model) = when {
@@ -159,6 +160,20 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         val saved = options.getString("tinyCandidates", null) ?: return emptyList()
         if (!LocalModels.installed(this, TinyCatalog.detector)) return emptyList()
         return TinyLanguages.installed(saved) { LocalModels.installed(this, it) }
+    }
+
+    /** Main thread. Repair a missing detector before offering to recover an old WAV.
+     * Restoring that dependency must not restore Auto for future recordings. */
+    internal fun clearMissingDetection() {
+        val saved = options.getString("tinyCandidates", null) ?: return
+        if (LocalModels.installed(this, TinyCatalog.detector)) return
+        val selected = LocalModels.selected(this)
+        val pairs = TinyLanguages.installed(saved) { LocalModels.installed(this, it) }
+        val fallback = pairs.firstOrNull()?.takeIf {
+            options.getBoolean("tinyAuto", false) && selected != null &&
+                it == Language(selected.id, language(selected))
+        }
+        clearDetection(fallback)
     }
 
     internal fun clearDetection(first: Language? = selectedRoute()?.candidates?.firstOrNull()) {
@@ -233,9 +248,8 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
             if (!LocalModels.installed(this, TinyCatalog.detector)) throw LocalModels.InvalidModel()
             TinyAsrEngine.detect(audio, candidates.map { TinyLanguages.detectorCode(it.language) })
         } catch (e: java.io.IOException) {
-            if (LocalModels.discardBrokenDetector(this)) withContext(Dispatchers.Main.immediate) {
-                if (!LocalModels.installed(this@LocalPreviewApp, TinyCatalog.detector)) clearDetection(null)
-            }
+            LocalModels.discardBrokenDetector(this)
+            withContext(Dispatchers.Main.immediate) { clearMissingDetection() }
             throw e
         }
         return TinyLanguages.resolve(candidates, detected) { LocalModels.installed(this, it) }

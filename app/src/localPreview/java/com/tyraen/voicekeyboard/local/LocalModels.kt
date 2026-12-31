@@ -124,12 +124,11 @@ object LocalModels {
     internal suspend fun discardBrokenDetector(context: Context) = withContext(Dispatchers.IO) {
         lock.withLock {
             val detector = store(context, TinyCatalog.detector)
-            if (!detector.ready.exists()) return@withLock false
+            if (!detector.ready.exists()) return@withLock
             try {
                 detector.verify(detector.ready, currentCoroutineContext())
-                false
             } catch (_: InvalidModel) {
-                detector.ready.delete()
+                if (!detector.ready.delete() && detector.ready.exists()) throw IOException("Cannot remove detector")
             }
         }
     }
