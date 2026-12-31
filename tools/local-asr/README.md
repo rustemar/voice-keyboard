@@ -116,7 +116,11 @@ for retries. If you deleted the model, reinstall it before retrying.
 
 Start with the language you want TinyASR to use when it is unsure.
 Open **Dictation language → Detect for each recording**, select the
-other languages you speak and tap **Save**. In advanced settings,
+other languages you speak and tap **Download and enable**. This downloads
+[TinyLID](https://huggingface.co/TelegramMessenger/TinyASR/resolve/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models/tinylid.bin.gz)
+from Hugging Face once (about 4 MB). To set up offline, tap **Import and enable**
+and select the original `tinylid.bin.gz` file instead. Once installed,
+tap **Save** when you change the list. In advanced settings,
 open **On-device models → Switch dictation language**. The option
 appears when the installed TinyASR packs cover at least two spoken
 languages. For English and Spanish you can use the single EN / ES / IT / PT
@@ -129,7 +133,12 @@ distinguish. Hold the language key to pick a language yourself or to
 return to automatic detection. To remove the automatic shortcut, open
 **Detect for each recording** and tap **Turn off**.
 
-The APK includes [TinyLID](https://huggingface.co/TelegramMessenger/TinyASR/tree/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models).
+Turning detection off keeps TinyLID for later. To remove it, open
+**Manage models → Downloaded**, find TinyLID and tap **Delete**.
+Your speech packs remain available for manual selection.
+If a pending recording still needs language detection, reinstall TinyLID in
+**Manage models** and retry. The keyboard never downloads it during dictation.
+
 Silero finds speech in the first four seconds. If the result is uncertain
 and there is more audio, the detector examines up to twelve seconds from
 the start. After a long initial pause it skips windows of silence until

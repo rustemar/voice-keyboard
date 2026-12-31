@@ -103,7 +103,7 @@ object LocalModels {
     private fun directory(context: Context) = File(context.noBackupFilesDir, "whisper")
 
     private fun store(context: Context, model: Model): ModelStore {
-        require(model in all)
+        require(model === TinyCatalog.detector || model in all)
         return ModelStore(directory(context), model)
     }
 
@@ -111,6 +111,26 @@ object LocalModels {
     internal fun pendingModels(recordings: List<ParkedRecording>): List<Model> = all.filter { model ->
         (model.engine == Engine.WHISPER || model.engine == Engine.TINY) && recordings.any {
             it.endpoint == OnDeviceSpeech.ENDPOINT && it.model == model.id && it.state != ParkedRecording.State.CANCELLED
+        }
+    }
+
+    internal fun needsDetector(recordings: List<ParkedRecording>) = recordings.any {
+        it.endpoint == OnDeviceSpeech.ENDPOINT && it.state != ParkedRecording.State.CANCELLED &&
+            !it.languageResolved && TinyLanguages.valid(it.candidates)
+    }
+
+    /** A bad archive can still have the expected file size. Recheck under the writer
+     * lock so a concurrent, successful reinstall can never be discarded. */
+    internal suspend fun discardBrokenDetector(context: Context) = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val detector = store(context, TinyCatalog.detector)
+            if (!detector.ready.exists()) return@withLock false
+            try {
+                detector.verify(detector.ready, currentCoroutineContext())
+                false
+            } catch (_: InvalidModel) {
+                detector.ready.delete()
+            }
         }
     }
 
@@ -128,6 +148,7 @@ object LocalModels {
 
     @Synchronized
     fun select(context: Context, model: Model?): Boolean {
+        if (model === TinyCatalog.detector) return false
         if (model != null && !installed(context, model)) return false
         preferences(context).edit().putString("selected", model?.id).apply()
         return true
@@ -176,6 +197,7 @@ object LocalModels {
         lock.withLock {
             synchronized(this@LocalModels) {
                 store(context, model).delete()
+                if (model === TinyCatalog.detector) return@synchronized
                 SpeechBenchmark.save(context, model, null)
                 if (selected(context) == model) select(context, null)
             }

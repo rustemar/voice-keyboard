@@ -155,8 +155,11 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         return LocalModels.all.find { it.id == id && LanguagePlan.supportsShortcut(it, code) && LocalModels.installed(this, it) }
     }
 
-    internal fun savedCandidates(): List<Language> =
-        TinyLanguages.installed(options.getString("tinyCandidates", null)) { LocalModels.installed(this, it) }
+    internal fun savedCandidates(): List<Language> {
+        val saved = options.getString("tinyCandidates", null) ?: return emptyList()
+        if (!LocalModels.installed(this, TinyCatalog.detector)) return emptyList()
+        return TinyLanguages.installed(saved) { LocalModels.installed(this, it) }
+    }
 
     internal fun clearDetection(first: Language? = selectedRoute()?.candidates?.firstOrNull()) {
         if (first != null) {
@@ -185,7 +188,7 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     internal fun useDetection(pairs: List<Language>) = localEnabled && saveDetection(pairs)
 
     private fun saveDetection(pairs: List<Language>): Boolean {
-        if (!TinyLanguages.valid(pairs)) return false
+        if (!TinyLanguages.valid(pairs) || !LocalModels.installed(this, TinyCatalog.detector)) return false
         val first = pairs.first()
         if (pairs.any { !LocalModels.installed(this, checkNotNull(TinyLanguages.model(it))) }) return false
         val model = checkNotNull(TinyLanguages.model(first))
@@ -224,7 +227,17 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         // A restored list can refer to an obsolete pack or duplicate a language.
         // Its first pair still matches the recording's original manual route.
         if (!TinyLanguages.valid(candidates)) return candidates.first()
-        val detected = TinyAsrEngine.detect(audio, candidates.map { TinyLanguages.detectorCode(it.language) })
+        val detected = try {
+            // An unresolved recording needs the detector. Let the queue retain the WAV
+            // for manual retry instead of permanently guessing after model removal.
+            if (!LocalModels.installed(this, TinyCatalog.detector)) throw LocalModels.InvalidModel()
+            TinyAsrEngine.detect(audio, candidates.map { TinyLanguages.detectorCode(it.language) })
+        } catch (e: java.io.IOException) {
+            if (LocalModels.discardBrokenDetector(this)) withContext(Dispatchers.Main.immediate) {
+                if (!LocalModels.installed(this@LocalPreviewApp, TinyCatalog.detector)) clearDetection(null)
+            }
+            throw e
+        }
         return TinyLanguages.resolve(candidates, detected) { LocalModels.installed(this, it) }
     }
 

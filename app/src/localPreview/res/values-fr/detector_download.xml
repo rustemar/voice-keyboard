@@ -1,0 +1,5 @@
+<resources>
+    <string name="tiny_download_hint">Téléchargez TinyLID (%1$s) une seule fois depuis Hugging Face pour détecter les langues hors ligne.</string>
+    <string name="tiny_download_enable">Télécharger et activer</string>
+    <string name="tiny_import_enable">Importer et activer</string>
+</resources>

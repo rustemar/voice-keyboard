@@ -42,6 +42,8 @@ def verify(apk: Path, aar: Path, model: Path, combined: Path | None = None) -> d
         if sha256(release.read(model_entry)) != model_hash:
             raise ValueError("APK does not contain the tested model bytes")
         if combined is not None:
+            if any(name.rsplit("/", 1)[-1] in {"tinylid.bin", "tinylid.bin.gz"} for name in release.namelist()):
+                raise ValueError("The optional TinyLID model must be downloaded separately")
             engines = {"libvkwhisper.so", "libvktinyasr.so"}
             packaged = {n for n in release.namelist() if n.startswith("lib/") and n.rsplit("/", 1)[-1] in engines}
             if packaged != {"lib/arm64-v8a/" + n for n in engines}:
@@ -53,7 +55,6 @@ def verify(apk: Path, aar: Path, model: Path, combined: Path | None = None) -> d
                 hashes[path] = sha256(data)
             for path, source in (
                 ("assets/silero_vad.onnx", "tools/onnxruntime/models/silero_vad.onnx"),
-                ("assets/tinylid.bin", "app/src/localPreview/assets/tinylid.bin"),
                 ("assets/third_party/tinyasr-NOTICE.txt", "app/src/localPreview/assets/third_party/tinyasr-NOTICE.txt"),
                 ("assets/third_party/tinyasr-LICENSE.txt", "COPYING"),
                 ("assets/third_party/cohere-nano.txt", "app/src/localPreview/assets/third_party/cohere-nano.txt"),

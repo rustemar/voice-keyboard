@@ -1,0 +1,5 @@
+<resources>
+    <string name="tiny_download_hint">Hugging Face から TinyLID（%1$s）を一度ダウンロードすると、オフラインで言語を判別できます。</string>
+    <string name="tiny_download_enable">ダウンロードして有効にする</string>
+    <string name="tiny_import_enable">読み込んで有効にする</string>
+</resources>

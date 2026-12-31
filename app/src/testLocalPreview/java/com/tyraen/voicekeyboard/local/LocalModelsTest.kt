@@ -126,6 +126,15 @@ class LocalModelsTest {
         val needed = LocalModels.pendingModels(pending)
         assertEquals(listOf("tinyasr-ar", "small"), needed.map { it.id })
         assertEquals(needed.last(), LanguagePlan.choices("en").single { it.id == "small" })
+        val unresolved = recording.copy(model = "tinyasr", candidates = listOf(
+            OnDeviceSpeech.Language("tinyasr", "en"), OnDeviceSpeech.Language("tinyasr-ar", "ar")
+        ))
+        assertTrue(LocalModels.needsDetector(listOf(unresolved)))
+        assertFalse(LocalModels.needsDetector(pending + listOf(
+            unresolved.copy(languageResolved = true),
+            unresolved.copy(endpoint = "https://example.com"),
+            unresolved.copy(state = ParkedRecording.State.CANCELLED)
+        )))
     }
 
     @Test fun recoverInterruptedImportsAcrossModelsAndPreservePausedAndInstalledFiles() {

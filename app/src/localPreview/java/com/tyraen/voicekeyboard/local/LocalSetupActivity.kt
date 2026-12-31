@@ -77,6 +77,7 @@ class LocalSetupActivity : AppCompatActivity() {
     private val testOnly get() = quick != null || intent.getBooleanExtra("simple_test", false)
     private var expanded = false
     private var pendingModels = emptyList<Model>()
+    private var pendingDetection = false
     private var committing = false
     private var micDisclosed = false
     private lateinit var catalogue: LinearLayout
@@ -120,6 +121,7 @@ class LocalSetupActivity : AppCompatActivity() {
     private var pendingImport: String? = null
     private var importRevision = -1L
     private var restoringImport = false
+    internal var onDetectorImport: ((Uri) -> Unit)? = null
     private val statsObserver = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         // The keyboard can change the destination without pausing this activity.
         if (key == "localEnabled") {
@@ -136,11 +138,15 @@ class LocalSetupActivity : AppCompatActivity() {
         }
     }
     private val picker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val detector = pendingImport == TinyCatalog.detector.id
         val model = LocalModels.all.find { it.id == pendingImport }
         pendingImport = null
         val uri = result.data?.data
-        if (result.resultCode == RESULT_OK && uri != null && model != null)
-            transfer(model, uri, importRevision, restoringImport)
+        if (result.resultCode == RESULT_OK && uri != null) {
+            if (detector && restoringImport) transfer(TinyCatalog.detector, uri, importRevision, restoring = true)
+            else if (detector) onDetectorImport?.invoke(uri)
+            else if (model != null) transfer(model, uri, importRevision, restoringImport)
+        }
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -262,8 +268,10 @@ class LocalSetupActivity : AppCompatActivity() {
         if (guide == null && !testOnly) scope.launch {
             ServiceLocator.parkedRecordingStore.recordings.collect { recordings ->
                 val needed = LocalModels.pendingModels(recordings)
-                if (needed != pendingModels) {
+                val needsDetection = LocalModels.needsDetector(recordings)
+                if (needed != pendingModels || needsDetection != pendingDetection) {
                     pendingModels = needed
+                    pendingDetection = needsDetection
                     if (library.visibility == View.VISIBLE && operation == null) render()
                 }
             }
@@ -956,7 +964,7 @@ class LocalSetupActivity : AppCompatActivity() {
             when {
                 code == TINY_AUTO -> app.selectedRoute()?.candidates?.takeIf { it.isNotEmpty() }?.let {
                     TinyLanguages.summary(it) + " · " + getString(R.string.tiny_edit)
-                }
+                } ?: if ("auto" in codes) "TinyASR" else null
                 code == "auto" && (TINY_AUTO in codes || code in shortcuts) -> "Whisper"
                 code in shortcuts && !shortcuts.getValue(code).explicitScript -> shortcuts.getValue(code).title
                 code in available -> getString(R.string.local_available)
@@ -1211,17 +1219,22 @@ class LocalSetupActivity : AppCompatActivity() {
         val downloaded = installedModels()
         val choices = LanguagePlan.choices(lookingAt)
         val saved = LocalModels.all.filter { it in downloaded || LocalModels.partialBytes(this, it) > 0 }
+        val detector = TinyCatalog.detector
+        val installedDetector = LocalModels.installed(this, detector)
+        val partialDetector = LocalModels.partialBytes(this, detector)
+        val hasDetector = installedDetector || partialDetector > 0
         val recent = LanguagePlan.current(downloaded)
         // Show missing dependencies in either tab, outside the counts and recommendations.
         val missing = pendingModels.filterNot { it in downloaded }
         val ordinary = if (installedOnly) saved.sortedBy { it != selected } else choices
         // The recording can disappear while Android's document picker is open.
-        val entries = LanguagePlan.current((ordinary + missing + listOfNotNull(active)).distinct())
+        val entries = LanguagePlan.current((ordinary + missing + listOfNotNull(active)).distinct() - detector)
         speedHelp.visibility = if (entries.any(SpeechBenchmark::supports)) View.VISIBLE else View.GONE
         languageTab.isEnabled = active == null
         installedTab.isEnabled = active == null
-        val downloads = if (saved.size == downloaded.size) R.string.local_downloaded else R.string.local_downloads
-        installedTab.text = getString(downloads, saved.size)
+        val downloads = if (saved.size == downloaded.size && partialDetector == 0L)
+            R.string.local_downloaded else R.string.local_downloads
+        installedTab.text = getString(downloads, saved.size + if (hasDetector) 1 else 0)
         (if (installedOnly) installedTab else languageTab).isChecked = true
         browse.isEnabled = active == null
         browse.visibility = if (installedOnly) View.GONE else View.VISIBLE
@@ -1233,7 +1246,47 @@ class LocalSetupActivity : AppCompatActivity() {
         checkAll.isEnabled = active == null || testing
         checkAll.text = if (testing) getString(R.string.local_speed_stop, active?.title)
             else getString(R.string.wizard_modern_speed, testable)
-        if (entries.isEmpty()) {
+        if (active == detector || (pendingDetection && !installedDetector)) {
+            val card = catalogue.card(false)
+            card.label(detector.name + " · " + getString(R.string.local_size, megabytes(detector)), bold = true)
+            card.label(getString(R.string.local_missing), 14)
+            if (active == detector) {
+                bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
+                card.addView(bar, LinearLayout.LayoutParams(-1, dp(18)))
+                downloadStatus = card.label(getString(R.string.local_preparing), 14)
+                card.button(getString(android.R.string.cancel)) { operation?.cancel() }
+            } else {
+                card.showTransferProblem(detector)
+                card.button(getString(R.string.local_download)) {
+                    transfer(detector, restoring = true)
+                }.isEnabled = active == null
+                card.button(getString(R.string.local_import), secondary = true) {
+                    pick(detector, restoring = true)
+                }.isEnabled = active == null
+            }
+        } else if (installedOnly && hasDetector) {
+            val card = catalogue.card(false)
+            card.label(detector.name + " · " + getString(R.string.tiny_detect), bold = true)
+            card.label(if (installedDetector) getString(R.string.local_size, megabytes(detector))
+                else getString(R.string.local_percent, (100 * partialDetector / detector.size).toInt(), megabytes(detector)))
+            card.button(getString(R.string.local_remove), secondary = true) {
+                AlertDialog.Builder(this).setMessage(getString(R.string.local_confirm, detector.name))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.local_remove) { _, _ ->
+                        startOperation {
+                            try {
+                                val revision = app.choiceRevision
+                                val fallback = app.selectedRoute()?.candidates?.firstOrNull()
+                                LocalModels.delete(app, detector)
+                                app.clearDetection(fallback.takeIf { revision == app.choiceRevision })
+                            } catch (_: java.io.IOException) {
+                                toast(R.string.local_io)
+                            }
+                        }
+                    }.show()
+            }.isEnabled = active == null
+        }
+        if (entries.isEmpty() && !(installedOnly && hasDetector)) {
             catalogue.label(getString(R.string.local_no_models))
             catalogue.button(getString(R.string.local_add_language)) { chooseLanguage() }
         }
@@ -1338,10 +1391,10 @@ class LocalSetupActivity : AppCompatActivity() {
         } else pick(model)
     }
 
-    private fun pick(model: Model) {
+    internal fun pick(model: Model, restoring: Boolean = isRecovery(model)) {
         pendingImport = model.id
         importRevision = selectionRevision()
-        restoringImport = isRecovery(model)
+        restoringImport = restoring
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tiny_download_hint">只需从 Hugging Face 下载一次 TinyLID（%1$s），即可离线识别语言。</string>
+    <string name="tiny_download_enable">下载并启用</string>
+    <string name="tiny_import_enable">导入并启用</string>
+</resources>

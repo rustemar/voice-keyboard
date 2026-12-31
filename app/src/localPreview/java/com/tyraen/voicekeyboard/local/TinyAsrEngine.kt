@@ -8,7 +8,6 @@ import com.tyraen.voicekeyboard.feature.audio.SileroVoiceDetector
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import java.io.File
 import java.io.RandomAccessFile
-import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -26,9 +25,11 @@ object TinyAsrEngine {
     private var requestId = 0L
     private var loaded = false
     private lateinit var assets: AssetManager
+    private lateinit var detectorFile: File
 
     fun initialize(context: Context) {
         assets = context.applicationContext.assets
+        detectorFile = LocalModels.file(context.applicationContext, TinyCatalog.detector)
     }
 
     private fun loadLibrary() {
@@ -38,8 +39,6 @@ object TinyAsrEngine {
         }
     }
 
-    private const val LID_SHA256 = "fd4535843d26625a3267b5ca269e145007c62188da718672930bb409653e64bc"
-
     /** A detector failure must leave manual dictation usable. Never swallow cancellation. */
     suspend fun detect(audio: File, candidates: List<String>): String? = withContext(Dispatchers.Default) {
         try {
@@ -47,6 +46,9 @@ object TinyAsrEngine {
             require(source.sampleCount <= OnDeviceSpeech.MAX_SECONDS * PcmUploadSource.SAMPLE_RATE)
             detectPrefix(audio, source.sampleCount.toInt(), candidates)
         } catch (e: CancellationException) {
+            throw e
+        } catch (e: java.io.IOException) {
+            // A missing model or unreadable WAV is not a weak language prediction.
             throw e
         } catch (_: LinkageError) {
             null
@@ -59,11 +61,7 @@ object TinyAsrEngine {
         audio: File, samples: Int, candidates: List<String>, windows: TinyLanguages.Windows = TinyLanguages.Windows()
     ) = lock.withLock {
         loadLibrary()
-        val lid by lazy(LazyThreadSafetyMode.NONE) {
-            assets.open("tinylid.bin").use { it.readBytes() }.also { bytes ->
-                check(MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) } == LID_SHA256)
-            }
-        }
+        val lid by lazy(LazyThreadSafetyMode.NONE) { TinyDetector.read(detectorFile) }
         val vad by lazy(LazyThreadSafetyMode.NONE) { SileroVoiceDetector.readVerifiedModel(assets) }
         val threads = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
         val codes = candidates.toTypedArray()

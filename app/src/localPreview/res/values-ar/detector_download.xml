@@ -1,0 +1,5 @@
+<resources>
+    <string name="tiny_download_hint">نزّل TinyLID (%1$s) من Hugging Face مرة واحدة لتحديد اللغة دون اتصال بالإنترنت.</string>
+    <string name="tiny_download_enable">تنزيل وتفعيل</string>
+    <string name="tiny_import_enable">استيراد وتفعيل</string>
+</resources>

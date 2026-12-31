@@ -8,6 +8,10 @@ internal object TinyCatalog {
     private const val SOURCE =
         "https://huggingface.co/TelegramMessenger/TinyASR/resolve/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models"
 
+    // Not a speech pack. It must never become a dictation target or quick-start offer.
+    val detector = Model("tinylid", "TinyLID", SOURCE, Asset("tinylid.bin.gz", 3_877_996L,
+        "40237963d6012b31ac8a62a3efe887f0a1a1a07ed6dd99bf0b3e48b739029876"))
+
     private class Pack(
         name: String, size: Long, val expandedBytes: Int, sha256: String, vararg codes: String
     ) {

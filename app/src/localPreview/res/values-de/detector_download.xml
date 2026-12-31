@@ -1,0 +1,5 @@
+<resources>
+    <string name="tiny_download_hint">Laden Sie TinyLID (%1$s) einmal von Hugging Face herunter, um Sprachen offline zu erkennen.</string>
+    <string name="tiny_download_enable">Herunterladen und aktivieren</string>
+    <string name="tiny_import_enable">Importieren und aktivieren</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tiny_download_hint">Descargue TinyLID (%1$s) de Hugging Face una sola vez para detectar idiomas sin conexión.</string>
+    <string name="tiny_download_enable">Descargar y activar</string>
+    <string name="tiny_import_enable">Importar y activar</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="tiny_download_hint">Lataa TinyLID (%1$s) kerran Hugging Facesta, niin voit tunnistaa kieliä ilman verkkoyhteyttä.</string>
+    <string name="tiny_download_enable">Lataa ja ota käyttöön</string>
+    <string name="tiny_import_enable">Tuo ja ota käyttöön</string>
+</resources>

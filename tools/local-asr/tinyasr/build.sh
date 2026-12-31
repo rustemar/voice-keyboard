@@ -13,7 +13,6 @@ fi
 tools="$sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin"
 python3 "$here/prepare.py"
 echo "ec9f63396528f6cdd334b81620dc48c1bb9c0f6d0d1329cf3667b066a64d719b  $here/tinylid.h" | sha256sum --check
-echo "fd4535843d26625a3267b5ca269e145007c62188da718672930bb409653e64bc  $root/app/src/localPreview/assets/tinylid.bin" | sha256sum --check
 cmp "$work/source/LICENSE" "$root/app/src/localPreview/assets/third_party/tinyasr-LICENSE.txt"
 
 # Leave the verified dependency archive inputs intact across repeated builds.

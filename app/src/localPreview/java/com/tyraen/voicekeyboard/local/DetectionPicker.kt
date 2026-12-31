@@ -1,7 +1,9 @@
 package com.tyraen.voicekeyboard.local
 
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -11,10 +13,14 @@ import androidx.core.text.BidiFormatter
 import androidx.core.view.ViewCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
 import com.tyraen.voicekeyboard.core.ui.useReadableActionLabel
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 internal const val DETECTION_PICKER = "tinyLanguagePicker"
 
@@ -44,10 +50,30 @@ internal fun LocalSetupActivity.showDetectionPicker(
         setTextColor(getColor(R.color.text_primary))
         setPadding(0, 0, 0, dp(8))
     })
-    val actions = LinearLayout(this).apply { setPadding(dp(16), dp(8), dp(16), dp(12)) }
+    val detector = TinyCatalog.detector
+    val needsDownload = !LocalModels.installed(this, detector)
+    val size = kotlin.math.ceil(detector.size / 1_000_000.0).toInt()
+    if (needsDownload) choices.addView(TextView(this).apply {
+        text = getString(R.string.tiny_download_hint, getString(R.string.local_size, size))
+        textSize = 15f
+        setTextColor(getColor(R.color.text_primary))
+        setPadding(0, 0, 0, dp(8))
+    })
+    val actions = LinearLayout(this).apply {
+        isBaselineAligned = false
+        gravity = android.view.Gravity.CENTER_VERTICAL
+        setPadding(dp(16), dp(8), dp(16), dp(12))
+    }
+    val status = TextView(this).apply {
+        visibility = View.GONE
+        setPadding(dp(20), dp(4), dp(20), 0)
+        setTextColor(getColor(R.color.text_primary))
+        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    }
     val content = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         addView(ScrollView(context).apply { addView(choices) }, LinearLayout.LayoutParams(-1, -2, 1f))
+        addView(status, LinearLayout.LayoutParams(-1, -2))
         addView(actions, LinearLayout.LayoutParams(-1, -2))
     }
     val dialog = AlertDialog.Builder(this).setView(content).setOnCancelListener { cancel() }.create()
@@ -69,11 +95,58 @@ internal fun LocalSetupActivity.showDetectionPicker(
         dialog.dismiss()
         save(emptyList())
     }.useReadableActionLabel()
-    val dismiss = actions.button(getString(android.R.string.cancel), secondary = true) { dialog.cancel() }
-    val confirm = actions.button(getString(R.string.dictionary_save)) {
+    var transfer: Job? = null
+    fun applyLanguages() {
         dialog.dismiss()
         save(listOf(first) + boxes.filterValues { it.isChecked }.keys)
     }
+    val import = if (needsDownload) choices.button(getString(R.string.tiny_import_enable),
+        secondary = true) { pick(detector) }.apply { useReadableActionLabel() } else null
+    val dismiss = actions.button(getString(android.R.string.cancel), secondary = true) {
+        transfer?.cancel()
+        dialog.cancel()
+    }
+    val title = if (needsDownload) R.string.tiny_download_enable else R.string.dictionary_save
+    val confirm = actions.button(getString(title)) {}
+    if (needsDownload) (confirm.layoutParams as LinearLayout.LayoutParams).weight = 1.65f
+    fun updateActions() {
+        val enabled = transfer == null && boxes.values.any { it.isChecked }
+        confirm.isEnabled = enabled
+        import?.isEnabled = enabled
+    }
+    fun install(uri: Uri?) {
+        if (transfer != null || !dialog.isShowing || !confirm.isEnabled) return
+        status.visibility = View.VISIBLE
+        status.setText(R.string.local_preparing)
+        boxes.values.forEach { it.isEnabled = false }
+        val report: (Int) -> Unit = { percent ->
+            status.post {
+                if (transfer != null) status.text = if (percent == 100) getString(R.string.local_verifying)
+                    else getString(R.string.local_percent, percent, size)
+            }
+        }
+        transfer = lifecycleScope.launch {
+            try {
+                if (uri == null) LocalModels.download(applicationContext, detector, report)
+                else LocalModels.importModel(applicationContext, detector, uri, report)
+                if (dialog.isShowing) applyLanguages()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                status.text = when (e) {
+                    is LocalModels.NoSpace -> getString(R.string.local_no_space)
+                    is LocalModels.InvalidModel -> getString(R.string.local_invalid, detector.filename)
+                    else -> getString(if (uri == null) R.string.local_network else R.string.local_io)
+                }
+                transfer = null
+                boxes.values.forEach { it.isEnabled = true }
+                updateActions()
+            }
+        }
+        updateActions()
+    }
+    if (needsDownload) onDetectorImport = { uri -> install(uri) }
+    confirm.setOnClickListener { if (needsDownload) install(null) else applyLanguages() }
     for (button in listOf(dismiss, confirm)) button.apply {
         setPadding(dp(4), paddingTop, dp(4), paddingBottom)
         useReadableActionLabel()
@@ -90,17 +163,19 @@ internal fun LocalSetupActivity.showDetectionPicker(
         }
     }
     dialog.setOnDismissListener {
+        transfer?.cancel()
+        onDetectorImport = null
         savedStateRegistry.unregisterSavedStateProvider(DETECTION_PICKER)
         lifecycle.removeObserver(observer)
     }
     dialog.show()
-    confirm.isEnabled = boxes.values.any { it.isChecked }
+    updateActions()
     for ((pair, box) in boxes) box.setOnCheckedChangeListener { _, checked ->
         // Each spoken language can use one script and one pack at a time.
         if (checked) for ((other, option) in boxes) {
             if (pair != other && TinyLanguages.detectorCode(pair.language) == TinyLanguages.detectorCode(other.language))
                 option.isChecked = false
         }
-        confirm.isEnabled = boxes.values.any { it.isChecked }
+        updateActions()
     }
 }

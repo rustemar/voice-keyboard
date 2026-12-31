@@ -78,10 +78,10 @@ existing copy deletes its private data. Keep backups secure.
 ## Reproduce the TinyLID model
 
 The application archive includes the [TinyLID header](tools/local-asr/tinyasr/tinylid.h)
-from [TinyASR 39021c5](https://github.com/dkaraush/tinyasr/blob/39021c5372df3d311c9968583c60331e03ab097b/include/tinylid.h)
-and the [language detector](app/src/localPreview/assets/tinylid.bin).
+from [TinyASR 39021c5](https://github.com/dkaraush/tinyasr/blob/39021c5372df3d311c9968583c60331e03ab097b/include/tinylid.h).
 The shared archive already supplies the Rust implementation in `src/lid/`.
-The build checks both new files locally. To reproduce the detector file,
+The build checks the header locally. Users can download or import the optional
+language detector when they enable automatic language selection. To inspect it,
 decompress [tinylid.bin.gz](https://huggingface.co/TelegramMessenger/TinyASR/resolve/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models/tinylid.bin.gz)
 with `gzip -dc`. See the [original weights](https://huggingface.co/TelegramMessenger/TinyASR/tree/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/checkpoints/float32/tinylid)
 and [component notice](app/src/localPreview/assets/third_party/tinyasr-NOTICE.txt).
@@ -89,12 +89,12 @@ and [component notice](app/src/localPreview/assets/third_party/tinyasr-NOTICE.tx
 To regenerate the detector from the floating-point checkpoint, put `model.safetensors`
 and `config.json` from the original weights link in a directory called `checkpoint`.
 This optional check uses Python 3 and NumPy (tested with 3.10 and 2.2.6).
-Building the app itself uses the checked-in detector and requires neither
-the checkpoint nor NumPy for this step.
+The app builds without the detector weights, the checkpoint or NumPy.
+To compare the regenerated weights with the original download, run
 
 ```sh
 python3 tools/local-asr/tinyasr/export_tinylid.py checkpoint tinylid.bin
-cmp tinylid.bin app/src/localPreview/assets/tinylid.bin
+gzip -dc tinylid.bin.gz | cmp tinylid.bin -
 ```
 
 ## Inspect or reuse the sources

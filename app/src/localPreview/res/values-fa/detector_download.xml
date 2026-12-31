@@ -1,0 +1,5 @@
+<resources>
+    <string name="tiny_download_hint">برای تشخیص زبان بدون اینترنت، TinyLID (%1$s) را یک بار از Hugging Face دانلود کنید.</string>
+    <string name="tiny_download_enable">دانلود و فعال‌سازی</string>
+    <string name="tiny_import_enable">وارد کردن و فعال‌سازی</string>
+</resources>

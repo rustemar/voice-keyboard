@@ -1,4 +1,4 @@
-TinyASR can detect a language for each recording from the languages you choose, even across installed packs. Live preview shows a draft on the keyboard while you speak.
+TinyASR can detect one of your chosen languages for each recording, even across installed packs. Download or import TinyLID once (about 4 MB). Live preview shows a draft on the keyboard while you speak.
 
 With any on-device model, you can let a text provider edit the final transcript using your instruction. Audio stays on your phone. If editing fails, you still get the local text.
 

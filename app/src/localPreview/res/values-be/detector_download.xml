@@ -1,0 +1,5 @@
+<resources>
+    <string name="tiny_download_hint">Спампуйце TinyLID (%1$s) з Hugging Face адзін раз, каб вызначаць мову без інтэрнэту.</string>
+    <string name="tiny_download_enable">Спампаваць і ўключыць</string>
+    <string name="tiny_import_enable">Імпартаваць і ўключыць</string>
+</resources>
