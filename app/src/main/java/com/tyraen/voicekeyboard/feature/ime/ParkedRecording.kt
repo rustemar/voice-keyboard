@@ -53,7 +53,9 @@ data class ParkedRecording(
     val backupForId: String? = null,
     val candidates: List<Language> = emptyList(),
     val languageResolved: Boolean = false,
-    val segments: List<Segment> = emptyList()
+    val segments: List<Segment> = emptyList(),
+    /** Preserve insertion restrictions without the editor identity or permission to edit text. */
+    val terminalCapture: Boolean = false
 ) {
     enum class State {
         /** The live queue owns the first attempt. On startup the previous owner is gone. */
@@ -131,6 +133,7 @@ data class ParkedRecording(
         o.put("prompt", prompt)
         o.put("recordingDurationMs", recordingDurationMs)
         o.put("quietRecording", quietRecording)
+        if (terminalCapture) o.put("terminalCapture", true)
         pp?.let {
             val p = JSONObject()
             p.put("provider", it.provider)
@@ -226,6 +229,7 @@ data class ParkedRecording(
             ppRhyme = flags.rhyme,
             ppTranslate = flags.translate,
             ppTerminal = flags.terminal,
+            terminalCapture = terminalCapture,
             parkedId = id,
             isReplay = true,
             workId = workId,
@@ -295,7 +299,9 @@ data class ParkedRecording(
             ParkedRecording(
                 id = o.getString("id"),
                 audioPath = o.getString("audioPath"),
-                state = runCatching { State.valueOf(o.optString("state")) }.getOrDefault(State.WAITING_NETWORK),
+                // Every released format stores the state. Missing or unknown values cannot
+                // authorize an automatic upload after a crash or a downgrade.
+                state = State.values().firstOrNull { it.name == o.opt("state") } ?: State.NEEDS_ATTENTION,
                 attemptCount = o.optInt("attemptCount", 0),
                 workId = o.optString("workId", o.getString("id")),
                 createdAt = o.optLong("createdAt", legacyCreatedAt(o.getString("id"))),
@@ -318,6 +324,7 @@ data class ParkedRecording(
                 prompt = o.optString("prompt"),
                 recordingDurationMs = o.optLong("recordingDurationMs", 0L),
                 quietRecording = o.opt("quietRecording") == true,
+                terminalCapture = o.opt("terminalCapture") == true,
                 pp = pp,
                 flags = Flags(
                     fix = f.optBoolean("fix"),
@@ -381,6 +388,8 @@ data class ParkedRecording(
                 prompt = c.prompt,
                 recordingDurationMs = c.recordingDurationMs,
                 quietRecording = c.quietRecording,
+                terminalCapture = item.terminalCapture ||
+                    (item.anchor != null && item.anchor.target != DictationTarget.EDITOR),
                 pp = pp,
                 flags = Flags(
                     fix = item.ppFix,

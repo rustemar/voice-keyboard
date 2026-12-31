@@ -15,8 +15,21 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
     private val handler by lazy { Handler(Looper.getMainLooper()) }
     private var repeatRunnable: Runnable? = null
 
+    /** A disappearing editor must not crash the IME or detach its listener from the queue. */
+    private inline fun <T> withEditor(action: (InputConnection) -> T): T? {
+        val ic = connectionProvider() ?: return null
+        return try {
+            action(ic)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            // Never retry on another connection. An editor exception can contain private text.
+            null
+        }
+    }
+
     fun deleteBack() {
-        connectionProvider()?.let { ic ->
+        withEditor { ic ->
             ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
             ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL))
         }
@@ -33,11 +46,17 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
 
     fun startBackspaceRepeat(deleteImmediately: Boolean = true) {
         stopBackspaceRepeat()
-        if (deleteImmediately) deleteBack()
+        val owner = connectionProvider() ?: return
         backspaceInterval = BACKSPACE_INITIAL_INTERVAL
-        repeatRunnable = object : Runnable {
+        val repeat = object : Runnable {
             override fun run() {
+                if (repeatRunnable !== this) return
+                if (owner !== connectionProvider()) {
+                    repeatRunnable = null
+                    return
+                }
                 deleteBack()
+                if (repeatRunnable !== this) return
                 if (backspaceInterval > BACKSPACE_MIN_INTERVAL) {
                     backspaceInterval -= BACKSPACE_ACCEL_STEP
                     if (backspaceInterval < BACKSPACE_MIN_INTERVAL) {
@@ -47,7 +66,9 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
                 handler.postDelayed(this, backspaceInterval)
             }
         }
-        handler.postDelayed(repeatRunnable!!, BACKSPACE_INITIAL_DELAY)
+        repeatRunnable = repeat
+        if (deleteImmediately) deleteBack()
+        if (repeatRunnable === repeat) handler.postDelayed(repeat, BACKSPACE_INITIAL_DELAY)
     }
 
     fun stopBackspaceRepeat() {
@@ -56,20 +77,13 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
     }
 
     fun insertText(text: String) {
-        connectionProvider()?.commitText(text, 1)
+        withEditor { it.commitText(text, 1) }
     }
 
     /** Terminal editors may expose no cursor context. Never add whitespace or send a key. */
     internal fun insertTerminalText(text: String, position: DictationPosition? = null): Boolean {
         if (!TerminalInput.canInsert(text)) return false
-        return try {
-            connectionProvider()?.commit(text, position) == true
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: RuntimeException) {
-            // A disconnected host must not tear down the queue listener or lose the review.
-            false
-        }
+        return withEditor { it.commit(text, position) } == true
     }
 
     /**
@@ -83,9 +97,8 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
         addTrailingSpace: Boolean,
         position: DictationPosition? = null,
         canInsert: () -> Boolean = { true }
-    ): Boolean {
-        val ic = connectionProvider() ?: return false
-        return DictationInsertion.insert(
+    ): Boolean = withEditor { ic ->
+        DictationInsertion.insert(
             text = text,
             addTrailingSpace = addTrailingSpace,
             readBefore = { ic.getTextBeforeCursor(1, 0) },
@@ -93,7 +106,7 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
             canCommit = { connectionProvider() === ic && canInsert() },
             commit = { ic.commit(it, position) }
         )
-    }
+    } == true
 
     private fun InputConnection.commit(text: String, position: DictationPosition?) =
         position?.commit(text.length) { commitText(text, 1) } ?: commitText(text, 1)
@@ -103,17 +116,21 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
      * tap on the period key should produce "hello." rather than "hello .".
      */
     fun insertPunctuation(mark: String) {
-        val ic = connectionProvider() ?: return
-        ic.beginBatchEdit()
-        if (DictationSpacing.eatsPrecedingSpace(ic.getTextBeforeCursor(1, 0))) {
-            ic.deleteSurroundingText(1, 0)
+        withEditor<Unit> { ic ->
+            ic.beginBatchEdit()
+            try {
+                val before = ic.getTextBeforeCursor(1, 0)
+                if (connectionProvider() !== ic) return@withEditor
+                if (DictationSpacing.eatsPrecedingSpace(before)) ic.deleteSurroundingText(1, 0)
+                if (connectionProvider() === ic) ic.commitText(mark, 1)
+            } finally {
+                ic.endBatchEdit()
+            }
         }
-        ic.commitText(mark, 1)
-        ic.endBatchEdit()
     }
 
     fun sendEnter() {
-        connectionProvider()?.let { ic ->
+        withEditor { ic ->
             ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
             ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
         }
@@ -123,7 +140,7 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
     fun pressEnter(enter: EditorField.Enter) {
         when (enter) {
             EditorField.Enter.NewLine -> sendEnter()
-            is EditorField.Enter.Action -> connectionProvider()?.performEditorAction(enter.id)
+            is EditorField.Enter.Action -> withEditor { it.performEditorAction(enter.id) }
         }
     }
 
@@ -133,17 +150,16 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
      * not delivery of a message. Null retains Ctrl+Enter for the manual Send button only;
      * automatic sending must require a declared action.
      */
-    fun pressSend(action: EditorField.Enter.Action?): Boolean {
-        val ic = connectionProvider() ?: return false
-        return if (action != null) ic.performEditorAction(action.id) else sendCtrlEnter(ic)
-    }
+    fun pressSend(action: EditorField.Enter.Action?): Boolean = withEditor { ic ->
+        if (action != null) ic.performEditorAction(action.id) else sendCtrlEnter(ic)
+    } == true
 
     /** A line break typed as text, for fields where the Enter key runs an action instead. */
     fun insertNewLine() {
-        connectionProvider()?.commitText("\n", 1)
+        insertText("\n")
     }
 
-    fun sendCtrlEnter(): Boolean = connectionProvider()?.let { sendCtrlEnter(it) } ?: false
+    fun sendCtrlEnter(): Boolean = pressSend(null)
 
     private fun sendCtrlEnter(ic: InputConnection): Boolean {
         val now = android.os.SystemClock.uptimeMillis()
@@ -156,17 +172,12 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
         return downAccepted && upAccepted
     }
 
-    fun cutAll(): Boolean {
-        val ic = connectionProvider() ?: return false
+    fun cutAll(): Boolean = withEditor { ic ->
         val extracted = ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0)
-        val text = extracted?.text?.toString() ?: return false
-        if (text.isEmpty()) return false
-
-        ic.performContextMenuAction(android.R.id.selectAll)
-        ic.performContextMenuAction(android.R.id.cut)
-
-        return true
-    }
+        !extracted?.text.isNullOrEmpty() &&
+            connectionProvider() === ic && ic.performContextMenuAction(android.R.id.selectAll) &&
+            connectionProvider() === ic && ic.performContextMenuAction(android.R.id.cut)
+    } == true
 
     fun pasteFromClipboard(context: Context, terminalTarget: Boolean) {
         try {

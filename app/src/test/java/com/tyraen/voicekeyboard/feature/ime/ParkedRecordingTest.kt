@@ -238,6 +238,30 @@ class ParkedRecordingTest {
         assertEquals("", invalidRecord.postProcessingKeyFrom(malformed))
     }
 
+    @Test fun `unknown or missing retry state keeps audio for manual review after restart`() = runTest {
+        val dir = temporary.newFolder()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val first = ParkedRecordingStore(dir, dispatcher)
+        for ((index, state) in listOf("UNKNOWN", "", null, JSONObject.NULL, 1).withIndex()) {
+            val audio = temporary.newFile("recording-$index.ogg").apply { writeText("Audio $index") }
+            val item = sampleItem(false).copy(audioFile = audio)
+            val rec = first.park(item, audio, ParkedRecording.State.NEEDS_ATTENTION, 1)!!
+            val json = JSONObject(rec.toJson())
+            if (state == null) json.remove("state") else json.put("state", state)
+            File(dir, "${rec.id}.json").writeText(json.toString())
+        }
+        val restored = ParkedRecordingStore(dir, dispatcher)
+        restored.ensureLoaded()
+        assertEquals(5, restored.count.value)
+        assertTrue(restored.claimWaiting().isEmpty())
+        for (rec in restored.recordings.value) {
+            assertEquals(ParkedRecording.State.NEEDS_ATTENTION, rec.state)
+            assertTrue(File(rec.audioPath).isFile)
+        }
+        restored.promoteNeedsAttentionToWaiting()
+        assertEquals(5, restored.claimWaiting().size)
+    }
+
     @Test fun `malformed json returns null instead of throwing`() {
         assertNull(ParkedRecording.fromJson("not json"))
         assertNull(ParkedRecording.fromJson("{}"))

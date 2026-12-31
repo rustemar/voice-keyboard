@@ -37,6 +37,8 @@ class PendingTranscriptStore internal constructor(
     private val mutex = Mutex()
     private val items = LinkedHashMap<String, PendingTranscript>()
     private val acknowledgedWork = HashSet<String>()
+    /** A startup result without a durable marker cannot be consumed or mistaken for a live checkpoint. */
+    private val pendingMarkers = LinkedHashSet<String>()
     private var loaded = false
     private val published = MutableStateFlow<List<PendingTranscript>>(emptyList())
 
@@ -44,13 +46,27 @@ class PendingTranscriptStore internal constructor(
     val transcripts: StateFlow<List<PendingTranscript>> = published
 
     suspend fun ensureLoaded() = withContext(dispatcher) {
-        mutex.withLock { loadIfNeeded() }
+        mutex.withLock {
+            if (!loaded) loadIfNeeded()
+            else {
+                // A rescan would also reveal live, unaccepted editor checkpoints. Only retry
+                // the specific startup results whose completion markers could not be repaired.
+                for (id in pendingMarkers.toList()) {
+                    try {
+                        restoreUnpublished(id)
+                    } catch (_: IOException) {
+                        // Keep repairing other results and report any remaining failure below.
+                    }
+                }
+            }
+            if (pendingMarkers.isNotEmpty()) throw IOException("Could not recover all saved dictations")
+        }
     }
 
     /** Whether this capture still has visible text; consumed completion markers are excluded. */
     suspend fun contains(workId: String): Boolean = withContext(dispatcher) {
         mutex.withLock {
-            loadIfNeeded()
+            loadFor(workId)
             workId in items
         }
     }
@@ -62,7 +78,7 @@ class PendingTranscriptStore internal constructor(
      */
     suspend fun checkpointEditorDelivery(result: PendingTranscript) = withContext(dispatcher) {
         mutex.withLock {
-            loadIfNeeded()
+            loadFor(result.id)
             val destination = fileFor(result.id)
             if (destination.exists() || hasCompletionMarker(result.id)) throw IOException("Dictation already completed")
             writeAtomically(destination, serialize(result, acknowledged = false))
@@ -74,7 +90,9 @@ class PendingTranscriptStore internal constructor(
         mutex.withLock {
             loadIfNeeded()
             val file = fileFor(id)
-            if (id !in items && file.exists() && !file.delete()) throw IOException("Could not remove delivered text")
+            if (id !in items && id !in pendingMarkers && file.exists() && !file.delete()) {
+                throw IOException("Could not remove delivered text")
+            }
         }
     }
 
@@ -84,7 +102,7 @@ class PendingTranscriptStore internal constructor(
      */
     suspend fun isCompleted(workId: String): Boolean = withContext(dispatcher) {
         mutex.withLock {
-            loadIfNeeded()
+            loadFor(workId)
             if (workId in items) return@withLock true
             // A marker write may have failed after the JSON was committed in this same process.
             // Repair it before exposing consumable text; a repeated failure keeps audio retryable.
@@ -99,7 +117,7 @@ class PendingTranscriptStore internal constructor(
     /** Call only after the queue has removed this capture's original audio and parked sidecar. */
     suspend fun acknowledgeAudioCleanup(workId: String) = withContext(dispatcher) {
         mutex.withLock {
-            loadIfNeeded()
+            loadFor(workId)
             val item = items[workId]
             if (item != null && workId !in acknowledgedWork) {
                 // Persist ACK in the remaining text before deleting its completion marker. Without
@@ -129,7 +147,7 @@ class PendingTranscriptStore internal constructor(
         require(workId.isNotBlank()) { "Missing dictation identity" }
         require(result.text.isNotBlank()) { "Empty dictation" }
         mutex.withLock {
-            loadIfNeeded()
+            loadFor(workId)
             items[workId]?.let {
                 if (workId !in acknowledgedWork) ensureCompletionMarker(workId)
                 return@withLock it
@@ -151,7 +169,7 @@ class PendingTranscriptStore internal constructor(
     /** Delete after successful insertion, or after an explicit user request. */
     suspend fun remove(id: String): Boolean = withContext(dispatcher) {
         mutex.withLock {
-            loadIfNeeded()
+            loadFor(id)
             if (id !in items) return@withLock false
             if (id in acknowledgedWork) deleteCompletionMarker(id)
             else ensureCompletionMarker(id)
@@ -162,6 +180,11 @@ class PendingTranscriptStore internal constructor(
             publish()
             true
         }
+    }
+
+    private fun loadFor(id: String) {
+        loadIfNeeded()
+        if (id in pendingMarkers) restoreUnpublished(id)
     }
 
     private fun loadIfNeeded() {
@@ -180,10 +203,16 @@ class PendingTranscriptStore internal constructor(
                 DiagnosticLog.recordFailure(TAG, "Could not read a saved dictation; file retained")
                 continue
             }
-            // Do not publish a result that could be consumed before its durable completion marker
-            // exists. In particular, let marker-write errors propagate instead of hiding success.
+            // A damaged marker or full disk must not also hide unrelated saved results or
+            // prevent the queue from checking whether an unrelated recording is complete.
             if (disk.second) restoredAcknowledged.add(disk.first.id)
-            else ensureCompletionMarker(disk.first.id)
+            else try {
+                ensureCompletionMarker(disk.first.id)
+            } catch (error: IOException) {
+                DiagnosticLog.recordFailure(TAG, "Could not recover a dictation completion marker", error)
+                pendingMarkers.add(disk.first.id)
+                continue
+            }
             restored[disk.first.id] = disk.first
         }
         items.putAll(restored)
@@ -200,6 +229,7 @@ class PendingTranscriptStore internal constructor(
         }
         if (disk.second) acknowledgedWork.add(id)
         else ensureCompletionMarker(id)
+        pendingMarkers.remove(id)
         items[id] = disk.first
         publish()
         return disk.first

@@ -206,7 +206,7 @@ class DictationInputMethod : InputMethodService() {
             processingQueue = ServiceLocator.transcriptionQueue,
             capture = MicrophoneCaptureSession(this),
             editorSessionToken = { editorSessionToken },
-            captureAnchor = { dictationPosition.capture(dictationTarget()) },
+            captureAnchor = { requireSelection -> dictationPosition.capture(dictationTarget(), requireSelection) },
             onPositionLost = {
                 savedResultSinceShown = true
                 suspendAutomaticReturn()
@@ -242,7 +242,7 @@ class DictationInputMethod : InputMethodService() {
                     panel.btnLanguage.isEnabled = phase !is InputPhase.Capturing
                 }
             },
-            onAmplitude = { level -> panel.animator.adjustForAmplitude(level) },
+            onAmplitude = voicePanel::onAmplitude,
             onDraft = { value ->
                 if (quickCorrectionPanel?.showDraft(value) == true) draft.render(null)
                 else draft.render(value)
@@ -313,6 +313,11 @@ class DictationInputMethod : InputMethodService() {
             ServiceLocator.pendingTranscriptStore,
             savedActionsPosition = ServiceLocator.preferenceStore.savedActionsPosition,
             isTerminalTarget = ::isTerminalTarget,
+            onOpening = {
+                // Stop a live microphone and revoke any delayed start/send before covering its controls.
+                suspendAutomaticReturn()
+                orchestrator.gracefulShutdown()
+            },
             onInsert = { transcript ->
                 beforeManualEdit()
                 val targetSessionToken = editorSessionToken
@@ -337,7 +342,7 @@ class DictationInputMethod : InputMethodService() {
         )
         quickCorrectionPanel = QuickCorrectionPanel(
             root = view,
-            onEdit = dictationPosition::edited,
+            onEdit = ::beforeManualEdit,
             getInputConnection = { currentInputConnection },
             getInputType = { currentInputEditorInfo?.inputType ?: InputType.TYPE_NULL },
             getImeOptions = { currentInputEditorInfo?.imeOptions ?: 0 },
@@ -376,7 +381,7 @@ class DictationInputMethod : InputMethodService() {
         // Even restartInput can represent another DOM field in a browser. Treat replacement
         // editor connections conservatively; recreating just our panel keeps the token intact.
         if (::orchestrator.isInitialized &&
-            (orchestrator.hasGuardedCapture || (!restarting && editorSessionToken != null))
+            (orchestrator.hasPreviewOrEditing || (!restarting && editorSessionToken != null))
         ) {
             orchestrator.gracefulShutdown()
         }
@@ -422,7 +427,8 @@ class DictationInputMethod : InputMethodService() {
         // Android finishes the input view before hiding it and cancelling its pointer stream.
         // Hand off a held dictation now so the later touch cancellation cannot discard it.
         finishHeldMicrophone()
-        quickCorrectionPanel?.resetGlide()
+        if (::keystrokes.isInitialized) keystrokes.stopBackspaceRepeat()
+        quickCorrectionPanel?.stopRepeatingKeys()
         super.onFinishInputView(finishingInput)
     }
 
@@ -517,6 +523,7 @@ class DictationInputMethod : InputMethodService() {
             !keyboardVisible -> "keyboard_hidden"
             isVoiceBlocked() -> "field_blocked"
             !route.automatic -> "unsupported"
+            !dictationPosition.canAutoSend -> "position_unavailable"
             token == null || connection == null -> "editor_unavailable"
             else -> null
         }
@@ -534,6 +541,7 @@ class DictationInputMethod : InputMethodService() {
         if (target.connection !== currentInputConnection || target.editorToken != editorSessionToken) return "editor_changed"
         if (!keyboardVisible) return "keyboard_hidden"
         if (isVoiceBlocked()) return "field_blocked"
+        if (!dictationPosition.canAutoSend) return "position_unavailable"
         orchestrator.autoSendReadinessReason()?.let { return it }
         val route = sendRouteFor(currentInputEditorInfo)
         if (!route.automatic) return "unsupported"
@@ -753,7 +761,7 @@ class DictationInputMethod : InputMethodService() {
     private fun returnToPreviousKeyboardIfDone() {
         // A queued dictation may finish after the user opened the chooser.
         if (!::orchestrator.isInitialized || choiceMenu?.isShowing == true) return
-        if (quickCorrectionPanel?.visible == true || textActionsPanel?.isVisible == true) return
+        if (compactTerminalPanel.hasVisibleSheet) return
         val parked = ServiceLocator.parkedRecordingStore
         val handBack = ReturnToPreviousKeyboard.shouldReturnToPreviousKeyboard(
             enabled = orchestrator.isReturnToPreviousKeyboardEnabled(),
@@ -822,15 +830,13 @@ class DictationInputMethod : InputMethodService() {
 
     /** A manual return must still offer a way out when Android has no usable keyboard history. */
     private fun showKeyboardPickerOrHide() {
-        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-        val otherKeyboardEnabled = imm.enabledInputMethodList.any { it.packageName != packageName }
-        if (otherKeyboardEnabled) {
-            runCatching { imm.showInputMethodPicker() }
-                .onFailure {
-                    DiagnosticLog.recordFailure(TAG, "Opening the keyboard picker failed", it)
-                    requestHideSelf(0)
-                }
-        } else {
+        try {
+            val imm = getSystemService(InputMethodManager::class.java)
+            if (imm != null && imm.enabledInputMethodList.any { it.packageName != packageName }) {
+                imm.showInputMethodPicker()
+            } else requestHideSelf(0)
+        } catch (error: RuntimeException) {
+            DiagnosticLog.recordFailure(TAG, "Opening the keyboard picker failed", error)
             requestHideSelf(0)
         }
     }
@@ -894,6 +900,8 @@ class DictationInputMethod : InputMethodService() {
                 pendingTranscriptsPanel?.hide()
                 quickCorrectionPanel?.hide()
                 textActionsPanel?.toggle()
+                // A late dictation must not overwrite the passage being reviewed.
+                if (textActionsPanel?.isVisible == true) dictationPosition.edited()
             }
         }
 
@@ -959,8 +967,11 @@ class DictationInputMethod : InputMethodService() {
 
         btnSpace.setOnClickListener { beforeManualEdit(); keystrokes.insertText(" ") }
         btnSpace.setOnLongClickListener {
-            val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.showInputMethodPicker()
+            try {
+                getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
+            } catch (error: RuntimeException) {
+                DiagnosticLog.recordFailure(TAG, "Opening the keyboard picker failed", error)
+            }
             true
         }
         btnEnter.setOnClickListener { beforeManualEdit(); keystrokes.pressEnter(enterFor(currentInputEditorInfo)) }

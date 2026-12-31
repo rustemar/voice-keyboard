@@ -17,6 +17,43 @@ import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ImePreferenceLoaderTest {
+    @Test fun `a failed settings read cannot authorize auto record and a fresh tap can reload`() = runTest {
+        var damaged = true
+        val loader = ImePreferenceLoader { if (damaged) throw IOException("truncated settings") }
+        val failures = mutableListOf<Exception>()
+        assertFalse(loader.loadForPanel { failures += it })
+        assertTrue(failures.single() is IOException)
+        assertFalse(loader.isLoading)
+        damaged = false
+        assertTrue(loader.loadForPanel { error("Unexpected failure") })
+    }
+
+    @Test fun `only the newest failed read can replace the panel with an error`() = runTest {
+        val first = CompletableDeferred<Unit>()
+        var reads = 0
+        val loader = ImePreferenceLoader {
+            if (++reads == 1) first.await()
+            throw IOException("read $reads")
+        }
+        val failures = mutableListOf<String?>()
+        val create = async(start = UNDISPATCHED) { loader.loadForPanel { failures += it.message } }
+        val show = async(start = UNDISPATCHED) { loader.loadForPanel { failures += it.message } }
+        first.complete(Unit)
+        assertFalse(create.await())
+        assertFalse(show.await())
+        assertEquals(listOf("read 2"), failures)
+    }
+
+    @Test fun `disposing the keyboard cancels the read without displaying a storage error`() = runTest {
+        val loader = ImePreferenceLoader { awaitCancellation() }
+        val show = launch(start = UNDISPATCHED) {
+            loader.loadForPanel { error("A cancelled view has no status line") }
+            error("Cancellation must propagate")
+        }
+        show.cancelAndJoin()
+        assertFalse(loader.isLoading)
+    }
+
     @Test fun `a fast show cannot overtake the initial read and lose auto-start`() = runTest {
         val first = CompletableDeferred<Unit>()
         var reads = 0

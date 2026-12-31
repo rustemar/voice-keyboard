@@ -990,6 +990,37 @@ class ProcessingQueueConnectivityTest {
         assertFalse(f.internet)
     }
 
+    @Test fun `a network callback during retry storage cannot strand claimed recordings`() = runTest {
+        val f = Fixture(this)
+        val endpoint = f.profiles.active.endpoint
+        f.queue.enqueue(f.item("missing", endpoint).copy(endpointProfileId = "removed"))
+        f.queue.enqueue(f.item("ready", endpoint))
+        runCurrent()
+        assertEquals(2, f.store.waitingCount())
+
+        // The timer claims both records. Interrupt the sidecar update for the removed profile
+        // just as a connectivity callback resets the timer. The other recording is usable.
+        val missing = f.store.recordings.value.single { it.workId == "missing" }
+        val blocked = File(f.dir, "parked/${missing.id}.json.tmp")
+        assertTrue(blocked.mkdir())
+        val obstruction = File(blocked, "occupied").apply { writeText("busy") }
+        f.internet = true
+        advanceTimeBy(5_000)
+        runCurrent()
+        assertEquals(0, f.store.waitingCount())
+        assertEquals(listOf("ready"), f.saved)
+        f.queue.onNetworkAvailable()
+        runCurrent()
+        assertTrue(obstruction.delete())
+        assertTrue(blocked.delete())
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertEquals(listOf("ready"), f.saved)
+        assertEquals(listOf("ready" to endpoint), f.requested)
+        assertEquals(ParkedRecording.State.NEEDS_ATTENTION, f.store.recordings.value.single().state)
+        assertEquals(1, f.store.discardUnsent())
+    }
+
     @Test fun `bootstrap retries loopback even with no network to emit onAvailable`() = runTest {
         val f = Fixture(this)
         f.link = false

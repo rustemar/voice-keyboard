@@ -185,6 +185,45 @@ class PendingTranscriptStoreTest {
         assertEquals(item.id, marker.readText())
     }
 
+    @Test fun `a damaged marker isolates only its own result and repair never reveals live checkpoints`() = runTest {
+        val dir = temporary.newFolder()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val first = PendingTranscriptStore(dir, dispatcher)
+        val damaged = first.save("damaged", "Wait for repair", false, 1L)
+        val second = first.save("second", "Another repair", true, 2L)
+        val stable = first.save("stable", "Audio already removed", false, 3L)
+        first.acknowledgeAudioCleanup(stable.id)
+        val intact = first.save("intact", "Ready", false, 4L)
+        val markers = dir.listFiles()!!.filter { it.extension == "done" }.associateBy { it.readText() }
+        val damagedMarker = markers.getValue(damaged.id).apply { writeText("broken") }
+        val secondMarker = markers.getValue(second.id).apply { writeText("") }
+
+        val store = PendingTranscriptStore(dir, dispatcher)
+        expectIOException { store.ensureLoaded() }
+        assertEquals(listOf(stable, intact), store.transcripts.value)
+        assertTrue(store.isCompleted(stable.id))
+        assertFalse(store.isCompleted("new"))
+        expectIOException { store.isCompleted(damaged.id) }
+        expectIOException { store.save(damaged.copy(text = "Do not replace")) }
+        store.discardEditorCheckpoint(damaged.id)
+        assertTrue(store.remove(intact.id))
+        val fresh = store.save("new", "New result", false, 5L)
+        val live = PendingTranscript("live", "Waiting for editor", false, 6L)
+        store.checkpointEditorDelivery(live)
+
+        assertTrue(secondMarker.delete())
+        expectIOException { store.ensureLoaded() }
+        assertEquals(listOf(second, stable, fresh), store.transcripts.value)
+        assertTrue(damagedMarker.delete())
+        assertTrue(store.isCompleted(damaged.id))
+        store.ensureLoaded()
+        assertEquals(listOf(damaged, second, stable, fresh), store.transcripts.value)
+        assertEquals(damaged.id, damagedMarker.readText())
+        assertEquals(second.id, secondMarker.readText())
+        store.discardEditorCheckpoint(live.id)
+        assertFalse(store.isCompleted(live.id))
+    }
+
     @Test fun `removing unacknowledged text restores a missing marker before deleting text`() = runTest {
         val dir = temporary.newFolder()
         val store = PendingTranscriptStore(dir, StandardTestDispatcher(testScheduler))

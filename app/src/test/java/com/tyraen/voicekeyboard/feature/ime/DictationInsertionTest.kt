@@ -80,6 +80,15 @@ class DictationInsertionTest {
         assertEquals(0, commits)
     }
 
+    @Test fun `a stale editor is never queried for the second half of cursor context`() {
+        var live = true
+        assertFalse(DictationInsertion.insert("kept", true,
+            readBefore = { live = false; "" },
+            readAfter = { error("Connection is no longer current") },
+            canCommit = { live },
+            commit = { error("No current editor") }))
+    }
+
     @Test fun `hidden or voice-blocked field discovered after reads prevents commit`() {
         var allowed = true
         var commits = 0

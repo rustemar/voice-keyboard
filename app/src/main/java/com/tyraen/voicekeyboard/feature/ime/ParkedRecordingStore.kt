@@ -312,7 +312,11 @@ class ParkedRecordingStore internal constructor(
     private fun enforceCap() {
         val failed = items.filter { it.isAvailableForRetry && it.attemptCount > 0 }
         val excess = (failed.size - MAX_ITEMS).coerceAtLeast(0)
-        for (rec in failed.filter { it.id !in inFlight }.take(excess)) {
+        // A drain can claim every older recording while the newest one is still processing.
+        // Defer a busy oldest entry until it succeeds or update() releases its claim. Never
+        // substitute a newer recording for it, especially the one that has just failed.
+        for (rec in failed.take(excess)) {
+            if (rec.id in inFlight) continue
             if (!deleteRecording(rec)) continue
             items.remove(rec)
             DiagnosticLog.record(TAG, "Cap exceeded — dropped oldest ${rec.id}")

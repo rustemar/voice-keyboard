@@ -218,10 +218,13 @@ class SelectedTextActionsPanel(
         preferenceJob?.cancel()
         preferenceJob = null
         preservePreview()
+        // A previous save can finish after a new selection has opened in the same panel.
+        resultId = ""
         overlay.visibility = View.GONE
         accessibilityState.forEach { (view, state) -> view.importantForAccessibility = state }
         accessibilityState.clear()
         instructionEditor.clearFocus()
+        body.removeAllViews()
         source = null
         replacement = null
         appliedSelection = null
@@ -244,8 +247,10 @@ class SelectedTextActionsPanel(
     fun onEditorChanged() {
         lastSelectionStart = editorInfo()?.initialSelStart ?: -1
         lastSelectionEnd = editorInfo()?.initialSelEnd ?: -1
-        if (source != null) selectionChanged = true
-        refreshReplacementButtons()
+        // The panel outlives the input connection. Never show a passage or a custom
+        // instruction from another editor. hide() retains a finished, unapplied preview.
+        if (source != null) hide()
+        if (instructionEditor.text.isNotEmpty()) instructionEditor.setText("")
     }
 
     fun onUpdateSelection(start: Int, end: Int) {
@@ -392,6 +397,7 @@ class SelectedTextActionsPanel(
                     return@launch
                 }
                 val result = ServiceLocator.postProcessingClient.process(prompt, prefs, model).getOrThrow()
+                if (source !== captured || !isVisible || destroyed) return@launch
                 if (result.isBlank()) {
                     screen = Screen.CHOOSE
                     notice(R.string.text_actions_failed)
@@ -512,11 +518,12 @@ class SelectedTextActionsPanel(
                     (extracted.startOffset + maxOf(extracted.selectionStart, extracted.selectionEnd))
             } else minOf(lastSelectionStart, lastSelectionEnd) to maxOf(lastSelectionStart, lastSelectionEnd)
             if (offsets.first < 0 || offsets.second - offsets.first != selection.length) return null
-            SelectedTextSnapshot(
+            val snapshot = SelectedTextSnapshot(
                 session, offsets.first, offsets.second, selection,
                 connection.getTextBeforeCursor(CONTEXT_LENGTH, 0)?.toString() ?: return null,
                 connection.getTextAfterCursor(CONTEXT_LENGTH, 0)?.toString() ?: return null
             )
+            snapshot.takeIf { session == editorSession() && connection === inputConnection() && allowed() }
         } catch (_: Exception) {
             null
         }
@@ -524,9 +531,14 @@ class SelectedTextActionsPanel(
 
     private fun copyResult() {
         val result = replacement ?: return
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.text_actions_result), result))
-        notice(R.string.text_actions_copied)
+        try {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.text_actions_result), result))
+            notice(R.string.text_actions_copied)
+        } catch (_: RuntimeException) {
+            // Clipboard access may be restricted. Keep the preview and its Save action available.
+            notice(R.string.text_actions_failed)
+        }
     }
 
     private fun saveAndClose() {

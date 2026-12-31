@@ -10,6 +10,66 @@ import org.junit.Test
 
 class KeystrokeDispatcherSendTest {
 
+    @Test fun `a disconnected editor rejects one insertion without disabling the next host`() {
+        for (stage in listOf("getTextBeforeCursor", "getTextAfterCursor", "commitText")) {
+            val first = mutableListOf<String>()
+            var editor = host { method ->
+                first += method
+                if (method == stage) error("Disconnected")
+                ""
+            }
+            val dispatcher = KeystrokeDispatcher { editor }
+            assertFalse(dispatcher.insertDictation("keep me", false))
+            assertEquals(stage, first.last())
+            val next = mutableListOf<String>()
+            editor = host { method ->
+                next += method
+                if (method == "commitText") true else ""
+            }
+            assertTrue(dispatcher.insertDictation("new", false))
+            assertEquals(listOf("getTextBeforeCursor", "getTextAfterCursor", "commitText"), next)
+        }
+    }
+
+    @Test fun `a refused punctuation read closes the batch without deleting any text`() {
+        val calls = mutableListOf<String>()
+        val connection = host { method ->
+            calls += method
+            if (method == "getTextBeforeCursor") error("Disconnected")
+            true
+        }
+        KeystrokeDispatcher { connection }.insertPunctuation("?")
+        assertEquals(listOf("beginBatchEdit", "getTextBeforeCursor", "endBatchEdit"), calls)
+    }
+
+    @Test fun `replacing an editor during punctuation context reads does not delete a space in either field`() {
+        val calls = mutableListOf<String>()
+        val replacement = host { throw AssertionError("Unexpected call in replacement editor") }
+        lateinit var active: InputConnection
+        active = host { method ->
+            calls += method
+            if (method == "getTextBeforeCursor") {
+                active = replacement
+                " "
+            } else true
+        }
+        KeystrokeDispatcher { active }.insertPunctuation(".")
+        assertEquals(listOf("beginBatchEdit", "getTextBeforeCursor", "endBatchEdit"), calls)
+    }
+
+    @Test fun `an editor exception on manual send never triggers a second dispatch`() {
+        val calls = mutableListOf<String>()
+        val connection = host { method -> calls += method; error("Disconnected") }
+        val dispatcher = KeystrokeDispatcher { connection }
+        assertFalse(dispatcher.pressSend(EditorField.Enter.Action(42, "Post")))
+        assertEquals(listOf("performEditorAction"), calls)
+    }
+
+    private fun host(invoke: (String) -> Any?) = Proxy.newProxyInstance(
+        InputConnection::class.java.classLoader,
+        arrayOf(InputConnection::class.java)
+    ) { _, method, _ -> invoke(method.name) } as InputConnection
+
     @Test fun `an accepted Send action is dispatched once to the captured connection`() {
         val calls = mutableListOf<Pair<String, List<Any?>>>()
         val connection = connection(calls, actionAccepted = true)

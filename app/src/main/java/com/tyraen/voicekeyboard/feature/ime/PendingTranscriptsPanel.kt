@@ -27,6 +27,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -41,6 +42,7 @@ class PendingTranscriptsPanel(
     private val store: PendingTranscriptStore,
     private val savedActionsPosition: Flow<SavedActionsPosition>,
     private val isTerminalTarget: () -> Boolean,
+    private val onOpening: () -> Unit,
     private val onInsert: (PendingTranscript) -> Boolean,
     private val onNotice: (String) -> Unit
 ) {
@@ -119,7 +121,8 @@ class PendingTranscriptsPanel(
             }
         }
         scope.launch {
-            savedActionsPosition.collect { position ->
+            // A damaged preferences file must leave the saved texts accessible.
+            savedActionsPosition.catch { emit(SavedActionsPosition.AUTO) }.collect { position ->
                 if (actionsPosition != position) {
                     actionsPosition = position
                     if (overlay.visibility == View.VISIBLE) render()
@@ -163,7 +166,8 @@ class PendingTranscriptsPanel(
     }
 
     private fun show() {
-        if (overlay.visibility == View.VISIBLE) return
+        if (destroyed || overlay.visibility == View.VISIBLE) return
+        onOpening()
         confirmingDelete = null
         for (index in 0 until root.childCount) {
             val child = root.getChildAt(index)

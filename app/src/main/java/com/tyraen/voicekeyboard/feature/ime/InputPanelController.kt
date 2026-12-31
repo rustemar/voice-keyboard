@@ -1,6 +1,7 @@
 package com.tyraen.voicekeyboard.feature.ime
 
 import android.content.res.ColorStateList
+import android.os.SystemClock
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ImageSpan
@@ -117,6 +118,28 @@ class InputPanelController(rootView: View) {
         renderSilenceAutoStop(false)
     }
 
+    private var displayedSeconds = -1L
+
+    // PCM already reports at regular intervals, including silence. A separate repeating
+    // callback could outlive this keyboard or overwrite a queue message after Stop.
+    fun onAmplitude(level: Int) {
+        val phase = currentPhase as? InputPhase.Capturing ?: return
+        animator.adjustForAmplitude(level)
+        if (noticeReset != null) return
+        val seconds = phase.secondsAt(SystemClock.elapsedRealtime())
+        if (seconds != displayedSeconds) renderRecording(phase, seconds)
+    }
+
+    private fun renderRecording(phase: InputPhase.Capturing, seconds: Long) {
+        displayedSeconds = seconds
+        val status = statusText.context.getString(R.string.status_recording)
+        val label = phase.label(status, seconds, statusText.resources.configuration.locales[0])
+        val width = statusText.width - statusText.compoundPaddingLeft - statusText.compoundPaddingRight
+        // Never add a row or shift a control when minutes gain another digit.
+        val next = if (width > 0 && statusText.paint.measureText(label) <= width) label else status
+        if (statusText.text.toString() != next) statusText.text = next
+    }
+
     fun transitionTo(phase: InputPhase) {
         currentPhase = phase
         updateModeAvailability()
@@ -124,27 +147,24 @@ class InputPanelController(rootView: View) {
         btnMic.contentDescription = btnMic.context.getString(
             if (phase is InputPhase.Capturing) R.string.test_stop else R.string.cd_record
         )
+        btnMic.setImageResource(if (phase is InputPhase.Capturing) R.drawable.ic_stop_recording else R.drawable.ic_mic)
         if (phase !is InputPhase.Ready) speechStatus.clearResult()
         when (phase) {
-            is InputPhase.Ready -> {
+            is InputPhase.Ready, is InputPhase.Failed -> {
                 applyMicAlpha()
                 btnMic.setBackgroundResource(R.drawable.mic_button_bg)
                 btnMic.visibility = View.VISIBLE
                 animator.haltPulse()
-                // Status and progress depend on queue state
-                applyQueueState()
+                if (phase is InputPhase.Failed) displayError(phase.reasonRes) else applyQueueState()
             }
             is InputPhase.Capturing -> {
                 applyMicAlpha()
                 clearNotice()
-                statusText.setText(R.string.status_recording)
+                renderRecording(phase, phase.secondsAt(SystemClock.elapsedRealtime()))
                 btnMic.setBackgroundResource(R.drawable.mic_button_recording)
                 btnMic.visibility = View.VISIBLE
                 progressBar.visibility = View.GONE
                 animator.beginPulse()
-            }
-            is InputPhase.Failed -> {
-                displayError(phase.reasonRes)
             }
         }
         applyCancelVisibility()

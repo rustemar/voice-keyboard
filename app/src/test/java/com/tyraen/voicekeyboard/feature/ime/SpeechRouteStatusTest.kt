@@ -22,7 +22,7 @@ class SpeechRouteStatusTest {
         assertFalse(show(editor = null))
         assertFalse(show(visible = false))
         assertFalse(show(allowed = false))
-        assertFalse(show(phase = InputPhase.Capturing()))
+        assertFalse(show(phase = InputPhase.Capturing(0)))
         assertFalse(show(phase = InputPhase.Failed(1)))
     }
 

@@ -102,6 +102,32 @@ class ProcessingQueueDeliveryTest {
         assertFalse(f.queue.hasCancellableWork)
     }
 
+    @Test fun `late ordinary dictation cannot replace a new selection even if the cursor returns`() = runTest {
+        val f = Fixture(this)
+        val cursor = DictationPosition().apply { reset(2, 2) }
+        val waiting = CompletableDeferred<Unit>()
+        f.transcribe = { waiting.await(); Result.success(it) }
+        val policy = AutoSendPolicy()
+        val item = f.item("ordinary").copy(
+            anchor = cursor.capture(DictationTarget.EDITOR, requireSelection = false),
+            autoSendRequest = policy.prepare(true)
+        )
+        f.queue.enqueue(item)
+        runCurrent()
+        assertTrue(f.queue.hasCancellableWork)
+        cursor.selection(2, 2, 2, 5)
+        cursor.selection(2, 5, 2, 2)
+        waiting.complete(Unit)
+        runCurrent()
+        assertEquals(0, f.insertAttempts)
+        assertFalse(policy.isCurrent(item.autoSendRequest))
+        assertEquals("ordinary", f.saved.transcripts.value.single().text)
+        assertFalse(f.queue.hasCancellableWork)
+        f.queue.enqueue(f.item("fresh").copy(anchor = cursor.capture(DictationTarget.EDITOR)))
+        runCurrent()
+        assertEquals(listOf("fresh"), f.inserted)
+    }
+
     @Test fun `selection changes during a checkpoint save once without calling either editor`() = runTest {
         for (target in listOf(DictationTarget.EDITOR, DictationTarget.TERMINAL_DIRECT)) {
             val f = Fixture(this)
@@ -145,6 +171,39 @@ class ProcessingQueueDeliveryTest {
         assertTrue(f.saved.transcripts.value.single().terminal)
     }
 
+    @Test fun `terminal review survives a restart without restoring an editor or requesting command processing`() = runTest {
+        for (target in DictationTarget.values()) {
+            val original = Fixture(this)
+            original.online = false
+            val cursor = DictationPosition().apply { reset(0, 0) }
+            val item = original.item("delayed").copy(anchor = cursor.capture(target))
+            original.queue.enqueue(item)
+            runCurrent()
+            val parked = original.store.recordings.value.single()
+            val json = File(original.dir, "parked/${parked.id}.json").readText()
+            // Ordinary and legacy recordings omit the optional field.
+            val terminal = target != DictationTarget.EDITOR
+            assertEquals(terminal, json.contains("\"terminalCapture\""))
+            val replay = ParkedRecording.fromJson(json)!!.toQueueItem("synthetic-key", "")
+            assertEquals(terminal, replay.terminalCapture)
+            assertFalse(replay.ppTerminal)
+            assertNull(replay.editorSessionToken)
+            assertNull(replay.anchor)
+            original.scope.cancel()
+            runCurrent()
+
+            val restored = Fixture(this, original.dir)
+            restored.transcribe = { Result.success("one\ntwo") }
+            restored.queue.bootstrap()
+            runCurrent()
+            assertEquals(0, restored.insertAttempts)
+            val result = restored.saved.transcripts.value.single()
+            assertEquals("one\ntwo", result.text)
+            assertEquals(terminal, result.terminal)
+            assertEquals(!terminal, result.canInsertInto(terminalTarget = false))
+        }
+    }
+
     @Test fun `a same-process retry cannot bypass a cursor move in the original editor`() = runTest {
         val f = Fixture(this)
         val cursor = DictationPosition().apply { reset(0, 0) }
@@ -175,7 +234,8 @@ class ProcessingQueueDeliveryTest {
                 }
                 override fun onCommandSaved(id: String, editorSessionToken: Long) { reviews += id }
             })
-            f.queue.enqueue(f.item("one-line"))
+            val cursor = DictationPosition().apply { reset(0, 0) }
+            f.queue.enqueue(f.item("one-line").copy(anchor = cursor.capture(DictationTarget.TERMINAL_DIRECT)))
             runCurrent()
             assertEquals(listOf("one-line"), attempts)
             assertEquals(0, f.insertAttempts)
@@ -399,15 +459,45 @@ class ProcessingQueueDeliveryTest {
         assertEquals(listOf(claimed), f.store.claimWaiting())
         val active = f.item("live")
         val queued = f.store.park(active, active.audioFile, ParkedRecording.State.QUEUED, 0)!!
-        repeat(50) { index ->
+        repeat(51) { index ->
             val item = f.item("failed-$index")
             val rec = f.store.park(item, item.audioFile, ParkedRecording.State.QUEUED, 0)!!
             f.store.update(rec.id, ParkedRecording.State.NEEDS_ATTENTION)
         }
-        assertEquals(50, f.store.count.value)
+        // Of the two oldest entries only failed-0 can be evicted until the claim is released.
+        assertEquals(51, f.store.count.value)
         assertTrue(File(claimed.audioPath).isFile)
         assertTrue(File(queued.audioPath).isFile)
         assertFalse(f.store.recordings.value.any { it.workId == "failed-0" })
+        assertTrue(f.store.recordings.value.any { it.workId == "failed-1" })
+        f.store.markDone(claimed.id)
+        assertEquals(50, f.store.count.value)
+        assertTrue(File(queued.audioPath).isFile)
+    }
+
+    @Test fun `a full batch of claimed retries cannot evict the newest failed recording`() = runTest {
+        val f = Fixture(this)
+        repeat(50) { index ->
+            val item = f.item("older-$index", index.toLong())
+            f.store.park(item, item.audioFile, ParkedRecording.State.WAITING_NETWORK, 1)
+        }
+        val fresh = f.item("newest", 50L)
+        val queued = f.store.park(fresh, fresh.audioFile, ParkedRecording.State.QUEUED, 0)!!
+        val claimed = f.store.claimWaiting()
+        assertEquals(50, claimed.size)
+        f.store.update(queued.id, ParkedRecording.State.WAITING_NETWORK)
+        assertEquals(51, f.store.count.value)
+        assertTrue(f.store.recordings.value.any { it.id == queued.id })
+        assertEquals("newest", File(queued.audioPath).readText())
+
+        f.store.update(claimed.first().id, ParkedRecording.State.NEEDS_ATTENTION)
+        assertEquals(50, f.store.count.value)
+        assertFalse(File(claimed.first().audioPath).exists())
+        val restored = ParkedRecordingStore(File(f.dir, "parked"), f.dispatcher)
+        restored.ensureLoaded()
+        assertEquals(50, restored.count.value)
+        assertEquals(queued.id, restored.recordings.value.last().id)
+        assertEquals("newest", File(queued.audioPath).readText())
     }
 
     @Test fun `same-process retry retains its original editor instead of following the new one`() = runTest {

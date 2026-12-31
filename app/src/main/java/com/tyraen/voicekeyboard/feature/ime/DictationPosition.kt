@@ -22,6 +22,10 @@ internal class DictationPosition {
         private set
     private val pending = ArrayDeque<Int>()
 
+    /** Inserting into an offsetless host is compatible with ordinary dictation. Sending is stricter. */
+    val canAutoSend: Boolean
+        get() = start >= 0 && end >= 0 && anchor?.target == DictationTarget.EDITOR && anchor?.valid == true
+
     fun reset(start: Int = -1, end: Int = -1) {
         edited()
         this.start = start
@@ -35,12 +39,15 @@ internal class DictationPosition {
         pending.clear()
     }
 
-    fun capture(target: DictationTarget): DictationAnchor {
+    fun capture(target: DictationTarget, requireSelection: Boolean = true): DictationAnchor {
         // Termux exposes no cursor (-1, -1). Respect explicit direct insertion
         // while the same terminal session remains untouched. Delivery still
         // checks the target, review setting, pipeline outcome and safe characters.
-        val directTerminal = target == DictationTarget.TERMINAL_DIRECT && start == -1 && end == -1
-        if (!directTerminal && (start < 0 || end < 0)) return DictationAnchor(target, false)
+        // Ordinary dictation also works in editors that omit selection metadata but provide
+        // both spacing reads. Still track manual edits, visibility and any later callbacks.
+        val noOffsets = start == -1 && end == -1 &&
+            (target == DictationTarget.TERMINAL_DIRECT || !requireSelection)
+        if (!noOffsets && (start < 0 || end < 0)) return DictationAnchor(target, false)
         anchor?.let {
             if (it.target == target) return it
             it.revoke()
@@ -73,6 +80,10 @@ internal class DictationPosition {
         candidatesStart: Int = -1, candidatesEnd: Int = -1
     ) {
         val moved = start != newStart || end != newEnd
+        // Some WebViews and terminal hosts repeat the same "no cursor" report. A transition
+        // to or from a known position, inconsistent history or composition still revokes it.
+        if (!moved && start == -1 && end == -1 && oldStart == -1 && oldEnd == -1 &&
+            candidatesStart == -1 && candidatesEnd == -1) return
         val composing = candidatesStart >= 0 && candidatesEnd > candidatesStart
         if (newStart < 0 || newEnd < 0 || oldStart != start || oldEnd != end || composing) {
             reset(newStart, newEnd)

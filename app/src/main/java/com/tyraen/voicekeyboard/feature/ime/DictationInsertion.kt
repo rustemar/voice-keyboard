@@ -17,6 +17,7 @@ internal object DictationInsertion {
     ): Boolean {
         if (!canCommit()) return false
         val before = readBefore()?.toString() ?: return false
+        if (!canCommit()) return false
         val after = readAfter()?.toString() ?: return false
         val pad = DictationSpacing.decide(before, after, addTrailingSpace)
         val out = buildString {

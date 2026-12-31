@@ -7,6 +7,77 @@ class DictationPositionTest {
     private val cursor = DictationPosition()
     private fun capture() = cursor.capture(DictationTarget.EDITOR)
 
+    @Test fun `unchanged unknown offsets allow ordinary entry but never automatic send`() {
+        for (target in listOf(DictationTarget.EDITOR, DictationTarget.TERMINAL_DIRECT)) {
+            cursor.reset()
+            val token = cursor.capture(target, requireSelection = target == DictationTarget.TERMINAL_DIRECT)
+            repeat(3) { cursor.selection(-1, -1, -1, -1) }
+            assertTrue(token.valid)
+            assertFalse(cursor.canAutoSend)
+            cursor.selection(-1, -1, -1, -1, candidatesStart = 0, candidatesEnd = 1)
+            assertFalse(token.valid)
+        }
+    }
+
+    @Test fun `automatic send requires a live ordinary editor and known coordinates`() {
+        cursor.reset(4, 4)
+        assertFalse(cursor.canAutoSend)
+        cursor.capture(DictationTarget.TERMINAL_DIRECT)
+        assertFalse(cursor.canAutoSend)
+        val token = cursor.capture(DictationTarget.EDITOR, requireSelection = false)
+        assertTrue(cursor.canAutoSend)
+        cursor.selection(4, 4, -1, -1)
+        cursor.selection(-1, -1, -1, -1)
+        assertFalse(cursor.canAutoSend)
+        cursor.selection(-1, -1, 4, 4)
+        assertFalse(token.valid)
+        assertFalse(cursor.canAutoSend)
+    }
+
+    @Test fun `large multilingual chunks acknowledge the full padded UTF16 length in one update`() {
+        cursor.reset(10, 5)
+        val ordinary = cursor.capture(DictationTarget.EDITOR, requireSelection = false)
+        val preview = capture()
+        val chunk = "كتابٌ، فارسی می‌روم، नमस्ते 🦉 你好，世界。 🇰🇿 café é Ελληνικά Привет! ".repeat(512)
+        repeat(3) { cursor.commit(chunk.length) { true } }
+        val expected = 5 + 3 * chunk.length
+        cursor.selection(10, 5, expected, expected)
+        assertTrue(ordinary.valid)
+        assertTrue(preview.valid)
+        assertTrue(cursor.canAutoSend)
+        cursor.edited()
+        assertFalse(cursor.canAutoSend)
+    }
+
+    @Test fun `ordinary dictation can use an editor without offsets until a manual edit or callback`() {
+        fun ordinary() = cursor.capture(DictationTarget.EDITOR, requireSelection = false)
+        val first = ordinary()
+        assertTrue(first.valid)
+        assertFalse(capture().valid) // A preview cannot borrow a less restrictive anchor.
+        cursor.edited()
+        assertFalse(first.valid)
+        val second = ordinary()
+        cursor.selection(-1, -1, 0, 3)
+        assertFalse(second.valid)
+        val third = ordinary()
+        assertTrue(third.valid)
+        cursor.selection(0, 3, 0, -1)
+        assertFalse(third.valid)
+        assertFalse(ordinary().valid)
+    }
+
+    @Test fun `a late acknowledgement cannot revive the anchor after a manual edit`() {
+        cursor.reset(3, 3)
+        val before = cursor.capture(DictationTarget.EDITOR, requireSelection = false)
+        cursor.commit(3) { true }
+        cursor.edited()
+        val later = capture()
+        cursor.selection(3, 3, 6, 6)
+        assertFalse(before.valid)
+        assertFalse(later.valid)
+        assertTrue(capture().valid)
+    }
+
     @Test fun `unknown editor offsets never authorize delivery but the next capture can use a real callback`() {
         val unknown = capture()
         cursor.selection(-1, -1, 4, 4)

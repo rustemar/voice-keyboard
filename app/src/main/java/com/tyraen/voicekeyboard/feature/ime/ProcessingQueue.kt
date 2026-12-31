@@ -221,8 +221,10 @@ class ProcessingQueue internal constructor(
         val backupForId: String? = null,
         /** A single live capture can authorize editing. No retries, sidecar or restored item. */
         val localEditing: PostProcessingPreferences? = null,
-        /** RAM-only position for a live preview or edited local dictation. */
-        val anchor: DictationAnchor? = null
+        /** RAM-only position shared by overlapping captures in the original editor. */
+        val anchor: DictationAnchor? = null,
+        /** A restored terminal recording requires review even without a live anchor. */
+        val terminalCapture: Boolean = false
     )
 
     // The preference for *new* recordings must never reroute captured audio, including retries.
@@ -861,7 +863,7 @@ class ProcessingQueue internal constructor(
         val editorToken = item.editorSessionToken
         // A command remains a command even if the user left Terminal mode during processing.
         val liveTarget = when {
-            item.ppTerminal -> DictationTarget.TERMINAL_REVIEW
+            item.ppTerminal || (item.terminalCapture && item.anchor == null) -> DictationTarget.TERMINAL_REVIEW
             editorToken == null -> DictationTarget.EDITOR
             else -> notifyListener("dictation target", l) { it.dictationTarget(editorToken) }
                 ?: DictationTarget.EDITOR
@@ -951,6 +953,7 @@ class ProcessingQueue internal constructor(
         val ids = device.mapTo(mutableSetOf()) { it.id }
         ids.addAll(credentials.keys)
         val claimed = store.claimWaiting(ids)
+        val missingCredentials = mutableListOf<String>()
         var enqueued = 0
         for (rec in claimed) {
             if (rec.workId in cancelledWork || rec.workId in deliveredWork) continue
@@ -959,7 +962,7 @@ class ProcessingQueue internal constructor(
             } else {
                 val keys = credentials[rec.id]
                 if (keys == null) {
-                    retryStorage("save the retry state") { store.update(rec.id, ParkedRecording.State.NEEDS_ATTENTION) }
+                    missingCredentials += rec.id
                     continue
                 }
                 rec.toQueueItem(keys.speech, keys.postProcessing)
@@ -972,6 +975,10 @@ class ProcessingQueue internal constructor(
             DiagnosticLog.record(TAG, "Re-queued $enqueued parked recording(s)")
             pushQueueCount()
             if (!isProcessing) processNext()
+        }
+        // A failed sidecar write must not hold valid recordings outside the live queue.
+        for (id in missingCredentials) {
+            retryStorage("save the retry state") { store.update(id, ParkedRecording.State.NEEDS_ATTENTION) }
         }
     }
 
@@ -1030,13 +1037,18 @@ class ProcessingQueue internal constructor(
      */
     private fun ensureRetryLoop() {
         if (retryJob?.isActive == true) return
-        retryJob = scope.launch {
-            while (isActive && store.waitingCount() > 0) {
-                delay(retryBackoffMs)
-                drainParked()
-                retryBackoffMs = (retryBackoffMs * 2).coerceAtMost(MAX_RETRY_BACKOFF_MS)
-            }
+        val timer = scope.launch(start = CoroutineStart.LAZY) {
+            if (store.waitingCount() == 0) return@launch
+            delay(retryBackoffMs)
+            // Only the wait can be reset. After claimWaiting() a cancellation could leave
+            // recordings marked in flight but neither queued nor available for another retry.
+            retryJob = null
+            retryBackoffMs = (retryBackoffMs * 2).coerceAtMost(MAX_RETRY_BACKOFF_MS)
+            drainParked()
+            ensureRetryLoop()
         }
+        retryJob = timer
+        timer.start()
     }
 
     /**

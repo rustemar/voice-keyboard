@@ -116,7 +116,7 @@ class InputOrchestrator(
     private val onCancellableWorkChanged: (Boolean) -> Unit = {},
     /** The live editor's RAM-only identity, captured when recording starts, not when it finishes. */
     private val editorSessionToken: () -> Long? = { null },
-    private val captureAnchor: () -> DictationAnchor,
+    private val captureAnchor: (requireSelection: Boolean) -> DictationAnchor,
     private val onPositionLost: () -> Unit,
     private val dictationTarget: () -> DictationTarget = { DictationTarget.EDITOR },
     private val onTerminalTextReady: (String) -> Boolean = { false },
@@ -144,13 +144,14 @@ class InputOrchestrator(
     private var preferences: UserPreferences? = null
 
     private val preferenceLoader = ImePreferenceLoader(::loadPreferencesInternal)
+    private var settingsUnavailable = false
     private var editingRevision = 0L
     private var ppPreferences: PostProcessingPreferences? = null
     private var vocabulary: String = ""
     private var textDictionary = TextDictionaryPreferences()
     private var captureContextToken: Long? = null
     private var captureEditor: DictationOrigin? = null
-    internal val hasGuardedCapture get() = captureEditor?.anchor != null
+    internal val hasPreviewOrEditing get() = earlyRecognition?.hasPreview == true || captureDestination?.localEditing != null
     private var captureIdentity: ProcessingQueue.WorkIdentity? = null
     private val connectionChecks by lazy { ConnectionChecks(context) }
     private val onDevice = ServiceLocator.onDeviceSpeech
@@ -305,15 +306,34 @@ class InputOrchestrator(
 
     fun loadPreferences() {
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            if (preferenceLoader.load()) onPreferencesLoaded()
+            if (preferenceLoader.loadForPanel(::settingsReadFailed)) onPreferencesLoaded()
         }
+    }
+
+    private fun settingsReadFailed(error: Exception) {
+        DiagnosticLog.record(TAG, "Settings unavailable: ${error.javaClass.simpleName}")
+        settingsUnavailable = true
+        microphoneRevision++
+        captureAutoSendRequest?.cancel()
+        invalidateAutoSend()
+        if (currentPhase is InputPhase.Capturing) {
+            // The recording still owns its pinned route and must remain stoppable.
+            refreshModeAfterStop = true
+            return
+        }
+        preferences = null
+        ppPreferences = null
+        toggles = PreferenceStore.ToggleStates()
+        silenceAutoStopEnabled = false
+        moveTo(InputPhase.Failed(R.string.settings_load_failed))
+        onPreferencesLoaded()
     }
 
     fun reloadAndAutoStart(allowAutoStart: Boolean = true) {
         val revision = microphoneRevision
         val editor = editorSessionToken()
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            if (!preferenceLoader.load()) return@launch
+            if (!preferenceLoader.loadForPanel(::settingsReadFailed)) return@launch
             onPreferencesLoaded()
             // Coming back from the permission prompt or from the settings: the error that sent the
             // user there is stale once the permission is granted or a key is saved.
@@ -378,6 +398,10 @@ class InputOrchestrator(
         vocabulary = snapshot.vocabulary
         textDictionary = snapshot.dictionary
         ppPreferences = snapshot.postProcessing
+        settingsUnavailable = false
+        if ((currentPhase as? InputPhase.Failed)?.reasonRes == R.string.settings_load_failed) {
+            moveTo(InputPhase.Ready)
+        }
         DiagnosticLog.record(TAG, if (isLocalEnabled()) "Preferences loaded, local dictation"
             else "Preferences loaded, apiKey=${if (preferences?.apiKey.isNullOrBlank()) "EMPTY" else "SET"}, pp=${ppPreferences?.enabled}")
     }
@@ -467,8 +491,10 @@ class InputOrchestrator(
                         preferenceLoader.load()
                     }
                 }
-            } catch (error: java.io.IOException) {
-                DiagnosticLog.record(TAG, "Server settings unavailable: ${error.javaClass.simpleName}")
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (!preferenceLoader.isLoading && revision == microphoneRevision) settingsReadFailed(error)
             } finally {
                 checkingServer = false
             }
@@ -578,6 +604,11 @@ class InputOrchestrator(
             return
         }
         microphoneRevision++
+        if (settingsUnavailable && currentPhase !is InputPhase.Capturing) {
+            // A tap retries the settings read. Require a fresh gesture for the recovered route.
+            if (!preferenceLoader.isLoading) loadPreferences()
+            return
+        }
         when (currentPhase) {
             is InputPhase.Ready -> when (action) {
                 InputAction.ToggleCapture -> beginCaptureIfAllowed()
@@ -629,7 +660,7 @@ class InputOrchestrator(
             PackageManager.PERMISSION_GRANTED
 
     fun beginCapture(userInitiated: Boolean = true) {
-        if (capture.isActive || currentPhase is InputPhase.Capturing || isCaptureLoading()) return
+        if (settingsUnavailable || capture.isActive || currentPhase is InputPhase.Capturing || isCaptureLoading()) return
         if (!hasMicPermission()) {
             moveTo(InputPhase.Failed(R.string.error_mic_permission))
             if (userInitiated) onPermissionNeeded()
@@ -663,7 +694,7 @@ class InputOrchestrator(
         val early = route?.let { onDevice?.beginEarly(it) }
         val editor = DictationOrigin(
             editorSessionToken(),
-            if (early?.hasPreview == true || destination.localEditing != null) captureAnchor() else null
+            captureAnchor(early?.hasPreview == true || destination.localEditing != null)
         )
         val began = run {
             val endpointer = SpeechProbabilityEndpointer(pauseMs, now, silenceAutoStopEnabled)
@@ -741,7 +772,7 @@ class InputOrchestrator(
             soundsEnabled = !preferenceLoader.isLoading && preferences?.recordingSoundsEnabled == true,
             hapticsEnabled = !preferenceLoader.isLoading && preferences?.microphoneHapticsEnabled == true
         )
-        moveTo(InputPhase.Capturing())
+        moveTo(InputPhase.Capturing(SystemClock.elapsedRealtime()))
         early?.draft?.let { words ->
             draftJob = scope.launch {
                 words.collect { if (earlyRecognition === early) onDraft(it) }
