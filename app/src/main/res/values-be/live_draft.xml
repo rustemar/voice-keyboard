@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Чарнавік падчас дыктоўкі</string>
+    <string name="live_draft_label">Чарнавік</string>
+    <string name="live_draft_help">Пакуль вы гаворыце, на клавіятуры відаць чарнавік. Канчатковы тэкст устаўляецца адзін раз пасля спынення запісу. Батарэя можа разраджацца хутчэй.</string>
+    <string name="search_live_draft_terms">перадпрагляд папярэдні прагляд тэкст у рэальным часе</string>
+</resources>

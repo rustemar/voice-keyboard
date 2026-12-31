@@ -29,6 +29,34 @@ class SettingsSearchTest {
         assertEquals("", settingKeywords(R.string.settings_api_key) { error("Never read a field") })
     }
 
+    @Test fun livePreviewOpensTheActiveModelCardOnlyWhenSupported() {
+        for (local in listOf(null, false, true)) for (supported in listOf(false, true)) {
+            val links = settingLinks(GuideMode(local, serverReady = true), true, UpdateChannel.STABLE,
+                supportsLiveDraft = supported) { true }
+            val drafts = links.filter { it.title == R.string.live_draft }
+            if (local == true && supported) {
+                val models = links.single { it.title == R.string.guide_models }
+                assertEquals(models.copy(title = R.string.live_draft, parent = models.title), drafts.single())
+                assertEquals(GuidePage.HOME, drafts.single().page)
+                assertEquals(0, drafts.single().target)
+            } else assertTrue(drafts.isEmpty())
+        }
+    }
+
+    @Test fun draftSearchMatchesLocalizedPreviewAndTinyAsr() {
+        val keywords = settingKeywords(R.string.live_draft) {
+            when (it) {
+                R.string.live_draft_label -> "Черновик"
+                R.string.search_live_draft_terms -> "предпросмотр в реальном времени"
+                else -> error("Only public labels")
+            }
+        }
+        for (query in listOf("TinyASR черновик", "ПРЕДПРОСМОТР", "live preview", "draft")) {
+            assertTrue(matchesSetting(query, "Черновик при диктовке", "Модели на телефоне", keywords))
+        }
+        assertFalse(matchesSetting("Whisper", "Черновик при диктовке", "Модели на телефоне", keywords))
+    }
+
     @Test fun savedTextButtonsAreSearchableByEitherPhysicalSide() {
         val links = settingLinks(GuideMode(localEnabled = true, serverReady = false), true, UpdateChannel.STABLE) { true }
         val link = links.single { it.title == R.string.settings_saved_actions_position }

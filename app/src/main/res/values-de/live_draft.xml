@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Live-Vorschau</string>
+    <string name="live_draft_label">Entwurf</string>
+    <string name="live_draft_help">Beim Diktieren sehen Sie einen Entwurf auf der Tastatur. Der fertige Text wird nach der Aufnahme einmal eingefügt. Das kann mehr Akku verbrauchen.</string>
+    <string name="search_live_draft_terms">Echtzeit Diktat Text während der Aufnahme</string>
+</resources>

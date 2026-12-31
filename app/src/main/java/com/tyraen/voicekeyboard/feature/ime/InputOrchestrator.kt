@@ -94,6 +94,7 @@ class InputOrchestrator(
     private val onTextReady: (text: String, addTrailingSpace: Boolean, editorSessionToken: Long, autoSendRequest: AutoSendPolicy.Request?) -> Boolean,
     private val onPhaseChanged: (InputPhase) -> Unit,
     private val onAmplitude: (Int) -> Unit,
+    private val onDraft: (String?) -> Unit = {},
     private val onQueueCountChanged: (Int) -> Unit,
     private val onProcessingPhaseChanged: (ProcessingQueue.ProcessingPhase) -> Unit,
     private val onSpeechRouteChanged: (SpeechRoute?) -> Unit = {},
@@ -113,6 +114,8 @@ class InputOrchestrator(
     private val onCancellableWorkChanged: (Boolean) -> Unit = {},
     /** The live editor's RAM-only identity, captured when recording starts, not when it finishes. */
     private val editorSessionToken: () -> Long? = { null },
+    private val captureAnchor: () -> DictationAnchor,
+    private val onPositionLost: () -> Unit,
     private val dictationTarget: () -> DictationTarget = { DictationTarget.EDITOR },
     private val onTerminalTextReady: (String) -> Boolean = { false },
     private val onCommandSaved: (String) -> Unit = {},
@@ -148,7 +151,8 @@ class InputOrchestrator(
     private var vocabulary: String = ""
     private var textDictionary = TextDictionaryPreferences()
     private var captureContextToken: Long? = null
-    private var captureEditorSessionToken: Long? = null
+    private var captureEditor: DictationOrigin? = null
+    internal val hasGuardedCapture get() = captureEditor?.anchor != null
     private var captureIdentity: ProcessingQueue.WorkIdentity? = null
     private val connectionChecks by lazy { ConnectionChecks(context) }
     private val onDevice = ServiceLocator.onDeviceSpeech
@@ -158,6 +162,7 @@ class InputOrchestrator(
     private var refreshModeAfterStop = false
     private var captureDestination: CaptureDestination? = null
     private var earlyRecognition: OnDeviceSpeech.Early? = null
+    private var draftJob: Job? = null
     private var localLimit: Job? = null
     private var captureAutoSendRequest: AutoSendPolicy.Request? = null
     private val microphonePress = MicrophonePressGuard()
@@ -204,6 +209,10 @@ class InputOrchestrator(
         override fun onTerminalTextReady(text: String, editorSessionToken: Long): Boolean =
             viewVisible && voiceAllowed() && editorSessionToken == this@InputOrchestrator.editorSessionToken() &&
                 this@InputOrchestrator.onTerminalTextReady(text)
+
+        override fun onPositionLost() {
+            if (viewVisible) this@InputOrchestrator.onPositionLost()
+        }
 
         override fun onCommandSaved(id: String, editorSessionToken: Long) {
             if (viewVisible && editorSessionToken == this@InputOrchestrator.editorSessionToken() &&
@@ -652,6 +661,10 @@ class InputOrchestrator(
         val now = SystemClock.elapsedRealtime()
         val route = destination.local
         val early = route?.let { onDevice?.beginEarly(it) }
+        val editor = DictationOrigin(
+            editorSessionToken(),
+            if (early?.hasPreview == true || destination.localEditing != null) captureAnchor() else null
+        )
         val began = run {
             val endpointer = SpeechProbabilityEndpointer(pauseMs, now, silenceAutoStopEnabled)
             speechEndpointer = endpointer
@@ -722,13 +735,18 @@ class InputOrchestrator(
             }
         }
         captureContextToken = if (route == null) processingQueue.capturePostProcessingContextToken() else null
-        captureEditorSessionToken = editorSessionToken()
+        captureEditor = editor
         // Keep capture immediate and intact: no delay or trimming of the user's first syllable.
         recordingFeedback.started(
             soundsEnabled = !preferenceLoader.isLoading && preferences?.recordingSoundsEnabled == true,
             hapticsEnabled = !preferenceLoader.isLoading && preferences?.microphoneHapticsEnabled == true
         )
         moveTo(InputPhase.Capturing())
+        early?.draft?.let { words ->
+            draftJob = scope.launch {
+                words.collect { if (earlyRecognition === early) onDraft(it) }
+            }
+        }
     }
 
     private data class EnqueueSnapshot(
@@ -760,8 +778,8 @@ class InputOrchestrator(
         localLimit = null
         val contextToken = captureContextToken
         captureContextToken = null
-        val editorToken = captureEditorSessionToken
-        captureEditorSessionToken = null
+        val editor = checkNotNull(captureEditor)
+        captureEditor = null
         val autoSendRequest = captureAutoSendRequest?.takeIf {
             reason == FinishReason.SILENCE && silenceAutoStopEnabled && !preferenceLoader.isLoading &&
                 preferences?.autoSendAfterSilenceEnabled == true && (route != null || !toggles.terminalActive)
@@ -799,6 +817,7 @@ class InputOrchestrator(
                     return@reserve
                 }
                 ownedFile = file
+                early?.finalized()
                 currentCoroutineContext().ensureActive()
                 val current = snapshot ?: loadEnqueueSnapshotUntilAvailable()
                 val readySnapshot = current.copy(
@@ -812,7 +831,7 @@ class InputOrchestrator(
                 val upload = prepared.file
                 DiagnosticLog.record(TAG, "finishCapture, file=${upload.name}, size=${upload.length()}, dur=${pending.durationMs}ms")
                 enqueue(upload, pending.durationMs, quietRecording, readySnapshot,
-                    contextToken, editorToken, identity, autoSendRequest, route, early, destination.localEditing)
+                    contextToken, editor, identity, autoSendRequest, route, early, destination.localEditing)
                 transferred = true
                 prepared.markEnqueued()
                 ownedFile = null // The process-wide queue now owns it.
@@ -860,7 +879,7 @@ class InputOrchestrator(
 
     private fun enqueue(
         file: File, durationMs: Long, quietRecording: Boolean, snapshot: EnqueueSnapshot,
-        contextToken: Long?, editorToken: Long?,
+        contextToken: Long?, editor: DictationOrigin,
         identity: ProcessingQueue.WorkIdentity, autoSendRequest: AutoSendPolicy.Request?,
         route: OnDeviceSpeech.Route?, early: OnDeviceSpeech.Early?, localEditing: PostProcessingPreferences?
     ) {
@@ -912,7 +931,8 @@ class InputOrchestrator(
             ppTranslate = ppEnabled && s.translateActive,
             ppTerminal = ppEnabled && snapshot.postProcessing?.terminalVisible == true && s.terminalActive,
             contextToken = contextToken,
-            editorSessionToken = editorToken,
+            editorSessionToken = editor.session,
+            anchor = editor.anchor,
             autoSendRequest = autoSendRequest,
             workId = identity.workId,
             createdAt = identity.createdAt,
@@ -936,7 +956,7 @@ class InputOrchestrator(
         abandonEarlyRecognition()
         captureIdentity = null
         captureContextToken = null
-        captureEditorSessionToken = null
+        captureEditor = null
         captureAutoSendRequest?.cancel()
         captureAutoSendRequest = null
         if (capture.isActive) {
@@ -953,7 +973,7 @@ class InputOrchestrator(
         captureIdentity?.let { processingQueue.releaseReservation(it) }
         captureIdentity = null
         captureContextToken = null
-        captureEditorSessionToken = null
+        captureEditor = null
         captureAutoSendRequest?.cancel()
         captureAutoSendRequest = null
         if (capture.isActive) {
@@ -985,7 +1005,7 @@ class InputOrchestrator(
         captureIdentity?.let { processingQueue.releaseReservation(it) }
         captureIdentity = null
         captureContextToken = null
-        captureEditorSessionToken = null
+        captureEditor = null
         capture.release()
         recordingFeedback.stopped()
         // The queue is a process-wide singleton — never destroy it here, just stop receiving its
@@ -995,6 +1015,11 @@ class InputOrchestrator(
     }
 
     private fun moveTo(phase: InputPhase) {
+        if (phase !is InputPhase.Capturing && draftJob != null) {
+            draftJob?.cancel()
+            draftJob = null
+            onDraft(null)
+        }
         currentPhase = phase
         onPhaseChanged(phase)
         if (refreshModeAfterStop && phase !is InputPhase.Capturing) {

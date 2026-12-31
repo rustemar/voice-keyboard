@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Reaaliaikainen esikatselu</string>
+    <string name="live_draft_label">Luonnos</string>
+    <string name="live_draft_help">Näet luonnoksen näppäimistöllä puhuessasi. Valmis teksti lisätään kerran tallennuksen päätyttyä. Tämä voi kuluttaa enemmän akkua.</string>
+    <string name="search_live_draft_terms">sanelu teksti tallennuksen aikana</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">लाइव प्रीव्यू</string>
+    <string name="live_draft_label">ड्राफ़्ट</string>
+    <string name="live_draft_help">बोलते समय कीबोर्ड पर ड्राफ़्ट दिखता है। रिकॉर्डिंग रुकने के बाद पूरा टेक्स्ट एक बार डाला जाता है। इससे बैटरी ज़्यादा खर्च हो सकती है।</string>
+    <string name="search_live_draft_terms">पूर्वावलोकन बोलते समय टेक्स्ट रिकॉर्डिंग</string>
+</resources>

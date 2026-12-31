@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Aperçu en direct</string>
+    <string name="live_draft_label">Brouillon</string>
+    <string name="live_draft_help">Un brouillon apparaît sur le clavier pendant la dictée. Le texte final est inséré une seule fois à la fin de l’enregistrement. La batterie peut se décharger plus vite.</string>
+    <string name="search_live_draft_terms">temps réel dictée prévisualisation</string>
+</resources>

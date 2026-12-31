@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Черновик при диктовке</string>
+    <string name="live_draft_label">Черновик</string>
+    <string name="live_draft_help">Пока вы говорите, на клавиатуре виден черновик. Итоговый текст вставляется один раз после остановки записи. Батарея может разряжаться быстрее.</string>
+    <string name="search_live_draft_terms">предпросмотр в реальном времени предварительный просмотр текст во время записи</string>
+</resources>

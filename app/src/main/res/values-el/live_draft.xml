@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Ζωντανή προεπισκόπηση</string>
+    <string name="live_draft_label">Προσχέδιο</string>
+    <string name="live_draft_help">Καθώς μιλάτε, βλέπετε ένα προσχέδιο στο πληκτρολόγιο. Το τελικό κείμενο εισάγεται μία φορά μετά τη διακοπή της εγγραφής. Η μπαταρία μπορεί να αδειάζει πιο γρήγορα.</string>
+    <string name="search_live_draft_terms">κείμενο σε πραγματικό χρόνο υπαγόρευση εγγραφή</string>
+</resources>

@@ -9,6 +9,7 @@ import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
 import com.tyraen.voicekeyboard.app.DictationApp
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
+import com.tyraen.voicekeyboard.feature.transcription.HallucinationFilter
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import com.tyraen.voicekeyboard.local.LocalModels.Model
@@ -53,6 +54,14 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
 
     private val earlyScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     internal val liveProgress = MutableStateFlow<Int?>(null)
+    internal var liveDraft: Boolean
+        get() = options.getBoolean("tinyDraft", false)
+        set(value) { options.edit().putBoolean("tinyDraft", value).apply() }
+
+    override val supportsLiveDraft: Boolean get() = localEnabled && LocalModels.selected(this)?.let {
+        it.engine == Engine.TINY && LocalModels.installed(this, it)
+    } == true
+
     internal var transcribeWhileRecording: Boolean
         get() = options.getBoolean("earlyGiga", true)
         set(value) { options.edit().putBoolean("earlyGiga", value).apply() }
@@ -60,6 +69,20 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     override fun beginEarly(route: OnDeviceSpeech.Route): OnDeviceSpeech.Early? {
         SpeechBenchmark.interruptForDictation()
         val model = LocalModels.all.find { it.id == route.model } ?: return null
+        if (model.engine == Engine.TINY && liveDraft) {
+            return TinyCapture(earlyScope, route, SystemClock::elapsedRealtime,
+                detect = { file, samples ->
+                    val codes = route.candidates.map { TinyLanguages.detectorCode(it.language) }
+                    val detected = TinyAsrEngine.detectPrefix(file, samples, codes)
+                    detected?.let { route.candidates.getOrNull(codes.indexOf(it)) }
+                },
+                open = { choice ->
+                    val selected = checkNotNull(TinyLanguages.model(choice))
+                    LocalRecognition.stream(this, selected, choice.language)
+                },
+                deliver = { file, config, live -> recognizeFile(file, config, null, live) }
+            )
+        }
         if (!model.engine.supportsEarly) return null
         return GigaCapture(
             earlyScope, transcribeWhileRecording, SystemClock::elapsedRealtime,
@@ -211,7 +234,7 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         recognizeFile(audioFile, config, null)
 
     private suspend fun recognizeFile(
-        audioFile: File, config: TranscriptionConfig, capture: GigaCapture?
+        audioFile: File, config: TranscriptionConfig, capture: GigaCapture?, live: TinyCapture? = null
     ): Result<String> {
         SpeechBenchmark.interruptForDictation()
         val model = LocalModels.all.find { it.id == config.model }
@@ -219,15 +242,23 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
             !LocalModels.installed(this, model)) return failed(R.string.local_missing)
         return try {
             val pieces = capture?.completed().orEmpty()
-            val result = LocalRecognition.run(this, model, audioFile, config.language,
+            val streamed = if (live == null) null else withContext(Dispatchers.IO) {
+                live.completed(audioFile, config)?.let {
+                    LocalRecognition.Transcript(HallucinationFilter.clean(it,
+                        recordingDurationMs = config.recordingDurationMs, quietRecording = config.quietRecording),
+                        live.elapsedMs)
+                }
+            }
+            val result = streamed ?: LocalRecognition.run(this, model, audioFile, config.language,
                 config.recordingDurationMs, config.quietRecording, ready = pieces)
-            val latency = capture?.stoppedAt?.takeIf { it >= 0 }?.let { SystemClock.elapsedRealtime() - it } ?: -1L
+            val stopped = capture?.stoppedAt ?: live?.stoppedAt
+            val latency = stopped?.takeIf { it >= 0 }?.let { SystemClock.elapsedRealtime() - it } ?: -1L
             options.edit().putString("lastModel", model.title)
                 .putLong("recording", config.recordingDurationMs)
                 .putLong("inference", result.elapsedMs)
                 .putLong("stopLatency", latency)
-                .putBoolean("earlyEnabled", capture?.enabled == true)
-                .putInt("readySamples", capture?.readySamples ?: 0)
+                .putBoolean("earlyEnabled", capture?.enabled == true || streamed != null)
+                .putInt("readySamples", capture?.readySamples ?: live?.readySamples?.takeIf { streamed != null } ?: 0)
                 .putString("result", if (result.text.isEmpty()) "empty" else "done").apply()
             Result.success(result.text)
         } catch (e: CancellationException) {

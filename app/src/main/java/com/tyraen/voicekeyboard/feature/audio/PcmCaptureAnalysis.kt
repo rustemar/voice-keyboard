@@ -8,7 +8,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 internal class PcmCaptureAnalysis(
     private val onPcm: (ShortArray, Int, Long) -> Unit,
     private val onClosed: () -> Unit,
-    capacity: Int = 64
+    // Nonblocking reads often give much less than 512 samples. Allow for a cold
+    // detector and speech decoder starting together. Audio stays bounded at 256 KiB
+    // and the endpointer still requires a current observation before it may stop.
+    capacity: Int = 256
 ) {
     private data class Frame(val samples: ShortArray, val atMs: Long)
     private val frames = ArrayBlockingQueue<Frame>(capacity)

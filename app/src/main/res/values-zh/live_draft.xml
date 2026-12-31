@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">实时预览</string>
+    <string name="live_draft_label">草稿</string>
+    <string name="live_draft_help">说话时，键盘上会显示草稿。录音停止后，最终文本只会插入一次。此功能可能会增加耗电量。</string>
+    <string name="search_live_draft_terms">录音时显示文字 实时转写 语音输入</string>
+</resources>

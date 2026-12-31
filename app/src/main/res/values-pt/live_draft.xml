@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Prévia em tempo real</string>
+    <string name="live_draft_label">Rascunho</string>
+    <string name="live_draft_help">Você vê um rascunho no teclado enquanto fala. O texto final é inserido uma só vez ao fim da gravação. Isso pode consumir mais bateria.</string>
+    <string name="search_live_draft_terms">visualização ao vivo ditado gravação</string>
+</resources>

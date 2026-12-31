@@ -2,12 +2,14 @@ package com.tyraen.voicekeyboard.feature.transcription
 
 import android.app.Activity
 import java.io.File
+import kotlinx.coroutines.flow.StateFlow
 
 /** Optional device engine. A recording keeps its destination even when the user changes modes. */
 interface OnDeviceSpeech : SpeechToTextClient {
     val settingsActivity: Class<out Activity>
     var localEnabled: Boolean
     val localModelTitle: String?
+    val supportsLiveDraft: Boolean get() = false
 
     /** Keep visible settings and keyboard windows in sync. The caller owns the subscription. */
     fun observeMode(onChange: () -> Unit): () -> Unit = {}
@@ -29,9 +31,15 @@ interface OnDeviceSpeech : SpeechToTextClient {
 
     interface Early {
         val decodedSamples: Int
+        val draft: StateFlow<String>? get() = null
+        val hasPreview: Boolean get() = draft != null
+        val recoveredFromPreview: Boolean get() = false
         /** Runs on the recorder thread after a successful append. Never block or read audio here. */
         fun progress(file: File, samples: Long)
         fun stop()
+        /** The WAV header and the last block have been written. The queue may now move the file. */
+        fun finalized() {}
+        suspend fun selectedLanguage(): Language? = null
         fun cancel()
         suspend fun transcribe(file: File, config: TranscriptionConfig): Result<String>
     }

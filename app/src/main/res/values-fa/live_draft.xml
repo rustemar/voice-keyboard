@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">پیش‌نمایش زنده</string>
+    <string name="live_draft_label">پیش‌نویس</string>
+    <string name="live_draft_help">هنگام صحبت، پیش‌نویس روی صفحه‌کلید نمایش داده می‌شود. متن نهایی پس از توقف ضبط فقط یک بار درج می‌شود. ممکن است شارژ باتری زودتر تمام شود.</string>
+    <string name="search_live_draft_terms">پیش نمایش همزمان متن دیکته تایپ صوتی ضبط</string>
+</resources>

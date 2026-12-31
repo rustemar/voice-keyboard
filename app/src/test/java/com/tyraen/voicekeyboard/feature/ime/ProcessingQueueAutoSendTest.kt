@@ -113,6 +113,39 @@ class ProcessingQueueAutoSendTest {
         assertTrue(f.saved.isEmpty())
     }
 
+    @Test fun `manual input during capture prevents both the editor commit and the automatic send`() = runTest {
+        val f = Fixture(this)
+        f.load()
+        val cursor = DictationPosition().apply { reset(4, 4) }
+        val item = f.item("Preview").copy(anchor = cursor.capture(DictationTarget.EDITOR))
+        cursor.edited()
+        f.queue.enqueue(item)
+        runCurrent()
+        assertTrue(f.inserted.isEmpty())
+        assertEquals(0, f.sendAttempts)
+        assertFalse(f.policy.isCurrent(item.autoSendRequest))
+        assertEquals(listOf("Preview"), f.saved)
+    }
+
+    @Test fun `an earlier queue insertion preserves later previews at the advanced cursor`() = runTest {
+        val f = Fixture(this)
+        f.load()
+        val cursor = DictationPosition().apply { reset(4, 4) }
+        val later = f.item("Later", auto = false).copy(anchor = cursor.capture(DictationTarget.EDITOR))
+        f.canInsert = { text ->
+            if (text == "First") {
+                cursor.commit(text.length) { true }
+                cursor.selection(4, 4, 9, 9)
+            }
+            true
+        }
+        f.queue.enqueue(f.item("First", auto = false))
+        f.queue.enqueue(later)
+        runCurrent()
+        assertEquals(listOf("First", "Later"), f.inserted)
+        assertTrue(f.saved.isEmpty())
+    }
+
     @Test fun `manual dictation has no automatic send intent`() = runTest {
         val f = Fixture(this); f.load(); runCurrent()
         f.queue.enqueue(f.item("Manual stop", auto = false)); runCurrent()

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">リアルタイムプレビュー</string>
+    <string name="live_draft_label">下書き</string>
+    <string name="live_draft_help">話している間、キーボードに下書きが表示されます。録音停止後に確定したテキストを一度だけ挿入します。電池の消費が増えることがあります。</string>
+    <string name="search_live_draft_terms">録音中の文字起こし 音声入力 ライブ</string>
+</resources>

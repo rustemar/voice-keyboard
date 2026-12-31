@@ -245,6 +245,9 @@ class ProcessingQueueConnectivityTest {
     }
 
     private class EarlyResult : OnDeviceSpeech.Early {
+        var choice: Language? = null
+        override suspend fun selectedLanguage() = choice
+        override var recoveredFromPreview = false
         val calls = mutableListOf<Pair<File, TranscriptionConfig>>()
         val result = CompletableDeferred<Result<String>>()
         var cancelled = false
@@ -353,6 +356,40 @@ class ProcessingQueueConnectivityTest {
         assertTrue(f.requested.isEmpty())
         assertTrue(f.endpointChecks.isEmpty())
         assertFalse(File(parked.audioPath).exists())
+    }
+
+    @Test fun previewPinsTheSecondPackAndFileRecoveryCannotSend() = runTest {
+        val f = Fixture(this, combined = true)
+        val first = Language("pack1", "en")
+        val second = Language("pack2", "ar")
+        f.selected = OnDeviceSpeech.Route(first.model, first.language, listOf(first, second))
+        val early = EarlyResult().apply {
+            choice = second
+            recoveredFromPreview = true
+            result.complete(Result.success("recovered"))
+        }
+        val delivered = mutableListOf<String>()
+        val policy = AutoSendPolicy()
+        var sent = false
+        val listener = object : ProcessingQueue.Listener by EmptyResultListener() {
+            override fun onTextReady(text: String, addTrailingSpace: Boolean, editorSessionToken: Long,
+                autoSendRequest: AutoSendPolicy.Request?): Boolean {
+                delivered += text
+                sent = policy.dispatchOnce(autoSendRequest) { true }
+                return true
+            }
+        }
+        f.queue.bindListener(listener)
+        f.queue.enqueue(f.deviceItem().copy(earlyRecognition = early, editorSessionToken = 41L,
+            autoSendRequest = policy.prepare(true)))
+        runCurrent()
+        val config = early.calls.single().second
+        assertEquals(second.model, config.model)
+        assertEquals(second.language, config.language)
+        assertTrue(config.languageResolved)
+        assertFalse(sent)
+        assertEquals(listOf("recovered"), delivered)
+        assertTrue(f.requested.isEmpty())
     }
 
     @Test fun `failed early recognition retries from full audio without reusing the handle`() = runTest {

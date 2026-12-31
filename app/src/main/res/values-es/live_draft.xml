@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Vista previa en directo</string>
+    <string name="live_draft_label">Borrador</string>
+    <string name="live_draft_help">Verás un borrador en el teclado mientras hablas. El texto final se inserta una sola vez al terminar la grabación. Puede consumir más batería.</string>
+    <string name="search_live_draft_terms">en tiempo real dictado grabación</string>
+</resources>

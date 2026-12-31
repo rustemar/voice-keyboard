@@ -9,6 +9,25 @@ class MicrophonePressGuardTest {
     private val guard = MicrophonePressGuard()
     private val capture = InputPhase.Capturing(100)
 
+    @Test fun `a draft moving the microphone cannot turn a steady hold into a drag away`() {
+        val area = MicrophoneTouchBounds(8)
+        area.down(124f, 408f, 24f, 8f, 48, 42)
+        // The layout moves the key down 34 pixels, so y is now negative in the view.
+        assertTrue(area.contains(124f, 408f))
+        assertTrue(area.containsTranslated(124f, 408f, 24f, -26f, 24f, -26f))
+        assertFalse(area.contains(124f, 460f))
+        assertFalse(area.contains(91f, 408f))
+    }
+
+    @Test fun `the tracked pointer can change index on an older Android device`() {
+        val area = MicrophoneTouchBounds(8)
+        area.down(124f, 408f, 24f, 8f, 48, 42)
+        // Pointer 0 is now over another key. Index 1 is still at the original screen point.
+        assertTrue(area.containsTranslated(330f, 500f, 230f, 66f, 24f, -26f))
+        assertFalse(area.containsTranslated(330f, 500f, 230f, 66f, 56f, -26f))
+        assertFalse(area.containsTranslated(330f, 500f, 230f, 66f, 24f, -43f))
+    }
+
     @Test fun `letter mic shortens standard holds without delaying faster gestures`() {
         assertEquals(280L, letterMicHoldDelayMs(400))
         assertEquals(280L, letterMicHoldDelayMs(500))

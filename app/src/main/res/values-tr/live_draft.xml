@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Canlı önizleme</string>
+    <string name="live_draft_label">Taslak</string>
+    <string name="live_draft_help">Konuşurken klavyede bir taslak görürsünüz. Kayıt durduğunda son metin yalnızca bir kez eklenir. Pil daha hızlı tükenebilir.</string>
+    <string name="search_live_draft_terms">gerçek zamanlı dikte kayıt sırasında metin</string>
+</resources>

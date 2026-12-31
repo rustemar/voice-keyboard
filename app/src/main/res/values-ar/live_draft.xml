@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">معاينة مباشرة</string>
+    <string name="live_draft_label">مسودة</string>
+    <string name="live_draft_help">تظهر مسودة على لوحة المفاتيح أثناء الكلام. يُدرج النص النهائي مرة واحدة بعد توقف التسجيل. قد يزيد استهلاك البطارية.</string>
+    <string name="search_live_draft_terms">معاينة فورية أثناء الإملاء التسجيل</string>
+</resources>

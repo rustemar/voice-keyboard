@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Podgląd na żywo</string>
+    <string name="live_draft_label">Szkic</string>
+    <string name="live_draft_help">Podczas dyktowania na klawiaturze widać szkic. Po zatrzymaniu nagrywania gotowy tekst jest wstawiany tylko raz. Bateria może się szybciej rozładowywać.</string>
+    <string name="search_live_draft_terms">tekst w czasie rzeczywistym dyktowanie nagrywanie</string>
+</resources>

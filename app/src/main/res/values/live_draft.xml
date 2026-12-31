@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Live preview</string>
+    <string name="live_draft_label">Draft</string>
+    <string name="live_draft_help">See a draft on the keyboard as you speak. The final text is inserted once after recording stops. This may use more battery.</string>
+    <string name="search_live_draft_terms">real time transcription while recording</string>
+</resources>

@@ -102,6 +102,64 @@ class ProcessingQueueDeliveryTest {
         assertFalse(f.queue.hasCancellableWork)
     }
 
+    @Test fun `selection changes during a checkpoint save once without calling either editor`() = runTest {
+        for (target in listOf(DictationTarget.EDITOR, DictationTarget.TERMINAL_DIRECT)) {
+            val f = Fixture(this)
+            val cursor = DictationPosition().apply { reset(2, 2) }
+            val policy = AutoSendPolicy()
+            val item = f.item("delayed").copy(anchor = cursor.capture(target), autoSendRequest = policy.prepare(true))
+            var terminalAttempts = 0
+            var lost = 0
+            f.queue.bindListener(object : ProcessingQueue.Listener by f.listener {
+                override fun dictationTarget(editorSessionToken: Long) = target
+                override fun onTerminalTextReady(text: String, editorSessionToken: Long): Boolean {
+                    terminalAttempts++
+                    return true
+                }
+                override fun onPositionLost() { lost++ }
+            })
+            f.afterCheckpoint = { cursor.selection(2, 2, 2, 4) }
+            f.queue.enqueue(item)
+            runCurrent()
+            assertEquals(0, f.insertAttempts)
+            assertEquals(0, terminalAttempts)
+            assertEquals(1, lost)
+            assertFalse(policy.isCurrent(item.autoSendRequest))
+            val restarted = PendingTranscriptStore(File(f.dir, "saved"), f.dispatcher)
+            restarted.ensureLoaded()
+            val result = restarted.transcripts.value.single()
+            assertEquals("delayed", result.text)
+            assertEquals(target != DictationTarget.EDITOR, result.terminal)
+            assertFalse(item.audioFile.exists())
+        }
+    }
+
+    @Test fun `a guarded command remains a command after losing its original terminal`() = runTest {
+        val f = Fixture(this)
+        val cursor = DictationPosition().apply { reset(0, 0) }
+        val item = f.item("command").copy(anchor = cursor.capture(DictationTarget.TERMINAL_DIRECT))
+        cursor.reset(0, 0)
+        f.queue.enqueue(item)
+        runCurrent()
+        assertEquals(0, f.insertAttempts)
+        assertTrue(f.saved.transcripts.value.single().terminal)
+    }
+
+    @Test fun `a same-process retry cannot bypass a cursor move in the original editor`() = runTest {
+        val f = Fixture(this)
+        val cursor = DictationPosition().apply { reset(0, 0) }
+        f.online = false
+        f.queue.enqueue(f.item("delayed").copy(anchor = cursor.capture(DictationTarget.EDITOR)))
+        runCurrent()
+        assertEquals(1, f.store.count.value)
+        cursor.selection(0, 0, 1, 1)
+        f.online = true
+        f.queue.retryFailed()
+        runCurrent()
+        assertEquals(0, f.insertAttempts)
+        assertEquals("delayed", f.saved.transcripts.value.single().text)
+    }
+
     @Test fun `direct terminal insertion clears its checkpoint only after acceptance`() = runTest {
         for (accepted in listOf(true, false)) {
             val f = Fixture(this)

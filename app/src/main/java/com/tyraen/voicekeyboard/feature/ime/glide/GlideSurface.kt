@@ -16,6 +16,7 @@ import kotlin.math.roundToInt
 internal class GlideSurface(
     context: Context,
     private val activeLayout: () -> QuickCorrectionLayout?,
+    private val onGlideStarted: () -> Unit,
     private val onStroke: (List<GlidePoint>) -> Unit
 ) : LinearLayout(context) {
     private val trail = Path()
@@ -97,6 +98,7 @@ internal class GlideSurface(
         for (i in 0 until event.historySize) append(event.getHistoricalX(i), event.getHistoricalY(i))
         append(event.x, event.y)
         if (!wasGliding && gliding) {
+            onGlideStarted()
             val cancel = MotionEvent.obtain(event)
             cancel.action = MotionEvent.ACTION_CANCEL
             super.dispatchTouchEvent(cancel)

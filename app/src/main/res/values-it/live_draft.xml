@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Anteprima in tempo reale</string>
+    <string name="live_draft_label">Bozza</string>
+    <string name="live_draft_help">Mentre parli, vedi una bozza sulla tastiera. Il testo finale viene inserito una sola volta al termine della registrazione. La batteria potrebbe scaricarsi più in fretta.</string>
+    <string name="search_live_draft_terms">dettatura in diretta registrazione</string>
+</resources>

@@ -1094,7 +1094,12 @@ class LocalSetupActivity : AppCompatActivity() {
             } else if (LanguagePlan.selectableLanguages(active).size > 1) {
                 card.button(getString(R.string.local_manual), secondary = true) { selectInstalled(active) }
             }
-            if (local && active.engine.supportsEarly) {
+            if (useTinyPicker) {
+                card.option(R.string.live_draft, app.liveDraft) {
+                    if (app.supportsLiveDraft) app.liveDraft = it else render()
+                }
+                card.label(getString(R.string.live_draft_help), 14)
+            } else if (local && active.engine.supportsEarly) {
                 card.option(R.string.local_giga_early, app.transcribeWhileRecording) { app.transcribeWhileRecording = it }
                 card.label(getString(R.string.local_giga_early_help), 14)
             }

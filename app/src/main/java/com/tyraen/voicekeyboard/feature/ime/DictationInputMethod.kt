@@ -87,6 +87,7 @@ class DictationInputMethod : InputMethodService() {
     private var quickCorrectionButton: View? = null
     private var textActionsButton: View? = null
     private var editorSessionToken: Long? = null
+    private val dictationPosition = DictationPosition()
     private val autoSendPolicy = AutoSendPolicy()
     private data class AutoSendCapture(
         val request: AutoSendPolicy.Request,
@@ -142,10 +143,16 @@ class DictationInputMethod : InputMethodService() {
     private lateinit var textRoute: TextView
     private var displayedConsent: String? = null
 
+    /** Removing the old button can synchronously cancel its pointer before detach. */
+    private fun finishHeldMicrophone() {
+        if (::orchestrator.isInitialized) orchestrator.releaseMicrophone(longPress = true)
+    }
+
     private fun createInputView(): View {
         choiceMenu?.dismiss()
         stopClipboardMonitor()
         invalidateAutoSend()
+        finishHeldMicrophone()
         quickCorrectionPanel?.destroy()
         quickCorrectionPanel = null
         textActionsPanel?.destroy()
@@ -181,11 +188,17 @@ class DictationInputMethod : InputMethodService() {
             visibility = View.GONE
         }
         textRoute = routeLabel
+        val draft = LiveDraftPanel(themedContext)
+        val header = LinearLayout(themedContext).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(routeLabel, -1, -2)
+            addView(draft, -1, -2)
+        }
         val keyboard = LinearLayout(themedContext).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = themedContext.resources.configuration.layoutDirection
             setBackgroundColor(ContextCompat.getColor(context, R.color.keyboard_bg))
-            addView(routeLabel, -1, -2)
+            addView(header, -1, -2)
             addView(view, -1, -2)
         }
         // The IME window can retain its original direction after an in-app language change.
@@ -202,9 +215,14 @@ class DictationInputMethod : InputMethodService() {
             processingQueue = ServiceLocator.transcriptionQueue,
             capture = MicrophoneCaptureSession(this),
             editorSessionToken = { editorSessionToken },
+            captureAnchor = { dictationPosition.capture(dictationTarget()) },
+            onPositionLost = {
+                savedResultSinceShown = true
+                suspendAutomaticReturn()
+            },
             dictationTarget = ::dictationTarget,
             onTerminalTextReady = { text ->
-                val inserted = keyboardVisible && keystrokes.insertTerminalText(text)
+                val inserted = keyboardVisible && keystrokes.insertTerminalText(text, dictationPosition)
                 scheduleReturnToPreviousKeyboard(inserted)
                 inserted
             },
@@ -234,6 +252,7 @@ class DictationInputMethod : InputMethodService() {
                 }
             },
             onAmplitude = { level -> panel.animator.adjustForAmplitude(level) },
+            onDraft = draft::render,
             onQueueCountChanged = { count ->
                 panel.updateQueueCount(count)
                 quickCorrectionPanel?.showQueue(count)
@@ -292,14 +311,14 @@ class DictationInputMethod : InputMethodService() {
             savedActionsPosition = ServiceLocator.preferenceStore.savedActionsPosition,
             isTerminalTarget = ::isTerminalTarget,
             onInsert = { transcript ->
-                invalidateAutoSend()
+                beforeManualEdit()
                 val targetSessionToken = editorSessionToken
                 fun stillValid() = targetSessionToken != null && targetSessionToken == editorSessionToken &&
                     keyboardVisible && !isVoiceBlocked() && transcript.canInsertInto(isTerminalTarget())
                 if (transcript.terminal || isTerminalTarget()) {
                     stillValid() && keystrokes.insertTerminalText(transcript.text)
                 } else {
-                    keystrokes.insertDictation(transcript.text, transcript.addTrailingSpace, ::stillValid)
+                    keystrokes.insertDictation(transcript.text, transcript.addTrailingSpace, canInsert = ::stillValid)
                 }
             },
             onNotice = { message -> Toast.makeText(this, message, Toast.LENGTH_SHORT).show() }
@@ -315,6 +334,7 @@ class DictationInputMethod : InputMethodService() {
         )
         quickCorrectionPanel = QuickCorrectionPanel(
             root = view,
+            onEdit = dictationPosition::edited,
             getInputConnection = { currentInputConnection },
             getInputType = { currentInputEditorInfo?.inputType ?: InputType.TYPE_NULL },
             getImeOptions = { currentInputEditorInfo?.imeOptions ?: 0 },
@@ -325,8 +345,8 @@ class DictationInputMethod : InputMethodService() {
             onNotice = { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
         )
         quickCorrectionPanel?.let { letters ->
-            routeLabel.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
-                letters.reserveAboveKeyboard(if (routeLabel.isShown) bottom - top else 0)
+            header.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+                letters.reserveAboveKeyboard(bottom - top)
             }
             if (BuildConfig.COMBINED_KEYBOARD) {
                 letters.showQueue(ServiceLocator.transcriptionQueue.pendingCount)
@@ -346,15 +366,18 @@ class DictationInputMethod : InputMethodService() {
 
     override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
         super.onStartInput(info, restarting)
+        dictationPosition.reset(info?.initialSelStart ?: -1, info?.initialSelEnd ?: -1)
         clipboardInputViewStarted = false
         stopClipboardMonitor()
         invalidateAutoSend()
         choiceMenu?.dismiss()
-        if (::orchestrator.isInitialized) orchestrator.releaseMicrophone(longPress = true)
+        finishHeldMicrophone()
         quickCorrectionPanel?.stopRepeatingKeys()
         // Even restartInput can represent another DOM field in a browser. Treat replacement
         // editor connections conservatively; recreating just our panel keeps the token intact.
-        if (!restarting && editorSessionToken != null && ::orchestrator.isInitialized) {
+        if (::orchestrator.isInitialized &&
+            (orchestrator.hasGuardedCapture || (!restarting && editorSessionToken != null))
+        ) {
             orchestrator.gracefulShutdown()
         }
         editorSessionToken = editorSessionSequence.incrementAndGet()
@@ -374,10 +397,11 @@ class DictationInputMethod : InputMethodService() {
     }
 
     override fun onFinishInput() {
+        dictationPosition.reset()
         clipboardInputViewStarted = false
         stopClipboardMonitor()
         invalidateAutoSend()
-        if (::orchestrator.isInitialized) orchestrator.releaseMicrophone(longPress = true)
+        finishHeldMicrophone()
         quickCorrectionPanel?.stopRepeatingKeys()
         editorSessionToken = null
         pendingTranscriptsPanel?.hide()
@@ -397,7 +421,7 @@ class DictationInputMethod : InputMethodService() {
         stopClipboardMonitor()
         // Android finishes the input view before hiding it and cancelling its pointer stream.
         // Hand off a held dictation now so the later touch cancellation cannot discard it.
-        if (::orchestrator.isInitialized) orchestrator.releaseMicrophone(longPress = true)
+        finishHeldMicrophone()
         quickCorrectionPanel?.resetGlide()
         super.onFinishInputView(finishingInput)
     }
@@ -407,6 +431,7 @@ class DictationInputMethod : InputMethodService() {
         candidatesStart: Int, candidatesEnd: Int
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        dictationPosition.selection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         textActionsPanel?.onUpdateSelection(newSelStart, newSelEnd)
         quickCorrectionPanel?.onSelection(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
     }
@@ -477,6 +502,11 @@ class DictationInputMethod : InputMethodService() {
         autoSendCapture = null
     }
 
+    private fun beforeManualEdit() {
+        dictationPosition.edited()
+        invalidateAutoSend()
+    }
+
     private fun prepareAutoSend(enabled: Boolean): AutoSendPolicy.Request? {
         invalidateAutoSend("new_capture")
         val route = sendRouteFor(currentInputEditorInfo)
@@ -518,6 +548,8 @@ class DictationInputMethod : InputMethodService() {
         text: String, addTrailingSpace: Boolean, originSessionToken: Long,
         autoSendRequest: AutoSendPolicy.Request?
     ): Boolean {
+        // Keep the accepted position through finishComposition and the remote spacing reads.
+        val anchor = dictationPosition.anchor
         val blockReason = autoSendBlockReason(autoSendRequest)
         logSendRoute("auto_delivery", blockReason ?: "ready")
         val target = currentAutoSendCapture(autoSendRequest)
@@ -525,17 +557,18 @@ class DictationInputMethod : InputMethodService() {
         if (!maySend) autoSendRequest?.cancel()
         // The queue saves a result only if insertion fails. Sending has its own contained failure
         // path: a rejected/throwing SEND must never create a duplicate saved transcript.
-        val inserted = originSessionToken == editorSessionToken &&
+        val inserted = anchor?.valid != false && originSessionToken == editorSessionToken &&
             quickCorrectionPanel?.finishComposition() != false &&
-            keystrokes.insertDictation(text, addTrailingSpace) {
-                originSessionToken == editorSessionToken && keyboardVisible && !isVoiceBlocked() && !isTerminalTarget()
+            keystrokes.insertDictation(text, addTrailingSpace, dictationPosition) {
+                anchor?.valid != false && originSessionToken == editorSessionToken &&
+                    keyboardVisible && !isVoiceBlocked() && !isTerminalTarget()
             }
         if (inserted && maySend) {
             try {
                 val route = sendRouteFor(currentInputEditorInfo)
                 val action = route.action
                 if (target === currentAutoSendCapture(autoSendRequest) && route.automatic && action != null &&
-                    autoSendPolicy.isCurrent(autoSendRequest)
+                    anchor?.valid != false && autoSendPolicy.isCurrent(autoSendRequest)
                 ) {
                     autoSendCapture = null
                     val accepted = autoSendPolicy.dispatchOnce(autoSendRequest) { keystrokes.pressSend(action) }
@@ -613,10 +646,12 @@ class DictationInputMethod : InputMethodService() {
     }
 
     override fun onWindowHidden() {
+        dictationPosition.edited()
         choiceMenu?.dismiss()
         languageNotice?.cancel()
         languageNotice = null
         invalidateAutoSend()
+        finishHeldMicrophone()
         super.onWindowHidden()
         keyboardVisible = false
         if (::panel.isInitialized) panel.clearSpeechResult()
@@ -670,7 +705,6 @@ class DictationInputMethod : InputMethodService() {
             displayedConsent = null
             label.visibility = View.GONE
             label.tag = null
-            quickCorrectionPanel?.reserveAboveKeyboard(0)
         } else if (label.tag != grant || displayedConsent != grant) {
             displayedConsent = null
             label.tag = grant
@@ -816,9 +850,11 @@ class DictationInputMethod : InputMethodService() {
     }
 
     override fun onDestroy() {
+        dictationPosition.reset()
         clipboardInputViewStarted = false
         stopClipboardMonitor()
         invalidateAutoSend()
+        finishHeldMicrophone()
         super.onDestroy()
         mainHandler.removeCallbacks(returnCheck)
         mainHandler.removeCallbacks(switchCheck)
@@ -902,14 +938,14 @@ class DictationInputMethod : InputMethodService() {
         // use the click listener; suppress only the click announced for an already-handled touch.
         var announcingHandledTouch = false
         btnBackspace.setOnClickListener {
-            invalidateAutoSend()
+            beforeManualEdit()
             if (!announcingHandledTouch) keystrokes.deleteBack()
         }
         btnBackspace.setOnTouchListener { v, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
                     v.isPressed = true
-                    invalidateAutoSend()
+                    beforeManualEdit()
                     keystrokes.startBackspaceRepeat()
                     true
                 }
@@ -933,27 +969,27 @@ class DictationInputMethod : InputMethodService() {
             }
         }
 
-        btnCutAll.setOnClickListener { invalidateAutoSend(); keystrokes.cutAll() }
+        btnCutAll.setOnClickListener { beforeManualEdit(); keystrokes.cutAll() }
 
-        btnSpace.setOnClickListener { invalidateAutoSend(); keystrokes.insertText(" ") }
+        btnSpace.setOnClickListener { beforeManualEdit(); keystrokes.insertText(" ") }
         btnSpace.setOnLongClickListener {
             val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
             imm.showInputMethodPicker()
             true
         }
-        btnEnter.setOnClickListener { invalidateAutoSend(); keystrokes.pressEnter(enterFor(currentInputEditorInfo)) }
+        btnEnter.setOnClickListener { beforeManualEdit(); keystrokes.pressEnter(enterFor(currentInputEditorInfo)) }
         // Only long-clickable where Enter runs an action in a multi-line field (see updateEnterKey).
         btnEnter.setOnLongClickListener {
-            invalidateAutoSend()
+            beforeManualEdit()
             keystrokes.insertNewLine()
             true
         }
-        btnPeriod.setOnClickListener { invalidateAutoSend(); keystrokes.insertPunctuation(".") }
+        btnPeriod.setOnClickListener { beforeManualEdit(); keystrokes.insertPunctuation(".") }
         panel.btnQuestion.setOnClickListener {
-            invalidateAutoSend()
+            beforeManualEdit()
             keystrokes.insertPunctuation(panel.btnQuestion.text.toString())
         }
-        btnExclamation.setOnClickListener { invalidateAutoSend(); keystrokes.insertPunctuation("!") }
+        btnExclamation.setOnClickListener { beforeManualEdit(); keystrokes.insertPunctuation("!") }
 
         btnSettings.setOnClickListener { openSettings() }
 
@@ -973,7 +1009,7 @@ class DictationInputMethod : InputMethodService() {
         ViewCompat.setTooltipText(btnPreviousKeyboard, btnPreviousKeyboard.contentDescription)
 
         btnSend.setOnClickListener {
-            invalidateAutoSend()
+            beforeManualEdit()
             val route = sendRouteFor(currentInputEditorInfo)
             logSendRoute("manual", "requested", route)
             val accepted = keystrokes.pressSend(route.action)
@@ -985,7 +1021,7 @@ class DictationInputMethod : InputMethodService() {
 
         // Clipboard bar
         panel.clipboardBar.setOnClickListener {
-            invalidateAutoSend()
+            beforeManualEdit()
             keystrokes.pasteFromClipboard(this, isTerminalTarget())
         }
         setupClipboardMonitor()
@@ -1203,6 +1239,7 @@ class DictationInputMethod : InputMethodService() {
     private fun bindMicrophone(button: View, letters: QuickCorrectionPanel? = null) {
         val owner = orchestrator
         val slop = ViewConfiguration.get(button.context).scaledTouchSlop
+        val bounds = MicrophoneTouchBounds(slop)
         var pointer = MotionEvent.INVALID_POINTER_ID
         var pressedAt = 0L
         var editor: Long? = null
@@ -1230,6 +1267,7 @@ class DictationInputMethod : InputMethodService() {
 
         fun clearPress() {
             button.removeCallbacks(startHeld)
+            button.parent?.requestDisallowInterceptTouchEvent(false)
             pointer = MotionEvent.INVALID_POINTER_ID
             button.isPressed = false
         }
@@ -1238,9 +1276,14 @@ class DictationInputMethod : InputMethodService() {
             clearPress()
             if (letters == null || heldOnLetters) owner.cancelMicrophonePress()
         }
-        fun inside(event: MotionEvent, index: Int): Boolean =
-            index >= 0 && event.getX(index) >= -slop && event.getX(index) < button.width + slop &&
-                event.getY(index) >= -slop && event.getY(index) < button.height + slop
+        fun inside(event: MotionEvent, index: Int): Boolean {
+            if (index < 0) return false
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                bounds.contains(event.getRawX(index), event.getRawY(index))
+            } else {
+                bounds.containsTranslated(event.rawX, event.rawY, event.x, event.y, event.getX(index), event.getY(index))
+            }
+        }
 
         if (letters == null) button.setOnClickListener {
             // TalkBack and hardware buttons click without a touch gesture.
@@ -1256,6 +1299,9 @@ class DictationInputMethod : InputMethodService() {
                 MotionEvent.ACTION_DOWN -> {
                     if (!keyboardVisible || owner !== orchestrator) return@setOnTouchListener false
                     pointer = event.getPointerId(0)
+                    bounds.down(event.rawX, event.rawY, event.x, event.y, button.width, button.height)
+                    // A header resize must not let an ancestor take ownership of the gesture.
+                    button.parent?.requestDisallowInterceptTouchEvent(true)
                     pressedAt = event.eventTime
                     editor = editorSessionToken
                     heldOnLetters = false

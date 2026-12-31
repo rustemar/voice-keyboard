@@ -18,6 +18,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
+import com.tyraen.voicekeyboard.app.ServiceLocator
 import com.tyraen.voicekeyboard.core.config.ProviderPresets
 import com.tyraen.voicekeyboard.feature.update.UpdateChannel
 
@@ -31,9 +32,13 @@ internal data class SettingLink(
 )
 
 internal fun settingLinks(
-    mode: GuideMode, combined: Boolean, updates: UpdateChannel, available: (Int) -> Boolean
+    mode: GuideMode, combined: Boolean, updates: UpdateChannel, supportsLiveDraft: Boolean = false,
+    available: (Int) -> Boolean
 ): List<SettingLink> = buildList {
     if (mode.hasDeviceEngine) add(SettingLink(R.string.guide_models, R.string.settings_language, GuidePage.HOME))
+    if (mode.onDevice && supportsLiveDraft) {
+        add(SettingLink(R.string.live_draft, R.string.guide_models, GuidePage.HOME))
+    }
     if (combined) {
         add(SettingLink(R.string.update_check, R.string.settings_title, GuidePage.HOME, R.id.btnCheckUpdate))
         if (updates.allowsCheck(manual = false)) {
@@ -131,6 +136,8 @@ internal fun settingKeywords(@StringRes title: Int, text: (Int) -> String): Stri
     R.string.guide_models -> "TinyASR TinyLID GigaAM Whisper Parakeet Cohere Transcribe 2.0 Nano offline " +
         text(R.string.tiny_auto) + " " + text(R.string.tiny_detect) + " " + text(R.string.cd_dictation_language) + " " +
         text(R.string.guide_device) + " " + text(R.string.search_model_terms)
+    R.string.live_draft -> "TinyASR live preview draft " + text(R.string.live_draft_label) + " " +
+        text(R.string.search_live_draft_terms)
     R.string.typing_glide -> "swipe glide " + text(R.string.search_glide_terms)
     R.string.settings_saved_actions_position -> text(R.string.settings_saved_actions_left) + " " +
         text(R.string.settings_saved_actions_right)
@@ -144,7 +151,9 @@ internal fun matchesSetting(query: String, title: String, parent: String, keywor
     }
 
 internal fun SetupActivity.showSettingsSearch(mode: GuideMode, open: (SettingLink) -> Unit) {
-    val links = settingLinks(mode, BuildConfig.COMBINED_KEYBOARD, UpdateChannel.forBuild(BuildConfig.BUILD_TYPE)) {
+    val device = ServiceLocator.onDeviceSpeech
+    val links = settingLinks(mode, BuildConfig.COMBINED_KEYBOARD, UpdateChannel.forBuild(BuildConfig.BUILD_TYPE),
+        supportsLiveDraft = device?.supportsLiveDraft == true) {
         findViewById<View>(it).run { isVisible && isEnabled }
     }
     val content = layoutInflater.inflate(R.layout.settings_search, null)
@@ -184,7 +193,8 @@ internal fun SetupActivity.showSettingsSearch(mode: GuideMode, open: (SettingLin
     results.setOnItemClickListener { _, _, index, _ ->
         val link = matches.getOrNull(index) ?: return@setOnItemClickListener
         dialog.dismiss()
-        open(link)
+        // The keyboard can switch models or leave on-device mode while search is open.
+        if (link.title != R.string.live_draft || device?.supportsLiveDraft == true) open(link)
     }
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     dialog.show()

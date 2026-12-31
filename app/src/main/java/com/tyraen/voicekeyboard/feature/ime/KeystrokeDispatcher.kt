@@ -60,10 +60,10 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
     }
 
     /** Terminal editors may expose no cursor context. Never add whitespace or send a key. */
-    fun insertTerminalText(text: String): Boolean {
+    internal fun insertTerminalText(text: String, position: DictationPosition? = null): Boolean {
         if (!TerminalInput.canInsert(text)) return false
         return try {
-            connectionProvider()?.commitText(text, 1) == true
+            connectionProvider()?.commit(text, position) == true
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: RuntimeException) {
@@ -78,9 +78,10 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
      * Returns false if context cannot be read, the connection/session changes, or commit fails,
      * so the caller can retain the text. A remote editor can still ignore an acknowledged commit.
      */
-    fun insertDictation(
+    internal fun insertDictation(
         text: String,
         addTrailingSpace: Boolean,
+        position: DictationPosition? = null,
         canInsert: () -> Boolean = { true }
     ): Boolean {
         val ic = connectionProvider() ?: return false
@@ -90,9 +91,12 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
             readBefore = { ic.getTextBeforeCursor(1, 0) },
             readAfter = { ic.getTextAfterCursor(1, 0) },
             canCommit = { connectionProvider() === ic && canInsert() },
-            commit = { ic.commitText(it, 1) }
+            commit = { ic.commit(it, position) }
         )
     }
+
+    private fun InputConnection.commit(text: String, position: DictationPosition?) =
+        position?.commit(text.length) { commitText(text, 1) } ?: commitText(text, 1)
 
     /**
      * Type a punctuation mark the way a person would: dictation leaves "hello " behind, and a

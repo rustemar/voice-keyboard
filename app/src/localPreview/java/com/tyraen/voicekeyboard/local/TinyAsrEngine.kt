@@ -55,7 +55,7 @@ object TinyAsrEngine {
         }
     }
 
-    private suspend fun detectPrefix(audio: File, samples: Int, candidates: List<String>) = lock.withLock {
+    internal suspend fun detectPrefix(audio: File, samples: Int, candidates: List<String>) = lock.withLock {
         loadLibrary()
         val lid = assets.open("tinylid.bin").use { it.readBytes() }
         check(MessageDigest.getInstance("SHA-256").digest(lid).joinToString("") { "%02x".format(it) } == LID_SHA256)
@@ -112,11 +112,40 @@ object TinyAsrEngine {
         }
     }
 
-    /** Native weights and the decoder are freed on every return. Wait out any active decode. */
+    /** Lifetime and calls are serialized by LocalRecognition, including on cancellation. */
+    internal class Live(private var handle: Long) {
+        fun push(bytes: ByteArray, samples: Int, preview: Boolean): ByteArray {
+            check(handle != 0L)
+            return checkNotNull(nativePush(handle, bytes, samples, preview))
+        }
+
+        fun close() {
+            if (handle != 0L) nativeClose(handle)
+            handle = 0L
+        }
+    }
+
+    internal suspend fun open(model: File, language: String): Live = lock.withLock {
+        val decoder = TinyCatalog.decoder(model.name, model.length(), language)
+        loadLibrary()
+        val vad = SileroVoiceDetector.readVerifiedModel(assets)
+        currentCoroutineContext().ensureActive()
+        val handle = nativeOpen(++requestId, model.absolutePath, decoder.expandedBytes, vad, decoder.language,
+            Runtime.getRuntime().availableProcessors().coerceIn(1, 4))
+        check(handle != 0L)
+        Live(handle)
+    }
+
+    /** Wait out any active file decode. */
     @Suppress("UNUSED_PARAMETER")
     suspend fun release(model: File? = null) = lock.withLock { Unit }
 
     private external fun nativeCancel(id: Long)
+    private external fun nativeOpen(
+        id: Long, path: String, expanded: Int, vad: ByteArray, language: String, threads: Int
+    ): Long
+    private external fun nativePush(handle: Long, pcm: ByteArray, samples: Int, preview: Boolean): ByteArray?
+    private external fun nativeClose(handle: Long)
     private external fun nativeDetect(
         model: ByteArray, vad: ByteArray, pcm: ByteArray, candidates: Array<String>, threads: Int
     ): FloatArray?

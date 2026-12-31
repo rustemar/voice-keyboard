@@ -46,6 +46,7 @@ class QuickCorrectionPanel(
     private val getDictationLanguages: () -> List<String>,
     private val isTerminalTarget: () -> Boolean,
     private val onEnter: () -> Unit,
+    private val onEdit: () -> Unit,
     private val onShown: (Boolean) -> Unit,
     private val onNotice: (String) -> Unit
 ) {
@@ -125,7 +126,7 @@ class QuickCorrectionPanel(
         accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
     }
     private val body: LinearLayout = (if (glide != null) {
-        GlideSurface(context, ::strokeLayout, ::stroke)
+        GlideSurface(context, ::strokeLayout, onEdit, ::stroke)
     } else LinearLayout(context)).apply {
         id = R.id.quickCorrectionKeys
         orientation = LinearLayout.VERTICAL
@@ -199,7 +200,10 @@ class QuickCorrectionPanel(
             header.addView(dictationKey, LinearLayout.LayoutParams(dp(48), -1).apply { marginStart = dp(8) })
         }
         configureHeaderIcon(paste, R.id.btnQuickCorrectionPaste, R.drawable.ic_paste,
-            android.R.string.paste) { keystrokes.pasteFromClipboard(context, !isInstructionMode && isTerminalTarget()) }
+            android.R.string.paste) {
+            if (!isInstructionMode) onEdit()
+            keystrokes.pasteFromClipboard(context, !isInstructionMode && isTerminalTarget())
+        }
         configureHeaderIcon(close, R.id.btnQuickCorrectionClose, R.drawable.ic_close,
             R.string.qc_return_to_voice) { finishEditing() }
         overlay.addView(header, LinearLayout.LayoutParams(-1, headerHeight).apply { bottomMargin = rowGap })
@@ -403,7 +407,10 @@ class QuickCorrectionPanel(
         measure.textSize = dp(18).toFloat()
         for (index in GlideLayouts.suggestionOrder(words.size, scrolling)) {
             val word = words[index]
-            val button = keyButton(word, size = if (scrolling) 18f else 16f, control = index == 0) { glide?.replace(word) }
+            val button = keyButton(word, size = if (scrolling) 18f else 16f, control = index == 0) {
+                onEdit()
+                glide?.replace(word)
+            }
             if (index == 0) button.setTypeface(button.typeface, Typeface.BOLD)
             val params = if (scrolling) {
                 val width = (dp(20) + measure.measureText(word).toInt()).coerceAtLeast(dp(54))
@@ -680,8 +687,10 @@ class QuickCorrectionPanel(
         ) {
             when {
                 instructionEditor != null -> finishEditing()
-                glide != null -> glide.tap(onEnter)
-                else -> onEnter()
+                else -> {
+                    onEdit()
+                    if (glide != null) glide.tap(onEnter) else onEnter()
+                }
             }
         }.apply {
             id = R.id.btnQuickCorrectionEnter
@@ -861,7 +870,10 @@ class QuickCorrectionPanel(
         return false
     }
 
-    private fun undoGlide() = glide?.undo() == true
+    private fun undoGlide(): Boolean {
+        if (!isInstructionMode) onEdit()
+        return glide?.undo() == true
+    }
 
     private fun selectLayout(candidate: QuickCorrectionLayout) {
         leaveKeys()
@@ -935,6 +947,7 @@ class QuickCorrectionPanel(
     }
 
     private fun commit(value: String) {
+        if (!isInstructionMode) onEdit()
         val keys = layout
         val letter = !symbols && value.any { it.lowercaseChar() != it.uppercaseChar() }
         val forced = letter && shift.forcedUpper

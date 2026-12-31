@@ -20,6 +20,30 @@ class PcmCaptureAnalysisTest {
         }
     }
 
+    @Test fun coldStartupCanQueueTwoSecondsOfShortNonblockingReads() {
+        val started = CountDownLatch(1)
+        val warm = CountDownLatch(1)
+        val drained = CountDownLatch(201)
+        val closed = CountDownLatch(1)
+        val analysis = PcmCaptureAnalysis({ _, _, _ ->
+            started.countDown()
+            warm.awaitUninterruptibly()
+            drained.countDown()
+        }, { closed.countDown() })
+        try {
+            val chunk = ShortArray(160)
+            analysis.offer(chunk, chunk.size, 0)
+            started.waitForTest()
+            repeat(200) { analysis.offer(chunk, chunk.size, (it + 1) * 10L) }
+            warm.countDown()
+            drained.waitForTest()
+        } finally {
+            warm.countDown()
+            analysis.close()
+            closed.waitForTest()
+        }
+    }
+
     @Test fun `analysis owns a copy and closes only after the active callback returns`() {
         val entered = CountDownLatch(1)
         val release = CountDownLatch(1)
