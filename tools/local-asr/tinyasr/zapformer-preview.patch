@@ -1,0 +1,32 @@
+--- a/src/model.rs
++++ b/src/model.rs
+@@ -2714,7 +2714,8 @@
+         if let Some(z) = &m.zap {
+             // Sliding causal chunked window for Zapformer live streaming (memory-bounded to ~left_context + chunk)
+             let step = 2 * m.chunk;
+-            let max_f = 2 * (m.left + m.chunk) + 16;
++            // Keep the window on the same chunk grid after left context is full.
++            let max_f = 2 * m.left + win;
+             if self.zap_feats.is_empty() {
+                 self.zap_feats.extend_from_slice(&feats[..win * BINS]);
+             } else {
+@@ -2728,12 +2729,15 @@
+             let nf = self.zap_feats.len() / BINS;
+             let (enc, te) = z.encode(&self.zap_feats, nf, &m.lang_vec[self.lang], m.chunk, m.left);
+             let out_step = (m.chunk / 2).max(1);
+-            let take = out_step.min(te);
+-            if take == 0 {
++            // The final three post-embedding frames supply ConvNeXt lookahead.
++            // Exclude the incomplete future chunk from the current decode.
++            let end = te / out_step * out_step;
++            if end == 0 {
+                 return Vec::new();
+             }
+-            let off = (te - take) * z.enc_dim;
+-            let slice = &enc[off..te * z.enc_dim];
++            let take = out_step;
++            let off = (end - take) * z.enc_dim;
++            let slice = &enc[off..end * z.enc_dim];
+             if self.keep_enc {
+                 self.enc.extend_from_slice(slice);
+             }

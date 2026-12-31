@@ -21,6 +21,7 @@ rm -rf "$work/patched"
 cp -R "$work/source" "$work/patched"
 patch --batch --fuzz=0 -p1 -d "$work/patched" < "$here/keep-speech-onset.patch"
 patch --batch --fuzz=0 -p1 -d "$work/patched" < "$here/live-commits.patch"
+patch --batch --fuzz=0 -p1 -d "$work/patched" < "$here/zapformer-preview.patch"
 
 abis=(arm64-v8a)
 if [[ "${ARM64_ONLY:-false}" != true ]]; then abis+=(x86_64); fi

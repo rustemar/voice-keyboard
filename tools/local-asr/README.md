@@ -37,6 +37,9 @@ uses the same incremental full-context decoder for the final words of
 a live session. It drains each 4,096-sample block and the last shorter
 block before finishing. The causal stream supplies only the temporary
 preview. A successful session needs no additional file transcription.
+The [Zapformer preview patch](tinyasr/zapformer-preview.patch) keeps
+the sliding window aligned with complete encoder chunks and leaves
+the lookahead frames for the following chunk.
 The native scripts check exported JNI methods and 16 KB ELF load alignment.
 The [four-ABI runtime](../onnxruntime/README.md) includes the ONNX reader
 on ARM64 and the smaller Silero-only runtime on the other architectures.

@@ -12,8 +12,9 @@ The application and its dependencies are available without signing in. For
    **Do not unpack this second ZIP over the application.** It also contains
    an older app, which the script ignores.
 
-The application archive includes the TinyASR [speech onset](tools/local-asr/tinyasr/keep-speech-onset.patch)
-and [live session](tools/local-asr/tinyasr/live-commits.patch) patches.
+The application archive includes the TinyASR [speech onset](tools/local-asr/tinyasr/keep-speech-onset.patch),
+[live session](tools/local-asr/tinyasr/live-commits.patch) and
+[Zapformer preview](tools/local-asr/tinyasr/zapformer-preview.patch) patches.
 The build applies both to a copy of the verified dependency sources.
 
 Use Linux x86-64, JDK 17, Android SDK Platform 34, Build Tools 34.0.0,

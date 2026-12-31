@@ -73,6 +73,11 @@ On 2026-12-31 Voice Keyboard changed how TinyASR handles short recordings.
 If the first result is empty but the model found evidence of words, the
 decoder can check the recording again with additional silence.
 
+On 2026-12-31 Voice Keyboard added a live C session that returns final
+words from the incremental transcription decoder and temporary words
+from the streaming decoder. It also aligned the Zapformer preview
+window to complete chunks.
+
 The Android adapter uses the TinyASR Rust C API. Its voice activity
 detector reads 16 kHz weights extracted from the same Silero VAD snapshot
 as the keyboard. See silero-LICENSE.txt for the MIT notice.
