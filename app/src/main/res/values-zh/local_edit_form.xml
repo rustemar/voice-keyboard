@@ -11,5 +11,6 @@
     <string name="local_pp_reset">保存这些更改会关闭本机听写的文字编辑功能。你可以单独重新启用它。</string>
     <string name="local_edit_private">音频和文字均留在本机</string>
     <string name="local_edit_route">音频留在本机 · 听写文本 → %1$s</string>
+    <string name="local_edit_target">文本 → %1$s</string>
     <string name="local_edit_stop">停止发送文字</string>
 </resources>

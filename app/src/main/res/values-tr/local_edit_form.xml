@@ -11,5 +11,6 @@
     <string name="local_pp_reset">Bu değişiklikleri kaydettiğinizde telefonda dikte edilen metni düzenleme özelliği kapanır. Özelliği ayrıca yeniden açabilirsiniz.</string>
     <string name="local_edit_private">Ses ve metin telefonda kalır</string>
     <string name="local_edit_route">Ses telefonda · Dikte metni → %1$s</string>
+    <string name="local_edit_target">Metin → %1$s</string>
     <string name="local_edit_stop">Metin göndermeyi durdur</string>
 </resources>

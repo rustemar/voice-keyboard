@@ -11,5 +11,6 @@
     <string name="local_pp_reset">Zapisanie tych zmian wyłączy edycję tekstu podczas dyktowania na telefonie. Możesz ją ponownie włączyć osobno.</string>
     <string name="local_edit_private">Dźwięk i tekst pozostają na telefonie</string>
     <string name="local_edit_route">Dźwięk na telefonie · Podyktowany tekst → %1$s</string>
+    <string name="local_edit_target">Tekst → %1$s</string>
     <string name="local_edit_stop">Przestań wysyłać tekst</string>
 </resources>

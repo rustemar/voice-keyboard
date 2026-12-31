@@ -14,18 +14,51 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import androidx.core.view.doOnLayout
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
+
+/** Check the text Android actually laid out, including the narrow and compact variants. */
+internal fun TextView.fullyShows(label: String): Boolean {
+    val lines = layout ?: return false
+    return isShown && width > compoundPaddingLeft + compoundPaddingRight && height > 0 &&
+        text.toString() == label && lines.text.toString() == label && lines.lineCount > 0 &&
+        (0 until lines.lineCount).none { lines.getEllipsisCount(it) > 0 }
+}
 
 class InputPanelController(rootView: View) {
 
     /** What a transient notice is for, so a check can ask for its own notice and no other. */
-    enum class Notice { DISCARD_CONFIRM, PASSWORD_FIELD, SPEECH_RESULT }
+    enum class Notice { RECIPIENT, DISCARD_CONFIRM, PASSWORD_FIELD, SPEECH_RESULT }
 
     private val statusText: TextView = rootView.findViewById(R.id.statusText)
     val modeKey: ImageButton = rootView.findViewById(R.id.btnDictationMode)
     private var modes: DictationModes? = null
+    private var recipientLabel: String? = null
+    // A notice or the queue can replace a label already seen in this window. A different
+    // grant or a different window must show its own recipient before any remote edit.
+    internal var displayedConsent: String? = null
+        private set
+
+    internal val needsRecipient: Boolean
+        get() = displayedConsent == null && modes?.localRecipient != null
+
+    internal fun onKeyboardHidden() {
+        displayedConsent = null
+        clearNotice()
+        speechStatus.clearResult()
+    }
+
+    internal fun checkVisibleRecipient() {
+        if (!needsRecipient || voiceBlocked || currentPhase !is InputPhase.Ready) return
+        val label = recipientLabel ?: return
+        if (!statusText.fullyShows(label)) return
+        displayedConsent = modes?.editingGrant
+        if (currentQueueCount > 0) {
+            // Avoid flashing the destination for a single frame when returning to a busy queue.
+            showNotice(label, durationMs = 1600L, kind = Notice.RECIPIENT)
+        }
+    }
+
     private val btnMic: ImageButton = rootView.findViewById(R.id.btnMic)
     private val btnCancel: ImageButton = rootView.findViewById(R.id.btnCancel)
     private val progressBar: ProgressBar = rootView.findViewById(R.id.progressBar)
@@ -77,6 +110,10 @@ class InputPanelController(rootView: View) {
                 info.isChecked = host.isSelected
             }
         })
+        // The same status view moves between the full panel and the compact terminal row.
+        statusText.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) refreshIdleStatus()
+        }
         renderSilenceAutoStop(false)
     }
 
@@ -183,10 +220,13 @@ class InputPanelController(rootView: View) {
     internal fun renderDictationMode(options: DictationModes) {
         if (modes == options) return
         modes = options
-        // A language shortcut can change the model without changing the mode.
-        if (currentPhase is InputPhase.Ready && currentQueueCount == 0 && noticeReset == null) {
-            applyQueueState()
+        recipientLabel = null
+        if (options.localRecipient == null || options.editingGrant != displayedConsent) {
+            displayedConsent = null
+            if (noticeKind == Notice.RECIPIENT) clearNotice()
         }
+        // A language shortcut can change the model without changing the mode.
+        if (currentPhase is InputPhase.Ready && noticeReset == null) applyQueueState()
         modeKey.visibility = if (options.canSwitch) View.VISIBLE else View.GONE
         if (!options.canSwitch) return
 
@@ -219,7 +259,11 @@ class InputPanelController(rootView: View) {
             noticeShowing(Notice.PASSWORD_FIELD) || (!voiceBlocked && noticeShowing(Notice.SPEECH_RESULT)))
         ) return
         clearNotice()
-        if (currentQueueCount > 0) {
+        if (currentQueueCount > 0 && needsRecipient && !voiceBlocked) {
+            // A reopened keyboard can still be processing the previous recording.
+            // Keep the queue badge and progress active while showing the next destination.
+            showIdleLabel()
+        } else if (currentQueueCount > 0) {
             val route = speechStatus.attempt(currentProcessingPhase, voiceBlocked)
             if (route != null) statusText.text = routeText(route)
             else statusText.setText(when (currentProcessingPhase) {
@@ -235,18 +279,23 @@ class InputPanelController(rootView: View) {
         }
     }
 
+    internal fun refreshIdleStatus() {
+        if (currentPhase is InputPhase.Ready && !voiceBlocked && noticeReset == null &&
+            (currentQueueCount == 0 || needsRecipient)
+        ) {
+            showIdleLabel()
+        }
+    }
+
     private fun showIdleLabel() {
         val options = modes ?: return statusText.setText(R.string.status_idle)
-        val label = options.idleLabel(statusText.context::getString)
-        statusText.text = label
-        val name = options.idleName ?: return
-        // On narrow screens or with large type, keep the name if the prefix would crowd it out.
-        statusText.doOnLayout {
-            val layout = statusText.layout ?: return@doOnLayout
-            if (statusText.text == label && (0 until layout.lineCount).any { layout.getEllipsisCount(it) > 0 }) {
-                statusText.text = name
-            }
+        val width = statusText.width - statusText.compoundPaddingLeft - statusText.compoundPaddingRight
+        val label = options.idleLabel(statusText.context::getString, statusText.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+            width <= 0 || statusText.paint.measureText(it) <= width
         }
+        if (statusText.text.toString() != label) statusText.text = label
+
+        recipientLabel = label.takeIf { options.localRecipient != null }
     }
 
     /** Keep the icon next to its translated label even in the centred, compact and RTL layouts. */

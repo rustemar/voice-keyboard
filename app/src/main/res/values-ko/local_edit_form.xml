@@ -11,5 +11,6 @@
     <string name="local_pp_reset">변경사항을 저장하면 기기에서 인식한 텍스트의 편집 기능이 꺼집니다. 나중에 별도로 다시 켤 수 있습니다.</string>
     <string name="local_edit_private">음성과 텍스트는 기기 밖으로 전송되지 않습니다</string>
     <string name="local_edit_route">음성은 기기에 · 받아쓴 텍스트 → %1$s</string>
+    <string name="local_edit_target">텍스트 → %1$s</string>
     <string name="local_edit_stop">텍스트 전송 중지</string>
 </resources>

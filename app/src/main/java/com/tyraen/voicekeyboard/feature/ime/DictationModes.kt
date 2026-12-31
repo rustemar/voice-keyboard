@@ -22,14 +22,35 @@ internal data class DictationModes(
     val idleName: String?
         get() = if (local) model else provider?.takeIf { !loading && server != null }
 
-    fun idleLabel(text: (Int) -> String): String {
+    /** Only the configured phone route can forward a transcript. Never use a private host here. */
+    val localRecipient: String?
+        get() = textRecipient?.takeIf { local && model != null && !editingGrant.isNullOrBlank() }
+
+    fun idleLabel(
+        text: (Int) -> String, rtl: Boolean = false, fits: (String) -> Boolean = { true }
+    ): String {
         val name = idleName ?: return text(when {
             local -> R.string.local_idle
             loading || server == null -> R.string.status_idle
             else -> R.string.status_custom_server
         })
         val title = text(if (local) R.string.guide_device else R.string.guide_remote)
-        return "$title · $name"
+        val recipient = localRecipient
+        val suffix = if (recipient == null) "" else (if (rtl) " ← " else " → ") + recipient
+        val full = "$title · $name$suffix"
+        if (fits(full)) return full
+        if (recipient == null) return name
+        // At large font sizes give the recipient priority over the model and language.
+        // A Latin model at the start would otherwise reverse an RTL route on Android.
+        val direction = if (rtl) "\u200F" else ""
+        val short = direction + name + suffix
+        if (fits(short)) return short
+        val modelOnly = direction + name.substringBefore(" · ") + suffix
+        if (fits(modelOnly)) return modelOnly
+        val target = text(R.string.local_edit_target).format(recipient)
+        if (fits(target)) return target
+        val arrow = direction + suffix.trimStart()
+        return if (fits(arrow)) arrow else target
     }
 
     /** The setup action for a missing destination must never look like an active choice. */

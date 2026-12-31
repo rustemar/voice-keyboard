@@ -243,7 +243,8 @@ class InputOrchestrator(
 
     init {
         processingQueue.bindListener(queueListener)
-        if (onDevice != null) scope.launch {
+        // The server switches can change in another window even on a server-only device.
+        scope.launch {
             preferenceStore.postProcessingSettings.catch { emit(PostProcessingPreferences()) }.collect { live ->
                 editingRevision++
                 val grantChanged = ppPreferences?.localConsent.orEmpty() != live.localConsent
@@ -406,7 +407,7 @@ class InputOrchestrator(
         val loaded = preferences?.takeIf { !preferenceLoader.isLoading && !checkingServer }
         return DictationModes(
             local = isLocalEnabled(),
-            model = onDevice?.localModelTitle,
+            model = onDevice?.keyboardModelTitle,
             server = loaded?.let(::serverLabel),
             loading = loaded == null,
             provider = loaded?.let { DictationMode.providerName(it.endpoint) },
@@ -482,7 +483,8 @@ class InputOrchestrator(
     /** A long press scheduled on letters cannot authorize a different destination later. */
     internal fun pendingMicrophoneStart(): Pair<Long, String?>? {
         if (isCaptureLoading()) return null
-        return microphoneRevision to shownConsent().takeIf { isLocalEnabled() }
+        // Letters display the recipient during the hold. Pin the expected grant at touch down.
+        return microphoneRevision to localEditing()?.localConsent?.takeIf { isLocalEnabled() }
     }
 
     private fun missingRecognitionMessage() =

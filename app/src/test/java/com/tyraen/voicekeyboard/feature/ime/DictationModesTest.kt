@@ -23,6 +23,7 @@ class DictationModesTest {
 
     private fun label(id: Int) = when (id) {
         R.string.guide_device -> "On this phone"
+        R.string.local_edit_target -> "Text → %1\$s"
         R.string.guide_remote -> "On a server"
         R.string.status_custom_server -> "Custom server"
         R.string.status_idle -> "Tap or hold the mic"
@@ -36,6 +37,32 @@ class DictationModesTest {
         val backup = remote.copy(server = "Groq → OpenAI")
         assertEquals("On a server · Groq", backup.idleLabel(::label))
         assertEquals("On a server · OpenAI", backup.copy(server = "OpenAI", provider = "OpenAI").idleLabel(::label))
+    }
+
+    @Test fun localTextDeliveryOnlyAppearsForAConfiguredPhoneWithConsent() {
+        val configured = phone.copy(model = "TinyASR · RU", textRecipient = "OpenAI", editingGrant = "one")
+        assertEquals("On this phone · TinyASR · RU → OpenAI", configured.idleLabel(::label))
+        assertEquals("On this phone · TinyASR · RU", configured.copy(editingGrant = null).idleLabel(::label))
+        assertNull(configured.copy(editingGrant = "").localRecipient)
+        assertEquals(label(R.string.local_idle), configured.copy(model = null).idleLabel(::label))
+        assertEquals("On a server · Groq", configured.copy(local = false).idleLabel(::label))
+    }
+
+    @Test fun narrowStatusKeepsTheTextDestinationAndNeverRevealsACustomHost() {
+        val edit = phone.copy(model = "TinyASR · RU", textRecipient = "Custom server",
+            recipientDetail = "private.example", editingGrant = "one")
+        assertEquals("TinyASR · RU → Custom server", edit.idleLabel(::label) { it.length <= 30 })
+        assertEquals("TinyASR → Custom server", edit.idleLabel(::label) { it.length <= 24 })
+        assertEquals("→ Custom server", edit.idleLabel(::label) { it.length <= 16 })
+        assertEquals("Text → Custom server", edit.idleLabel(::label) { false })
+        assertEquals("TinyASR · RU", edit.copy(textRecipient = null).idleLabel(::label) { false })
+        assertEquals("Groq", remote.idleLabel(::label) { false })
+    }
+
+    @Test fun rightToLeftLayoutPointsFromPhoneToRecipient() {
+        val edit = phone.copy(textRecipient = "OpenAI", editingGrant = "granted")
+        assertEquals("On this phone · GigaAM v4 ← OpenAI", edit.idleLabel(::label, rtl = true))
+        assertEquals("\u200FGigaAM v4 ← OpenAI", edit.idleLabel(::label, rtl = true) { it.length <= 22 })
     }
 
     @Test fun privateHostsAndUnavailableProvidersStayOffTheIdlePanel() {

@@ -11,5 +11,6 @@
     <string name="local_pp_reset">با ذخیرهٔ این تغییرات، ویرایش متن برای دیکته روی گوشی خاموش می‌شود. می‌توانید دوباره آن را جداگانه فعال کنید.</string>
     <string name="local_edit_private">صدا و متن روی گوشی می‌مانند</string>
     <string name="local_edit_route">صدا روی گوشی · متن دیکته ← %1$s</string>
+    <string name="local_edit_target">متن ← %1$s</string>
     <string name="local_edit_stop">توقف ارسال متن</string>
 </resources>

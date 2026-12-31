@@ -42,14 +42,21 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         return { options.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
+    private fun installedSelection() = LocalModels.selected(this)?.takeIf { LocalModels.installed(this, it) }
+
     override val localModelTitle: String?
-        get() = LocalModels.selected(this)?.takeIf { LocalModels.installed(this, it) }?.let { model ->
-            // The voice panel has room for the active language, not an entire shared pack.
+        get() = installedSelection()?.let { model ->
             if (model.engine == Engine.TINY) {
                 val pairs = activeCandidates(model)
                 if (pairs.isEmpty()) "Telegram TinyASR · " + LocalLanguageNames.key(language(model))
                 else "TinyASR · " + getString(R.string.tiny_auto) + " · " + TinyLanguages.summary(pairs)
             } else model.title
+        }
+
+    override val keyboardModelTitle: String?
+        get() = installedSelection()?.let { model ->
+            val code = LanguagePlan.activeCode(model, preferredLanguage(), language(model))
+            LanguagePlan.keyboardStatus(model, code, activeCandidates(model), getString(R.string.tiny_auto))
         }
 
     private val earlyScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -216,7 +223,7 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
 
     override fun shortcuts(): List<OnDeviceSpeech.Shortcut> {
         if (!localEnabled) return emptyList()
-        val model = LocalModels.selected(this)?.takeIf { LocalModels.installed(this, it) } ?: return emptyList()
+        val model = installedSelection() ?: return emptyList()
         val saved = savedCandidates()
         val code = language(model)
         val enabled = options.getBoolean("tinyAuto", false) && saved.firstOrNull() == Language(model.id, code)
@@ -233,8 +240,7 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     }
 
     override fun selectedRoute(): OnDeviceSpeech.Route? {
-        val model = LocalModels.selected(this) ?: return null
-        if (!LocalModels.installed(this, model)) return null
+        val model = installedSelection() ?: return null
         return OnDeviceSpeech.Route(model.id, language(model), activeCandidates(model))
     }
 

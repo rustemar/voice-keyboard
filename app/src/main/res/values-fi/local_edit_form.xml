@@ -11,5 +11,6 @@
     <string name="local_pp_reset">Näiden muutosten tallentaminen poistaa tekstin muokkauksen käytöstä paikallisessa sanelussa. Voit ottaa sen uudelleen käyttöön erikseen.</string>
     <string name="local_edit_private">Ääni ja teksti pysyvät puhelimessa</string>
     <string name="local_edit_route">Ääni puhelimessa · Saneltu teksti → %1$s</string>
+    <string name="local_edit_target">Teksti → %1$s</string>
     <string name="local_edit_stop">Lopeta tekstin lähetys</string>
 </resources>

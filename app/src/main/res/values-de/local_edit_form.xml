@@ -11,5 +11,6 @@
     <string name="local_pp_reset">Beim Speichern wird die Textbearbeitung für lokale Diktate ausgeschaltet. Sie können sie separat wieder aktivieren.</string>
     <string name="local_edit_private">Audio und Text bleiben auf dem Gerät</string>
     <string name="local_edit_route">Audio auf dem Telefon · Diktierter Text → %1$s</string>
+    <string name="local_edit_target">Text → %1$s</string>
     <string name="local_edit_stop">Textversand stoppen</string>
 </resources>

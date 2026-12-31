@@ -9,6 +9,7 @@ interface OnDeviceSpeech : SpeechToTextClient {
     val settingsActivity: Class<out Activity>
     var localEnabled: Boolean
     val localModelTitle: String?
+    val keyboardModelTitle: String? get() = localModelTitle
     val supportsLiveDraft: Boolean get() = false
 
     /** Keep visible settings and keyboard windows in sync. The caller owns the subscription. */
@@ -17,7 +18,8 @@ interface OnDeviceSpeech : SpeechToTextClient {
     /** Display language of a saved choice can differ from the engine language ("auto"). */
     data class Shortcut(
         val code: String, val model: String, val title: String, val active: Boolean,
-        val explicitScript: Boolean = false, val candidates: List<Language> = emptyList()
+        val explicitScript: Boolean = false, val candidates: List<Language> = emptyList(),
+        val keyboardTitle: String = title
     )
 
     fun shortcuts(): List<Shortcut> = emptyList()

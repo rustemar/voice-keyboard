@@ -1,10 +1,43 @@
 package com.tyraen.voicekeyboard.local
 
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
 import org.junit.Assert.*
 import org.junit.Test
 
 class LanguagePlanTest {
+    @Test fun keyboardUsesTheSameCompactModelNamesInStatusAndShortcuts() {
+        val names = mapOf(
+            "parakeet-v3" to "Parakeet v3", "cohere-transcribe-2.0-nano" to "Nano 2.0",
+            "gigaam-v4" to "GigaAM v4", "gigaam-multi-v2" to "GigaAM Multi v2",
+            "base" to "Whisper Base", "small" to "Whisper Small", "large-v3-turbo" to "Whisper v3 Turbo"
+        )
+        for (model in LocalModels.all) {
+            val code = LanguagePlan.languages(model).first()
+            val route = LanguagePlan.route(model, code)
+            val shortcut = LanguagePlan.shortcuts(model, code, route) { null }.single()
+            val name = if (model.engine == Engine.TINY) "TinyASR" else names.getValue(model.id)
+            assertEquals(name, shortcut.keyboardTitle)
+            assertEquals(code, shortcut.code)
+            assertEquals(model.id, shortcut.model)
+            assertEquals("$name · ${code.uppercase()}", LanguagePlan.keyboardStatus(model, code, emptyList(), "Auto"))
+            if (model.engine == Engine.TINY) assertTrue(model.title.startsWith("Telegram TinyASR"))
+            else assertEquals(model.title, shortcut.title)
+        }
+        assertEquals("NVIDIA Parakeet v3", ParakeetCatalog.model.title)
+    }
+
+    @Test fun keyboardKeepsTheSelectedScriptAndAutoFallbackInTheCompactStatus() {
+        val tiny = LanguagePlan.choices("zh-Hant").single()
+        val choices = listOf(Language(tiny.id, "zh-Hant"), Language("tinyasr", "ru"), Language("tinyasr", "en"))
+        fun status(count: Int) = LanguagePlan.keyboardStatus(tiny, "zh-Hant", choices.take(count), "Авто")
+        assertEquals("TinyASR · ZH-T", status(0))
+        assertEquals("TinyASR · Авто ZH-T/RU", status(2))
+        assertEquals("TinyASR · Авто ZH-T/RU +1", status(3))
+        val whisper = LocalModels.all.single { it.id == "small" }
+        assertEquals("Whisper Small · Авто", LanguagePlan.keyboardStatus(whisper, "auto", emptyList(), "Авто"))
+    }
+
     @Test fun resumingAnUnfilteredDownloadNeverGuessesTheFirstLanguage() {
         for (code in listOf("sr-Latn", "uz-Cyrl", "zh-Hant")) {
             val model = LanguagePlan.choices(code).first()

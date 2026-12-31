@@ -11,5 +11,6 @@
     <string name="local_pp_reset">変更を保存すると、端末で認識したテキストの編集がオフになります。後から個別に有効にできます。</string>
     <string name="local_edit_private">音声とテキストは端末内に留まります</string>
     <string name="local_edit_route">音声は端末内 · 音声入力した文 → %1$s</string>
+    <string name="local_edit_target">テキスト → %1$s</string>
     <string name="local_edit_stop">テキストの送信を停止</string>
 </resources>

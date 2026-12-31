@@ -11,5 +11,6 @@
     <string name="local_pp_reset">Η αποθήκευση των αλλαγών θα απενεργοποιήσει την επεξεργασία κειμένου για την τοπική υπαγόρευση. Μπορείτε να την ενεργοποιήσετε ξανά ξεχωριστά.</string>
     <string name="local_edit_private">Ο ήχος και το κείμενο μένουν στο τηλέφωνο</string>
     <string name="local_edit_route">Ήχος στο τηλέφωνο · Κείμενο υπαγόρευσης → %1$s</string>
+    <string name="local_edit_target">Κείμενο → %1$s</string>
     <string name="local_edit_stop">Διακοπή αποστολής κειμένου</string>
 </resources>

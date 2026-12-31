@@ -11,5 +11,6 @@
     <string name="local_pp_reset">Salvar estas alterações desativará a edição de texto no ditado local. Você poderá reativá-la separadamente.</string>
     <string name="local_edit_private">O áudio e o texto ficam no telefone</string>
     <string name="local_edit_route">Áudio no telefone · Texto ditado → %1$s</string>
+    <string name="local_edit_target">Texto → %1$s</string>
     <string name="local_edit_stop">Parar de enviar texto</string>
 </resources>

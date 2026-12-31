@@ -11,5 +11,6 @@
     <string name="local_pp_reset">سيؤدي حفظ هذه التغييرات إلى إيقاف تعديل النص عند الإملاء على الهاتف. يمكنك إعادة تفعيله بشكل مستقل.</string>
     <string name="local_edit_private">يبقى الصوت والنص على الهاتف</string>
     <string name="local_edit_route">الصوت على الهاتف · نص الإملاء ← %1$s</string>
+    <string name="local_edit_target">النص ← %1$s</string>
     <string name="local_edit_stop">إيقاف إرسال النص</string>
 </resources>

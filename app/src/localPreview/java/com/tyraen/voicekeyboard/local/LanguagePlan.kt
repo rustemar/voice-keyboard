@@ -1,6 +1,8 @@
 package com.tyraen.voicekeyboard.local
 
+import com.tyraen.voicekeyboard.core.locale.LocalLanguageNames
 import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Shortcut
 import com.tyraen.voicekeyboard.local.LocalModels.Model
 
@@ -49,6 +51,30 @@ internal object LanguagePlan {
     fun resumedLanguage(model: Model, saved: String?, savedRevision: Long, revision: Long): String? =
         saved?.takeIf { revision >= 0 && savedRevision == revision && it in languages(model) }
 
+    // The IME pairs these names with a language. Keep the catalogue and setup titles intact.
+    private val Model.keyboardName: String
+        get() = when (engine) {
+            Engine.TINY -> "TinyASR"
+            Engine.PARAKEET -> "Parakeet v3"
+            Engine.MULTI -> "GigaAM Multi v2"
+            Engine.NANO -> "Nano 2.0"
+            Engine.GIGA -> title
+            Engine.WHISPER -> if (id == "large-v3-turbo") "Whisper v3 Turbo" else title
+        }
+
+    fun keyboardStatus(model: Model, code: String, candidates: List<Language>, auto: String): String {
+        val language = when {
+            candidates.isNotEmpty() -> {
+                val shown = candidates.take(2).joinToString("/") { LocalLanguageNames.key(it.language) }
+                val more = if (candidates.size > 2) " +${candidates.size - 2}" else ""
+                "$auto $shown$more"
+            }
+            code == "auto" -> auto
+            else -> LocalLanguageNames.key(code)
+        }
+        return "${model.keyboardName} · $language"
+    }
+
     /** Only user-selected pairs belong on the IME. One download can serve several shortcuts. */
     fun shortcuts(
         active: Model?, preferred: String, engineLanguage: String,
@@ -62,7 +88,8 @@ internal object LanguagePlan {
             val selected = code == current
             val model = (if (selected) active else remembered(code)) ?: return@mapNotNull null
             val tiny = model.engine == Engine.TINY
-            Shortcut(code, model.id, if (tiny) "TinyASR" else model.title, selected, explicitScript = tiny)
+            Shortcut(code, model.id, if (tiny) "TinyASR" else model.title, selected,
+                explicitScript = tiny, keyboardTitle = model.keyboardName)
         }
     }
 

@@ -24,6 +24,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.tyraen.voicekeyboard.BuildConfig
 import com.tyraen.voicekeyboard.R
@@ -368,6 +369,48 @@ class QuickCorrectionPanel(
         }
     }
 
+    private var hintGrant: String? = null
+    internal var heldRecipient: String? = null
+        private set
+
+    /** A tap returns to voice. Only a hold records, so use the existing header during that delay. */
+    internal fun showRecipientHint(modes: DictationModes) {
+        if (!visible || recording || isInstructionMode) return
+        val recipient = modes.localRecipient ?: return
+        val grant = modes.editingGrant ?: return
+        hintGrant = grant
+        heldRecipient = null
+        language.visibility = View.GONE
+        more.visibility = View.GONE
+        choices.visibility = View.GONE
+        switchLanguage.visibility = View.GONE
+        dictationKey.visibility = View.GONE
+        val label = context.getString(R.string.local_edit_target, recipient)
+        recordingLabel.text = label
+        recordingLabel.visibility = View.VISIBLE
+        recordingLabel.doOnPreDraw {
+            if (hintGrant == grant && !recording && recordingLabel.fullyShows(label)) heldRecipient = grant
+        }
+    }
+
+    internal fun clearRecipientHint() {
+        if (hintGrant == null) return
+        hintGrant = null
+        heldRecipient = null
+        switchLanguage.visibility = View.VISIBLE
+        updateDictationControls()
+        if (!recording) {
+            recordingLabel.visibility = View.GONE
+            restoreHeader()
+        }
+    }
+
+    private fun restoreHeader(suggestions: Boolean = choices.childCount > 0) {
+        choices.visibility = if (suggestions) View.VISIBLE else View.GONE
+        language.visibility = if (suggestions) View.GONE else View.VISIBLE
+        more.visibility = if (!suggestions && !symbols && layout.extraCharacters.isNotEmpty()) View.VISIBLE else View.GONE
+    }
+
     // Reuse the recording status on short screens so a draft cannot push
     // the bottom row under the space bar or move the held microphone.
     fun showDraft(value: String?): Boolean {
@@ -380,7 +423,8 @@ class QuickCorrectionPanel(
     fun showRecording(active: Boolean) {
         if (recording == active || !visible || isInstructionMode || !BuildConfig.GLIDE_PREVIEW) return
         recording = active
-        if (!active) draft.render(null)
+        clearRecipientHint()
+        if (active) recordingLabel.setText(R.string.status_recording) else draft.render(null)
         recordingLabel.visibility = if (active) View.VISIBLE else View.GONE
         dictationKey.isEnabled = !active
         close.setBackgroundResource(if (active) R.drawable.mic_button_recording else R.drawable.correction_control_key)
@@ -394,18 +438,14 @@ class QuickCorrectionPanel(
             more.visibility = View.GONE
             choices.visibility = View.GONE
         } else {
-            language.visibility = View.VISIBLE
-            more.visibility = if (!symbols && layout.extraCharacters.isNotEmpty()) View.VISIBLE else View.GONE
+            restoreHeader()
         }
     }
 
     private fun showChoices(words: List<String>) {
         choices.removeAllViews()
         if (recording) return
-        choices.visibility = if (words.isEmpty()) View.GONE else View.VISIBLE
-        language.visibility = if (words.isEmpty()) View.VISIBLE else View.GONE
-        more.visibility = if (words.isEmpty() && !symbols && layout.extraCharacters.isNotEmpty())
-            View.VISIBLE else View.GONE
+        if (hintGrant == null) restoreHeader(words.isNotEmpty())
         // Long alternatives should remain readable even when the language selector takes space.
         val cell = (header.width - close.width - switchLanguage.width -
             (if (voiceCode == null) 0 else dictationKey.width) - dp(22)) / 3
@@ -462,17 +502,6 @@ class QuickCorrectionPanel(
         maxOf(dp(80), editor.lineHeight * 2 + editor.compoundPaddingTop + editor.compoundPaddingBottom)
     } ?: 0
 
-    private var extraHeight = 0
-
-    internal fun reserveAboveKeyboard(pixels: Int) {
-        if (extraHeight == pixels) return
-        extraHeight = pixels
-        if (visible && compactHeight) {
-            resize()
-            overlay.requestLayout()
-        }
-    }
-
     private fun resize() {
         header.layoutParams.height = headerHeight
         instructionEditor?.layoutParams?.height = instructionHeight()
@@ -481,14 +510,13 @@ class QuickCorrectionPanel(
         val displayHeight = context.resources.displayMetrics.heightPixels.coerceAtLeast(1)
         val configuredHeight = context.resources.configuration.screenHeightDp
             .takeIf { it > 0 }?.let(::dp) ?: displayHeight
-        // Fit a three-row alphabet above the pinned space bar, including when
-        // the text recipient takes up an extra line. Taller pages can scroll.
+        // The live draft uses the existing header on short screens. Taller pages can scroll.
         val fit = compactHeight && page == Page.KEYS && !symbols && !isInstructionMode &&
             omitDigits && layout.rows.size == 3 && body.childCount == 3
         val available = CorrectionKeyboardGeometry.availableHeight(
             viewport = minOf(displayHeight, configuredHeight),
             constrained = compactHeight,
-            editorReserve = dp(if (fit) 64 else 96) + extraHeight
+            editorReserve = dp(if (fit) 64 else 96)
         )
         val padding = overlay.paddingTop + overlay.paddingBottom
         val fittedHeight = if (fit) CorrectionKeyboardGeometry.fitAlphabetKeys(
@@ -553,6 +581,7 @@ class QuickCorrectionPanel(
 
     fun hide() {
         overlay.removeCallbacks(updateShift)
+        clearRecipientHint()
         showRecording(false)
         resetGlide()
         val wasVisible = visible
