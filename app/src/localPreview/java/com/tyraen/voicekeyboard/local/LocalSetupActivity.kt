@@ -1050,9 +1050,7 @@ class LocalSetupActivity : AppCompatActivity() {
             } else if (useTinyPicker) {
                 val first = Language(active.id, app.language(active))
                 val alternatives = TinyLanguages.alternatives(installed, first)
-                val shortcuts = app.shortcuts()
-                val codes = (listOf(first.language) + alternatives.map { it.language } +
-                    shortcuts.map { it.code } + listOfNotNull(TINY_AUTO.takeIf { alternatives.isNotEmpty() })).distinct()
+                val codes = TinyLanguages.pickerCodes(active, alternatives, app.shortcuts())
                 if (codes.size > 1) card.button(getString(R.string.local_quick), secondary = true) {
                     val revision = app.choiceRevision
                     languageDialog(codes, if (candidates.isEmpty()) first.language else TINY_AUTO, model = active) { next ->

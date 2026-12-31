@@ -60,6 +60,19 @@ class TinyLanguagesTest {
         }
     }
 
+    @Test fun modelSettingsOfferEveryManualScriptBeforeAnyShortcutsAreSaved() {
+        for (pack in TinyCatalog.all) {
+            val manual = TinyCatalog.languages(pack)
+            for (code in manual) {
+                val alternatives = TinyLanguages.alternatives(listOf(pack), Language(pack.id, code))
+                val options = TinyLanguages.pickerCodes(pack, alternatives, emptyList())
+                assertEquals(manual, options.filterNot { it == OnDeviceSpeech.TINY_AUTO })
+                assertEquals(manual.map(TinyLanguages::detectorCode).distinct().size > 1,
+                    OnDeviceSpeech.TINY_AUTO in options)
+            }
+        }
+    }
+
     @Test fun silenceCanDelayTheFirstWordBeyondTheInitialWindow() {
         val rate = 16000
         val windows = mutableListOf<Pair<Int, Int>>()

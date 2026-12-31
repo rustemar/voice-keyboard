@@ -69,6 +69,11 @@ internal object TinyLanguages {
                 .map { Language(pack.id, it) }
         }
 
+    /** Manual selection keeps every script even when speech cannot distinguish them. */
+    fun pickerCodes(active: Model, alternatives: List<Language>, shortcuts: List<Shortcut>): List<String> =
+        (TinyCatalog.languages(active) + alternatives.map { it.language } + shortcuts.map { it.code } +
+            listOfNotNull(OnDeviceSpeech.TINY_AUTO.takeIf { alternatives.isNotEmpty() })).distinct()
+
     /** An unavailable confident choice waits for its pack. For a weak signal prefer a usable fallback. */
     fun resolve(pairs: List<Language>, detected: String?, available: (Model) -> Boolean): Language {
         require(valid(pairs))
