@@ -7,5 +7,5 @@
     <string name="dictation_optional">Языки диктовки (необязательно)</string>
     <string name="tiny_auto">Авто</string>
     <string name="tiny_detect">Определять для каждой записи</string>
-    <string name="tiny_languages_hint">Основной язык — %1$s. При сомнении будет выбран он. Добавьте другие языки.</string>
+    <string name="tiny_languages_hint">%1$s уже в списке. При сомнении TinyASR выберет его. Добавьте другие языки.</string>
 </resources>

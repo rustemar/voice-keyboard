@@ -69,11 +69,15 @@ internal fun LocalSetupActivity.showDetectionPicker(
         dialog.dismiss()
         save(emptyList())
     }.useReadableActionLabel()
-    actions.button(getString(android.R.string.cancel), secondary = true) { dialog.cancel() }.useReadableActionLabel()
+    val dismiss = actions.button(getString(android.R.string.cancel), secondary = true) { dialog.cancel() }
     val confirm = actions.button(getString(R.string.dictionary_save)) {
         dialog.dismiss()
         save(listOf(first) + boxes.filterValues { it.isChecked }.keys)
-    }.apply { useReadableActionLabel() }
+    }
+    for (button in listOf(dismiss, confirm)) button.apply {
+        setPadding(dp(4), paddingTop, dp(4), paddingBottom)
+        useReadableActionLabel()
+    }
     val observer = object : DefaultLifecycleObserver {
         override fun onDestroy(owner: LifecycleOwner) = dialog.dismiss()
     }
