@@ -147,7 +147,8 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     internal fun removeDetectionPack(remaining: List<Language>, detecting: Boolean) {
         // After deletion selectedRoute() can no longer recover the previous fallback.
         if (remaining.size < 2) return clearDetection(remaining.firstOrNull()?.takeIf { detecting })
-        if (detecting && LocalModels.selected(this) == null && useDetection(remaining)) return
+        // The user can also delete a local model while dictating on a server.
+        if (detecting && LocalModels.selected(this) == null && saveDetection(remaining)) return
         options.edit().putString("tinyCandidates", TinyLanguages.encode(remaining))
             .putBoolean("tinyAuto", detecting).putLong("choiceRevision", choiceRevision + 1).apply()
     }
@@ -157,8 +158,10 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         return savedCandidates().takeIf { it.firstOrNull() == Language(model.id, language(model)) }.orEmpty()
     }
 
-    internal fun useDetection(pairs: List<Language>): Boolean {
-        if (!localEnabled || !TinyLanguages.valid(pairs)) return false
+    internal fun useDetection(pairs: List<Language>) = localEnabled && saveDetection(pairs)
+
+    private fun saveDetection(pairs: List<Language>): Boolean {
+        if (!TinyLanguages.valid(pairs)) return false
         val first = pairs.first()
         if (pairs.any { !LocalModels.installed(this, checkNotNull(TinyLanguages.model(it))) }) return false
         val model = checkNotNull(TinyLanguages.model(first))
@@ -194,7 +197,9 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     }
 
     override suspend fun detectLanguage(audio: File, candidates: List<Language>): Language {
-        require(TinyLanguages.valid(candidates))
+        // A restored list can refer to an obsolete pack or duplicate a language.
+        // Its first pair still matches the recording's original manual route.
+        if (!TinyLanguages.valid(candidates)) return candidates.first()
         val detected = TinyAsrEngine.detect(audio, candidates.map { TinyLanguages.detectorCode(it.language) })
         return TinyLanguages.resolve(candidates, detected) { LocalModels.installed(this, it) }
     }

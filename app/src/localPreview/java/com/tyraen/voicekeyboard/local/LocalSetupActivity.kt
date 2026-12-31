@@ -50,6 +50,7 @@ import com.tyraen.voicekeyboard.feature.setup.SettingsHeader
 import com.tyraen.voicekeyboard.feature.setup.SettingsMode
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Companion.TINY_AUTO
 import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Language
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech.Shortcut
 import com.tyraen.voicekeyboard.local.LocalModels.Model
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -913,7 +914,8 @@ class LocalSetupActivity : AppCompatActivity() {
 
     private fun languageDialog(
         codes: List<String>, current: String, title: Int = R.string.cd_dictation_language,
-        showAvailability: Boolean = false, model: Model? = null, onCancel: (() -> Unit)? = null, pick: (String) -> Unit
+        showAvailability: Boolean = false, model: Model? = null, shortcuts: Map<String, Shortcut> = emptyMap(),
+        onCancel: (() -> Unit)? = null, pick: (String) -> Unit
     ) {
         val installed = installedModels()
         val available = if (showAvailability) installed.flatMap(LanguagePlan::languages).toSet() else emptySet()
@@ -926,6 +928,7 @@ class LocalSetupActivity : AppCompatActivity() {
         showLanguagePicker(title, codes, current, suggested, onCancel, explicitScript = { code ->
             when {
                 code == TINY_AUTO || code == "auto" -> false
+                code in shortcuts -> shortcuts.getValue(code).explicitScript
                 model != null -> model.engine == Engine.TINY
                 '-' in code -> true
                 simple -> preferredFor(code)?.engine == Engine.TINY
@@ -936,7 +939,8 @@ class LocalSetupActivity : AppCompatActivity() {
                 code == TINY_AUTO -> app.selectedRoute()?.candidates?.takeIf { it.isNotEmpty() }?.let {
                     TinyLanguages.summary(it) + " · " + getString(R.string.tiny_edit)
                 }
-                code == "auto" && TINY_AUTO in codes -> "Whisper"
+                code == "auto" && (TINY_AUTO in codes || code in shortcuts) -> "Whisper"
+                code in shortcuts && !shortcuts.getValue(code).explicitScript -> shortcuts.getValue(code).title
                 code in available -> getString(R.string.local_available)
                 else -> null
             }
@@ -1050,10 +1054,12 @@ class LocalSetupActivity : AppCompatActivity() {
             } else if (useTinyPicker) {
                 val first = Language(active.id, app.language(active))
                 val alternatives = TinyLanguages.alternatives(installed, first)
-                val codes = TinyLanguages.pickerCodes(active, alternatives, app.shortcuts())
+                val shortcuts = app.shortcuts()
+                val codes = TinyLanguages.pickerCodes(active, alternatives, shortcuts)
                 if (codes.size > 1) card.button(getString(R.string.local_quick), secondary = true) {
                     val revision = app.choiceRevision
-                    languageDialog(codes, if (candidates.isEmpty()) first.language else TINY_AUTO, model = active) { next ->
+                    languageDialog(codes, if (candidates.isEmpty()) first.language else TINY_AUTO,
+                        model = active, shortcuts = shortcuts.associateBy { it.code }) { next ->
                         if (!app.localEnabled || revision != app.choiceRevision) return@languageDialog
                         if (next == TINY_AUTO) {
                             configureDetection(first, alternatives)
