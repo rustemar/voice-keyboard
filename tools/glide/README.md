@@ -1,4 +1,4 @@
-# Gesture typing in Voice Keyboard 2.4.2
+# Gesture typing in Voice Keyboard 2.4.3
 
 The [release build](../../SOURCE.md) includes six offline layouts.
 **Slide to type** works in both dictation modes without a microphone,

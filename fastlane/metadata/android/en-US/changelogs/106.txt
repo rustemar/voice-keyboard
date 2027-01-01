@@ -1,0 +1,1 @@
+TinyASR is less likely to skip the first few words when you pause before continuing or wait a moment before stopping the recording.
