@@ -1,0 +1,5 @@
+Search settings in either view by typing “server address”, “pause duration” or “dictionary”. During recording, the microphone button shows a stop symbol and a timer shows the elapsed time.
+
+If you switch fields before a transcript arrives, you can find it in Saved texts. If the editing service cuts its reply short, the keyboard keeps the original transcript.
+
+Fixed a crash when loading damaged settings.

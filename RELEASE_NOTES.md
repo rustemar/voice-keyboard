@@ -1,15 +1,17 @@
-v2.4.1 — Clearer settings, more room for drafts and English–Arabic dictation
+v2.4.2 — Easier settings search and more reliable dictation
 
-Settings are grouped by task. The main screen shows where your text goes after on-device dictation and lets you stop sending it with one tap.
+Search settings in either view by typing “server address”, “pause duration” or “dictionary”. During recording, the microphone button shows a stop symbol and a timer shows the elapsed time.
 
-Before recording, the keyboard status shows a shorter model name and, if you enabled text editing, the recipient. Removing the extra line above the draft leaves more room to read it.
+If you switch fields before a transcript arrives, you can find it in Saved texts. If the editing service cuts its reply short, the keyboard keeps the original transcript.
 
-TinyASR detects short Arabic phrases more reliably when choosing between English and Arabic. To dictate in both languages in one recording, select just those two languages and pause when switching. The keyboard combines the phrases after you stop. Short phrases can still be misidentified.
+Fixed a crash when loading damaged settings.
 
-**Upgrading** — Install over your current copy. Your models, languages and settings stay in place.
+**Upgrading** — Finish any pending recordings, then install over your current copy. Your models, languages and settings stay in place.
 
 **Download and source**
 
-[VoiceKeyboard.apk](https://github.com/rustemar/voice-keyboard/releases/download/v2.4.1/VoiceKeyboard.apk) · [2.4.1 application source](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.4.1.zip) · [Shared dependency archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip) · [Build instructions](https://github.com/rustemar/voice-keyboard/blob/v2.4.1/SOURCE.md)
+[VoiceKeyboard.apk](https://github.com/rustemar/voice-keyboard/releases/download/v2.4.2/VoiceKeyboard.apk) · [2.4.2 application source](https://github.com/rustemar/voice-keyboard/archive/refs/tags/v2.4.2.zip) · [Shared dependency archive](https://github.com/rustemar/voice-keyboard/releases/download/preview-2.0.0-alpha.3/VoiceKeyboard-2.0.0-alpha.3-source.zip) · [Build instructions](https://github.com/rustemar/voice-keyboard/blob/v2.4.2/SOURCE.md)
 
-Use the v2.4.1 source for the application and the alpha.3 archive only for dependencies.
+Use the v2.4.2 source for the application and the alpha.3 archive only for dependencies.
+
+Thanks to @nukeador for suggesting a [recording timer](https://github.com/rustemar/voice-keyboard/issues/39) and sharing [examples of search terms for settings](https://github.com/rustemar/voice-keyboard/issues/40).
