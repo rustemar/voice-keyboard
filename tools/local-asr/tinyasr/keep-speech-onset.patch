@@ -1,6 +1,18 @@
 --- a/src/file.rs
 +++ b/src/file.rs
-@@ -273,6 +273,5 @@
+@@ -43,4 +43,5 @@
+     ended: bool,
+     last_end: f64, // end of the last word given out (s)
++    recovered_opening: bool, // only the short opening retry has produced words so far
+     para: crate::tinypar::ParaState,
+     pending: alloc::collections::VecDeque<Vec<Word>>, // multi-piece lookahead (~4 pieces) when tinypar is bound
+@@ -61,4 +62,5 @@
+             vad: VadState::new(), vad_in: false, vad_done: 0,
+             lang, beam: beam.max(1), open0: 0, ctx: 0, eou_tried_to: 0, ended: true, last_end: 0.0,
++            recovered_opening: false,
+             para: crate::tinypar::ParaState::new(), pending: alloc::collections::VecDeque::new(),
+             ctx_graph: None, eof: false,
+@@ -273,6 +275,5 @@
              let Some(first) = self.speech_from(self.open0) else {
                  if !self.audio_eof && self.ctx == 0 {
 -                    // Discard pure silence behind `open0` so long silent stretches don't grow the buffer.
@@ -8,7 +20,7 @@
 +                    self.open0 = after_silence(self.open0, n);
                      self.eou_tried_to = 0;
                      self.drain_old();
-@@ -303,7 +302,7 @@
+@@ -303,7 +304,7 @@
                              x.truncate(map.len() * FR as usize);
                              let e = self.m.asr.encode_audio(&x, self.lang);
 -                            let p = e.as_ref().and_then(|(enc, te)| self.m.asr.head_on(enc, *te, self.lang).1);
@@ -18,13 +30,15 @@
 +                                pre = e.map(|e| (map, e, has_text(&greedy)));
                                  heard = Some((b as i64 * FR) as f64 / SR as f64);
                              }
-@@ -333,9 +332,41 @@
+@@ -333,9 +334,45 @@
              let a = self.open0.saturating_sub(self.ctx).max(self.base_frame);
              let cg = self.ctx_graph.as_ref();
-+            // Voice Keyboard, 2026-12-31 (#35). Restrict extra context to the first
-+            // short utterance at EOF. Never consume a later turn or reopen a cut.
-+            let short = self.audio_eof && self.last_end == 0.0 && self.ctx == 0
++            // Voice Keyboard, 2027-01-01 (#35). Preserve the original short-file
++            // retry even when we recovered a preceding phrase that used to be blank.
++            let opening = self.last_end == 0.0 && self.ctx == 0;
++            let short = self.audio_eof && self.ctx == 0 && (opening || self.recovered_opening)
 +                && n - first <= LONG && self.vf_slice(b, n).iter().all(|v| !v);
++            let mut recovered_opening = false;
 +            let left = (crate::session::TAIL / FR as usize).saturating_sub(first - a);
 +            let asr = &self.m.asr;
              let (tk, map) = match pre {
@@ -33,8 +47,10 @@
 +                    let tokens = asr.search(&enc, te, self.lang, self.beam, false, cg);
 +                    // The head hears only 240 ms of the pause. Reuse its window unless
 +                    // the beam is blank and the head's own greedy decode found words.
-+                    if short && speech && !has_text(&tokens) {
-+                        let (mut x, mut frames) = compress(self.audio_slice(a, n), self.vf_slice(a, n), a as i64);
++                    let retry = retry_end(first, b, opening, short.then_some(n));
++                    if let Some(stop) = retry.filter(|_| speech && !has_text(&tokens)) {
++                        recovered_opening = !short;
++                        let (mut x, mut frames) = compress(self.audio_slice(a, stop), self.vf_slice(a, stop), a as i64);
 +                        pad_front(&mut x, &mut frames, left);
 +                        heard = None;
 +                        (asr.full(&x, self.lang, self.beam, false, cg), frames)
@@ -63,7 +79,13 @@
 +                    }
                  }
              };
-@@ -401,4 +432,61 @@
+@@ -390,4 +427,5 @@
+                 ws[0].w = cap(&ws[0].w);
+             }
++            self.recovered_opening = recovered_opening;
+             let out = self.out(&balance_quotes(ws));
+             self.open0 = next;
+@@ -401,4 +439,77 @@
  }
 
 +// Voice Keyboard, 2026-12-30 (#34). Silero can flag speech several frames late.
@@ -82,6 +104,22 @@
 +    }
 +    assert_eq!(after_silence(open, 250), 225); // bounded even after ten seconds
 +    assert_eq!(after_silence(240, 250), 240); // a previous piece ended here
++}
++
++// Full trailing silence is safe only for a finished short file. Otherwise
++// stop at the confirmed boundary, leaving the next phrase for the next pass.
++fn retry_end(first: usize, boundary: usize, opening: bool, short_eof: Option<usize>) -> Option<usize> {
++    short_eof.or_else(|| (opening && boundary - first <= LONG).then_some(boundary))
++}
++
++#[test]
++fn retry_stops_at_the_opening_boundary() {
++    assert_eq!(retry_end(26, 59, true, None), Some(59));
++    assert_eq!(retry_end(26, 59, true, Some(68)), Some(68));
++    assert_eq!(retry_end(26, 26 + LONG, true, None), Some(26 + LONG));
++    assert_eq!(retry_end(26, 27 + LONG, true, None), None);
++    assert_eq!(retry_end(26, 59, false, None), None);
++    assert_eq!(retry_end(84, 105, false, Some(110)), Some(110));
 +}
 +
 +fn has_text(tokens: &[Token]) -> bool {
