@@ -59,7 +59,7 @@ internal fun LocalSetupActivity.showLanguagePicker(
             TINY_AUTO -> LocalLanguageNames.detectionSearchText(name,
                 getString(R.string.tiny_auto) + " TinyLID TinyASR " + TINY_AUTO)
             "auto" -> LocalLanguageNames.detectionSearchText(name, "Whisper")
-            else -> LocalLanguageNames.searchText(code, name)
+            else -> LocalLanguageNames.searchText(code, name, locale)
         }
     }
     val sorted = codes.sortedWith { a, b -> collator.compare(names.getValue(a), names.getValue(b)) }

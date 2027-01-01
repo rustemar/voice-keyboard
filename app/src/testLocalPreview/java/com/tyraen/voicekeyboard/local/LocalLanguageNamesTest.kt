@@ -14,7 +14,8 @@ class LocalLanguageNamesTest {
             "zh-TW" to "zh-Hant", "zh-HK" to "zh-Hant", "zh-Hans-HK" to "zh",
             "zh-CN" to "zh", "id-ID" to "id", "he-IL" to "he", "no-NO" to "nb",
             "nn-NO" to "nn", "uk-UA" to "uk", "fa-IR" to "fa", "yue-HK" to "yue",
-            "ku-Arab-IQ" to "ckb", "kmr-Latn-TR" to "ku"
+            "ku-Arab-IQ" to "ckb", "kmr-Latn-TR" to "ku",
+            "es-AR" to "es", "es-419" to "es", "es-ES" to "es"
         )
         for ((tag, code) in samples) {
             assertEquals(tag, code, LocalLanguageNames.deviceCode(Locale.forLanguageTag(tag)))
@@ -25,8 +26,9 @@ class LocalLanguageNamesTest {
     }
 
     private fun results(query: String, lang: String = "ru") = LanguagePlan.codes.filter {
-        val label = LocalLanguageNames.display(Locale.forLanguageTag(lang), it)
-        LocalLanguageNames.matches(LocalLanguageNames.searchText(it, label), query)
+        val ui = Locale.forLanguageTag(lang)
+        val label = LocalLanguageNames.display(ui, it)
+        LocalLanguageNames.matches(LocalLanguageNames.searchText(it, label, ui), query)
     }.toSet()
 
     @Test fun nativeEnglishAndLocalizedQueriesFindTheSameLanguage() {
@@ -50,6 +52,30 @@ class LocalLanguageNamesTest {
         assertTrue(results("\u0301").isEmpty())
     }
 
+    @Test fun regionalSpanishSearchFindsTheExistingSpanishChoice() {
+        val terms = listOf(
+            "Argentina", "argentino", "rioplatense", "es-AR", "ES_ar", "Español (Argentina)",
+            "espanol argentino", "Argentine Spanish", "LATAM", "Latinoamérica", "América Latina",
+            "español latinoamericano", "Español (Latinoamerica)", "Latin American Spanish",
+            "es_419", "ES-419", "España", "Español (España)", "Spain", "es-ES",
+            "espanol argentina", "Spanish (Latin America)"
+        )
+        for (ui in listOf("es-AR", "en", "ru")) for (term in terms) {
+            assertEquals("$ui / $term", setOf("es"), results(term, ui))
+        }
+        for (term in listOf("Аргентина", "Латинская Америка", "Испания")) {
+            assertEquals(term, setOf("es"), results(term, "ru"))
+        }
+    }
+
+    @Test fun regionalNamesDoNotMatchShortCodesForOtherLanguages() {
+        for (code in listOf("ar", "en", "ta")) {
+            val matches = results(code, "en")
+            assertTrue(code, code in matches)
+            assertFalse(code, "es" in matches)
+        }
+    }
+
     @Test fun onlyScriptAwareModelsPromiseAnOutputScript() {
         for ((code, language) in mapOf("sr" to "Serbian", "uz" to "Uzbek", "zh" to "Chinese")) {
             assertEquals(language, LocalLanguageNames.display(Locale.ENGLISH, code, false))
@@ -70,7 +96,7 @@ class LocalLanguageNamesTest {
             for (code in LanguagePlan.codes) {
                 val name = LocalLanguageNames.display(ui, code)
                 val native = LocalLanguageNames.nativeName(code)
-                val text = LocalLanguageNames.searchText(code, name)
+                val text = LocalLanguageNames.searchText(code, name, ui)
                 for (term in listOf(code, name, native, LocalLanguageNames.display(Locale.ENGLISH, code))) {
                     assertTrue(term.isNotBlank())
                     assertTrue("$code / $term", LocalLanguageNames.matches(text, term))

@@ -79,11 +79,29 @@ internal object LocalLanguageNames {
     private fun fold(text: String) = Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)
         .replace(accents, "").replace('_', '-')
 
+    class SearchText(val names: String, val regions: List<String> = emptyList())
+
     /** Detection rows aren't language tags, but still need their code and English search names. */
-    fun detectionSearchText(name: String, aliases: String) = fold("$name $aliases auto detect automatically")
+    fun detectionSearchText(name: String, aliases: String) = SearchText(fold("$name $aliases auto detect automatically"))
+
+    // Regional names lead to the same Spanish shortcut and model choices.
+    private fun spanishRegions(ui: Locale) = buildList {
+        for (tag in listOf("es-AR", "es-419", "es-ES")) {
+            val region = Locale.forLanguageTag(tag)
+            add(tag)
+            add(region.getDisplayName(ui))
+            add(region.getDisplayName(region))
+            add(region.getDisplayName(Locale.ENGLISH))
+        }
+        addAll(listOf("Español argentino", "Español de Argentina", "Español rioplatense",
+            "Español latinoamericano", "Español de América Latina", "Español LATAM", "Español de España",
+            "Argentine Spanish", "Argentinian Spanish", "Latin American Spanish"))
+    }.map { fold(it).withoutParentheses() }
+
+    private fun String.withoutParentheses() = replace("(", "").replace(")", "")
 
     /** Compute this once per row when opening the picker, never on a microphone or recording path. */
-    fun searchText(code: String, name: String): String {
+    fun searchText(code: String, name: String, ui: Locale): SearchText {
         val aliases = when (code) {
             "sr", "sr-Latn" -> "српски srpski"
             "uz", "uz-Cyrl" -> "ўзбекча oʻzbekcha o‘zbek o'zbek ozbek"
@@ -96,8 +114,17 @@ internal object LocalLanguageNames {
             "nb", "nn" -> "no norsk"
             else -> ""
         }
-        return fold("$code ${tag(code)} $name ${nativeName(code)} ${display(Locale.ENGLISH, code)} $aliases")
+        val names = fold("$code ${tag(code)} $name ${nativeName(code)} ${display(Locale.ENGLISH, code)} $aliases")
+        return SearchText(names, if (code == "es") spanishRegions(ui) else emptyList())
     }
 
-    fun matches(searchText: String, query: String) = fold(query).let { it.isNotBlank() && searchText.contains(it) }
+    fun matches(searchText: SearchText, query: String): Boolean {
+        val term = fold(query)
+        if (term.isBlank()) return false
+        if (term in searchText.names) return true
+        if (searchText.regions.isEmpty()) return false
+        // Keep two-letter codes such as "ar" from matching "Argentina".
+        val region = term.withoutParentheses()
+        return region.length >= 3 && searchText.regions.any { region in it }
+    }
 }
