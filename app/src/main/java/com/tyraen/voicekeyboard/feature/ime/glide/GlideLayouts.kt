@@ -12,6 +12,10 @@ internal object GlideLayouts {
     fun resolve(code: String): QuickCorrectionLayout? = if (code == "zh") pinyin
         else QuickCorrectionLayouts.resolve(code)?.let(GlideSpelling::layoutFor)
 
+    /** A layout can be the initial choice even without a gesture dictionary. */
+    fun initial(storedCode: String, interfaceCode: String): QuickCorrectionLayout =
+        resolve(storedCode) ?: resolve(interfaceCode) ?: resolve("en")!!
+
     private val supported = setOf("en", "ru", "ar", "fa", "hi", "zh")
     val count get() = supported.size
     fun supports(code: String) = code in supported

@@ -59,8 +59,7 @@ class QuickCorrectionPanel(
     private fun savedLayout(): QuickCorrectionLayout {
         val ui = InterfaceLanguageManager.resolveActive(context)
         if (!BuildConfig.GLIDE_PREVIEW) return QuickCorrectionLayouts.initial(preferences.quickCorrectionLayout, ui)
-        return GlideLayouts.resolve(preferences.typingLayouts.currentCode)
-            ?: GlideLayouts.resolve(if (GlideLayouts.supports(ui)) ui else "en")!!
+        return GlideLayouts.initial(preferences.typingLayouts.currentCode, ui)
     }
     private var layout = savedLayout()
     private val shift = LetterShift()
