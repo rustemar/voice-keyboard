@@ -50,6 +50,14 @@ class SettingsSearchLocalesTest {
                 val language = if (local == true) R.string.cd_dictation_language else R.string.settings_language
                 check(labels.getValue(R.string.cd_dictation_language), language, first = true)
                 check("dictation language", language, first = true)
+                check("record automatically", R.string.settings_auto_record)
+                check("stop speaking", R.string.settings_silence_auto_stop)
+                check("names", R.string.vocabulary_open_settings)
+                if (locale.code == "ru") {
+                    check("записывать автоматически", R.string.settings_auto_record)
+                    check("перестал говорить", R.string.settings_silence_auto_stop)
+                    check("имена", R.string.vocabulary_open_settings)
+                }
                 check(labels.getValue(R.string.theme_dark), R.string.settings_theme)
                 check(labels.getValue(R.string.theme_light), R.string.settings_theme)
                 check(labels.getValue(R.string.settings_manage_keyboards), R.string.keyboard_open_settings)

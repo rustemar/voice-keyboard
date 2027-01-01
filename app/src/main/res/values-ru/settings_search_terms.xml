@@ -1,10 +1,10 @@
 <resources>
     <string name="settings_search_hint">Поиск по настройкам</string>
-    <string name="search_auto_stop_terms">автостоп автоостановка тишина остановить запись после паузы</string>
+    <string name="search_auto_stop_terms">автостоп автоостановка тишина остановить запись после паузы перестал говорить</string>
     <string name="search_pause_terms">длительность паузы продолжительность паузы время тишины таймаут</string>
     <string name="search_editing_terms">редактирование текста обработка текста правка исправление ошибок коррекция</string>
-    <string name="search_dictionary_terms">личный словарь пользовательский словарь свои слова</string>
-    <string name="search_record_start_terms">автостарт автозапуск автозапись начать запись при открытии клавиатуры</string>
+    <string name="search_dictionary_terms">личный словарь пользовательский словарь свои слова имена</string>
+    <string name="search_record_start_terms">автостарт автозапуск автозапись начать запись при открытии клавиатуры записывать автоматически</string>
     <string name="search_auto_send_terms">автоотправка автоматически отправлять сообщения после паузы</string>
     <string name="search_server_terms">адрес сервера URL API</string>
     <string name="search_terminal_terms">терминал командная строка оболочка проверка подтверждение команд</string>
