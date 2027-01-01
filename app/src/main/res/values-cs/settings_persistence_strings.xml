@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_failed">Nastavení se nepodařilo uložit. Zkuste to znovu.</string>
+    <string name="settings_load_failed">Nastavení se nepodařilo načíst.</string>
+    <string name="settings_load_retry">Zkusit znovu</string>
+</resources>

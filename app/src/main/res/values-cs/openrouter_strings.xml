@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stt_openrouter_model_summary">Model: %1$s</string>
+    <string name="stt_openrouter_choose_model">Vybrat model…</string>
+    <string name="stt_openrouter_custom_model">Jiný model…</string>
+    <string name="stt_openrouter_model_hint">Zadejte celé ID modelu z OpenRouteru včetně předpony poskytovatele.</string>
+    <string name="stt_openrouter_models_link">Modely pro převod řeči na text → OpenRouter</string>
+    <string name="stt_openrouter_key_link">Klíč API pro OpenRouter → openrouter.ai</string>
+    <string name="stt_openrouter_prompt_notice">OpenRouter při rozpoznávání řeči ignoruje pokyn k formátování i vlastní slovník.</string>
+</resources>

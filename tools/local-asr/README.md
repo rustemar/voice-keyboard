@@ -74,7 +74,7 @@ offers two writing systems each for Serbian, Uzbek and Chinese, giving
 78 choices in total. Other engines may choose the writing system themselves.
 The interface language and typing layout stay independent of dictation.
 
-The table shows the usual model order for the original 18 languages.
+The table shows the usual model order for the 19 interface languages.
 For the additional languages and script variants, TinyASR comes first.
 Compatible automatic models follow in order of download size.
 The first model in each row is the usual suggestion. Setup prefers
@@ -93,7 +93,7 @@ and partial downloads.
 | Japanese, Korean, Simplified Chinese, Arabic | Nano, TinyASR |
 | Russian | GigaAM v4, TinyASR, GigaAM Multilingual v2, Parakeet v3 |
 | Belarusian | GigaAM Multilingual v2, TinyASR |
-| Finnish | TinyASR, Parakeet v3 |
+| Czech, Finnish | TinyASR, Parakeet v3 |
 | Turkish, Hindi, Persian | TinyASR |
 
 Some Telegram TinyASR packs support multiple languages. You can add a

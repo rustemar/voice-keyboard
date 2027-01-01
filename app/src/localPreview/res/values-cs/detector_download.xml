@@ -1,0 +1,6 @@
+<resources>
+    <string name="tiny_download_hint">Pro rozpoznávání jazyků offline si jednorázově stáhněte model TinyLID (%1$s) z Hugging Face.</string>
+    <string name="tiny_download_enable">Stáhnout a zapnout</string>
+    <string name="tiny_import_enable">Importovat a zapnout</string>
+    <string name="tiny_bilingual_hint">Chcete-li v jedné nahrávce po pauze přepínat mezi jazyky, vyberte pouze angličtinu a arabštinu.</string>
+</resources>

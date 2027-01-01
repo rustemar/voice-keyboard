@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_recognition">Rozpoznávání řeči</string>
+    <string name="settings_section_manual">Podrobnosti připojení a rozpoznávání</string>
+    <string name="settings_section_keyboard">Klávesnice a vzhled</string>
+    <string name="settings_section_diagnostics">Testy a diagnostika</string>
+    <string name="settings_section_about">Aktualizace a informace o aplikaci</string>
+    <string name="settings_section_experiments">Experimentální funkce</string>
+    <string name="settings_section_expand">Zobrazit sekci „%1$s“</string>
+    <string name="settings_section_collapse">Skrýt sekci „%1$s“</string>
+    <string name="settings_active_keyboard_hint">Chcete-li v nastavení psát, vyberte svou obvyklou klávesnici tlačítkem pro přepínání klávesnic.</string>
+    <string name="settings_manage_keyboards">Spravovat klávesnice</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Živý náhled</string>
+    <string name="live_draft_label">Koncept</string>
+    <string name="live_draft_help">Během diktování se na klávesnici zobrazuje průběžný přepis. Konečný text se vloží jednou po ukončení nahrávání. Tato funkce může zvyšovat spotřebu baterie.</string>
+    <string name="search_live_draft_terms">živý náhled průběžný přepis v reálném čase během nahrávání při diktování</string>
+</resources>

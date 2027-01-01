@@ -11,6 +11,15 @@ class QuickCorrectionLayoutsTest {
         it.rows.flatten().joinToString("") + it.extraCharacters.joinToString("")
     }
 
+    @Test fun `Czech uses QWERTZ for local and regional choices without replacing a saved layout`() {
+        val cs = QuickCorrectionLayouts.initial(null, "cs")
+        assertEquals("cs", cs.code)
+        assertEquals("qwertzuiop", cs.rows.first().joinToString(""))
+        assertEquals("yxcvbnm", cs.rows.last().joinToString(""))
+        assertEquals(cs, QuickCorrectionLayouts.orderedForDictation(listOf("cs_CZ", "en")).first())
+        assertEquals("en", QuickCorrectionLayouts.initial("en", "cs").code)
+    }
+
     @Test fun `Persian letters use Persian yeh and kaf and have no uppercase`() {
         val fa = QuickCorrectionLayouts.initial(null, "fa")
         val letters = fa.rows.flatten().joinToString("")
@@ -32,7 +41,7 @@ class QuickCorrectionLayoutsTest {
 
     @Test fun `unsupported language engines are not presented as available layouts`() {
         val codes = QuickCorrectionLayouts.all.map { it.code }
-        assertEquals(15, codes.size)
+        assertEquals(16, codes.size)
         assertEquals(codes.size, codes.distinct().size)
         for (unsupported in listOf("zh", "ja", "ko")) assertFalse(codes.contains(unsupported))
     }

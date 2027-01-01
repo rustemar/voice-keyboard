@@ -1,0 +1,11 @@
+<resources>
+    <string name="dictation_add">+ Přidat jazyk</string>
+    <string name="dictation_remove">Odebrat jazyk „%1$s“</string>
+    <string name="dictation_code">Kód jazyka</string>
+    <string name="dictation_auto">Jazyk se rozpozná automaticky.</string>
+    <string name="dictation_switch_hint">Přidejte více jazyků a přepínejte mezi nimi na klávesnici. Pro automatické rozpoznávání odeberte všechny jazyky.</string>
+    <string name="dictation_optional">Jazyky diktování (volitelné)</string>
+    <string name="tiny_auto">Auto</string>
+    <string name="tiny_detect">Rozpoznat u každé nahrávky</string>
+    <string name="tiny_languages_hint">Pokud se jazyk nepodaří určit, použije se %1$s. Tento jazyk už je v seznamu. Další jazyky vyberte níže.</string>
+</resources>

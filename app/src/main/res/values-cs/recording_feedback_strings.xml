@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_recording_sounds">Zvuky při nahrávání</string>
+    <string name="settings_recording_sounds_hint">Přehrát krátký zvuk na začátku a na konci nahrávání.</string>
+    <string name="settings_recording_sounds_preview">Přehrát ukázku zvuků</string>
+    <string name="settings_microphone_haptics">Vibrace při nahrávání</string>
+    <string name="settings_microphone_haptics_hint">Krátké zavibrování na začátku a na konci nahrávání. Řídí se nastavením vibrací v systému.</string>
+</resources>

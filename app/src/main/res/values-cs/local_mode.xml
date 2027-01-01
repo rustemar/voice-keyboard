@@ -1,0 +1,15 @@
+<resources>
+    <string name="local_missing_model">Vyberte model pro diktování v tomto telefonu</string>
+    <string name="local_idle">Offline · Klepněte na mikrofon nebo ho podržte</string>
+    <string name="status_custom_server">Vlastní server</string>
+    <string name="typing_glide">Psaní tahem</string>
+    <string name="typing_letters">Nejdřív zobrazit písmena</string>
+    <string name="typing_letters_help">Když je volba vypnutá, klávesnice se otevře s panelem diktování.</string>
+    <string name="typing_glide_help">Slovo napište tahem prstu přes písmena. Podržením klávesy jazyka přepnete rozložení. Značka ↝ označuje rozložení s podporou psaní tahem.</string>
+    <string name="qc_hold_mic">Klepnutím na mikrofon otevřete panel diktování. Při diktování mikrofon podržte a po skončení ho uvolněte.</string>
+    <string name="typing_voice_language_help">Klepnutím na kód vedle mikrofonu přepnete jazyk diktování. Podržením kódu vyberete uložený jazyk a model.</string>
+    <string name="typing_capitalize">Velká písmena na začátku vět</string>
+    <string name="typing_capitalize_help">Při psaní klepáním i tahem začnou věty velkým písmenem. Klepnutím na Shift změníte velikost písmen.</string>
+    <string name="search_model_terms">offline bez internetu v zařízení v telefonu místní lokální rozpoznávání řeči stáhnout stahování importovat import jazyk modely</string>
+    <string name="search_glide_terms">psaní gesty tahem přejetím prstem po písmenech gesta</string>
+</resources>

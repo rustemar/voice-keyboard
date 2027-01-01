@@ -16,6 +16,21 @@ class QuickCorrectionAlternativesTest {
         assertTrue(alternatives("ru", "ф").isEmpty())
     }
 
+    @Test fun `Czech long presses cover the accent palette in both cases`() {
+        val cs = QuickCorrectionLayouts.resolve("cs")!!
+        val accents = "áčďéěíňóřšťúůýž"
+        assertEquals(accents.toSet(), cs.extraCharacters.joinToString("").toSet())
+        val keys = cs.rows.flatten()
+        for (shift in listOf(false, true)) {
+            val expected = if (shift) accents.uppercase() else accents
+            val held = keys.flatMap { alternatives("cs", it, shift) }
+            assertEquals(expected.toSet(), held.joinToString("").toSet())
+        }
+        assertEquals(listOf("ě", "é"), alternatives("cs", "e"))
+        assertEquals(listOf("Ů", "Ú"), alternatives("cs", "u", true))
+        assertEquals(listOf("ř"), alternatives("cs", "r"))
+    }
+
     @Test fun `French and other Latin alternatives are grouped by letter`() {
         assertEquals(listOf("é", "è", "ê", "ë"), alternatives("fr", "e"))
         assertEquals(listOf("É", "È", "Ê", "Ë"), alternatives("fr", "e", true))

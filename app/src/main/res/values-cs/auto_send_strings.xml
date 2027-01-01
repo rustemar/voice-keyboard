@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_auto_send_after_silence">Odeslat po odmlce (beta)</string>
+    <string name="settings_auto_send_after_silence_hint">Nejprve zapněte volbu „Automatické zastavení při tichu“. Po rozpoznání řeči a zpracování textu se odešle celá zpráva včetně textu, který už v poli byl. Funkce je ve výchozím nastavení vypnutá. Vyžaduje akci Odeslat a nemusí fungovat ve všech aplikacích.</string>
+</resources>

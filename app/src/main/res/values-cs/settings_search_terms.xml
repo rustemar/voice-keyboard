@@ -1,0 +1,16 @@
+<resources>
+    <string name="settings_search_hint">Hledat v nastavení</string>
+    <string name="search_auto_stop_terms">automatické zastavení při tichu zastavit po odmlce po pauze konec řeči přestat mluvit autostop</string>
+    <string name="search_pause_terms">délka pauzy délka odmlky trvání ticha časový limit prodleva</string>
+    <string name="search_editing_terms">úpravy textu upravit text opravy chyb korektura pravopisu</string>
+    <string name="search_dictionary_terms">osobní slovník vlastní slovní zásoba jména názvy výrazy</string>
+    <string name="search_record_start_terms">automaticky spustit nahrávání po otevření klávesnice automatické spuštění autostart</string>
+    <string name="search_auto_send_terms">automatické odesílání zpráv odeslat po odmlce po pauze odeslat zprávu</string>
+    <string name="search_server_terms">adresa serveru URL API koncový bod</string>
+    <string name="search_terminal_terms">terminál příkazový řádek příkazy shell kontrola před vložením potvrzení</string>
+    <string name="search_detection_terms">automatické rozpoznání jazyka automatická detekce jazyka zjistit jazyk</string>
+    <string name="search_formatting_terms">formátování pokyny formát textu rozpoznávání řeči</string>
+    <string name="search_space_terms">přidat mezeru po diktování mezery mezera</string>
+    <string name="search_punctuation_terms">bez tečky po jednom slově tečka na konci interpunkce</string>
+    <string name="search_saved_buttons_terms">tlačítka uložených textů uložené texty</string>
+</resources>

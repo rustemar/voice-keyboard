@@ -9,6 +9,7 @@ import java.util.Locale
 class LocalLanguageNamesTest {
     @Test fun deviceLocalesChooseTheCorrespondingSpeechScript() {
         val samples = mapOf(
+            "cs-CZ" to "cs",
             "sr-RS" to "sr", "sr-Cyrl-RS" to "sr", "sr-Latn-RS" to "sr-Latn",
             "uz-UZ" to "uz", "uz-Cyrl-UZ" to "uz-Cyrl", "zh-Hant" to "zh-Hant",
             "zh-TW" to "zh-Hant", "zh-HK" to "zh-Hant", "zh-Hans-HK" to "zh",

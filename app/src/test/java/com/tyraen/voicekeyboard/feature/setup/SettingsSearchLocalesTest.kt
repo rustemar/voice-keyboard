@@ -84,6 +84,7 @@ class SettingsSearchLocalesTest {
         val cases = mapOf(
             "ar" to ("ايقاف تلقائي" to R.string.settings_silence_auto_stop),
             "be" to ("прабел пасля дыктоўкі" to R.string.settings_add_space),
+            "cs" to ("delka pauzy" to R.string.settings_silence_auto_stop_pause),
             "de" to ("personliches worterbuch" to R.string.vocabulary_open_settings),
             "el" to ("αυτοματη διακοπη" to R.string.settings_silence_auto_stop),
             "en" to ("no period after one word" to R.string.settings_single_word_strip_punct),

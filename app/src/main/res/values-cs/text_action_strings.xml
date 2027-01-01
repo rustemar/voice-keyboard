@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_actions_open">Akce s textem</string>
+    <string name="text_actions_beta_title">Akce s vybraným textem</string>
+    <string name="text_actions_beta_hint">Přeložte nebo opravte vybraný text. Služba pro zpracování textu obdrží přes síť vybraný text, pokyny a nápovědy ze slovníku. Před použitím můžete změny zkontrolovat.</string>
+    <string name="text_actions_close">Zavřít akce s textem</string>
+    <string name="text_actions_instruction">Pokyn k úpravě</string>
+    <string name="text_actions_instruction_hint">Napište tuto zprávu formálněji.</string>
+    <string name="text_actions_select_first">Nejprve v aplikaci vyberte text.</string>
+    <string name="text_actions_too_long">Vyberte kratší úsek (nejvýše 16 000 znaků).</string>
+    <string name="text_actions_unavailable">V tomto poli nejsou akce s textem dostupné.</string>
+    <string name="text_actions_selection">Vybraný text</string>
+    <string name="text_actions_configure">Chcete-li používat akce s textem, zapněte a nastavte následné zpracování.</string>
+    <string name="text_actions_provider_notice">Jakmile vyberete akci, aplikace přes síť odešle vybraný text, pokyny a nápovědy ze slovníku vaší službě pro zpracování textu.</string>
+    <string name="text_actions_fix">Opravit pravopis a gramatiku</string>
+    <string name="text_actions_translate">Přeložit do jazyka %1$s</string>
+    <string name="text_actions_custom">Vlastní pokyn</string>
+    <string name="text_actions_type_instruction">Zadat pokyn</string>
+    <string name="text_actions_preview">Náhled výsledku</string>
+    <string name="text_actions_processing">Zpracování vybraného textu…</string>
+    <string name="text_actions_result">Výsledek</string>
+    <string name="text_actions_preview_hint">Zkontrolujte výsledek. Pokud náhled zavřete bez použití výsledku, najdete ho v části „Uložené texty“.</string>
+    <string name="text_actions_selection_changed">Změnil se editor, text nebo výběr. Znovu vyberte původní úsek a spusťte novou akci.</string>
+    <string name="text_actions_apply">Použít na vybraný text</string>
+    <string name="text_actions_copy">Zkopírovat výsledek</string>
+    <string name="text_actions_save">Uložit na později</string>
+    <string name="text_actions_applied">Vybraný text byl nahrazen. Dokud vložený úsek zůstane vybraný a beze změn, můžete nahrazení vrátit zpět.</string>
+    <string name="text_actions_undo">Vrátit nahrazení zpět</string>
+    <string name="text_actions_copied">Výsledek byl zkopírován.</string>
+    <string name="text_actions_saved">Výsledek najdete v části „Uložené texty“.</string>
+    <string name="text_actions_save_failed">Výsledek se nepodařilo uložit.</string>
+    <string name="text_actions_failed">Vybraný text se nepodařilo zpracovat. Zkontrolujte nastavení následného zpracování a připojení.</string>
+    <string name="text_actions_open_settings">Nastavení následného zpracování</string>
+</resources>

@@ -1,0 +1,27 @@
+<resources>
+    <string name="wizard_model">Vybrat model</string>
+    <string name="wizard_more">Další modely · %1$d</string>
+    <string name="wizard_selected">Vybráno · %1$s</string>
+    <string name="wizard_download">Stáhnout · %1$d MB</string>
+    <string name="wizard_access">Povolit hlasové zadávání</string>
+    <string name="wizard_local">K diktování je potřeba přístup k mikrofonu. Po dokončení nastavení zůstanou nové nahrávky v tomto telefonu. Starší nahrávky pořízené v režimu „Na serveru“ se stále mohou odeslat na server.</string>
+    <string name="wizard_select">Vybrat Voice Keyboard</string>
+    <string name="wizard_keyboard_selected">Vybrána klávesnice Voice Keyboard</string>
+    <string name="wizard_keyboard_hint">Zapněte přepínač vedle Voice Keyboard a vraťte se sem.</string>
+    <string name="wizard_finish_hint">Vybraný model se začne používat po dokončení nastavení.</string>
+    <string name="wizard_skip_test">Přeskočit test rychlosti</string>
+    <string name="wizard_modern_speed">Změřit rychlost modelů (%1$d)</string>
+    <string name="wizard_speed">Rychlost na tomto telefonu · %1$.1f×</string>
+    <string name="wizard_manage">Spravovat modely</string>
+    <string name="wizard_remote">Pro diktování používáte server. I po stažení modelu se řeč bude dál rozpoznávat na serveru.</string>
+    <string name="local_download_hint">Během stahování modelu z Hugging Face nechte tuto obrazovku otevřenou.</string>
+    <string name="quick_title">Diktovat offline</string>
+    <string name="quick_recommend">Pro váš telefon doporučujeme model %1$s z Hugging Face.</string>
+    <string name="quick_download">Stáhnout a začít · %1$d MB</string>
+    <string name="quick_options">Další možnosti</string>
+    <string name="quick_try">Teď můžete diktovat i v jiných aplikacích. Chcete-li si diktování vyzkoušet tady, klepněte na mikrofon, něco řekněte a pak na mikrofon klepněte znovu.</string>
+    <string name="quick_busy">Ukončete nahrávání a počkejte na dokončení přepisu.</string>
+    <string name="quick_mic">Povolte přístup k mikrofonu, abyste mohli diktovat. Nahrávky zůstanou v tomto telefonu.</string>
+    <string name="quick_server_notice">Pokud později přepnete na server, klávesnice na něj může odesílat nahrávky a nápovědy pro rozpoznávání i na pozadí.</string>
+    <string name="quick_select">V seznamu klávesnic vyberte Voice Keyboard.</string>
+</resources>

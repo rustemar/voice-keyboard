@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pp_setup_description">Vyberte poskytovatele pro úpravy rozpoznaného textu a zadejte jeho klíč API. Rozpoznávání řeči nastavíte na hlavní obrazovce nastavení. Režimy zpracování přepínejte tlačítky na klávesnici.</string>
+    <string name="pp_api_format">Formát API</string>
+    <string name="pp_api_format_hint">U přednastavených poskytovatelů se formát vybere automaticky. Vlastní služby mohou používat kterýkoli z obou formátů.</string>
+    <string name="pp_endpoint_default_hint">Když pole necháte prázdné, použije se výchozí hodnota uvedená níže. Můžete také vložit základní adresu URL poskytovatele. Zbytek cesty se doplní automaticky.</string>
+    <string name="pp_model_default_hint">Když pole necháte prázdné, použije se výchozí hodnota uvedená níže. Brány jako OpenRouter vyžadují předponu poskytovatele, například openai/gpt-4o-mini.</string>
+    <string name="pp_discard_confirm">Zahodit neuložené změny v nastavení následného zpracování?</string>
+</resources>
