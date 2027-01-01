@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_recognition">Spraakherkenning</string>
+    <string name="settings_section_manual">Details van verbinding en spraakherkenning</string>
+    <string name="settings_section_keyboard">Toetsenbord en weergave</string>
+    <string name="settings_section_diagnostics">Tests en diagnostiek</string>
+    <string name="settings_section_about">Updates en app-info</string>
+    <string name="settings_section_experiments">Experimentele functies</string>
+    <string name="settings_section_expand">%1$s tonen</string>
+    <string name="settings_section_collapse">%1$s verbergen</string>
+    <string name="settings_active_keyboard_hint">Wil je in deze instellingen typen? Kies je gebruikelijke toetsenbord met de knop om van toetsenbord te wisselen.</string>
+    <string name="settings_manage_keyboards">Toetsenborden beheren</string>
+</resources>

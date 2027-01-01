@@ -96,6 +96,7 @@ class SettingsSearchLocalesTest {
             "it" to ("istruzioni di formattazione" to R.string.settings_prompt),
             "ja" to ("ｻｰﾊﾞｰｱﾄﾞﾚｽ" to R.string.server_address_required),
             "ko" to ("저장된 텍스트 버튼" to R.string.settings_saved_actions_position),
+            "nl" to ("geen punt na een woord" to R.string.settings_single_word_strip_punct),
             "pl" to ("dlugosc przerwy" to R.string.settings_silence_auto_stop_pause),
             "pt" to ("pontuacao" to R.string.settings_single_word_strip_punct),
             "ru" to ("кнопки сохраненных текстов" to R.string.settings_saved_actions_position),

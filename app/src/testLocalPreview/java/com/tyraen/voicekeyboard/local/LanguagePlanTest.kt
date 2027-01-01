@@ -49,6 +49,14 @@ class LanguagePlanTest {
         }
     }
 
+    @Test fun dutchUsesItsOwnRouteInTheSharedPack() {
+        val tiny = LanguagePlan.choices("nl").first()
+        assertEquals("tinyasr-nl-sv-no-da-is-af", tiny.id)
+        assertSame(tiny, LanguagePlan.choices("sv").first())
+        assertEquals("nl", LanguagePlan.route(tiny, "nl"))
+        assertEquals("sv", LanguagePlan.route(tiny, "sv"))
+    }
+
     @Test fun czechKeepsTheSharedPackAndCzechRoute() {
         val choices = LanguagePlan.choices("cs")
         assertEquals(listOf("tinyasr-pl-cs-sk", "parakeet-v3", "base", "small", "large-v3-turbo"),
@@ -71,7 +79,7 @@ class LanguagePlanTest {
 
     @Test fun dictationExtendsTheExistingLanguageOrderAndEveryCodeHasACompactPack() {
         val original = TranscriptionLocale.entries.map { it.code }
-        assertEquals(19, original.size)
+        assertEquals(20, original.size)
         assertEquals(original, LanguagePlan.codes.take(original.size))
         assertEquals(78, LanguagePlan.codes.size)
         assertEquals(TinyCatalog.all.flatMap(TinyCatalog::languages).toSet(), LanguagePlan.codes.toSet())

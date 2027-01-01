@@ -236,7 +236,7 @@ androidComponents {
     onVariants { variant ->
         if (variant.name !in listOf("localPreview", "release")) return@onVariants
         val release = variant.name == "release"
-        variant.androidResources.aaptAdditionalParameters.addAll("-c", "ar,be,cs,de,el,en,es,fa,fi,fr,hi,it,ja,ko,pl,pt,ru,tr,zh")
+        variant.androidResources.aaptAdditionalParameters.addAll("-c", "ar,be,cs,de,el,en,es,fa,fi,fr,hi,it,ja,ko,nl,pl,pt,ru,tr,zh")
         variant.packaging.dex.useLegacyPackaging.set(true)
         if (release) variant.packaging.jniLibs.excludes.addAll("**/x86_64/libvkwhisper.so", "**/x86_64/libvktinyasr.so")
         val prefix = if (release) "release" else "preview"

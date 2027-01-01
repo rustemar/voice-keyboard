@@ -19,10 +19,10 @@ Before recording, check the model, provider or <b>Custom server</b> on the voice
 Slide across letters to type a word. Hold the language key to find the six layouts marked ↝. Gesture typing works offline on Android 7.0+ in both dictation modes, even without a speech model. If the letter keys are hidden, turn on <b>Slide to type</b> under Advanced settings → Keyboard and appearance.
 
 <ul>
-<li>Tap to type on 16 layouts. Use punctuation keys, hold Backspace to delete faster or return to your previous keyboard with one tap.</li>
+<li>Tap to type on 17 layouts. Use punctuation keys, hold Backspace to delete faster or return to your previous keyboard with one tap.</li>
 <li>Start recording when the keyboard opens or stop after a pause. Both options are off by default.</li>
 <li>Start another recording while the first is transcribed. Open Saved texts for results that finish after you leave a field.</li>
-<li>Choose a light or dark theme and one of 19 interface languages.</li>
+<li>Choose a light or dark theme and one of 20 interface languages.</li>
 </ul>
 
 <b>Server dictation</b>

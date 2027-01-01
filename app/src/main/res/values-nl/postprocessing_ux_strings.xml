@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pp_setup_description">Kies een aanbieder om herkende tekst te bewerken en voer de bijbehorende API-sleutel in. Spraakherkenning stel je in op het hoofdscherm van de instellingen. Met de knoppen op het toetsenbord wissel je van verwerkingsmodus.</string>
+    <string name="pp_api_format">API-indeling</string>
+    <string name="pp_api_format_hint">Bij vooraf ingestelde aanbieders wordt de indeling automatisch gekozen. Voor andere diensten kun je een van beide indelingen gebruiken.</string>
+    <string name="pp_endpoint_default_hint">Laat dit veld leeg om de onderstaande standaardwaarde te gebruiken. Je kunt ook de basis-URL van je aanbieder plakken. Het pad voor het verzoek wordt automatisch toegevoegd.</string>
+    <string name="pp_model_default_hint">Laat dit veld leeg om de onderstaande standaardwaarde te gebruiken. Bij gateways zoals OpenRouter moet de naam van de aanbieder voor de modelnaam staan, bijvoorbeeld openai/gpt-4o-mini.</string>
+    <string name="pp_discard_confirm">Niet-opgeslagen wijzigingen in de instellingen voor nabewerking verwerpen?</string>
+</resources>

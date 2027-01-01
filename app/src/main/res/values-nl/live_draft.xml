@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_draft">Livevoorbeeld</string>
+    <string name="live_draft_label">Concept</string>
+    <string name="live_draft_help">Bekijk de voorlopige tekst op het toetsenbord terwijl je spreekt. Na de opname wordt de definitieve tekst één keer ingevoegd. Dit kan meer batterij verbruiken.</string>
+    <string name="search_live_draft_terms">live transcriptie tijdens de opname realtime meelezen</string>
+</resources>

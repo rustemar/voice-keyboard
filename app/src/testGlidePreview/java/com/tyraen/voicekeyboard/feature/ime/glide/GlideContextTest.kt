@@ -91,6 +91,7 @@ class GlideContextTest {
         val expected = QuickCorrectionLayouts.all.map { it.code } + "zh"
         assertEquals(expected.sorted(), layouts.map { it.code }.sorted())
         assertFalse(GlideLayouts.supports("cs"))
+        assertFalse(GlideLayouts.supports("nl"))
         assertEquals("中文拼音 · Pinyin", GlideLayouts.resolve("zh")!!.nativeName)
         assertEquals(5, GlideLayouts.resolve("hi")!!.rows.size)
         assertNull(GlideLayouts.resolve("ja"))

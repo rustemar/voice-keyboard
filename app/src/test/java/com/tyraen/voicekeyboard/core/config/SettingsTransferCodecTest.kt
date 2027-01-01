@@ -68,6 +68,17 @@ class SettingsTransferCodecTest {
         assertEquals(settings, SettingsTransferCodec.decode(encode(settings)))
     }
 
+    @Test fun `Dutch and Czech settings round trip independently of regional dictation`() {
+        for ((ui, layout) in listOf("nl" to "cs", "cs" to "nl")) {
+            val settings = all.copy(
+                keyboard = keyboard.copy(interfaceLanguage = ui, quickCorrectionLayout = layout),
+                connections = connections.copy(languages = "nl-be, cs", activeLanguage = "nl-be",
+                    postProcessing = postProcessing.copy(translateLang = layout))
+            )
+            assertEquals(settings, SettingsTransferCodec.decode(encode(settings)))
+        }
+    }
+
     @Test fun `old selections containing a fullwidth separator must match a whole legacy entry`() {
         for (source in listOf(all, withKeys)) {
             val json = JSONObject(encode(source).decodeToString())

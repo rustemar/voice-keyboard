@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_auto_send_after_silence">Versturen na een pauze (bèta)</string>
+    <string name="settings_auto_send_after_silence_hint">Hiervoor moet je ‘Automatisch stoppen bij stilte’ inschakelen. Na de spraakherkenning en tekstverwerking wordt het hele bericht verstuurd, ook de tekst die al in het veld stond. Dit werkt alleen in apps met een verzendactie. De functie staat standaard uit en werkt mogelijk niet in elke app.</string>
+</resources>

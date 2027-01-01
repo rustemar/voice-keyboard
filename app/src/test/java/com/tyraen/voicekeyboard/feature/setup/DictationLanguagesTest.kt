@@ -12,7 +12,8 @@ class DictationLanguagesTest {
         assertEquals(listOf("en", "yue", "pt-br", "ru"), choices.take(4))
         assertEquals(choices.distinct(), choices)
         assertTrue(choices.containsAll(TranscriptionLocale.entries.map { it.code }))
-        assertTrue(choices.containsAll(listOf("nl", "uk")))
+        assertTrue(choices.containsAll(listOf("sv", "uk")))
+        assertEquals("Nederlands", DictationLanguages.name("nl"))
         assertEquals("Русский", DictationLanguages.name("ru"))
         assertEquals("pt-br", DictationLanguages.name("pt-br"))
     }

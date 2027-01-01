@@ -1,0 +1,11 @@
+<resources>
+    <string name="dictation_add">+ Taal toevoegen</string>
+    <string name="dictation_remove">%1$s verwijderen</string>
+    <string name="dictation_code">Taalcode</string>
+    <string name="dictation_auto">De taal wordt automatisch herkend.</string>
+    <string name="dictation_switch_hint">Voeg meerdere talen toe om op het toetsenbord tussen talen te wisselen. Verwijder alle talen voor automatische taalherkenning.</string>
+    <string name="dictation_optional">Dicteertalen (optioneel)</string>
+    <string name="tiny_auto">Auto</string>
+    <string name="tiny_detect">Per opname herkennen</string>
+    <string name="tiny_languages_hint">%1$s is al geselecteerd en wordt gebruikt als de taal onduidelijk is. Kies hieronder andere talen.</string>
+</resources>

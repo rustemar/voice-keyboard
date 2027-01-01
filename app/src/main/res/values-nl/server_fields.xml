@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">Serveradres (verplicht)</string>
+    <string name="server_invalid_address">Controleer het serveradres.</string>
+    <string name="server_provider_address">Dit adres hoort bij een aanbieder. Ga terug en kies ‘%1$s’.</string>
+    <string name="server_model_required">Model (verplicht)</string>
+    <string name="server_key_required">API-sleutel (verplicht)</string>
+    <string name="server_key_conditional">API-sleutel (als de server er een vereist)</string>
+    <string name="server_key_guidance">Als je server verzoeken zonder API-sleutel accepteert, voer je het adres in en schakel je ‘%1$s’ in.</string>
+    <string name="server_key_choice">Voer een API-sleutel in of schakel ‘%1$s’ in.</string>
+    <string name="server_optional_details">Audio-indeling en instructie (optioneel)</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>
