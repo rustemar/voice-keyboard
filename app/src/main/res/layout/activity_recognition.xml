@@ -1,37 +1,204 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:fillViewport="true" android:background="@color/keyboard_bg">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:gravity="center"
-        android:paddingStart="@dimen/settings_side" android:paddingEnd="@dimen/settings_side"
-        android:paddingTop="24dp" android:paddingBottom="24dp">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/app_name" android:textColor="@color/text_primary"
-            android:textSize="24sp" android:textStyle="bold" android:gravity="center" />
-        <TextView android:id="@+id/recognitionStatus" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="@string/recognition_start"
-            android:textSize="18sp" android:textColor="@color/text_primary"
-            android:gravity="center" android:accessibilityLiveRegion="polite"
-            android:layout_marginTop="24dp" android:layout_marginBottom="16dp" />
-        <ProgressBar android:id="@+id/recognitionProgress" style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent" android:layout_height="4dp" android:indeterminate="true"
-            android:layout_marginBottom="12dp" android:visibility="invisible" />
-        <Button android:id="@+id/btnRecognitionStartStop" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="56dp"
-            android:text="@string/recognition_start" android:textColor="@color/white"
-            android:backgroundTint="@color/mic_idle" />
-        <Button android:id="@+id/btnRecognitionUseOnce" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="56dp" android:visibility="gone"
-            android:filterTouchesWhenObscured="true" android:text="@string/recognition_offline_once"
-            android:textColor="@color/white" android:backgroundTint="@color/mic_idle" />
-        <Button android:id="@+id/btnRecognitionCancel" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp" android:minHeight="48dp"
-            android:text="@android:string/cancel" android:textColor="@color/text_primary"
-            android:backgroundTint="@color/key_bg" />
-        <Button android:id="@+id/btnRecognitionAdvanced" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp" android:minHeight="48dp"
-            android:text="@string/settings_additional_features" android:textColor="@color/text_primary"
-            android:backgroundTint="@color/key_bg" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/recognitionRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:clickable="true"
+    android:focusable="false">
+
+    <LinearLayout
+        android:id="@+id/recognitionSheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_recognition_sheet"
+        android:clickable="true"
+        android:focusable="false"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_recognition_handle"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:minHeight="24dp"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/recognitionStateIcon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_mic" />
+
+            <TextView
+                android:id="@+id/recognitionStatus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:ellipsize="end"
+                android:gravity="start|center_vertical"
+                android:maxLines="2"
+                android:text="@string/recognition_start"
+                android:textColor="@color/recognition_sheet_text"
+                android:textDirection="anyRtl"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/recognitionProgress"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:indeterminate="true"
+                android:indeterminateTint="@color/recognition_sheet_accent"
+                android:visibility="invisible" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/recognitionDraftArea"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/recognitionDraftCard"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_recognition_draft"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.04"
+                    android:text="@string/live_draft"
+                    android:textColor="@color/recognition_sheet_accent"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <ScrollView
+                    android:id="@+id/recognitionDraftScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="2dp"
+                    android:layout_weight="1"
+                    android:clipToPadding="false"
+                    android:fadeScrollbars="true"
+                    android:fillViewport="true"
+                    android:overScrollMode="ifContentScrolls"
+                    android:scrollbars="vertical">
+
+                    <TextView
+                        android:id="@+id/recognitionDraftText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="start|top"
+                        android:includeFontPadding="false"
+                        android:lineSpacingMultiplier="1.08"
+                        android:textAlignment="textStart"
+                        android:textColor="@color/recognition_sheet_text"
+                        android:textDirection="anyRtl"
+                        android:textSize="16sp" />
+                </ScrollView>
+            </LinearLayout>
+        </FrameLayout>
+
+        <Button
+            android:id="@+id/btnRecognitionStartStop"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/recognition_primary_bg"
+            android:filterTouchesWhenObscured="true"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="48dp"
+            android:singleLine="true"
+            android:text="@string/recognition_start"
+            android:textColor="@color/recognition_primary_text"
+            android:textSize="15sp"
+            app:cornerRadius="14dp" />
+
+        <Button
+            android:id="@+id/btnRecognitionUseOnce"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/recognition_primary_bg"
+            android:filterTouchesWhenObscured="true"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="48dp"
+            android:text="@string/recognition_offline_once"
+            android:textColor="@color/recognition_primary_text"
+            android:textSize="15sp"
+            android:visibility="gone"
+            app:cornerRadius="14dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnRecognitionCancel"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/recognition_secondary_bg"
+                android:filterTouchesWhenObscured="true"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="48dp"
+                android:singleLine="true"
+                android:text="@android:string/cancel"
+                android:textColor="@color/recognition_sheet_text"
+                android:textSize="14sp"
+                app:cornerRadius="12dp" />
+
+            <Button
+                android:id="@+id/btnRecognitionAdvanced"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/recognition_secondary_bg"
+                android:ellipsize="end"
+                android:filterTouchesWhenObscured="true"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="48dp"
+                android:singleLine="true"
+                android:text="@string/settings_additional_features"
+                android:textColor="@color/recognition_sheet_text"
+                android:textSize="14sp"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+</FrameLayout>

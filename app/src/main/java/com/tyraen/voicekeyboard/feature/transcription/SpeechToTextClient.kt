@@ -27,7 +27,8 @@ data class TranscriptionConfig(
     /** Optional local ranges. The first segment also owns [model] and [language]. */
     val segments: List<OnDeviceSpeech.Segment> = emptyList()
 ) {
-    val speechAuthConfigured: Boolean get() = authMode.isConfigured(endpoint, apiKey)
+    val speechAuthConfigured: Boolean
+        get() = endpoint == OnDeviceSpeech.ENDPOINT || authMode.isConfigured(endpoint, apiKey)
 
     /** A capture may outlive a change of trust, including a switch away from system roots. */
     internal suspend fun trustStillCurrent(profileId: String, load: suspend () -> EndpointProfiles): Boolean {

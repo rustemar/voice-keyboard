@@ -25,6 +25,18 @@ class PcmAmplitudeWindowTest {
         assertEquals(AmplitudeEndpointer.Action.STOP, endpointer.action(150 + limits.completeSilenceMs))
     }
 
+    @Test fun `manual stop endpointer waits through silence and initial pause`() {
+        val limits = RecognitionSession.Limits(maximumCaptureMs = 600_000, automaticStop = false)
+        val endpointer = AmplitudeEndpointer(limits, 0)
+        assertTrue(endpointer.amplitude(800, 100))
+        assertTrue(endpointer.hasSpeech)
+        assertEquals(AmplitudeEndpointer.Action.WAIT, endpointer.action(100 + limits.completeSilenceMs))
+        assertEquals(AmplitudeEndpointer.Action.WAIT, endpointer.action(599_999))
+        assertEquals(AmplitudeEndpointer.Action.STOP, endpointer.action(600_000))
+        val quiet = AmplitudeEndpointer(limits, 0)
+        assertEquals(AmplitudeEndpointer.Action.WAIT, quiet.action(limits.noSpeechTimeoutMs + 1))
+    }
+
     @Test fun `levels include negative peaks but never stale samples past a short read`() {
         val window = PcmAmplitudeWindow(200)
         val samples = shortArrayOf(-17, Short.MIN_VALUE)

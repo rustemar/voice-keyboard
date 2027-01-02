@@ -144,8 +144,8 @@ internal fun settingLinks(
     if (!combined) advanced(R.string.qc_beta_title)
     if (supportsRecognition) {
         add(SettingLink(R.string.recognition_apps_allow, R.string.recognition_apps, GuidePage.MORE,
-            R.id.btnAdvancedSettings, aliases = if (mode.showServerTools)
-                listOf(R.string.recognition_select, R.string.recognition_setup) else emptyList()))
+            R.id.btnAdvancedSettings,
+            aliases = listOf(R.string.recognition_select, R.string.recognition_setup)))
         if (mode.showServerTools) advanced(R.string.recognition_offline_allow, R.string.recognition_apps)
     }
     advanced(R.string.terminal_review_dictation, R.string.pp_terminal)

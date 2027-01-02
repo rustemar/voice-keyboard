@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- External dictation panel inside the keyboard's own IME slot. Fixed height mirrors the keyboard
+     that was replaced; all widgets are platform views because the service uses the platform
+     inflater. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/imeExternalRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/recognition_sheet_bg">
+
+    <LinearLayout
+        android:id="@+id/imeExternalPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_recognition_sheet"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_recognition_handle"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:minHeight="24dp"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/imeExternalStateIcon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_mic" />
+
+            <TextView
+                android:id="@+id/imeExternalStatus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:ellipsize="end"
+                android:gravity="start|center_vertical"
+                android:maxLines="2"
+                android:text="@string/status_recording"
+                android:textColor="@color/recognition_sheet_text"
+                android:textDirection="anyRtl"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/imeExternalProgress"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:indeterminate="true"
+                android:indeterminateTint="@color/recognition_sheet_accent"
+                android:visibility="invisible" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/imeExternalDraftArea"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/imeExternalDraftCard"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_recognition_draft"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.04"
+                    android:text="@string/live_draft"
+                    android:textColor="@color/recognition_sheet_accent"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <ScrollView
+                    android:id="@+id/imeExternalDraftScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="2dp"
+                    android:layout_weight="1"
+                    android:clipToPadding="false"
+                    android:fadeScrollbars="true"
+                    android:fillViewport="true"
+                    android:overScrollMode="ifContentScrolls"
+                    android:scrollbars="vertical">
+
+                    <TextView
+                        android:id="@+id/imeExternalDraftText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="start|top"
+                        android:includeFontPadding="false"
+                        android:lineSpacingMultiplier="1.08"
+                        android:textAlignment="textStart"
+                        android:textColor="@color/recognition_sheet_text"
+                        android:textDirection="anyRtl"
+                        android:textSize="16sp" />
+                </ScrollView>
+            </LinearLayout>
+        </FrameLayout>
+
+        <Button
+            android:id="@+id/btnImeExternalStop"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_ime_external_button"
+            android:backgroundTint="@color/recognition_primary_bg"
+            android:filterTouchesWhenObscured="true"
+            android:minHeight="48dp"
+            android:singleLine="true"
+            android:text="@string/test_stop"
+            android:textColor="@color/recognition_primary_text"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/btnImeExternalCancel"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_ime_external_button"
+            android:backgroundTint="@color/recognition_secondary_bg"
+            android:filterTouchesWhenObscured="true"
+            android:minHeight="48dp"
+            android:singleLine="true"
+            android:text="@android:string/cancel"
+            android:textColor="@color/recognition_sheet_text"
+            android:textSize="14sp" />
+    </LinearLayout>
+</FrameLayout>

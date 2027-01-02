@@ -74,10 +74,10 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         get() = options.getBoolean("earlyGiga", true)
         set(value) { options.edit().putBoolean("earlyGiga", value).apply() }
 
-    override fun beginEarly(route: OnDeviceSpeech.Route): OnDeviceSpeech.Early? {
+    override fun beginEarly(route: OnDeviceSpeech.Route, preview: Boolean): OnDeviceSpeech.Early? {
         SpeechBenchmark.interruptForDictation()
         val model = LocalModels.all.find { it.id == route.model } ?: return null
-        if (model.engine == Engine.TINY && liveDraft) {
+        if (model.engine == Engine.TINY && (liveDraft || preview)) {
             val codes = route.candidates.map { TinyLanguages.detectorCode(it.language) }
             val windows = TinyLanguages.Windows()
             return TinyCapture(earlyScope, route, SystemClock::elapsedRealtime,

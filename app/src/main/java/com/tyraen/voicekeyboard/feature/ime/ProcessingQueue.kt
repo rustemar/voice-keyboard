@@ -116,6 +116,10 @@ class ProcessingQueue internal constructor(
         fun onProcessingPhaseChanged(phase: ProcessingPhase)
         fun onSpeechRouteChanged(route: SpeechRoute?) {}
         fun onEmptyLocalDictation(editorSessionToken: Long) {}
+        /** The exact local recording that produced no text, for hosts that own that capture. */
+        fun onLocalDictationEmpty(workId: String) {}
+        /** A recording was parked for attention/retry; lets a host end its own external session. */
+        fun onDictationFailed(workId: String) {}
         fun onFailedCountChanged(count: Int)
         fun onError(message: String)
         fun onCancellableWorkChanged(available: Boolean) {}
@@ -838,9 +842,12 @@ class ProcessingQueue internal constructor(
 
     private suspend fun completeEmpty(item: QueueItem) {
         complete(item)
+        checkActive(item)
+        if (item.isLocal && !item.isReplay) {
+            notifyListener("local dictation empty") { it.onLocalDictationEmpty(item.workId) }
+        }
         val editor = item.editorSessionToken ?: return
         if (!item.isLocal || item.isReplay || item.createdAt != latestCaptureAt || queue.isNotEmpty()) return
-        checkActive(item)
         notifyListener("empty local dictation") { it.onEmptyLocalDictation(editor) }
     }
 
@@ -935,6 +942,7 @@ class ProcessingQueue internal constructor(
             withContext(NonCancellable) { store.update(checkNotNull(item.parkedId), state) }
         }
         checkActive(item)
+        notifyListener("dictation failed") { it.onDictationFailed(item.workId) }
         if (!permanent) ensureRetryLoop()
     }
 
@@ -1217,6 +1225,29 @@ class ProcessingQueue internal constructor(
     /** Cancel one newest-created undelivered item, regardless of its current processing stage. */
     fun cancelLatest(): Boolean {
         val identity = latestWork() ?: return false
+        return cancelIdentity(identity)
+    }
+
+    /**
+     * Cancel exactly [workId] when it is still cancellable. Unlike [cancelLatest], this never
+     * touches an unrelated older or newer recording. Returns false once delivery/commit started.
+     */
+    fun cancelWork(workId: String): Boolean {
+        if (workId in cancelledWork || workId in committingWork || workId in deliveredWork) return false
+        val identity = reservations[workId]?.identity
+            ?: queue.firstOrNull { it.workId == workId }?.let { WorkIdentity(it.workId, it.createdAt) }
+            ?: activeItem?.takeIf { it.workId == workId }?.let { WorkIdentity(it.workId, it.createdAt) }
+            ?: store.recordings.value.firstOrNull { it.workId == workId }?.let { WorkIdentity(it.workId, it.createdAt) }
+            ?: return false
+        return cancelIdentity(identity)
+    }
+
+    /** True while [workId] is reserved, queued, active or still durably parked. */
+    fun hasWork(workId: String): Boolean =
+        reservations.containsKey(workId) || queue.any { it.workId == workId } ||
+            activeItem?.workId == workId || store.recordings.value.any { it.workId == workId }
+
+    private fun cancelIdentity(identity: WorkIdentity): Boolean {
         cancelledWork.add(identity.workId) // synchronous fence before callbacks or any suspension
         editorOrigins.remove(identity.workId)
         val reservation = reservations.remove(identity.workId)

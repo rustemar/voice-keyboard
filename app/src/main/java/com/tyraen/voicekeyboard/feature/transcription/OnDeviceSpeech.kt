@@ -28,8 +28,11 @@ interface OnDeviceSpeech : SpeechToTextClient {
     /** Snapshot the route before opening the microphone, including for a later disk retry. */
     fun selectedRoute(): Route?
 
-    /** Optional per-recording work. Only the original queue item receives this in-memory handle. */
-    fun beginEarly(route: Route): Early? = null
+    /**
+     * Optional per-recording work. Only the original queue item receives this in-memory handle.
+     * [preview] asks for a streaming draft even when the keyboard preference is off.
+     */
+    fun beginEarly(route: Route, preview: Boolean = false): Early? = null
 
     interface Early {
         val decodedSamples: Int

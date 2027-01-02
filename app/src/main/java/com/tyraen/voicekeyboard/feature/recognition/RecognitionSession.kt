@@ -59,7 +59,12 @@ internal class RecognitionSession(
         val completeSilenceMs: Long = 1_200,
         val minimumListeningMs: Long = 0,
         val maximumRequestMs: Long = 45_000,
-        val speechAmplitude: Int = 600
+        val speechAmplitude: Int = 600,
+        /**
+         * False for external dictation windows: only the user's Stop/Cancel or the capture
+         * ceiling ends the recording, never silence or an initial pause.
+         */
+        val automaticStop: Boolean = true
     ) {
         init {
             require(maximumCaptureMs > 0 && noSpeechTimeoutMs > 0 && completeSilenceMs > 0)

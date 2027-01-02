@@ -58,7 +58,8 @@
                     <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchRecognitionOffline"
                         style="@style/AdvancedSettingsSwitch" android:filterTouchesWhenObscured="true"
                         android:text="@string/recognition_offline_allow" />
-                    <TextView style="@style/AdvancedSettingsHint" android:text="@string/recognition_offline_allow_hint" />
+                    <TextView android:id="@+id/recognitionOfflineHint" style="@style/AdvancedSettingsHint"
+                        android:text="@string/recognition_offline_allow_hint" />
                     <Button android:id="@+id/btnRecognitionSettings" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:minHeight="48dp"
                         android:text="@string/recognition_select" android:textColor="@color/text_primary"

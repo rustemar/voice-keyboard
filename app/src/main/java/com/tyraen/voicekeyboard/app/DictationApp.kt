@@ -8,6 +8,7 @@ import com.tyraen.voicekeyboard.core.config.ThemeManager
 import com.tyraen.voicekeyboard.core.locale.InterfaceLanguageManager
 import com.tyraen.voicekeyboard.core.logging.DiagnosticLog
 import com.tyraen.voicekeyboard.core.logging.FaultCapture
+import com.tyraen.voicekeyboard.core.ui.ImeHeightTracker
 import com.tyraen.voicekeyboard.feature.audio.MicrophoneCaptureSession
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +26,7 @@ open class DictationApp : Application() {
         ServiceLocator.initialize(this)
         ThemeManager.apply(this)
         FaultCapture.attach(this)
+        registerActivityLifecycleCallbacks(ImeHeightTracker.activityCallbacks())
         DiagnosticLog.init(filesDir)
         DiagnosticLog.record(
             "App",

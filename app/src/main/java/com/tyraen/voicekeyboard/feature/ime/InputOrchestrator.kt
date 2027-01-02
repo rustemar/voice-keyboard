@@ -124,7 +124,15 @@ class InputOrchestrator(
     private val createAutoSendRequest: (enabled: Boolean) -> AutoSendPolicy.Request? = { null },
     private val invalidateAutoSend: () -> Unit = {},
     /** The host view supplies haptics at the same capture transitions as the sound cues. */
-    onRecordingHaptic: () -> Unit = {}
+    onRecordingHaptic: () -> Unit = {},
+    /** Correlates a local empty transcript with the exact capture that produced it. */
+    private val onLocalWorkEmpty: (String) -> Unit = {},
+    /** Correlates a parked failed transcription with the exact capture that produced it. */
+    private val onWorkFailed: (String) -> Unit = {},
+    /** Publishes the work identity as soon as a capture reserves its place in the queue. */
+    private val onCaptureWorkId: (String) -> Unit = {},
+    /** A stopped capture produced no usable audio or could not be handed to the queue. */
+    private val onCaptureLost: () -> Unit = {}
 ) {
 
     companion object {
@@ -229,6 +237,8 @@ class InputOrchestrator(
                 ) && isLocalEnabled()
             ) this@InputOrchestrator.onEmptyLocalDictation()
         }
+        override fun onLocalDictationEmpty(workId: String) = this@InputOrchestrator.onLocalWorkEmpty(workId)
+        override fun onDictationFailed(workId: String) = this@InputOrchestrator.onWorkFailed(workId)
         override fun onFailedCountChanged(count: Int) = this@InputOrchestrator.onFailedCountChanged(count)
         override fun onCancellableWorkChanged(available: Boolean) =
             this@InputOrchestrator.onCancellableWorkChanged(available)
@@ -659,7 +669,17 @@ class InputOrchestrator(
         disclosureReady && ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
-    fun beginCapture(userInitiated: Boolean = true) {
+    /**
+     * [preview] streams the local draft even when the keyboard preview preference is off.
+     * [localEditingGrant] keeps an external/caller-owned dictation on the raw transcript.
+     * [enableSilenceAutoStop] is off for external dictation, which ends only on Stop or Cancel.
+     */
+    fun beginCapture(
+        userInitiated: Boolean = true,
+        preview: Boolean = false,
+        localEditingGrant: Boolean = true,
+        enableSilenceAutoStop: Boolean = true
+    ) {
         if (settingsUnavailable || capture.isActive || currentPhase is InputPhase.Capturing || isCaptureLoading()) return
         if (!hasMicPermission()) {
             moveTo(InputPhase.Failed(R.string.error_mic_permission))
@@ -677,8 +697,11 @@ class InputOrchestrator(
             }
             loaded = withCheckedBackup(loaded)
         }
+        val displayedEditing = if (localEditingGrant) {
+            localEditing()?.takeIf { it.localConsent == shownConsent() }
+        } else null
         val destination = CaptureDestination.pin(onDevice, loaded, combined, ServiceLocator.expectsLocalEngine,
-            localEditing()?.takeIf { it.localConsent == shownConsent() })
+            displayedEditing)
         if (destination == null && !isLocalEnabled()) return // The provider is still loading.
         if (destination == null || (destination.local == null && loaded?.speechAuthConfigured == false)) {
             DiagnosticLog.record(TAG, "beginCapture: speech recognition not configured")
@@ -691,13 +714,13 @@ class InputOrchestrator(
         val pauseMs = (preferences?.silenceAutoStopPauseMs ?: SilenceAutoStopSettings.DEFAULT_PAUSE_MS).toLong()
         val now = SystemClock.elapsedRealtime()
         val route = destination.local
-        val early = route?.let { onDevice?.beginEarly(it) }
+        val early = route?.let { onDevice?.beginEarly(it, preview) }
         val editor = DictationOrigin(
             editorSessionToken(),
             captureAnchor(early?.hasPreview == true || destination.localEditing != null)
         )
         val began = run {
-            val endpointer = SpeechProbabilityEndpointer(pauseMs, now, silenceAutoStopEnabled)
+            val endpointer = SpeechProbabilityEndpointer(pauseMs, now, silenceAutoStopEnabled && enableSilenceAutoStop)
             speechEndpointer = endpointer
             // Each recording owns its recurrent model state. Creation and inference stay on the
             // analysis worker; the recorder writes independently even while the model warms up.
@@ -773,6 +796,7 @@ class InputOrchestrator(
             hapticsEnabled = !preferenceLoader.isLoading && preferences?.microphoneHapticsEnabled == true
         )
         moveTo(InputPhase.Capturing(SystemClock.elapsedRealtime()))
+        onCaptureWorkId(identity.workId)
         early?.draft?.let { words ->
             draftJob = scope.launch {
                 words.collect { if (earlyRecognition === early) onDraft(it) }
@@ -821,6 +845,7 @@ class InputOrchestrator(
             early?.cancel()
             pending.cancel()
             moveTo(InputPhase.Ready)
+            onCaptureLost()
             return
         }
         // Stopping relinquishes the microphone immediately. Closing the WAV header and analysis
@@ -837,6 +862,7 @@ class InputOrchestrator(
                     processingQueue.invalidatePendingAutoSend("empty_capture")
                     processingQueue.releaseReservation(identity)
                     DiagnosticLog.record(TAG, "finishCapture: nothing usable captured (${pending.durationMs}ms)")
+                    onCaptureLost()
                     return@reserve
                 }
                 ownedFile = file
@@ -871,6 +897,7 @@ class InputOrchestrator(
                 processingQueue.invalidatePendingAutoSend("capture_handover_failed")
                 processingQueue.releaseReservation(identity)
                 DiagnosticLog.recordFailure(TAG, "Capture handover failed; source retained", error)
+                onCaptureLost()
             } finally {
                 if (!transferred) early?.cancel()
             }

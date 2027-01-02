@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- External dictation sheet: always dark, matching the keyboard's dark palette. -->
+    <color name="recognition_sheet_bg">#FF1B1B1F</color>
+    <color name="recognition_sheet_card">#FF2D2D32</color>
+    <color name="recognition_sheet_card_pressed">#FF3B3B42</color>
+    <color name="recognition_sheet_stroke">#FF3D3D42</color>
+    <color name="recognition_sheet_text">#FFFFFFFF</color>
+    <color name="recognition_sheet_muted">#FF9CA3AF</color>
+    <color name="recognition_sheet_accent">#FFB79AFF</color>
+    <color name="recognition_sheet_handle">#FF4A4A54</color>
+    <color name="recognition_sheet_disabled_bg">#FF33333A</color>
+    <color name="recognition_sheet_disabled_text">#FF8A8A93</color>
+    <color name="recognition_primary">#FF7C4DFF</color>
+    <color name="recognition_primary_pressed">#FF6A3DE0</color>
+    <color name="recognition_recording">#FFFF1744</color>
+    <color name="recognition_transcribing">#FFFFAB00</color>
+    <color name="recognition_warning">#FFFBBF24</color>
+</resources>

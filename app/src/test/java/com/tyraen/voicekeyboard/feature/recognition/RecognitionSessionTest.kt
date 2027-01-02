@@ -2,6 +2,7 @@ package com.tyraen.voicekeyboard.feature.recognition
 
 import com.tyraen.voicekeyboard.core.config.SpeechAuthMode
 import com.tyraen.voicekeyboard.feature.audio.CaptureFinalization
+import com.tyraen.voicekeyboard.feature.transcription.OnDeviceSpeech
 import com.tyraen.voicekeyboard.feature.transcription.SpeechToTextClient
 import com.tyraen.voicekeyboard.feature.transcription.TranscriptionConfig
 import kotlinx.coroutines.CancellationException
@@ -134,6 +135,17 @@ class RecognitionSessionTest {
         assertTrue(cloud.requests.isEmpty())
     }
 
+    @Test fun `local device endpoint accepts recognition without an API key`() = runTest {
+        val f = Fixture(this)
+        val local = f.config.copy(apiKey = "", endpoint = OnDeviceSpeech.ENDPOINT, model = "tinyasr", language = "ar")
+        assertTrue(f.session.start(local))
+        f.session.stop()
+        runCurrent()
+        assertEquals(1, f.calls)
+        assertEquals(local.copy(recordingDurationMs = 800), f.requests.single())
+        assertEquals(listOf("ready", "end", "result:recognized words"), f.events)
+    }
+
     @Test fun `explicit stop uploads quiet speech once with request language and duration`() = runTest {
         val f = Fixture(this)
         assertTrue(f.start())
@@ -161,6 +173,37 @@ class RecognitionSessionTest {
         assertEquals(1, f.calls)
         assertFalse(f.microphoneHeld)
         assertFalse(f.file.exists())
+    }
+
+    @Test fun `manual stop limits ignore silence and initial pause until stop or ceiling`() = runTest {
+        val f = Fixture(this, RecognitionSession.Limits(automaticStop = false))
+        assertTrue(f.start())
+        repeat(10) { f.amplitude(0); advanceTimeBy(1_000) }
+        runCurrent()
+        assertTrue(f.session.isRecording)
+        assertTrue(f.errors.isEmpty())
+        assertEquals(0, f.calls)
+        f.amplitude(3000); advanceTimeBy(150); f.amplitude(3000)
+        advanceTimeBy(10_000); runCurrent()
+        assertTrue(f.session.isRecording)
+        assertEquals(0, f.calls)
+        f.session.stop()
+        runCurrent()
+        assertEquals(1, f.calls)
+        assertEquals(1, f.events.count { it == "end" })
+        assertEquals(1, f.events.count { it == "result:recognized words" })
+        assertFalse(f.microphoneHeld)
+        assertFalse(f.file.exists())
+    }
+
+    @Test fun `manual stop limits still enforce the capture ceiling`() = runTest {
+        val f = Fixture(this, RecognitionSession.Limits(maximumCaptureMs = 2_000, automaticStop = false))
+        f.start()
+        repeat(14) { f.amplitude(3000); advanceTimeBy(150) }
+        runCurrent()
+        assertEquals(1, f.calls)
+        assertEquals(1, f.events.count { it.startsWith("result:") })
+        assertFalse(f.microphoneHeld)
     }
 
     @Test fun `initial silence ends with speech timeout and never uploads`() = runTest {

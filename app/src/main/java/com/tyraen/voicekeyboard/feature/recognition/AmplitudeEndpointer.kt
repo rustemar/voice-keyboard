@@ -26,6 +26,7 @@ internal class AmplitudeEndpointer(
     fun action(nowMs: Long): Action {
         val elapsed = (nowMs - startedAtMs).coerceAtLeast(0)
         if (elapsed >= limits.maximumCaptureMs) return Action.STOP
+        if (!limits.automaticStop) return Action.WAIT
         if (!hasSpeech && elapsed >= maxOf(limits.noSpeechTimeoutMs, limits.minimumListeningMs)) {
             return Action.SPEECH_TIMEOUT
         }

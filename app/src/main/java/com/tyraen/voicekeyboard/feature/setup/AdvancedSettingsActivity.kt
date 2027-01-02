@@ -88,10 +88,10 @@ class AdvancedSettingsActivity : AppCompatActivity() {
                 scope.launch {
                     val store = ServiceLocator.preferenceStore
                     if (!(MicPermission.disclosureAccepted(this@AdvancedSettingsActivity, store) ?: return@launch)) {
-                        if (options.recognitionEnabled && RecognitionAccess.serverMode() && !isFinishing) {
+                        if (options.recognitionEnabled && !isFinishing) {
                             startActivity(Intent(this@AdvancedSettingsActivity, MicrophonePermissionActivity::class.java))
                         }
-                    } else if (options.recognitionEnabled && RecognitionAccess.serverMode() && !isFinishing) {
+                    } else if (options.recognitionEnabled && !isFinishing) {
                         MicPermission.requestOrOpenSettings(this@AdvancedSettingsActivity, store)
                     }
                 }
@@ -171,15 +171,19 @@ class AdvancedSettingsActivity : AppCompatActivity() {
     private fun refreshRecognitionOptions() {
         val enabled = options.recognitionEnabled
         val server = RecognitionAccess.serverMode()
-        findViewById<TextView>(R.id.recognitionAppsHint).setText(
-            if (server) R.string.recognition_apps_hint else R.string.recognition_server_only
-        )
-        findViewById<View>(R.id.externalDictationDetails).isVisible = enabled && server
+        findViewById<TextView>(R.id.recognitionAppsHint).setText(when {
+            server -> R.string.recognition_apps_hint
+            RecognitionAccess.selectedLocalRoute() == null -> R.string.local_missing_model
+            else -> R.string.local_edit_private
+        })
+        findViewById<View>(R.id.externalDictationDetails).isVisible = enabled
+        // Skipping the upload confirmation is a server-only option.
+        findViewById<View>(R.id.switchRecognitionOffline).isVisible = server
+        findViewById<View>(R.id.recognitionOfflineHint).isVisible = server
         findViewById<SwitchCompat>(R.id.switchRecognitionApps).apply {
             isChecked = enabled
-            // A previously granted opt-in can still be revoked while dictating locally.
-            isEnabled = server || enabled
-            setTextColor(getColor(if (isEnabled) R.color.key_text else R.color.status_text))
+            isEnabled = true
+            setTextColor(getColor(R.color.key_text))
         }
         findViewById<SwitchCompat>(R.id.switchRecognitionOffline).apply {
             isEnabled = enabled
