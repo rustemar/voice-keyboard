@@ -2,10 +2,12 @@ package com.tyraen.voicekeyboard.feature.update
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Typeface
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
+import android.text.style.StyleSpan
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -170,12 +172,13 @@ class ReleaseChecker(client: OkHttpClient) {
             }
         }
 
-        val spanned = renderClickableLinks(context, message)
+        val spanned = renderReleaseNotes(context, message)
 
         val textView = TextView(context).apply {
             text = spanned
-            movementMethod = LinkMovementMethod.getInstance()
+            // Enabling selection resets the movement method, so install link handling last.
             setTextIsSelectable(true)
+            movementMethod = LinkMovementMethod.getInstance()
             setPadding(48, 32, 48, 16)
             setTextColor(context.resources.getColor(R.color.text_primary, context.theme))
             textSize = 15f
@@ -203,25 +206,24 @@ class ReleaseChecker(client: OkHttpClient) {
         builder.show()
     }
 
-    private fun renderClickableLinks(context: Context, text: String): SpannableStringBuilder {
-        // Build spans in display order. Replacing earlier Markdown links after collecting
-        // offsets would move later labels and could even place a span outside the text.
-        val links = Regex("""\[([^\[\]\n]+)]\(([^()\s]+)\)|(https://\S+)""")
+    private fun renderReleaseNotes(context: Context, text: String): SpannableStringBuilder {
         val result = SpannableStringBuilder()
-        var cursor = 0
-        for (match in links.findAll(text)) {
-            val url = safeLink(match.groupValues[2].ifEmpty { match.value }) ?: continue
-            result.append(text, cursor, match.range.first)
+        // Use the displayed offsets after removing markup, including any earlier links.
+        formatReleaseNotes(text) { label, bold, url ->
             val start = result.length
-            result.append(match.groupValues[1].ifEmpty { match.value })
-            result.setSpan(object : ClickableSpan() {
-                override fun onClick(widget: View) {
-                    LinkOpener.open(context, url)
-                }
-            }, start, result.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            cursor = match.range.last + 1
+            result.append(label)
+            if (bold) {
+                result.setSpan(StyleSpan(Typeface.BOLD), start, result.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            if (url != null) {
+                result.setSpan(object : ClickableSpan() {
+                    override fun onClick(widget: View) {
+                        LinkOpener.open(context, url)
+                    }
+                }, start, result.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
         }
-        return result.append(text, cursor, text.length)
+        return result
     }
 
     internal fun safeLink(raw: String): String? {
