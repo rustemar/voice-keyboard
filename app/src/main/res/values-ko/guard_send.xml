@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">받아쓰기 중 전송 키 숨기기</string>
+    <string name="guard_send_help">텍스트 변환이 끝날 때까지 종이비행기 버튼을 숨깁니다. 여러 줄 입력란에서 Enter 키가 평소에 전송을 실행하면 줄바꿈을 입력합니다.</string>
+</resources>

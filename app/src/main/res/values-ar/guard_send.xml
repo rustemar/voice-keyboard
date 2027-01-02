@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">إخفاء مفتاح الإرسال أثناء الإملاء</string>
+    <string name="guard_send_help">يخفي زر الطائرة الورقية حتى يكتمل تحويل الكلام إلى نص. في الحقول متعددة الأسطر، يبدأ مفتاح الإدخال سطرًا جديدًا إذا كان يُستخدم عادةً للإرسال.</string>
+</resources>

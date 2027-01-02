@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">Ocultar a tecla de envio durante o ditado</string>
+    <string name="guard_send_help">Oculta o avião de papel até terminar a transcrição. Em campos com várias linhas, Enter insere uma quebra de linha se normalmente envia o texto.</string>
+</resources>

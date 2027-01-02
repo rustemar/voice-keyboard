@@ -24,6 +24,10 @@ class AdvancedPreferences(private val context: Context) {
                 .applyAndVerify(context, preferences)
         }
 
+    var guardSendWhileDictating: Boolean
+        get() = preferences.getBoolean("guard_send", false)
+        set(value) { preferences.edit().putBoolean("guard_send", value).apply() }
+
     var compactTerminal: Boolean
         get() = preferences.getBoolean(COMPACT_TERMINAL, false)
         set(value) { preferences.edit().putBoolean(COMPACT_TERMINAL, value).apply() }

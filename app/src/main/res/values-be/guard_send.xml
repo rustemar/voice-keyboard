@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">Хаваць клавішу адпраўкі падчас дыктоўкі</string>
+    <string name="guard_send_help">Хавае папяровы самалёцік да канца распазнавання. У шматрадковых палях Enter устаўляе новы радок, калі звычайна адпраўляе тэкст.</string>
+</resources>

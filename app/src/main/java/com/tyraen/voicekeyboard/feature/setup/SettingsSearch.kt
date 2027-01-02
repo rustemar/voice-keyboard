@@ -103,6 +103,7 @@ internal fun settingLinks(
     keyboard(R.string.guide_mic)
     if (combined) {
         keyboard(R.string.qc_beta_title, R.id.switchQuickCorrection)
+        keyboard(R.string.guard_send, R.id.switchGuardSend)
         keyboard(R.string.typing_glide, R.id.switchGestureTyping)
         keyboard(R.string.typing_capitalize, R.id.switchCapitalizeSentences)
         keyboard(R.string.typing_letters, R.id.switchLettersFirst)

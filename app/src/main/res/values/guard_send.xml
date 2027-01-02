@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">Hide Send key during dictation</string>
+    <string name="guard_send_help">Hides the paper plane until transcription finishes. In multiline fields, Enter inserts a line break if it normally sends.</string>
+</resources>

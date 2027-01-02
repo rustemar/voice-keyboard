@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">बोलते समय भेजें कुंजी छिपाएँ</string>
+    <string name="guard_send_help">बोली को टेक्स्ट में बदलने तक कागज़ के विमान वाला बटन छिपा रहता है। कई पंक्तियों वाले फ़ील्ड में, अगर Enter से सामान्यतः संदेश भेजा जाता है, तो उससे नई पंक्ति जुड़ती है।</string>
+</resources>
