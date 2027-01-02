@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Appunti</string>
+    <string name="clipboard_history_tip">Tocca per incollare · Tieni premuto per modificare</string>
+    <string name="clipboard_history_empty">Copia del testo per vederlo qui. Rimane su questo dispositivo finché non lo elimini.</string>
+    <string name="clipboard_history_clear">Cancella tutto</string>
+    <string name="clipboard_history_confirm">Eliminare tutti i ritagli salvati?</string>
+    <string name="clipboard_history_more">Mostra ritagli precedenti</string>
+    <string name="clipboard_history_error">Impossibile accedere alla cronologia degli appunti</string>
+    <string name="clipboard_history_edit">Modifica ritaglio</string>
+    <string name="clipboard_history_too_long">Ritaglio troppo lungo da salvare</string>
+    <string name="clipboard_history_enable">Salva cronologia degli appunti</string>
+    <string name="clipboard_history_privacy">Il testo copiato rimane sul dispositivo finché non lo elimini. I ritagli contrassegnati come sensibili vengono ignorati.</string>
+    <string name="clipboard_history_pause">Sospendi salvataggio</string>
+    <string name="clipboard_history_resume">Riprendi salvataggio</string>
+    <string name="clipboard_history_search">Cerca negli appunti</string>
+    <string name="clipboard_history_no_matches">Nessun risultato</string>
+</resources>

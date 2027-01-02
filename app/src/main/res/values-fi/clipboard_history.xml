@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Leikepöytä</string>
+    <string name="clipboard_history_tip">Liitä napauttamalla · Muokkaa pitämällä painettuna</string>
+    <string name="clipboard_history_empty">Kopioi tekstiä nähdäksesi sen täällä. Teksti säilyy laitteessa, kunnes poistat sen.</string>
+    <string name="clipboard_history_clear">Tyhjennä kaikki</string>
+    <string name="clipboard_history_confirm">Poistetaanko kaikki tallennetut leikkeet?</string>
+    <string name="clipboard_history_more">Näytä vanhemmat leikkeet</string>
+    <string name="clipboard_history_error">Leikepöydän historiaa ei voitu avata</string>
+    <string name="clipboard_history_edit">Muokkaa leikettä</string>
+    <string name="clipboard_history_too_long">Leike on liian pitkä tallennettavaksi</string>
+    <string name="clipboard_history_enable">Tallenna leikepöydän historia</string>
+    <string name="clipboard_history_privacy">Kopioitu teksti säilyy laitteessa, kunnes poistat sen. Arkaluonteisiksi merkityt leikkeet ohitetaan.</string>
+    <string name="clipboard_history_pause">Keskeytä tallennus</string>
+    <string name="clipboard_history_resume">Jatka tallennusta</string>
+    <string name="clipboard_history_search">Hae leikepöydältä</string>
+    <string name="clipboard_history_no_matches">Ei osumia</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Буфер обмена</string>
+    <string name="clipboard_history_tip">Нажмите для вставки · Удерживайте для редактирования</string>
+    <string name="clipboard_history_empty">Скопируйте текст, чтобы увидеть его здесь. Он хранится на устройстве до удаления.</string>
+    <string name="clipboard_history_clear">Очистить всё</string>
+    <string name="clipboard_history_confirm">Удалить все сохранённые фрагменты?</string>
+    <string name="clipboard_history_more">Показать более старые фрагменты</string>
+    <string name="clipboard_history_error">Не удалось открыть историю буфера обмена</string>
+    <string name="clipboard_history_edit">Редактировать фрагмент</string>
+    <string name="clipboard_history_too_long">Фрагмент слишком длинный для сохранения</string>
+    <string name="clipboard_history_enable">Сохранять историю буфера обмена</string>
+    <string name="clipboard_history_privacy">Скопированный текст хранится на устройстве до удаления. Фрагменты с отметкой о конфиденциальности пропускаются.</string>
+    <string name="clipboard_history_pause">Приостановить сохранение</string>
+    <string name="clipboard_history_resume">Возобновить сохранение</string>
+    <string name="clipboard_history_search">Поиск в буфере обмена</string>
+    <string name="clipboard_history_no_matches">Совпадений нет</string>
+</resources>

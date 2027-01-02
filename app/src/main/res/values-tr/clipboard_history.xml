@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Pano</string>
+    <string name="clipboard_history_tip">Yapıştırmak için dokunun · Düzenlemek için basılı tutun</string>
+    <string name="clipboard_history_empty">Burada görmek için metin kopyalayın. Silene kadar bu cihazda saklanır.</string>
+    <string name="clipboard_history_clear">Tümünü temizle</string>
+    <string name="clipboard_history_confirm">Kaydedilen tüm parçalar silinsin mi?</string>
+    <string name="clipboard_history_more">Eski parçaları göster</string>
+    <string name="clipboard_history_error">Pano geçmişine erişilemedi</string>
+    <string name="clipboard_history_edit">Parçayı düzenle</string>
+    <string name="clipboard_history_too_long">Parça kaydedilemeyecek kadar uzun</string>
+    <string name="clipboard_history_enable">Pano geçmişini kaydet</string>
+    <string name="clipboard_history_privacy">Kopyalanan metin silene kadar bu cihazda kalır. Hassas olarak işaretlenen parçalar atlanır.</string>
+    <string name="clipboard_history_pause">Kaydetmeyi duraklat</string>
+    <string name="clipboard_history_resume">Kaydetmeyi sürdür</string>
+    <string name="clipboard_history_search">Panoda ara</string>
+    <string name="clipboard_history_no_matches">Eşleşme yok</string>
+</resources>

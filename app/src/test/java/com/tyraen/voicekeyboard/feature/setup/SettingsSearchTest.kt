@@ -247,7 +247,8 @@ class SettingsSearchTest {
             R.string.qc_beta_title to R.id.switchQuickCorrection,
             R.string.typing_glide to R.id.switchGestureTyping,
             R.string.typing_capitalize to R.id.switchCapitalizeSentences,
-            R.string.typing_letters to R.id.switchLettersFirst
+            R.string.typing_letters to R.id.switchLettersFirst,
+            R.string.clipboard_history_enable to R.id.switchClipboardHistory
         )) {
             val link = links.single { it.title == title }
             assertEquals(GuidePage.KEYBOARD, link.page)

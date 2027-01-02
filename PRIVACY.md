@@ -124,6 +124,14 @@ The keyboard temporarily saves the result in private storage before delivery. A 
 
 **Copy** writes a result to the system clipboard and leaves the saved entry in place. Other apps may read copied text under Android’s clipboard rules. Inserting or deleting a saved entry does not erase copies already on the clipboard, in another app or in the optional [recent dictation context](#recent-dictation-context).
 
+### Clipboard history
+
+Saving is off until you turn on **Save clipboard history** under **Keyboard and appearance**. Turning it off leaves existing history available and pauses saving. Resuming skips the latest clip from before re-enabling. First-time enabling imports the current eligible clip and listens for changes while Android keeps the selected keyboard service running, including between apps when its window is hidden. Opening a normal editor can also capture the latest clip. Earlier clips cannot be recovered if the keyboard missed them. Copies made while another keyboard is active, while this process is stopped or while access is restricted can be missed.
+
+The keyboard saves plain text from the first item, up to 131,072 UTF-16 units, in its private, non-backed-up database. It skips clips flagged as sensitive and hides history in password fields and fields that request no personalized learning. Other apps may leave sensitive content unmarked. Pause saving before copying confidential information. The keyboard does not send this history to speech services, include it in settings exports or open clipboard links.
+
+There is no timer or item-count limit. Recopying identical text brings it to the top. Editing, deleting or clearing saved clips does not change Android’s current clip or copies already pasted elsewhere. To prevent immediate re-import, a local fingerprint and available timestamp for the last copy remain after deletion. On Android 7, a repeated identical copy may be ignored until another clip or a clear is observed. Clearing the app’s data or uninstalling it removes the history.
+
 ### Optional correction tools
 
 While the keyboard is visible in an editor, the clipboard bar can show a short plain-text preview of the first clipboard item. It shows a generic paste action for clips marked sensitive, password fields and fields requesting no personalized learning. Building the preview does not open linked documents. **Paste** reads the current clipboard. **Cut all text** requests an extract from the editor, then asks it to select and cut the whole field. This can put the entire field on the system clipboard.

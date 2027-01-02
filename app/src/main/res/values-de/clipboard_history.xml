@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Zwischenablage</string>
+    <string name="clipboard_history_tip">Tippen zum Einfügen · Halten zum Bearbeiten</string>
+    <string name="clipboard_history_empty">Kopiere Text, um ihn hier zu sehen. Er bleibt bis zum Löschen auf diesem Gerät gespeichert.</string>
+    <string name="clipboard_history_clear">Alle löschen</string>
+    <string name="clipboard_history_confirm">Alle gespeicherten Einträge löschen?</string>
+    <string name="clipboard_history_more">Ältere Einträge anzeigen</string>
+    <string name="clipboard_history_error">Kein Zugriff auf den Verlauf der Zwischenablage</string>
+    <string name="clipboard_history_edit">Eintrag bearbeiten</string>
+    <string name="clipboard_history_too_long">Eintrag ist zum Speichern zu lang</string>
+    <string name="clipboard_history_enable">Zwischenablageverlauf speichern</string>
+    <string name="clipboard_history_privacy">Kopierten Text bis zum Löschen auf diesem Gerät speichern. Als sensibel markierte Einträge werden übersprungen.</string>
+    <string name="clipboard_history_pause">Speichern pausieren</string>
+    <string name="clipboard_history_resume">Speichern fortsetzen</string>
+    <string name="clipboard_history_search">Zwischenablage durchsuchen</string>
+    <string name="clipboard_history_no_matches">Keine passenden Einträge</string>
+</resources>

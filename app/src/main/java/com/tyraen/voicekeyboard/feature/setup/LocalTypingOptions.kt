@@ -8,9 +8,16 @@ import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import com.tyraen.voicekeyboard.R
 import com.tyraen.voicekeyboard.core.config.AdvancedPreferences
+import com.tyraen.voicekeyboard.core.config.ClipboardHistoryPreferences
 
 /** The letter panel and its preferences apply to both local and provider dictation. */
 internal object LocalTypingOptions {
+    fun refreshClipboardHistory(host: SetupActivity) {
+        host.findViewById<SwitchCompat>(R.id.switchClipboardHistory)?.let {
+            it.isChecked = ClipboardHistoryPreferences(host).enabled
+        }
+    }
+
     fun bind(host: SetupActivity, parent: LinearLayout) {
         val prefs = AdvancedPreferences(host)
         parent.isVisible = true
@@ -24,6 +31,9 @@ internal object LocalTypingOptions {
                 isChecked = checked
                 setOnCheckedChangeListener { _, enabled -> update(enabled) }
             }
+
+        val history = ClipboardHistoryPreferences(host)
+        toggle(R.id.switchClipboardHistory, history.enabled) { history.enabled = it }
 
         val children = listOf(
             toggle(R.id.switchGestureTyping, prefs.gestureTyping) { prefs.gestureTyping = it },

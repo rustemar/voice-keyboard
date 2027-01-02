@@ -32,4 +32,13 @@
         style="@style/AdvancedSettingsSwitch"
         android:text="@string/typing_letters" />
     <TextView android:id="@+id/typingLettersHint" style="@style/AdvancedSettingsHint" />
+
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:background="@color/divider" android:layout_marginBottom="8dp" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchClipboardHistory"
+        style="@style/AdvancedSettingsSwitch"
+        android:text="@string/clipboard_history_enable" />
+    <TextView style="@style/AdvancedSettingsHint" android:text="@string/clipboard_history_privacy" />
 </LinearLayout>

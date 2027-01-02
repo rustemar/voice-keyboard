@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">クリップボード</string>
+    <string name="clipboard_history_tip">タップで貼り付け · 長押しで編集</string>
+    <string name="clipboard_history_empty">テキストをコピーするとここに表示されます。削除するまでこの端末に保存されます。</string>
+    <string name="clipboard_history_clear">すべて消去</string>
+    <string name="clipboard_history_confirm">保存したクリップをすべて削除しますか？</string>
+    <string name="clipboard_history_more">以前のクリップを表示</string>
+    <string name="clipboard_history_error">クリップボード履歴にアクセスできませんでした</string>
+    <string name="clipboard_history_edit">クリップを編集</string>
+    <string name="clipboard_history_too_long">クリップが長すぎるため保存できません</string>
+    <string name="clipboard_history_enable">クリップボード履歴を保存</string>
+    <string name="clipboard_history_privacy">コピーしたテキストは削除するまで端末に保存されます。機密と指定されたクリップはスキップされます。</string>
+    <string name="clipboard_history_pause">保存を一時停止</string>
+    <string name="clipboard_history_resume">保存を再開</string>
+    <string name="clipboard_history_search">クリップボードを検索</string>
+    <string name="clipboard_history_no_matches">一致する項目はありません</string>
+</resources>

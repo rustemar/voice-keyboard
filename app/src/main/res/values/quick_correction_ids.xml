@@ -10,4 +10,10 @@
     <item type="id" name="btnQuickCorrectionBackspace" />
     <item type="id" name="btnQuickCorrectionSpace" />
     <item type="id" name="btnQuickCorrectionEnter" />
+    <item type="id" name="clipboardHistoryOverlay" />
+    <item type="id" name="btnTypingClipboard" />
+    <item type="id" name="btnSearchClipboard" />
+    <item type="id" name="clipboardSearch" />
+    <item type="id" name="clipboardEditor" />
+    <item type="id" name="btnSaveClip" />
 </resources>

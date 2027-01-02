@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Presse-papiers</string>
+    <string name="clipboard_history_tip">Touchez pour coller · Maintenez pour modifier</string>
+    <string name="clipboard_history_empty">Copiez du texte pour le voir ici. Il reste sur cet appareil jusqu’à sa suppression.</string>
+    <string name="clipboard_history_clear">Tout effacer</string>
+    <string name="clipboard_history_confirm">Supprimer tous les extraits enregistrés ?</string>
+    <string name="clipboard_history_more">Afficher les extraits précédents</string>
+    <string name="clipboard_history_error">Impossible d’accéder à l’historique du presse-papiers</string>
+    <string name="clipboard_history_edit">Modifier l’extrait</string>
+    <string name="clipboard_history_too_long">Extrait trop long pour être enregistré</string>
+    <string name="clipboard_history_enable">Enregistrer l’historique du presse-papiers</string>
+    <string name="clipboard_history_privacy">Le texte copié reste sur cet appareil jusqu’à sa suppression. Les extraits marqués comme sensibles sont ignorés.</string>
+    <string name="clipboard_history_pause">Suspendre l’enregistrement</string>
+    <string name="clipboard_history_resume">Reprendre l’enregistrement</string>
+    <string name="clipboard_history_search">Rechercher dans le presse-papiers</string>
+    <string name="clipboard_history_no_matches">Aucun résultat</string>
+</resources>

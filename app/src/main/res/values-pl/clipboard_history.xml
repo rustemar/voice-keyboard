@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Schowek</string>
+    <string name="clipboard_history_tip">Dotknij, aby wkleić · Przytrzymaj, aby edytować</string>
+    <string name="clipboard_history_empty">Skopiuj tekst, aby zobaczyć go tutaj. Pozostanie na urządzeniu do czasu usunięcia.</string>
+    <string name="clipboard_history_clear">Wyczyść wszystko</string>
+    <string name="clipboard_history_confirm">Usunąć wszystkie zapisane fragmenty?</string>
+    <string name="clipboard_history_more">Pokaż starsze fragmenty</string>
+    <string name="clipboard_history_error">Nie można uzyskać dostępu do historii schowka</string>
+    <string name="clipboard_history_edit">Edytuj fragment</string>
+    <string name="clipboard_history_too_long">Fragment jest zbyt długi, aby go zapisać</string>
+    <string name="clipboard_history_enable">Zapisuj historię schowka</string>
+    <string name="clipboard_history_privacy">Skopiowany tekst pozostaje na urządzeniu do czasu usunięcia. Fragmenty oznaczone jako wrażliwe są pomijane.</string>
+    <string name="clipboard_history_pause">Wstrzymaj zapisywanie</string>
+    <string name="clipboard_history_resume">Wznów zapisywanie</string>
+    <string name="clipboard_history_search">Szukaj w schowku</string>
+    <string name="clipboard_history_no_matches">Brak pasujących wpisów</string>
+</resources>

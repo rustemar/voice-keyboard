@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">क्लिपबोर्ड</string>
+    <string name="clipboard_history_tip">चिपकाने के लिए टैप करें · संपादित करने के लिए दबाए रखें</string>
+    <string name="clipboard_history_empty">यहाँ देखने के लिए टेक्स्ट कॉपी करें। हटाने तक यह इस डिवाइस पर रहेगा।</string>
+    <string name="clipboard_history_clear">सब साफ़ करें</string>
+    <string name="clipboard_history_confirm">सभी सहेजे गए क्लिप हटाएँ?</string>
+    <string name="clipboard_history_more">पुराने क्लिप दिखाएँ</string>
+    <string name="clipboard_history_error">क्लिपबोर्ड इतिहास नहीं खुल सका</string>
+    <string name="clipboard_history_edit">क्लिप संपादित करें</string>
+    <string name="clipboard_history_too_long">क्लिप सहेजने के लिए बहुत लंबा है</string>
+    <string name="clipboard_history_enable">क्लिपबोर्ड इतिहास सहेजें</string>
+    <string name="clipboard_history_privacy">कॉपी किया गया टेक्स्ट हटाने तक इस डिवाइस पर रहेगा। संवेदनशील चिह्नित क्लिप छोड़ दिए जाते हैं।</string>
+    <string name="clipboard_history_pause">सहेजना रोकें</string>
+    <string name="clipboard_history_resume">सहेजना फिर शुरू करें</string>
+    <string name="clipboard_history_search">क्लिपबोर्ड में खोजें</string>
+    <string name="clipboard_history_no_matches">कोई मेल नहीं मिला</string>
+</resources>

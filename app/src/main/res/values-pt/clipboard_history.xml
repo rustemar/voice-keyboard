@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Área de transferência</string>
+    <string name="clipboard_history_tip">Toque para colar · Mantenha pressionado para editar</string>
+    <string name="clipboard_history_empty">Copie texto para vê-lo aqui. Ele fica neste dispositivo até você excluí-lo.</string>
+    <string name="clipboard_history_clear">Limpar tudo</string>
+    <string name="clipboard_history_confirm">Excluir todos os trechos salvos?</string>
+    <string name="clipboard_history_more">Mostrar trechos antigos</string>
+    <string name="clipboard_history_error">Não foi possível acessar o histórico da área de transferência</string>
+    <string name="clipboard_history_edit">Editar trecho</string>
+    <string name="clipboard_history_too_long">Trecho muito longo para salvar</string>
+    <string name="clipboard_history_enable">Salvar histórico da área de transferência</string>
+    <string name="clipboard_history_privacy">O texto copiado fica neste dispositivo até ser excluído. Trechos marcados como sensíveis são ignorados.</string>
+    <string name="clipboard_history_pause">Pausar salvamento</string>
+    <string name="clipboard_history_resume">Retomar salvamento</string>
+    <string name="clipboard_history_search">Pesquisar na área de transferência</string>
+    <string name="clipboard_history_no_matches">Nenhum resultado</string>
+</resources>

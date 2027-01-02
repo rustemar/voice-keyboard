@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Clipboard</string>
+    <string name="clipboard_history_tip">Tap to paste · Hold to edit</string>
+    <string name="clipboard_history_empty">Copy text to see it here. Saved on this device until you delete it.</string>
+    <string name="clipboard_history_clear">Clear all</string>
+    <string name="clipboard_history_confirm">Delete all saved clips?</string>
+    <string name="clipboard_history_more">Show older clips</string>
+    <string name="clipboard_history_error">Could not access clipboard history</string>
+    <string name="clipboard_history_edit">Edit clip</string>
+    <string name="clipboard_history_too_long">Clip is too long to save</string>
+    <string name="clipboard_history_enable">Save clipboard history</string>
+    <string name="clipboard_history_privacy">Keep copied text on this device until you delete it. Clips marked sensitive are skipped.</string>
+    <string name="clipboard_history_pause">Pause saving</string>
+    <string name="clipboard_history_resume">Resume saving</string>
+    <string name="clipboard_history_search">Search clipboard</string>
+    <string name="clipboard_history_no_matches">No matching clips</string>
+</resources>

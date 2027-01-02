@@ -15,7 +15,23 @@
     <!-- InputMethodService uses the platform inflater, so these are native widgets. They need
          android:tint (supported since API 21); app:tint is ignored without AppCompat inflation. -->
 
-    <!-- Clipboard paste bar (like Google Keyboard) -->
+    <!-- History remains reachable even when Android clears the current clip. -->
+    <ImageButton
+        android:id="@+id/btnClipboardHistory"
+        android:layout_width="44dp"
+        android:layout_height="40dp"
+        android:background="@drawable/clipboard_bar_bg"
+        android:backgroundTint="@null"
+        android:contentDescription="@string/clipboard_history_title"
+        android:src="@drawable/ic_paste"
+        android:tint="@color/key_text"
+        android:padding="8dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toEndOf="@id/btnPanelSize"
+        android:layout_marginStart="4dp" />
+
+    <!-- One-tap paste of the current system clipboard. -->
     <LinearLayout
         android:id="@+id/clipboardBar"
         android:contentDescription="@android:string/paste"
@@ -36,6 +52,7 @@
         android:layout_marginEnd="6dp">
 
         <ImageView
+            android:id="@+id/clipboardPasteIcon"
             android:layout_width="18dp"
             android:layout_height="18dp"
             android:src="@drawable/ic_paste"

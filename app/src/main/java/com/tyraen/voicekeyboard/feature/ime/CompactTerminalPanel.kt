@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -21,6 +22,9 @@ class CompactTerminalPanel(private val fullPanel: ConstraintLayout) {
     private fun dp(value: Int) = (value * density).roundToInt()
     private fun <T : View> find(id: Int): T = fullPanel.findViewById(id)
 
+    private val clipboard: ImageButton = find(R.id.btnClipboardHistory)
+    private val clipboardBar: View = find(R.id.clipboardBar)
+    private val clipboardPasteIcon: ImageView = find(R.id.clipboardPasteIcon)
     private val previous: ImageButton = find(R.id.btnPreviousKeyboard)
     private val mic: FrameLayout = find(R.id.micFrame)
     private val microphoneButton: ImageButton = find(R.id.btnMic)
@@ -32,13 +36,14 @@ class CompactTerminalPanel(private val fullPanel: ConstraintLayout) {
     private val sizeToggle: ImageButton = find(R.id.btnPanelSize)
     private val modeKey: View = find(R.id.btnDictationMode)
     private val status: TextView = find(R.id.statusText)
+    private val fullStatusParams = status.layoutParams as ConstraintLayout.LayoutParams
     private val retry: FrameLayout = find(R.id.retryFrame)
     private val saved: FrameLayout = find(R.id.pendingTextsFrame)
     private val experiments: LinearLayout = find(R.id.experimentalActionsBar)
     private val queueBadge: TextView = find(R.id.queueBadge)
     private val badgeTranslationX = queueBadge.translationX
     private val badgeTranslationY = queueBadge.translationY
-    private val moved = listOf(modeKey, previous, mic, cancel, backspace, enter, sizeToggle, status, retry, saved, experiments)
+    private val moved = listOf(clipboard, modeKey, previous, mic, cancel, backspace, enter, sizeToggle, status, retry, saved, experiments)
     private data class Slot(val view: View, val parent: ViewGroup, val index: Int, val params: ViewGroup.LayoutParams)
     private data class Style(
         val view: View, val params: ViewGroup.LayoutParams,
@@ -78,7 +83,7 @@ class CompactTerminalPanel(private val fullPanel: ConstraintLayout) {
     var isCompact: Boolean = false
         private set
 
-    private val sheetIds = setOf(R.id.quickCorrectionOverlay, R.id.textActionsOverlay, R.id.pendingTextsOverlay)
+    private val sheetIds = setOf(R.id.quickCorrectionOverlay, R.id.textActionsOverlay, R.id.pendingTextsOverlay, R.id.clipboardHistoryOverlay)
     val hasVisibleSheet: Boolean
         get() = sheetIds.any { root.findViewById<View>(it)?.visibility == View.VISIBLE }
 
@@ -126,6 +131,19 @@ class CompactTerminalPanel(private val fullPanel: ConstraintLayout) {
     }
 
     init { sizeToggle.setOnClickListener { toggleExpanded() } }
+
+    internal fun setClipboardHistoryAvailable(available: Boolean) {
+        val visibility = if (available) View.VISIBLE else View.GONE
+        if (clipboard.visibility == visibility) return
+        clipboard.visibility = visibility
+        val barParams = clipboardBar.layoutParams as ConstraintLayout.LayoutParams
+        barParams.startToEnd = if (available) R.id.btnClipboardHistory else R.id.btnPanelSize
+        clipboardBar.layoutParams = barParams
+        clipboardPasteIcon.setImageResource(if (available) R.drawable.ic_copy else R.drawable.ic_paste)
+        // The compact panel temporarily gives this status view a different set of parameters.
+        fullStatusParams.topToBottom = if (available) R.id.btnClipboardHistory else R.id.clipboardBar
+        if (!isCompact) status.layoutParams = fullStatusParams
+    }
 
     fun updateOptions(enabled: Boolean, postProcessingEnabled: Boolean, terminalVisible: Boolean, terminalActive: Boolean) {
         eligible = CompactTerminalLayoutPolicy.eligible(enabled, postProcessingEnabled, terminalVisible, terminalActive)
@@ -200,6 +218,7 @@ class CompactTerminalPanel(private val fullPanel: ConstraintLayout) {
         status.gravity = Gravity.CENTER
         // The full panel's shortcuts form a vertical rail; compact mode shares one status row.
         experiments.orientation = LinearLayout.HORIZONTAL
+        statusRow.addView(clipboard, LinearLayout.LayoutParams(dp(44), dp(44)))
         statusRow.addView(saved, LinearLayout.LayoutParams(dp(48), dp(48)))
         statusRow.addView(experiments, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)))
         statusRow.addView(status, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
