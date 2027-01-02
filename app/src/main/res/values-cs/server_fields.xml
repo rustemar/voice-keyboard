@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_address_required">Adresa serveru (povinná)</string>
+    <string name="server_invalid_address">Zkontrolujte adresu serveru.</string>
+    <string name="server_provider_address">Tato adresa patří poskytovateli. Vraťte se a vyberte možnost „%1$s“.</string>
+    <string name="server_model_required">Model (povinný)</string>
+    <string name="server_key_required">Klíč API (povinný)</string>
+    <string name="server_key_conditional">Klíč API (pokud ho server vyžaduje)</string>
+    <string name="server_key_guidance">Pokud server přijímá požadavky bez klíče API, zadejte adresu a zapněte volbu „%1$s“.</string>
+    <string name="server_key_choice">Zadejte klíč API nebo zapněte volbu „%1$s“.</string>
+    <string name="server_optional_details">Formát zvuku a pokyn (volitelné)</string>
+    <string name="server_save_connection">@string/stt_save_test_connection</string>
+</resources>

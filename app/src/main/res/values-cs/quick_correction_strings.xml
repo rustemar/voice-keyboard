@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qc_beta_title">Klávesnice pro rychlé opravy</string>
+    <string name="qc_beta_hint">Přidá na panel diktování tlačítko klávesnice. Můžete tak napsat nebo opravit slovo bez přepínání klávesnic.</string>
+    <string name="qc_open">Otevřít klávesnici pro opravy</string>
+    <string name="qc_return_to_voice">Zpět na panel diktování</string>
+    <string name="qc_choose_layout">Vybrat rozložení. Nyní je vybráno %1$s.</string>
+    <string name="qc_layouts">Rozložení klávesnice</string>
+    <string name="qc_layout_limits">K dispozici je jen přímé zadávání znaků. Převod vstupu pro čínštinu, japonštinu a korejštinu není podporován.</string>
+    <string name="qc_more_characters">Další znaky</string>
+    <string name="qc_letters">Písmena</string>
+    <string name="qc_symbols">Čísla a symboly</string>
+    <string name="qc_shift">Velká písmena. Podržením zapnete Caps Lock.</string>
+    <string name="qc_backspace">Smazat předchozí znak</string>
+    <string name="qc_space">Mezerník</string>
+    <string name="qc_enter">Enter</string>
+    <string name="qc_done">Hotovo</string>
+    <string name="qc_editor_unavailable">Textové pole není dostupné. Otevřete ho znovu a opakujte akci.</string>
+    <string name="qc_space_switch_hint">Mezerník. Podržením přepnete rozložení.</string>
+</resources>

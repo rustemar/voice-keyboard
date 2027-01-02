@@ -14,6 +14,16 @@ class TranscriptionLocaleTest {
 
     // --- parseCodes ---
 
+    @Test fun `regional Czech uses the Czech built-in prompt and preserves custom text`() {
+        val cs = TranscriptionLocale.resolve("cs")!!.defaultPrompt
+        val en = TranscriptionLocale.resolve("en")!!.defaultPrompt
+        assertEquals("Čeština (cs)", TranscriptionLocale.longLabel("cs"))
+        assertEquals(cs, TranscriptionLocale.promptFor("cs-CZ", en))
+        assertEquals(cs, TranscriptionLocale.promptFor("CS_cz", en))
+        assertEquals(en, TranscriptionLocale.promptFor("en", cs))
+        assertEquals("Říčany", TranscriptionLocale.promptFor("cs", "Říčany"))
+    }
+
     @Test fun `Persian prompts and codes follow the dictation language`() {
         val fa = TranscriptionLocale.resolve("fa")!!
         assertEquals("فارسی (fa)", TranscriptionLocale.longLabel("fa"))

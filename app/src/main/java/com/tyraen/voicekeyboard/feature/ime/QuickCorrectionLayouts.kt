@@ -29,6 +29,7 @@ object QuickCorrectionLayouts {
         latin("es", "Español · QWERTY", middle = "asdfghjklñ", extras = "áéíóúü¿¡"),
         latin("it", "Italiano · QWERTY", extras = "àèéìíòóùú"),
         latin("pt", "Português · QWERTY", middle = "asdfghjklç", extras = "áàâãéêíóôõúü"),
+        latin("cs", "Čeština · QWERTZ", "qwertzuiop", bottom = "yxcvbnm", extras = "áčďéěíňóřšťúůýž"),
         latin("pl", "Polski · QWERTY", extras = "ąćęłńóśźż"),
         latin("fi", "Suomi · QWERTY", "qwertyuiopå", "asdfghjklöä", extras = "šžé"),
         latin("tr", "Türkçe · Q", "qwertyuıopğü", "asdfghjklşi", "zxcvbnmöç", "âîû"),

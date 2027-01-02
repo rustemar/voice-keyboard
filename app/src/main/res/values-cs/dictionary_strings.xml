@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictionary_section_recognition">Nápovědy pro rozpoznávání</string>
+    <string name="dictionary_section_postprocessing">Slovník pro následné zpracování</string>
+    <string name="dictionary_section_replacements">Místní náhrady</string>
+    <string name="dictionary_recognition_hint">Zadejte krátká jména a výrazy. Seznam se odesílá poskytovateli rozpoznávání řeči a pomáhá i při následném zpracování. Stále pro něj platí limit pro rozpoznávání řeči.</string>
+    <string name="dictionary_postprocessing_hint">Další jména a výrazy se odesílají pouze poskytovateli zpracování textu, a to jen při použití některého z režimů zpracování. Do limitu pokynů pro rozpoznávání řeči se nezapočítávají. Delší seznamy zvětšují požadavek a musí se vejít do kontextového okna modelu.</string>
+    <string name="dictionary_postprocessing_input_hint">Na každý řádek zadejte jedno jméno nebo výraz</string>
+    <string name="dictionary_postprocessing_counter">Znaků: %1$d / %2$d</string>
+    <string name="dictionary_save">Uložit</string>
+    <string name="dictionary_replacements_hint">Pravidla opravují v přepisu celá slova nebo slovní spojení bez ohledu na velikost písmen. Použijí se v telefonu jednou, před volitelným následným zpracováním. Seznam pravidel se poskytovateli rozpoznávání řeči neodesílá.</string>
+    <string name="dictionary_replacement_from">Rozpoznaný text</string>
+    <string name="dictionary_replacement_to">Nový text</string>
+    <string name="dictionary_replacement_add">Přidat náhradu</string>
+    <string name="dictionary_replacements_counter">Pravidel: %1$d · Znaků: %2$d / %3$d</string>
+    <string name="dictionary_remove_replacement">Odebrat náhradu</string>
+    <string name="dictionary_replacement_invalid">Zadejte dva různé neprázdné texty bez zalomení řádků.</string>
+    <string name="dictionary_replacement_limit">Příliš mnoho pravidel nebo znaků. Nejprve některá pravidla odeberte.</string>
+    <string name="dictionary_replacements_empty">Zatím žádné náhrady. Přidejte jen opravy, které chcete provádět automaticky.</string>
+    <string name="dictionary_unsaved_title">Uložit změny ve slovníku?</string>
+    <string name="dictionary_unsaved_message">Ve slovníku pro následné zpracování máte neuložené změny.</string>
+    <string name="dictionary_discard">Zahodit</string>
+</resources>

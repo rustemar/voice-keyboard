@@ -88,7 +88,9 @@ class GlideContextTest {
     @Test fun variantsAreAvailableOnlyInThePreviewList() {
         val layouts = GlideLayouts.ordered(listOf("ru", "en", "de"))
         assertEquals(listOf("ru", "en", "hi", "ar", "fa", "zh"), layouts.take(6).map { it.code })
-        assertEquals(16, layouts.distinctBy { it.code }.size)
+        val expected = QuickCorrectionLayouts.all.map { it.code } + "zh"
+        assertEquals(expected.sorted(), layouts.map { it.code }.sorted())
+        assertFalse(GlideLayouts.supports("cs"))
         assertEquals("中文拼音 · Pinyin", GlideLayouts.resolve("zh")!!.nativeName)
         assertEquals(5, GlideLayouts.resolve("hi")!!.rows.size)
         assertNull(GlideLayouts.resolve("ja"))

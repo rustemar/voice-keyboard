@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Odesílat text z diktování v telefonu</string>
+    <string name="local_pp_off">Text zůstává v tomto telefonu, dokud nepovolíte jeho úpravy na serveru.</string>
+    <string name="local_pp_on">Při diktování v telefonu dostává služba %1$s konečný text a váš pokyn. Zvuk zůstává v tomto telefonu.</string>
+    <string name="local_pp_shared">Oba režimy diktování používají stejnou službu pro úpravy textu, stejný model a stejný pokyn pro režim „Opravit chyby“.</string>
+    <string name="local_pp_review">Uložit a zapnout…</string>
+    <string name="local_pp_confirm">Odesílat text službě %1$s?</string>
+    <string name="local_pp_disclosure">%1$s\n\nPo každém dalším diktování v telefonu dostane tato služba pouze konečný text a váš pokyn pro režim „Opravit chyby“. Zvuk zůstane v tomto telefonu. Pokud se úprava nezdaří, zůstane vám původní text.</string>
+    <string name="local_pp_allow">Povolit</string>
+    <string name="local_pp_reset">Uložením těchto změn se vypnou úpravy textu při diktování v telefonu. Můžete je znovu zapnout samostatně.</string>
+    <string name="local_edit_private">Zvuk i text zůstávají v tomto telefonu</string>
+    <string name="local_edit_route">Zvuk v telefonu · Nadiktovaný text → %1$s</string>
+    <string name="local_edit_target">Text → %1$s</string>
+    <string name="local_edit_stop">Přestat odesílat text</string>
+</resources>

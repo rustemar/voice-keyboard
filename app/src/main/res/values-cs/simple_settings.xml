@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">Offline</string>
+    <string name="simple_server_hint">Použijte externí službu nebo vlastní server.</string>
+    <string name="simple_ready">Připraveno k diktování</string>
+    <string name="simple_switch_phone">Diktovat v telefonu</string>
+    <string name="settings_additional_features">Další funkce</string>
+</resources>

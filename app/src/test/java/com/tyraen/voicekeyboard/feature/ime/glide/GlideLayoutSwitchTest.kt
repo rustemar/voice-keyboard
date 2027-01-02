@@ -8,6 +8,16 @@ import org.junit.Test
 class GlideLayoutSwitchTest {
     private val codes = QuickCorrectionLayouts.all.map { it.code } + "zh"
 
+    @Test fun initialLayoutPrefersSavedChoiceThenInterfaceIncludingTapOnlyLayouts() {
+        for (code in codes) {
+            assertEquals(code, GlideLayouts.initial("", code).code)
+            assertEquals(code, GlideLayouts.initial(code, "cs").code)
+        }
+        assertEquals("cs", GlideLayouts.initial("unknown", "cs").code)
+        assertSame(GlideLayouts.pinyin, GlideLayouts.initial("zh", "cs"))
+        assertEquals("en", GlideLayouts.initial("", "ja").code)
+    }
+
     @Test fun everyDistinctPairSurvivesReopeningAndRepeatingTheCurrentLayout() {
         for (first in codes) for (second in codes) {
             if (first == second) continue

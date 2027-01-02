@@ -21,6 +21,8 @@ object TranscriptionLocale {
             "Bonjour, comment allez-vous ? Je vais bien. Ceci est une phrase correctement formatée, avec ponctuation et majuscules."),
         LocaleEntry("it", "Italiano",
             "Ciao, come stai? Sto bene. Questa è una frase formattata correttamente, con punteggiatura e maiuscole."),
+        LocaleEntry("cs", "Čeština",
+            "Dobrý den, jak se máte? Mám se dobře. Tohle je správně napsaná věta s interpunkcí a velkými písmeny."),
         LocaleEntry("pl", "Polski",
             "Cześć, jak się masz? Mam się dobrze. To jest poprawnie sformatowane zdanie, ze znakami interpunkcyjnymi i wielkimi literami."),
         LocaleEntry("pt", "Português",

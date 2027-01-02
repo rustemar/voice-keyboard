@@ -15,6 +15,8 @@ object QuickCorrectionAlternatives {
         "es" to groups("a" to "á", "e" to "é", "i" to "í", "n" to "ñ", "o" to "ó", "u" to "úü"),
         "it" to groups("a" to "à", "e" to "èé", "i" to "ìí", "o" to "òó", "u" to "ùú"),
         "pt" to groups("a" to "áàâã", "c" to "ç", "e" to "éê", "i" to "í", "o" to "óôõ", "u" to "úü"),
+        "cs" to groups("a" to "á", "c" to "č", "d" to "ď", "e" to "ěé", "i" to "í", "n" to "ň",
+            "o" to "ó", "r" to "ř", "s" to "š", "t" to "ť", "u" to "ůú", "y" to "ý", "z" to "ž"),
         "pl" to groups("a" to "ą", "c" to "ć", "e" to "ę", "l" to "ł", "n" to "ń",
             "o" to "ó", "s" to "ś", "z" to "źż"),
         "fi" to groups("a" to "äå", "e" to "é", "o" to "ö", "s" to "š", "z" to "ž"),
