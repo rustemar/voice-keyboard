@@ -11,7 +11,10 @@ class LocalGuideTest {
             val choices = LanguagePlan.choices(code)
             assertSame(choices.first(), LocalGuide.suggested(code, null, null) { false })
             for (installed in choices) {
-                assertSame(installed, LocalGuide.suggested(code, null, null) { it == installed })
+                val automatic = if (installed.engine == Engine.WHISPER) choices.first() else installed
+                assertSame(automatic, LocalGuide.suggested(code, null, null) { it == installed })
+                assertSame(automatic, LocalGuide.suggested(code, null, installed) { it == installed })
+                assertSame(installed, LocalGuide.suggested(code, installed, null) { it == installed })
             }
         }
     }

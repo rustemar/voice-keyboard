@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">Jos sanelet pääasiassa persiaksi, kokeile mallia %1$s. FA / EN -paketti tukee myös englantia.</string>
+    <string name="try_dutch">Jos puhut Belgian tai Alankomaiden hollantia, vertaa malleja %1$s ja TinyASR samalla lauseella.</string>
+    <string name="try_swiss_speech">Jos haluat kirjoittaa sveitsinsaksaa yleissaksaksi, kokeile mallia %1$s.</string>
+    <string name="try_arabic">Kokeile mallia %1$s arabian murteesi tutuilla sanoilla.</string>
+    <string name="try_cantonese">Kokeile mallia %1$s, jos haluat säilyttää paikalliset kantoninkieliset ilmaukset.</string>
+</resources>

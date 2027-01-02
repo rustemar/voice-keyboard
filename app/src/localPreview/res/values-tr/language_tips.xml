@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">Genellikle Farsça dikte ediyorsanız %1$s modelini deneyin. FA / EN paketi İngilizceyi de destekler.</string>
+    <string name="try_dutch">Belçika veya Hollanda’da konuşulan Felemenkçe için aynı cümleyi %1$s ve TinyASR ile karşılaştırın.</string>
+    <string name="try_swiss_speech">İsviçre Almancasını standart Almancayla yazıya dökmek için %1$s modelini deneyin.</string>
+    <string name="try_arabic">Kullandığınız Arapça lehçesindeki yaygın sözcüklerle %1$s modelini deneyin.</string>
+    <string name="try_cantonese">Yerel Kantonca ifadeleri korumak için %1$s modelini deneyin.</string>
+</resources>

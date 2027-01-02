@@ -81,6 +81,16 @@ class QuickStartModelTest {
         assertSame(persian, QuickStartModel.suggest("en", null, null, capable, { it == persian }, { 0L }))
     }
 
+    @Test fun whisperOnItsOwnIsNeverAnAutomaticSuggestionForANewLanguage() {
+        for (code in LanguagePlan.codes) {
+            for (model in LanguagePlan.choices(code).filter { it.engine == Engine.WHISPER }) {
+                val automatic = QuickStartModel.suggest(code, null, model, capable, { it == model }, { 0L })
+                assertSame(code, LanguagePlan.choices(code).first(), automatic)
+                assertSame(model, QuickStartModel.suggest(code, model, null, capable, { it == model }, { 0L }))
+            }
+        }
+    }
+
     @Test fun aCompatibleExistingChoiceAlwaysWinsEvenWithoutSpaceForAnotherDownload() {
         val limited = capable.copy(lowRam = true, usableSpace = 0L)
         val whisper = LanguagePlan.choices("ru").last()
@@ -90,7 +100,7 @@ class QuickStartModelTest {
                 error("Already installed")
             }
         assertSame(whisper, pick(whisper, giga))
-        assertSame(whisper, pick(tiny, whisper))
+        assertSame(giga, pick(tiny, whisper))
         assertSame(giga, pick(null, null))
     }
 }

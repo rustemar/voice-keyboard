@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">Pokud diktujete hlavně persky, vyzkoušejte %1$s. Balíček FA / EN podporuje i angličtinu.</string>
+    <string name="try_dutch">Pro nizozemštinu z Belgie či Nizozemska porovnejte %1$s a TinyASR na stejné větě.</string>
+    <string name="try_swiss_speech">Chcete-li švýcarské nářečí přepsat do spisovné němčiny, vyzkoušejte %1$s.</string>
+    <string name="try_arabic">Vyzkoušejte, jak %1$s rozpozná běžná slova z vašeho arabského nářečí.</string>
+    <string name="try_cantonese">Pro zachování místních kantonských výrazů vyzkoušejte %1$s.</string>
+</resources>

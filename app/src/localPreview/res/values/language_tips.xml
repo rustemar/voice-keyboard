@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">If you mostly dictate in Persian, try %1$s. The FA / EN pack also supports English.</string>
+    <string name="try_dutch">For Dutch as spoken in Belgium or the Netherlands, compare %1$s with TinyASR on the same sentence.</string>
+    <string name="try_swiss_speech">To write Swiss German speech in Standard German, try %1$s.</string>
+    <string name="try_arabic">Try %1$s on familiar words from your Arabic dialect.</string>
+    <string name="try_cantonese">To keep local Cantonese expressions, try %1$s.</string>
+</resources>

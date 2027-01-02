@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">主にペルシャ語で音声入力する場合は %1$s をお試しください。FA / EN パックは英語にも対応しています。</string>
+    <string name="try_dutch">ベルギーやオランダで話されるオランダ語では、同じ文で %1$s と TinyASR を比較してみてください。</string>
+    <string name="try_swiss_speech">スイスドイツ語の話し言葉を標準ドイツ語で書き起こすには、%1$s をお試しください。</string>
+    <string name="try_arabic">お使いのアラビア語方言で身近な単語を使って、%1$s を試してみてください。</string>
+    <string name="try_cantonese">広東語の地元ならではの表現を残すには、%1$s をお試しください。</string>
+</resources>

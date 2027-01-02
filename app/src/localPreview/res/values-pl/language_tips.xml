@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">Jeśli dyktujesz głównie po persku, wypróbuj %1$s. Pakiet FA / EN obsługuje też angielski.</string>
+    <string name="try_dutch">W przypadku niderlandzkiego z Belgii lub Holandii porównaj %1$s i TinyASR na tym samym zdaniu.</string>
+    <string name="try_swiss_speech">Aby zapisać szwajcarski dialekt po niemiecku w odmianie standardowej, wypróbuj %1$s.</string>
+    <string name="try_arabic">Sprawdź, jak %1$s rozpoznaje typowe słowa z Twojego dialektu arabskiego.</string>
+    <string name="try_cantonese">Aby zachować lokalne zwroty kantońskie, wypróbuj %1$s.</string>
+</resources>

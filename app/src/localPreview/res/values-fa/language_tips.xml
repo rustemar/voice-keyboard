@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">اگر بیشتر به فارسی دیکته می‌کنید، %1$s را امتحان کنید. بستهٔ FA / EN از انگلیسی هم پشتیبانی می‌کند.</string>
+    <string name="try_dutch">برای هلندیِ بلژیک یا هلند، %1$s و TinyASR را با یک جملهٔ یکسان مقایسه کنید.</string>
+    <string name="try_swiss_speech">برای نوشتن گفتار آلمانی سوئیسی به آلمانی معیار، %1$s را امتحان کنید.</string>
+    <string name="try_arabic">مدل %1$s را با واژه‌های آشنای گویش عربی خود امتحان کنید.</string>
+    <string name="try_cantonese">برای حفظ اصطلاحات محلی کانتونی، %1$s را امتحان کنید.</string>
+</resources>

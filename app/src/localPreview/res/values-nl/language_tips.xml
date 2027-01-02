@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">Dicteer je vooral in het Perzisch? Probeer dan %1$s. Het pakket FA / EN ondersteunt ook Engels.</string>
+    <string name="try_dutch">Vergelijk %1$s en TinyASR met dezelfde zin in het Nederlands uit België of Nederland.</string>
+    <string name="try_swiss_speech">Probeer %1$s om gesproken Zwitserduits om te zetten in standaardduits.</string>
+    <string name="try_arabic">Test hoe goed %1$s vertrouwde woorden uit je Arabische dialect herkent.</string>
+    <string name="try_cantonese">Probeer %1$s om lokale Kantonese uitdrukkingen te behouden.</string>
+</resources>

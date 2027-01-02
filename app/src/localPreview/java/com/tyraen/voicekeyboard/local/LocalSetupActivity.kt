@@ -25,6 +25,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.text.BidiFormatter
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -238,11 +239,12 @@ class LocalSetupActivity : AppCompatActivity() {
             else startOperation { checkSpeed(currentModels()) }
         }
         compare = library.button(getString(R.string.local_compare)) {
-            val installed = currentModels()
+            val target = lookingAt.takeUnless { installedOnly }
+            val installed = LanguagePlan.comparisonModels(installedModels(), target)
             when {
                 installed.size < 2 -> toast(R.string.local_compare_min)
                 !micDisclosed || !MicPermission.isGranted(this) -> requestMic()
-                else -> comparison.choose(installed)
+                else -> comparison.choose(installed, target)
             }
         }
         catalogue = column().also { library.addView(it) }
@@ -546,7 +548,8 @@ class LocalSetupActivity : AppCompatActivity() {
         val model = state.candidate
         val installed = LocalModels.installed(this, model)
         val partial = if (installed) 0L else LocalModels.partialBytes(this, model)
-        val title = if (model.engine == Engine.TINY) model.title.substringBefore(" · ") else model.title
+        val title = if (model.engine == Engine.TINY && state.language != "fa")
+            model.title.substringBefore(" · ") else model.title
         wizard.addView(ImageView(this).apply {
             setImageResource(R.drawable.ic_launcher_foreground)
             background = GradientDrawable().apply {
@@ -563,8 +566,11 @@ class LocalSetupActivity : AppCompatActivity() {
             useReadableActionLabel()
             ViewCompat.setAccessibilityHeading(this, true)
         }
-        val description = if (installed) title + " · " + getString(R.string.local_available)
-            else getString(R.string.quick_recommend, title)
+        val description = when {
+            installed -> title + " · " + getString(R.string.local_available)
+            model.engine == Engine.WHISPER -> getString(R.string.wizard_selected, title)
+            else -> getString(R.string.quick_recommend, title)
+        }
         wizard.label(description, 17).apply {
             gravity = Gravity.CENTER
             useReadableActionLabel()
@@ -575,6 +581,7 @@ class LocalSetupActivity : AppCompatActivity() {
         wizard.link(getString(R.string.local_for_language, languageName(state.language, model))) {
             changeWizardLanguage(state.language)
         }
+        showLanguageTip(state)
         if (!installed) wizard.showTransferProblem(model)
         val action = when {
             installed -> getString(R.string.guide_next)
@@ -611,6 +618,27 @@ class LocalSetupActivity : AppCompatActivity() {
         if (operation == null) render()
     }
 
+    private fun languageTip(code: String) = LanguageTip.find(code, QuickStartModel.device(this),
+        installed = { LocalModels.installed(this, it) }, partialBytes = { LocalModels.partialBytes(this, it) })
+
+    private fun tipText(tip: LanguageTip) =
+        getString(tip.message, BidiFormatter.getInstance().unicodeWrap(tip.model.title))
+
+    /** Switching the draft is reversible. Only the normal confirmation starts a download. */
+    private fun showLanguageTip(state: LocalGuide) {
+        if (state.candidate.engine == Engine.WHISPER) return
+        val tip = languageTip(state.language) ?: return
+        wizard.label(tipText(tip), 14)
+        val other = if (state.candidate != tip.model) tip.model else preferredFor(state.language) ?: return
+        if (other == state.candidate || other.engine == Engine.WHISPER) return
+        val size = if (LocalModels.installed(this, other)) getString(R.string.local_available)
+            else getString(R.string.local_size, megabytes(other))
+        val title = BidiFormatter.getInstance().unicodeWrap(other.title)
+        wizard.link(getString(R.string.local_use) + " · $title · $size") {
+            goTo(state.copy(candidate = other))
+        }
+    }
+
     private fun showCandidates(state: LocalGuide) {
         header.setTitle(if (simple) R.string.guide_device else R.string.wizard_model)
         wizard.button(getString(R.string.local_for_language, languageName(state.language, state.candidate)),
@@ -619,12 +647,14 @@ class LocalSetupActivity : AppCompatActivity() {
         val installed = LocalModels.installed(this, model)
         if (simple && !expanded) {
             val card = wizard.card(false)
-            card.label(getString(if (installed) R.string.local_available else R.string.local_suggest), 14)
+            if (installed) card.label(getString(R.string.local_available), 14)
+            else if (model.engine != Engine.WHISPER) card.label(getString(R.string.local_suggest), 14)
             card.label(if (installed) model.title else model.title + " · " +
                 getString(R.string.local_size, megabytes(model)), 19, true)
             if (model.engine == Engine.GIGA) card.label(description(model))
             if (model.engine.largeEncoder)
                 card.label(getString(R.string.local_large), 14)
+            showLanguageTip(state)
         } else showModelChoices(state)
         if (!installed) {
             wizard.showTransferProblem(model)
@@ -658,7 +688,10 @@ class LocalSetupActivity : AppCompatActivity() {
     private fun showModelChoices(state: LocalGuide) {
         val choices = LanguagePlan.choices(state.language)
         val model = state.candidate
-        val main = (choices.takeWhile { it.engine != Engine.WHISPER }.take(2) + model).distinct()
+        val tip = languageTip(state.language)
+        if (tip != null) wizard.label(tipText(tip), 14)
+        val main = (choices.takeWhile { it.engine != Engine.WHISPER }.take(2) +
+            listOfNotNull(tip?.model, model)).distinct()
         val visible = if (expanded) choices else main
         for (entry in visible) {
             val chosen = entry == model
@@ -946,11 +979,11 @@ class LocalSetupActivity : AppCompatActivity() {
         val available = if (showAvailability) installed.flatMap(LanguagePlan::languages).toSet() else emptySet()
         val system = app.systemLanguage()
         val suggested = listOfNotNull(current, LocalLanguageNames.otherScript(current), TINY_AUTO) +
-            app.selectedRoute()?.candidates.orEmpty().map { it.language } + listOfNotNull("auto", system,
+            app.selectedRoute()?.candidates.orEmpty().map { it.language } + listOfNotNull(system,
             system?.let(LocalLanguageNames::otherScript)) + app.shortcuts().map { it.code } +
             listOf(app.preferredLanguage(), "en") + installed.filter { it.engine == Engine.TINY }.flatMap(LanguagePlan::languages)
         // Only TinyASR actually selects a script. Other engines accept a base language or detect it.
-        showLanguagePicker(title, codes, current, suggested, onCancel, explicitScript = { code ->
+        showLanguagePicker(title, codes, current, suggested.filterNot { it == "auto" && it != current }, onCancel, explicitScript = { code ->
             when {
                 code == TINY_AUTO || code == "auto" -> false
                 code in shortcuts -> shortcuts.getValue(code).explicitScript
@@ -964,7 +997,7 @@ class LocalSetupActivity : AppCompatActivity() {
                 code == TINY_AUTO -> app.selectedRoute()?.candidates?.takeIf { it.isNotEmpty() }?.let {
                     TinyLanguages.summary(it) + " · " + getString(R.string.tiny_edit)
                 } ?: if ("auto" in codes) "TinyASR" else null
-                code == "auto" && (TINY_AUTO in codes || code in shortcuts) -> "Whisper"
+                code == "auto" -> "Whisper"
                 code in shortcuts && !shortcuts.getValue(code).explicitScript -> shortcuts.getValue(code).title
                 code in available -> getString(R.string.local_available)
                 else -> null
@@ -1045,8 +1078,7 @@ class LocalSetupActivity : AppCompatActivity() {
         val installed = installedModels()
         val useTinyPicker = local && active?.engine == Engine.TINY
         val card = summary.card(showTest)
-        val choices = LanguagePlan.choices(code)
-        val choice = active ?: choices.firstOrNull { it in installed } ?: choices.first()
+        val choice = active ?: LocalGuide.suggested(code, app.remembered(code), null, installed::contains)
         card.label(getString(when {
             choice !in installed -> R.string.local_first
             !showTest -> R.string.local_available
@@ -1239,7 +1271,8 @@ class LocalSetupActivity : AppCompatActivity() {
         browse.visibility = if (installedOnly) View.GONE else View.VISIBLE
         browse.text = getString(R.string.local_for_language, languageName(lookingAt))
         compare.isEnabled = active == null
-        compare.visibility = if (installedOnly && recent.size > 1) View.VISIBLE else View.GONE
+        val comparable = if (installedOnly) recent else choices.filter { it in downloaded }
+        compare.visibility = if (comparable.size > 1) View.VISIBLE else View.GONE
         val testable = recent.count(SpeechBenchmark::supports)
         checkAll.visibility = if (installedOnly && testable > 1) View.VISIBLE else View.GONE
         checkAll.isEnabled = active == null || testing
@@ -1287,6 +1320,7 @@ class LocalSetupActivity : AppCompatActivity() {
             catalogue.label(getString(R.string.local_no_models))
             catalogue.button(getString(R.string.local_add_language)) { chooseLanguage() }
         }
+        if (!installedOnly) languageTip(lookingAt)?.let { catalogue.label(tipText(it), 14) }
         if (!installedOnly && lookingAt == "en") {
             catalogue.label(getString(R.string.local_english_tip), 14)
         }

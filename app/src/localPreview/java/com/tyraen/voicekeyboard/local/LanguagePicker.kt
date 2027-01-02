@@ -33,7 +33,10 @@ internal class LanguagePickerItems(sorted: List<String>, suggested: List<String>
     fun visible(expanded: Boolean, query: String, matches: (String, String) -> Boolean): List<String> {
         val term = query.trim()
         if (term.isEmpty()) return if (expanded || !canExpand) all else pinned
-        return all.filter { matches(it, term) }.sortedBy { !it.equals(term, ignoreCase = true) }
+        val existing = all.filter { matches(it, term) }
+        if (existing.isNotEmpty()) return existing.sortedBy { !it.equals(term, ignoreCase = true) }
+        // Keep all existing matches in order and never expose a script outside the current pack.
+        return listOfNotNull(RegionalLanguageNames.find(term)?.takeIf { it in all })
     }
 }
 

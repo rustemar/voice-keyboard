@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">إذا كنت تملي بالفارسية غالبًا، فجرّب %1$s. تدعم حزمة FA / EN الإنجليزية أيضًا.</string>
+    <string name="try_dutch">للهولندية المحكية في بلجيكا أو هولندا، قارن بين %1$s وTinyASR باستخدام الجملة نفسها.</string>
+    <string name="try_swiss_speech">لكتابة الكلام باللهجة الألمانية السويسرية بالألمانية المعيارية، جرّب %1$s.</string>
+    <string name="try_arabic">جرّب %1$s مع كلمات مألوفة من لهجتك العربية.</string>
+    <string name="try_cantonese">للحفاظ على التعابير الكانتونية المحلية، جرّب %1$s.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">如果主要用波斯语听写，可以试试 %1$s。FA / EN 语言包也支持英语。</string>
+    <string name="try_dutch">听写比利时或荷兰的荷兰语时，可以用同一句话比较 %1$s 和 TinyASR。</string>
+    <string name="try_swiss_speech">要将瑞士德语口语转写为标准德语，可以试试 %1$s。</string>
+    <string name="try_arabic">用你所说的阿拉伯语方言中的常用词试试 %1$s。</string>
+    <string name="try_cantonese">要保留粤语中的地道说法，可以试试 %1$s。</string>
+</resources>

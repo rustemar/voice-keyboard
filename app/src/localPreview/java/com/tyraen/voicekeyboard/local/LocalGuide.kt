@@ -15,10 +15,13 @@ internal data class LocalGuide(val language: String, val candidate: Model, val a
             language: String, preferred: Model?, active: Model?, installed: (Model) -> Boolean
         ): Model {
             val choices = LanguagePlan.choices(language)
+            // Only a deliberate choice for this language may reuse Whisper. An install
+            // or an active route for a different language does not make it a suggestion.
+            val automatic = choices.filterNot { it.engine == Engine.WHISPER }
             return preferred?.takeIf { it in choices && installed(it) }
-                ?: active?.takeIf { it in choices && installed(it) }
-                ?: choices.firstOrNull(installed)
-                ?: choices.first()
+                ?: active?.takeIf { it in automatic && installed(it) }
+                ?: automatic.firstOrNull(installed)
+                ?: automatic.first()
         }
 
         fun initial(

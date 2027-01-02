@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">Wenn du hauptsächlich auf Persisch diktierst, probiere %1$s aus. Das Paket FA / EN unterstützt auch Englisch.</string>
+    <string name="try_dutch">Vergleiche bei Niederländisch aus Belgien oder den Niederlanden %1$s und TinyASR mit demselben Satz.</string>
+    <string name="try_swiss_speech">Um gesprochenes Schweizerdeutsch auf Hochdeutsch zu schreiben, probiere %1$s aus.</string>
+    <string name="try_arabic">Teste %1$s mit vertrauten Wörtern aus deinem arabischen Dialekt.</string>
+    <string name="try_cantonese">Probiere %1$s aus, um regionale kantonesische Ausdrücke zu erhalten.</string>
+</resources>

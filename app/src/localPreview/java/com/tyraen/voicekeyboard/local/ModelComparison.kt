@@ -26,10 +26,13 @@ internal class ModelComparison(
     private var timer: Job? = null
     private var worker: Job? = null
 
-    fun choose(models: List<Model>) {
-        val checked = BooleanArray(models.size) { true }
+    fun choose(models: List<Model>, target: String?) {
+        val checked = BooleanArray(models.size) { models[it].engine != Engine.WHISPER }
+        val routes = models.associateWith { model ->
+            if (target == null) app.language(model) else LanguagePlan.route(model, target)
+        }
         val choices = models.map { model ->
-            val code = app.language(model)
+            val code = routes.getValue(model)
             val language = if (model.engine == Engine.GIGA) "RU + EN"
                 else if (code == "auto") activity.getString(R.string.local_auto) else LocalLanguageNames.display(activity, code)
             "${model.title} · $language"
@@ -40,18 +43,19 @@ internal class ModelComparison(
                 (d as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE).isEnabled = checked.count { it } >= 2
             }
             .setPositiveButton(R.string.local_record) { _, _ ->
-                start(models.filterIndexed { i, _ -> checked[i] })
+                start(models.filterIndexed { i, _ -> checked[i] }, routes)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
         dialog = picker
         // Give the time limit and deletion notice before opening the microphone.
         picker.getButton(DialogInterface.BUTTON_POSITIVE).apply {
+            isEnabled = checked.count { it } >= 2
             contentDescription = "$text. ${remaining(COMPARISON_SECONDS)}"
         }
     }
 
-    private fun start(models: List<Model>) {
+    private fun start(models: List<Model>, routes: Map<Model, String>) {
         val ok = capture.beginPcm({}, null, onUnexpectedStop = {
             cancel()
             activity.captureError()
@@ -93,7 +97,7 @@ internal class ModelComparison(
                     for (model in models) {
                         progress.setMessage("$results\n\n${model.title}…")
                         val line = try {
-                            val result = LocalRecognition.run(app, model, file, app.language(model),
+                            val result = LocalRecognition.run(app, model, file, routes.getValue(model),
                                 pending.durationMs, coldStart = true)
                             activity.getString(R.string.local_score, model.title, result.elapsedMs / 1000.0,
                                 result.text.ifEmpty { activity.getString(R.string.local_empty) })

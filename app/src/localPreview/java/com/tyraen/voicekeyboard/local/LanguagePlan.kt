@@ -128,6 +128,10 @@ internal object LanguagePlan {
         return others + whisper.sortedBy { it.size }
     }
 
+    /** On the language tab compare the same decoder target, even on a shared TinyASR pack. */
+    fun comparisonModels(installed: List<Model>, language: String?): List<Model> =
+        if (language == null) current(installed) else choices(language).filter { it in installed }
+
     /** A UI locale alone should never pin Whisper to a single language. */
     fun storedRoute(model: Model, saved: String?, legacyLanguage: String?, device: String): String {
         // All Whisper sizes share a preference. A saved Turbo language may be unavailable.

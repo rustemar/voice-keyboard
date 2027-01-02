@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">주로 페르시아어로 받아쓴다면 %1$s 모델을 사용해 보세요. FA / EN 팩은 영어도 지원합니다.</string>
+    <string name="try_dutch">벨기에나 네덜란드에서 쓰는 네덜란드어는 같은 문장으로 %1$s 모델과 TinyASR을 비교해 보세요.</string>
+    <string name="try_swiss_speech">스위스 독일어로 한 말을 표준 독일어로 옮기려면 %1$s 모델을 사용해 보세요.</string>
+    <string name="try_arabic">평소 사용하는 아랍어 방언의 익숙한 단어로 %1$s 모델을 시험해 보세요.</string>
+    <string name="try_cantonese">광둥어의 지역 표현을 유지하려면 %1$s 모델을 사용해 보세요.</string>
+</resources>

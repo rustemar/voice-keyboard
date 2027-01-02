@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">Se detti soprattutto in persiano, prova %1$s. Il pacchetto FA / EN supporta anche l’inglese.</string>
+    <string name="try_dutch">Per il neerlandese del Belgio o dei Paesi Bassi, confronta %1$s e TinyASR sulla stessa frase.</string>
+    <string name="try_swiss_speech">Per trascrivere lo svizzero tedesco in tedesco standard, prova %1$s.</string>
+    <string name="try_arabic">Prova %1$s con parole comuni del tuo dialetto arabo.</string>
+    <string name="try_cantonese">Per conservare le espressioni cantonesi locali, prova %1$s.</string>
+</resources>

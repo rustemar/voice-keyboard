@@ -8,13 +8,16 @@ import com.tyraen.voicekeyboard.local.LocalModels.Model
 internal object QuickStartModel {
     data class Device(val totalMemory: Long, val lowRam: Boolean, val processors: Int, val usableSpace: Long)
 
-    fun suggest(context: Context, language: String, preferred: Model?, active: Model?): Model {
+    fun device(context: Context): Device {
         val manager = context.getSystemService(ActivityManager::class.java)
         val memory = ActivityManager.MemoryInfo()
         manager?.getMemoryInfo(memory)
-        val device = Device(memory.totalMem, manager?.isLowRamDevice == true,
+        return Device(memory.totalMem, manager?.isLowRamDevice == true,
             Runtime.getRuntime().availableProcessors(), context.noBackupFilesDir.usableSpace)
-        return suggest(language, preferred, active, device,
+    }
+
+    fun suggest(context: Context, language: String, preferred: Model?, active: Model?): Model {
+        return suggest(language, preferred, active, device(context),
             installed = { LocalModels.installed(context, it) },
             partialBytes = { LocalModels.partialBytes(context, it) })
     }

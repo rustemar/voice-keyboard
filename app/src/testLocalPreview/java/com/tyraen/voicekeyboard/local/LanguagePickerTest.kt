@@ -6,6 +6,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.tyraen.voicekeyboard.core.locale.TranscriptionLocale
+import java.util.Locale
 
 class LanguagePickerTest {
     private val codes = listOf("ar", "de", "en", "fi", "fr", "it", "ru", "sr", "sr-Latn")
@@ -47,5 +49,54 @@ class LanguagePickerTest {
         assertEquals(listOf("auto"), find("автоматически"))
         assertEquals(listOf("auto"), find("whisper"))
         assertEquals(listOf(TINY_AUTO), find("TinyLID"))
+    }
+
+    @Test fun regionalSearchKeepsOnlyExistingLanguageAndScriptTargetsInEveryInterface() {
+        val samples = mapOf(
+            "de" to listOf("de-AT", "de-CH", "de-DE", "Osterreichisches Deutsch", "Schweizer Hochdeutsch"),
+            "en" to listOf("en-AU", "EN_GB", "en-IN", "en-US", "индийский английский", "en-CA"),
+            "fr" to listOf("fr-CA", "fr-FR", "francais du Quebec", "FRANÇAIS\u00a0DU\u202fCANADA", "fr-CH"),
+            "pt" to listOf("pt\u2010BR", "pt\u2011PT", "portugues brasileiro", "European Portuguese"),
+            "es" to listOf("es-AR", "rioplatense", "es-MX", "мексиканский испанский"),
+            "fa" to listOf("fa-IR", "فارسی ایران", "Iranian Persian"),
+            "bn" to listOf("bn-BD", "bn-IN", "বাংলা বাংলাদেশ", "Bengali (India)"),
+            "ar" to listOf("ar-001", "العربية الفصحى الحديثة"),
+            "nl" to listOf("nl-BE", "nl-NL", "Belgisch Nederlands", "Nederlands (Belgie)"),
+            "cs" to listOf("cs-CZ", "Cestina Cesko"),
+            "zh" to listOf("zh-Hans-CN", "zh-CN", "簡體中文"),
+            "zh-Hant" to listOf("zh-Hant-TW", "zh-TW", "繁体中文"),
+            "yue" to listOf("yue-HK", "кантонский китайский"),
+            "uz" to listOf("o’zbekcha lotin"), "uz-Cyrl" to listOf("Uzbek Cyrillic"),
+            "sr" to listOf("Serbian Cyrillic"), "sr-Latn" to listOf("српски латиница"),
+            "nb" to listOf("Norwegian Bokmal"), "nn" to listOf("Norwegian Nynorsk"),
+            "ku" to listOf("Northern Kurdish"), "ckb" to listOf("Sorani Kurdish"),
+            "ru" to listOf("Русский (Россия)")
+        )
+        val options = LanguagePickerItems(LanguagePlan.codes, listOf("en", "es"))
+        for (entry in TranscriptionLocale.entries) {
+            val ui = Locale.forLanguageTag(entry.code)
+            val index = LanguagePlan.codes.associateWith {
+                LocalLanguageNames.searchText(it, LocalLanguageNames.display(ui, it), ui)
+            }
+            for ((code, queries) in samples) for (query in queries) {
+                val result = options.visible(false, query) { id, term ->
+                    LocalLanguageNames.matches(index.getValue(id), term)
+                }
+                assertEquals("$ui / $query", listOf(code), result)
+            }
+        }
+    }
+
+    @Test fun regionalNamesNeverNarrowExistingResultsOrEscapeTheCurrentModel() {
+        val options = LanguagePickerItems(listOf("en", "de", "fr", "zh", "ku", "nl", "ar", "fa"), emptyList())
+        fun fallback(query: String) = options.visible(false, query) { _, _ -> false }
+        assertEquals(listOf("en", "de"), options.visible(false, "fr-CA") { code, _ -> code == "en" || code == "de" })
+        assertEquals(listOf("fr"), fallback("  Français  du   Canada "))
+        assertEquals(listOf("zh"), fallback("zh_CN"))
+        for (query in listOf("zh-TW", "zh-HK", "yue-HK", "MSA", "Kurdish (Iraq)", "Darija", "Dari", "fa-AF",
+            "Swiss German", "Schweizerdeutsch", "gsw", "Vlaams", "Flemish", "Belgium", "Canada", "UK",
+            "en-USx", "de-Chile", "us", "French (Cameroon)", "Français du Cana")) {
+            assertTrue(query, fallback(query).isEmpty())
+        }
     }
 }

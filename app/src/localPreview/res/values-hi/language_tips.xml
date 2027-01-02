@@ -1,0 +1,7 @@
+<resources>
+    <string name="try_persian">अगर आप ज़्यादातर फ़ारसी में बोलते हैं, तो %1$s आज़माएँ। FA / EN पैक अंग्रेज़ी भी पहचानता है।</string>
+    <string name="try_dutch">बेल्जियम या नीदरलैंड में बोली जाने वाली डच के लिए एक ही वाक्य पर %1$s और TinyASR की तुलना करें।</string>
+    <string name="try_swiss_speech">स्विस जर्मन में कही गई बात को मानक जर्मन में लिखने के लिए %1$s आज़माएँ।</string>
+    <string name="try_arabic">अपनी अरबी बोली के आम शब्दों के साथ %1$s आज़माएँ।</string>
+    <string name="try_cantonese">कैंटोनीज़ के स्थानीय मुहावरे बनाए रखने के लिए %1$s आज़माएँ।</string>
+</resources>
