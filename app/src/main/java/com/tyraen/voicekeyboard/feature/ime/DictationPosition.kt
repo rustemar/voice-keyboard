@@ -18,6 +18,7 @@ class DictationAnchor internal constructor(internal val target: DictationTarget,
 internal class DictationPosition {
     private var start = -1
     private var end = -1
+    private var composing = false
     var anchor: DictationAnchor? = null
         private set
     private val pending = ArrayDeque<Int>()
@@ -26,8 +27,16 @@ internal class DictationPosition {
     val canAutoSend: Boolean
         get() = start >= 0 && end >= 0 && anchor?.target == DictationTarget.EDITOR && anchor?.valid == true
 
+    val draftOffset: Int? get() = start.takeIf { canAutoSend && start == end && !composing && pending.isEmpty() }
+
+    fun acknowledgeDraft(cursor: Int) {
+        start = cursor
+        end = cursor
+    }
+
     fun reset(start: Int = -1, end: Int = -1) {
         edited()
+        composing = false
         this.start = start
         this.end = end
     }
@@ -84,14 +93,15 @@ internal class DictationPosition {
         // to or from a known position, inconsistent history or composition still revokes it.
         if (!moved && start == -1 && end == -1 && oldStart == -1 && oldEnd == -1 &&
             candidatesStart == -1 && candidatesEnd == -1) return
-        val composing = candidatesStart >= 0 && candidatesEnd > candidatesStart
-        if (newStart < 0 || newEnd < 0 || oldStart != start || oldEnd != end || composing) {
+        val hasComposition = candidatesStart >= 0 && candidatesEnd > candidatesStart
+        if (newStart < 0 || newEnd < 0 || oldStart != start || oldEnd != end || hasComposition) {
             reset(newStart, newEnd)
-        } else if (moved) {
+        } else if (moved || pending.firstOrNull() == newStart) {
             val index = if (newStart == newEnd) pending.indexOf(newStart) else -1
             if (index < 0) edited() else repeat(index + 1) { pending.removeFirst() }
             start = newStart
             end = newEnd
         }
+        composing = hasComposition
     }
 }

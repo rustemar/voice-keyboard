@@ -45,7 +45,9 @@ In on-device mode, **Try dictation** opens a text field for ordinary keyboard di
 
 To use **Detect for each recording** with TinyASR, choose **Download and enable** to get TinyLID from Hugging Face (about 4 MB), or **Import and enable** to use the original file. Opening the language picker, recording and retrying a dictation never start a download. TinyLID examines speech at the start of the recording on your phone. If you select only English and Arabic, it also checks phrases on the phone after you stop. For retries, the keyboard keeps the selected languages, their installed packs and the final choice with the queued recording, including any language changes and their positions. Detecting a language makes no network request and leaves your preferred language unchanged.
 
-With **Live preview** enabled, TinyASR displays a temporary draft inside the keyboard while you speak. The draft stays in memory. The keyboard clears it when you stop or cancel. It never sends draft words to the app or a text provider. The usual [recording and retry rules](#queued-recordings-and-retries) still apply to the audio.
+With **Show live text in the active field** enabled (off by default), the receiving app can read, save or share provisional words before you stop, even if you later cancel. This option takes precedence over **Live preview**. Password fields, private fields and terminals are excluded from in-field previews.
+
+With only **Live preview** enabled, TinyASR displays a temporary draft inside the keyboard while you speak. The draft stays in memory. The keyboard clears it when you stop or cancel. It never sends draft words to the app or a text provider. The usual [recording and retry rules](#queued-recordings-and-retries) still apply to the audio.
 
 On-device speech recognition sends no audio to a provider. By default, the keyboard also keeps the transcript on the phone. Selected-text actions require server mode. The app where you insert text can still use or send it. If you later switch to server mode and ask the keyboard to edit that text, the [selected passage](#optional-correction-tools) goes to your text provider.
 

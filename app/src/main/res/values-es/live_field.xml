@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">Mostrar texto en vivo en el campo activo</string>
+    <string name="live_field_help">La aplicación puede leer el borrador antes de que termines. En campos no compatibles se muestra en el teclado.</string>
+</resources>

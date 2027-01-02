@@ -1106,6 +1106,10 @@ class LocalSetupActivity : AppCompatActivity() {
                     if (app.supportsLiveDraft) app.liveDraft = it else render()
                 }
                 card.label(getString(R.string.live_draft_help), 14)
+                card.option(R.string.live_field, app.liveFieldDraft) {
+                    if (app.supportsLiveDraft) app.liveFieldDraft = it else render()
+                }
+                card.label(getString(R.string.live_field_help), 14)
             } else if (local && active.engine.supportsEarly) {
                 card.option(R.string.local_giga_early, app.transcribeWhileRecording) { app.transcribeWhileRecording = it }
                 card.label(getString(R.string.local_giga_early_help), 14)

@@ -66,6 +66,10 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
         get() = options.getBoolean("tinyDraft", false)
         set(value) { options.edit().putBoolean("tinyDraft", value).apply() }
 
+    override var liveFieldDraft: Boolean
+        get() = options.getBoolean("tinyFieldDraft", false)
+        set(value) { options.edit().putBoolean("tinyFieldDraft", value).apply() }
+
     override val supportsLiveDraft: Boolean get() = localEnabled && LocalModels.selected(this)?.let {
         it.engine == Engine.TINY && LocalModels.installed(this, it)
     } == true
@@ -77,7 +81,7 @@ class LocalPreviewApp : DictationApp(), OnDeviceSpeech, KeyboardNotices {
     override fun beginEarly(route: OnDeviceSpeech.Route): OnDeviceSpeech.Early? {
         SpeechBenchmark.interruptForDictation()
         val model = LocalModels.all.find { it.id == route.model } ?: return null
-        if (model.engine == Engine.TINY && liveDraft) {
+        if (model.engine == Engine.TINY && (liveDraft || liveFieldDraft)) {
             val codes = route.candidates.map { TinyLanguages.detectorCode(it.language) }
             val windows = TinyLanguages.Windows()
             return TinyCapture(earlyScope, route, SystemClock::elapsedRealtime,

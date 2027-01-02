@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">Live-Text im aktiven Feld anzeigen</string>
+    <string name="live_field_help">Die App kann den Entwurf schon vor dem Stoppen lesen. Bei ungeeigneten Feldern erscheint er auf der Tastatur.</string>
+</resources>

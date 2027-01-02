@@ -152,6 +152,9 @@ class InputOrchestrator(
     private var captureContextToken: Long? = null
     private var captureEditor: DictationOrigin? = null
     internal val hasPreviewOrEditing get() = earlyRecognition?.hasPreview == true || captureDestination?.localEditing != null
+    internal val previewWorkId get() = captureIdentity?.workId?.takeIf {
+        earlyRecognition?.hasPreview == true && captureDestination?.localEditing == null
+    }
     private var captureIdentity: ProcessingQueue.WorkIdentity? = null
     private val connectionChecks by lazy { ConnectionChecks(context) }
     private val onDevice = ServiceLocator.onDeviceSpeech

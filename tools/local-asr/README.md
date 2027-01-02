@@ -157,7 +157,9 @@ only divides the audio at a pause when confident about both languages.
 With a TinyASR pack selected, open **Advanced settings → On-device models**
 and turn on **Live preview**. This optional setting can use more battery.
 
-The draft appears on the keyboard when the first words are ready.
+For an editable preview in compatible apps, turn on **Show live text in the active field** instead. This optional setting exposes partial words to the app as you speak. Cancel removes the preview only while the keyboard can still identify it.
+
+With **Live preview** alone, the draft appears on the keyboard when the first words are ready.
 It follows new words as you speak. Scroll back to read earlier words
 and return to the bottom to follow along again. The draft may change
 or lag behind your voice. When you use language detection, the keyboard

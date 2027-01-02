@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">Mostrar texto em tempo real no campo ativo</string>
+    <string name="live_field_help">O app pode ler o rascunho antes de você parar. Em campos incompatíveis, a prévia aparece no teclado.</string>
+</resources>

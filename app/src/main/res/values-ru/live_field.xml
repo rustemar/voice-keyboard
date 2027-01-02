@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">Показывать текст сразу в поле ввода</string>
+    <string name="live_field_help">Приложение видит черновик до остановки записи. Если поле не поддерживается, текст появится на клавиатуре.</string>
+</resources>

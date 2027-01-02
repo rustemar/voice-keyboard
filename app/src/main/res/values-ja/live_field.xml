@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">入力欄にリアルタイムで表示</string>
+    <string name="live_field_help">停止前でもアプリが下書きを読み取れます。非対応の入力欄ではキーボードに表示します。</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">Näytä teksti aktiivisessa kentässä heti</string>
+    <string name="live_field_help">Sovellus voi lukea luonnoksen ennen lopettamista. Jos kenttä ei tue toimintoa, luonnos näkyy näppäimistöllä.</string>
+</resources>

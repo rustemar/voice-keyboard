@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">Mostra il testo in tempo reale nel campo attivo</string>
+    <string name="live_field_help">L’app può leggere la bozza prima che tu finisca. Per i campi non supportati appare sulla tastiera.</string>
+</resources>
