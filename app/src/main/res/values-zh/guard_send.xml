@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">听写时隐藏发送键</string>
+    <string name="guard_send_help">在转写完成前隐藏纸飞机按钮。在多行输入框中，如果回车键通常用于发送，则改为换行。</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">Скрывать кнопку отправки во время диктовки</string>
+    <string name="guard_send_help">Скрывает бумажный самолётик до окончания распознавания. В многострочных полях Enter вставляет перевод строки, если обычно отправляет текст.</string>
+</resources>

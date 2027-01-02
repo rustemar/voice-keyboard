@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">Piilota lähetysnäppäin sanelun aikana</string>
+    <string name="guard_send_help">Piilottaa paperilennokin, kunnes puhe on muutettu tekstiksi. Jos Enter tavallisesti lähettää tekstin, se lisää monirivisessä kentässä rivinvaihdon.</string>
+</resources>

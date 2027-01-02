@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">Masquer la touche d’envoi pendant la dictée</string>
+    <string name="guard_send_help">Masque l’avion en papier jusqu’à la fin de la transcription. Dans un champ multiligne, Entrée insère un saut de ligne si elle sert normalement à envoyer le texte.</string>
+</resources>

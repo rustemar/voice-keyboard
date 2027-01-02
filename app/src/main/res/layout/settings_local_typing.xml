@@ -10,6 +10,12 @@
         android:text="@string/qc_beta_title" />
     <TextView style="@style/AdvancedSettingsHint" android:text="@string/qc_beta_hint" />
 
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchGuardSend"
+        style="@style/AdvancedSettingsSwitch"
+        android:text="@string/guard_send" />
+    <TextView style="@style/AdvancedSettingsHint" android:text="@string/guard_send_help" />
+
     <View android:layout_width="match_parent" android:layout_height="1dp"
         android:background="@color/divider" android:layout_marginBottom="8dp" />
 

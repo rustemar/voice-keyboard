@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">پنهان کردن کلید ارسال هنگام دیکته</string>
+    <string name="guard_send_help">دکمهٔ هواپیمای کاغذی را تا پایان تبدیل گفتار به متن پنهان می‌کند. در کادرهای چندخطی، کلید ورود اگر معمولاً متن را ارسال کند، خط تازه‌ای درج می‌کند.</string>
+</resources>

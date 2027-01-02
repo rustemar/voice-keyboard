@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">Dikte sırasında gönderme tuşunu gizle</string>
+    <string name="guard_send_help">Konuşma metne dönüştürülene kadar kâğıt uçak düğmesini gizler. Çok satırlı alanlarda Enter normalde metni gönderiyorsa yeni satır ekler.</string>
+</resources>

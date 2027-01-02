@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">音声入力中は送信キーを隠す</string>
+    <string name="guard_send_help">文字起こしが終わるまで紙飛行機のボタンを隠します。複数行の欄で Enter キーが通常は送信に使われる場合は、改行を入力します。</string>
+</resources>

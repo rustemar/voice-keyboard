@@ -720,6 +720,19 @@ class QuickCorrectionPanel(
         }
     }
 
+    private var editorSendBlocked = false
+
+    internal fun setEditorSendBlocked(blocked: Boolean) {
+        editorSendBlocked = blocked
+        footer.findViewById<View>(R.id.btnQuickCorrectionEnter)?.let { updateEnterAvailability(it) }
+    }
+
+    private fun updateEnterAvailability(key: View) {
+        val enabled = instructionEditor != null || !editorSendBlocked
+        key.isEnabled = enabled
+        key.alpha = if (enabled) 1f else 0.4f
+    }
+
     private fun renderFooter() {
         val toggle = if (symbols) iconButton(R.drawable.ic_quick_correction, R.string.qc_letters) {
             symbols = false
@@ -742,6 +755,7 @@ class QuickCorrectionPanel(
         ) {
             when {
                 instructionEditor != null -> finishEditing()
+                editorSendBlocked -> Unit
                 else -> {
                     onEdit()
                     if (glide != null) glide.tap(onEnter) else onEnter()
@@ -749,6 +763,7 @@ class QuickCorrectionPanel(
             }
         }.apply {
             id = R.id.btnQuickCorrectionEnter
+            updateEnterAvailability(this)
             setBackgroundResource(R.drawable.correction_enter_key)
             imageTintList = ContextCompat.getColorStateList(context, R.color.white)
         }

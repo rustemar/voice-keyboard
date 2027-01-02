@@ -237,6 +237,7 @@ class DictationInputMethod : InputMethodService() {
                 refreshModeKey()
                 if (phase is InputPhase.Capturing) choiceMenu?.dismiss()
                 panel.transitionTo(phase)
+                refreshManualSendControls()
                 quickCorrectionPanel?.showRecording(phase is InputPhase.Capturing)
                 if (orchestrator.isLocalEnabled()) {
                     panel.btnLanguage.isEnabled = phase !is InputPhase.Capturing
@@ -249,6 +250,7 @@ class DictationInputMethod : InputMethodService() {
             },
             onQueueCountChanged = { count ->
                 panel.updateQueueCount(count)
+                refreshManualSendControls()
                 quickCorrectionPanel?.showQueue(count)
                 // A queue that drains without a delivery (a blank transcript, say) gets the check too.
                 if (count == 0) postReturnCheck()
@@ -286,6 +288,7 @@ class DictationInputMethod : InputMethodService() {
                 panel.setCaptureLoading(orchestrator.isCaptureLoading())
                 refreshPostProcessingUI()
                 refreshExperimentalControls()
+                refreshManualSendControls()
                 refreshLanguageKey()
             },
             onPermissionNeeded = { requestMicPermission() },
@@ -348,7 +351,7 @@ class DictationInputMethod : InputMethodService() {
             getImeOptions = { currentInputEditorInfo?.imeOptions ?: 0 },
             getDictationLanguages = { orchestrator.getLanguageCodes().map(TranscriptionLocale::primaryCode).distinct() },
             isTerminalTarget = ::isTerminalTarget,
-            onEnter = { keystrokes.pressEnter(enterFor(currentInputEditorInfo)) },
+            onEnter = { pressKeyboardEnter(markEdit = false) },
             onShown = { shown -> if (shown) suspendAutomaticReturn() },
             onNotice = { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
         )
@@ -366,6 +369,7 @@ class DictationInputMethod : InputMethodService() {
             }
         }
         refreshExperimentalControls()
+        refreshManualSendControls()
         return keyboard
     }
 
@@ -459,11 +463,9 @@ class DictationInputMethod : InputMethodService() {
 
     private fun applyFieldToPanel(info: EditorInfo?) {
         if (!::panel.isInitialized) return
-        val inputType = info?.inputType ?: InputType.TYPE_NULL
-        val enter = enterFor(info)
         panel.setVoiceBlocked(isVoiceBlocked(info))
         refreshExperimentalControls()
-        panel.updateEnterKey(enter, newLineOnLongPress = enter is EditorField.Enter.Action && EditorField.isMultiLine(inputType))
+        refreshManualSendControls(info)
     }
 
     private fun dictationTarget() = TerminalInput.target(
@@ -491,6 +493,35 @@ class DictationInputMethod : InputMethodService() {
     private fun enterFor(info: EditorInfo?): EditorField.Enter =
         if (info == null) EditorField.Enter.NewLine
         else EditorField.enter(info.imeOptions, info.actionId, info.actionLabel)
+
+    private fun manualSendBlocked(): Boolean = advancedPreferences.guardSendWhileDictating &&
+        ManualSendPolicy.isBusy(
+            ::orchestrator.isInitialized && orchestrator.currentPhase is InputPhase.Capturing,
+            ServiceLocator.transcriptionQueue.pendingCount
+        )
+
+    private fun refreshManualSendControls(info: EditorInfo? = currentInputEditorInfo) {
+        val blocked = manualSendBlocked()
+        val enter = enterFor(info)
+        val available = if (blocked) enterDuringDictation(info, enter) else enter
+        panel.updateEnterKey(available ?: enter, newLineOnLongPress =
+            enter is EditorField.Enter.Action && EditorField.isMultiLine(info?.inputType ?: InputType.TYPE_NULL))
+        panel.updateSendAvailability(sendVisible = !blocked, enterVisible = available != null)
+        quickCorrectionPanel?.setEditorSendBlocked(available == null)
+    }
+
+    private fun enterDuringDictation(info: EditorInfo?, enter: EditorField.Enter): EditorField.Enter? =
+        ManualSendPolicy.enterDuringDictation(enter, info?.imeOptions ?: 0, info?.inputType ?: InputType.TYPE_NULL)
+
+    private fun pressKeyboardEnter(markEdit: Boolean = true) {
+        val info = currentInputEditorInfo
+        val enter = enterFor(info)
+        val available = if (manualSendBlocked()) enterDuringDictation(info, enter) ?: return else enter
+        // The letter keyboard invalidates the insertion before handing a key to glide typing.
+        if (markEdit) beforeManualEdit()
+        // Commit a literal newline. The app may interpret an Enter key event as Send.
+        if (available != enter) keystrokes.insertNewLine() else keystrokes.pressEnter(available)
+    }
 
     private fun sendRouteFor(info: EditorInfo?): SendRouteResolver.Route = SendRouteResolver.resolve(
         info?.packageName, info?.inputType ?: InputType.TYPE_NULL, info?.imeOptions ?: 0,
@@ -652,6 +683,7 @@ class DictationInputMethod : InputMethodService() {
         }
         setupClipboardMonitor()
         refreshExperimentalControls()
+        refreshManualSendControls()
     }
 
     override fun onWindowHidden() {
@@ -974,7 +1006,7 @@ class DictationInputMethod : InputMethodService() {
             }
             true
         }
-        btnEnter.setOnClickListener { beforeManualEdit(); keystrokes.pressEnter(enterFor(currentInputEditorInfo)) }
+        btnEnter.setOnClickListener { pressKeyboardEnter() }
         // Only long-clickable where Enter runs an action in a multi-line field (see updateEnterKey).
         btnEnter.setOnLongClickListener {
             beforeManualEdit()
@@ -1006,6 +1038,7 @@ class DictationInputMethod : InputMethodService() {
         ViewCompat.setTooltipText(btnPreviousKeyboard, btnPreviousKeyboard.contentDescription)
 
         btnSend.setOnClickListener {
+            if (manualSendBlocked()) return@setOnClickListener
             beforeManualEdit()
             val route = sendRouteFor(currentInputEditorInfo)
             logSendRoute("manual", "requested", route)

@@ -62,6 +62,7 @@ class InputPanelController(rootView: View) {
 
     private val btnMic: ImageButton = rootView.findViewById(R.id.btnMic)
     private val btnCancel: ImageButton = rootView.findViewById(R.id.btnCancel)
+    private val btnSend: ImageButton = rootView.findViewById(R.id.btnSend)
     private val progressBar: ProgressBar = rootView.findViewById(R.id.progressBar)
     private val queueBadge: TextView = rootView.findViewById(R.id.queueBadge)
     val retryFrame: View = rootView.findViewById(R.id.retryFrame)
@@ -357,6 +358,13 @@ class InputPanelController(rootView: View) {
         val capturing = currentPhase is InputPhase.Capturing
         btnMic.isEnabled = !captureLoading || capturing
         btnMic.alpha = if ((voiceBlocked || captureLoading) && !capturing) 0.4f else 1f
+    }
+
+    fun updateSendAvailability(sendVisible: Boolean, enterVisible: Boolean) {
+        btnSend.isEnabled = sendVisible
+        btnSend.visibility = if (sendVisible) View.VISIBLE else View.INVISIBLE
+        btnEnter.isEnabled = enterVisible
+        btnEnter.visibility = if (enterVisible) View.VISIBLE else View.INVISIBLE
     }
 
     /**

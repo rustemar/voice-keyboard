@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">Senden-Taste beim Diktieren ausblenden</string>
+    <string name="guard_send_help">Blendet den Papierflieger bis zum Ende der Transkription aus. Wenn die Eingabetaste sonst sendet, fügt sie in mehrzeiligen Feldern einen Zeilenumbruch ein.</string>
+</resources>

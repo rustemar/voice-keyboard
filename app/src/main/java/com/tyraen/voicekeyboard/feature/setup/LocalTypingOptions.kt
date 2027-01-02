@@ -25,6 +25,8 @@ internal object LocalTypingOptions {
                 setOnCheckedChangeListener { _, enabled -> update(enabled) }
             }
 
+        toggle(R.id.switchGuardSend, prefs.guardSendWhileDictating) { prefs.guardSendWhileDictating = it }
+
         val children = listOf(
             toggle(R.id.switchGestureTyping, prefs.gestureTyping) { prefs.gestureTyping = it },
             toggle(R.id.switchCapitalizeSentences, prefs.capitalizeSentences) { prefs.capitalizeSentences = it },

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">Ukryj klawisz wysyłania podczas dyktowania</string>
+    <string name="guard_send_help">Ukrywa przycisk z papierowym samolotem do końca transkrypcji. W polach wielowierszowych Enter wstawia nowy wiersz, jeśli zwykle wysyła tekst.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_send">Ocultar la tecla Enviar al dictar</string>
+    <string name="guard_send_help">Oculta el avión de papel hasta que termine la transcripción. En campos de varias líneas, Intro inserta un salto de línea si normalmente envía el texto.</string>
+</resources>
