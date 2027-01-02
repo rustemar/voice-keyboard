@@ -1,4 +1,4 @@
-# Voice Keyboard 2.4.3 · On-device dictation
+# Voice Keyboard 2.5.0 · On-device dictation
 
 Server dictation and [gesture typing](../glide/README.md) work on Android 7+.
 On-device speech needs Android 10 or later and 64-bit ARM. The keyboard checks
@@ -73,6 +73,12 @@ by name or code. Tap **All languages** to browse the full list. TinyASR
 offers two writing systems each for Serbian, Uzbek and Chinese, giving
 78 choices in total. Other engines may choose the writing system themselves.
 The interface language and typing layout stay independent of dictation.
+
+Regional searches such as `nl-BE`, `de-CH` and `fr-CA` open the supported
+language. The result may use a standard written form. For example, a model
+may transcribe Swiss German speech as standard German. Compare the same
+clip on your phone and check both the words and the processing time.
+Whisper remains available for manual selection.
 
 The table shows the usual model order for the 20 interface languages.
 For the additional languages and script variants, TinyASR comes first.

@@ -1,0 +1,1 @@
+Choose Czech or Dutch for the interface and use the new keyboard layouts for both languages. When setting up on-device dictation, search by regional name or code, such as nl-BE, fr-CA or es-AR. New tips help you choose which models to compare on the same recording.
