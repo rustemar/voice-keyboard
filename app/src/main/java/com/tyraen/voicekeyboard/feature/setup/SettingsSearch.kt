@@ -106,6 +106,7 @@ internal fun settingLinks(
         keyboard(R.string.typing_glide, R.id.switchGestureTyping)
         keyboard(R.string.typing_capitalize, R.id.switchCapitalizeSentences)
         keyboard(R.string.typing_letters, R.id.switchLettersFirst)
+        keyboard(R.string.tap_mic_record, R.id.switchTapMic)
     }
     keyboard(R.string.keyboard_open_settings, R.id.btnEnableKeyboard)
     keyboard(R.string.keyboard_switch, R.id.btnSwitchKeyboard)

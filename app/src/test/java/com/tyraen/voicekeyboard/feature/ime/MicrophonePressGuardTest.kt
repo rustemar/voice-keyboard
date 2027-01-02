@@ -40,6 +40,15 @@ class MicrophonePressGuardTest {
         assertEquals(1500L, letterMicHoldDelayMs(1500))
     }
 
+    @Test fun `a release after the hold deadline never starts hands-free dictation`() {
+        val timeout = letterMicHoldDelayMs(500)
+        assertTrue(isLetterMicTap(1000, 1100, timeout))
+        assertTrue(isLetterMicTap(1000, 1279, timeout))
+        assertFalse(isLetterMicTap(1000, 1280, timeout))
+        assertFalse(isLetterMicTap(1000, 1500, timeout))
+        assertFalse(isLetterMicTap(1000, 999, timeout))
+    }
+
     @Test fun `short tap from idle latches capture and re-enables silence detection`() {
         guard.press(InputPhase.Ready, capture)
 

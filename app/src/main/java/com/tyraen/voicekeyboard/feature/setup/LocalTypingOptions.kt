@@ -14,9 +14,6 @@ internal object LocalTypingOptions {
     fun bind(host: SetupActivity, parent: LinearLayout) {
         val prefs = AdvancedPreferences(host)
         parent.isVisible = true
-        parent.findViewById<TextView>(R.id.typingLettersHint).text =
-            listOf(host.getString(R.string.typing_letters_help), host.getString(R.string.qc_hold_mic)).joinToString(" ")
-
         fun toggle(id: Int, checked: Boolean, update: (Boolean) -> Unit) =
             parent.findViewById<SwitchCompat>(id).apply {
                 // The guide reuses the same controls when returning to this page.
@@ -28,10 +25,11 @@ internal object LocalTypingOptions {
         val children = listOf(
             toggle(R.id.switchGestureTyping, prefs.gestureTyping) { prefs.gestureTyping = it },
             toggle(R.id.switchCapitalizeSentences, prefs.capitalizeSentences) { prefs.capitalizeSentences = it },
+            toggle(R.id.switchTapMic, prefs.tapMicToRecord) { prefs.tapMicToRecord = it },
             toggle(R.id.switchLettersFirst, prefs.lettersFirst) { prefs.lettersFirst = it }
         )
 
-        val hints = listOf(R.id.typingGlideHint, R.id.typingCapitalizeHint, R.id.typingLettersHint)
+        val hints = listOf(R.id.typingGlideHint, R.id.typingCapitalizeHint, R.id.typingLettersHint, R.id.tapMicHint)
         // Keep the choices and their positions visible. Disabling the panel never changes
         // the saved switches, and tapping a dependent option never enables the panel.
         fun showChildrenEnabled(enabled: Boolean) {

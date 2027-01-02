@@ -1,8 +1,12 @@
 package com.tyraen.voicekeyboard.feature.ime
 
-/** On the letter keyboard a tap only switches panels. Respect extended touch-and-hold delays. */
+/** Recognize a hold on the letter keyboard while respecting extended touch-and-hold delays. */
 internal fun letterMicHoldDelayMs(systemTimeoutMs: Int): Long =
     if (systemTimeoutMs > 500) systemTimeoutMs.toLong() else minOf(systemTimeoutMs, 280).toLong()
+
+/** A delayed hold callback must not turn a released hold into hands-free recording. */
+internal fun isLetterMicTap(pressedAt: Long, releasedAt: Long, holdDelayMs: Long): Boolean =
+    releasedAt - pressedAt in 0L until holdDelayMs
 
 /** A draft can move the mic under a stationary finger. Keep its original screen bounds. */
 internal class MicrophoneTouchBounds(private val slop: Int) {

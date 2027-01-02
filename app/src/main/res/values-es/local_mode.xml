@@ -7,6 +7,7 @@
     <string name="typing_letters_help">Si desactiva esta opción, el teclado se abrirá con el panel de dictado.</string>
     <string name="typing_glide_help">Desliza el dedo por las letras. Mantén pulsada la tecla de idioma para cambiar de distribución. ↝ indica los idiomas compatibles.</string>
     <string name="qc_hold_mic">Toca el micrófono para abrir el panel de dictado. Mantenlo pulsado para dictar y suéltalo para terminar.</string>
+    <string name="qc_tap_record_mic">Toca el micrófono sobre las letras para abrir el panel de dictado y empezar a grabar de inmediato. Mantenlo pulsado para grabar hasta que lo sueltes.</string>
     <string name="typing_voice_language_help">Toca el código junto al micrófono para cambiar el idioma de dictado. Mantenlo pulsado para elegir una combinación guardada de idioma y modelo.</string>
     <string name="typing_capitalize">Mayúscula al inicio de cada frase</string>
     <string name="typing_capitalize_help">Funciona al pulsar y deslizar. Toca Mayús para cambiar entre mayúsculas y minúsculas una vez.</string>

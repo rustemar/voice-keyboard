@@ -117,6 +117,7 @@ class QuickCorrectionPanel(
         setBackgroundResource(R.drawable.correction_control_key)
     }
     val microphone: View get() = close
+    internal var onMicrophoneTap: (() -> Unit)? = null
     private var voiceCode: String? = null
     private var recording = false
     private val draft = LiveDraftPanel(context, singleLine = true)
@@ -208,7 +209,9 @@ class QuickCorrectionPanel(
             keystrokes.pasteFromClipboard(context, !isInstructionMode && isTerminalTarget())
         }
         configureHeaderIcon(close, R.id.btnQuickCorrectionClose, R.drawable.ic_close,
-            R.string.qc_return_to_voice) { finishEditing() }
+            R.string.qc_return_to_voice) {
+            if (isInstructionMode) finishEditing() else onMicrophoneTap?.invoke() ?: finishEditing()
+        }
         overlay.addView(header, LinearLayout.LayoutParams(-1, headerHeight).apply { bottomMargin = rowGap })
         overlay.addView(instructionHost, LinearLayout.LayoutParams(-1, -2))
         overlay.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -373,7 +376,7 @@ class QuickCorrectionPanel(
     internal var heldRecipient: String? = null
         private set
 
-    /** A tap returns to voice. Only a hold records, so use the existing header during that delay. */
+    /** A hold displays the recipient on the letter keyboard itself. */
     internal fun showRecipientHint(modes: DictationModes) {
         if (!visible || recording || isInstructionMode) return
         val recipient = modes.localRecipient ?: return
@@ -633,6 +636,7 @@ class QuickCorrectionPanel(
         more.visibility = if (!symbols && layout.extraCharacters.isNotEmpty()) View.VISIBLE else View.GONE
         close.contentDescription = context.getString(when {
             isInstructionMode -> R.string.qc_done
+            BuildConfig.COMBINED_KEYBOARD && preferences.tapMicToRecord -> R.string.qc_tap_record_mic
             BuildConfig.COMBINED_KEYBOARD -> R.string.qc_hold_mic
             else -> R.string.qc_return_to_voice
         })
