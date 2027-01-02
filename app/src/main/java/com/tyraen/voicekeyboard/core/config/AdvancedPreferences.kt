@@ -46,6 +46,10 @@ class AdvancedPreferences(private val context: Context) {
         get() = BuildConfig.GLIDE_PREVIEW && preferences.getBoolean("capitalize_sentences", true)
         set(value) { preferences.edit().putBoolean("capitalize_sentences", value).apply() }
 
+    var tapMicToRecord: Boolean
+        get() = preferences.getBoolean("tap_mic_record", false)
+        set(value) { preferences.edit().putBoolean("tap_mic_record", value).apply() }
+
     var lettersFirst: Boolean
         get() = BuildConfig.GLIDE_PREVIEW && preferences.getBoolean("letters_first", false)
         set(value) { preferences.edit().putBoolean("letters_first", value).apply() }

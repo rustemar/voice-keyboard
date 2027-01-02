@@ -7,6 +7,7 @@
     <string name="typing_letters_help">Po wyłączeniu tej opcji klawiatura otworzy się z panelem dyktowania.</string>
     <string name="typing_glide_help">Przesuń palcem po literach słowa. Przytrzymaj klawisz języka, aby zmienić układ. ↝ oznacza obsługiwane języki.</string>
     <string name="qc_hold_mic">Dotknij mikrofonu, aby otworzyć panel dyktowania. Przytrzymaj, aby dyktować, i puść, aby zakończyć.</string>
+    <string name="qc_tap_record_mic">Dotknij mikrofonu nad literami, aby otworzyć panel dyktowania i od razu rozpocząć nagrywanie. Przytrzymaj, aby nagrywać do zwolnienia przycisku.</string>
     <string name="typing_voice_language_help">Dotknij kodu obok mikrofonu, aby zmienić język dyktowania. Przytrzymaj kod, aby wybrać język i model z listy.</string>
     <string name="typing_capitalize">Wielka litera na początku zdania</string>
     <string name="typing_capitalize_help">Działa przy stukaniu i przesuwaniu palcem. Aby jednorazowo zmienić wielkość liter, dotknij Shift.</string>

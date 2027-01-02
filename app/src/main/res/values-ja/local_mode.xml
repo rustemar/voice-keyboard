@@ -7,6 +7,7 @@
     <string name="typing_letters_help">オフにすると、キーボードを開いたときに音声入力パネルが先に表示されます。</string>
     <string name="typing_glide_help">単語の文字を指でなぞります。言語キーを長押しして配列を切り替えます。↝ は対応言語を示します。</string>
     <string name="qc_hold_mic">マイクをタップすると音声入力パネルが開きます。マイクを押したまま話し、指を離すと終了します。</string>
+    <string name="qc_tap_record_mic">文字の上のマイクをタップすると、音声入力パネルが開き、すぐに録音が始まります。長押しすると、指を離すまで録音します。</string>
     <string name="typing_voice_language_help">マイクの横の言語コードをタップすると音声入力の言語が切り替わります。長押しすると保存済みの言語とモデルの組み合わせを選べます。</string>
     <string name="typing_capitalize">文頭を大文字にする</string>
     <string name="typing_capitalize_help">大文字と小文字のある言語で、タップ入力とスワイプ入力に適用します。Shift をタップすると一時的に切り替わります。</string>

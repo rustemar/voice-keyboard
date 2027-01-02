@@ -342,7 +342,7 @@ internal class SetupGuide(
             val field = if (target == 0) null else host.findViewById<View>(target)?.let {
                 // A disabled typing preference can only be changed through its parent switch.
                 if (next == GuidePage.KEYBOARD && !it.isEnabled && target in setOf(
-                        R.id.switchGestureTyping, R.id.switchCapitalizeSentences, R.id.switchLettersFirst
+                        R.id.switchGestureTyping, R.id.switchCapitalizeSentences, R.id.switchLettersFirst, R.id.switchTapMic
                     )) host.findViewById<View>(R.id.switchQuickCorrection) else it
             }
             if (field == null || !field.isShown) scroll.scrollTo(0, if (next == GuidePage.HOME) homeScrollY else 0)

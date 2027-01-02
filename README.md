@@ -106,7 +106,7 @@ Look for **↝** beside English, Russian, Arabic, Persian, Hindi and Simplified 
 
 Gestures work offline in both dictation modes, including on devices that use a server for speech. The word lists come with the APK. In password, numeric, terminal and no-suggestions fields, type by tapping. See [how to swipe and correct a word](https://voice.rustemar.dev/guides/gesture-typing/), the [gesture guide](tools/glide/README.md) and [examples in Arabic, Persian, Hindi and Chinese](tools/glide/LANGUAGES.md).
 
-If the letter keys are missing, turn on **Keyboard and appearance → Slide to type**. In the same section, adjust **Capitalize sentences** or **Show letter keys first**. On the letter keyboard, tap the microphone to open the voice panel or hold it to dictate.
+If the letter keys are missing, turn on **Keyboard and appearance → Slide to type**. In the same section, adjust **Capitalize sentences** or **Show letter keys first**. A tap on the letter keyboard’s microphone opens the voice panel. Turn on **Tap microphone to start recording** to open the voice panel and start recording immediately with one tap. Tap the microphone there again to stop. Holding the microphone on the letter keyboard starts dictation without switching panels. Release to finish.
 
 ## Features
 

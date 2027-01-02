@@ -1232,7 +1232,7 @@ class DictationInputMethod : InputMethodService() {
         bindToggle(panel.btnPpTranslate, InputOrchestrator.PpMode.TRANSLATE)
     }
 
-    /** The voice panel records immediately. A tap on letters must never open the microphone. */
+    /** The letter keyboard waits for a tap or hold before starting the microphone. */
     private fun bindMicrophone(button: View, letters: QuickCorrectionPanel? = null) {
         val owner = orchestrator
         val slop = ViewConfiguration.get(button.context).scaledTouchSlop
@@ -1243,6 +1243,8 @@ class DictationInputMethod : InputMethodService() {
         var announcingTouch = false
         var heldOnLetters = false
         var startRevision: Pair<Long, String?>? = null
+        var dispatchingLetterTap = false
+        val holdDelay = letterMicHoldDelayMs(ViewConfiguration.getLongPressTimeout())
 
         fun sameEditor() = keyboardVisible && owner === orchestrator && button.isShown &&
             editor != null && editor == editorSessionToken && clipboardInputViewStarted
@@ -1283,11 +1285,44 @@ class DictationInputMethod : InputMethodService() {
             }
         }
 
-        if (letters == null) button.setOnClickListener {
-            // TalkBack and hardware buttons click without a touch gesture.
-            if (!announcingTouch && keyboardVisible && owner === orchestrator) {
-                invalidateAutoSend()
-                owner.handleAction(InputAction.ToggleCapture)
+        if (letters == null) {
+            button.setOnClickListener {
+                // TalkBack and hardware buttons click without a touch gesture.
+                if (!announcingTouch && keyboardVisible && owner === orchestrator) {
+                    invalidateAutoSend()
+                    owner.handleAction(InputAction.ToggleCapture)
+                }
+            }
+        } else {
+            letters.onMicrophoneTap = {
+                val route = if (dispatchingLetterTap) startRevision else owner.pendingMicrophoneStart()
+                val tapEditor = editorSessionToken
+                val tapConnection = currentInputConnection
+                val voicePanel = panel
+                val container = compactTerminalPanel
+                if (keyboardVisible && button.isShown && owner === orchestrator) {
+                    letters.hide()
+                    if (advancedPreferences.tapMicToRecord && route != null &&
+                        route == owner.pendingMicrophoneStart() && tapEditor != null && tapConnection != null
+                    ) {
+                        suspendAutomaticReturn()
+                        val start: () -> Unit = {
+                            if (keyboardVisible && clipboardInputViewStarted && owner === orchestrator &&
+                                editorSessionToken == tapEditor && currentInputConnection === tapConnection &&
+                                !container.hasVisibleSheet && advancedPreferences.tapMicToRecord &&
+                                route == owner.pendingMicrophoneStart() && owner.currentPhase !is InputPhase.Capturing
+                            ) owner.handleAction(InputAction.ToggleCapture)
+                        }
+                        if (route.second != null && voicePanel.needsRecipient) {
+                            // Give the voice panel a frame to show the editing destination before
+                            // using the same consent check as its microphone.
+                            voicePanel.refreshIdleStatus()
+                            val root = container.root
+                            root.doOnPreDraw { root.post { start() } }
+                            root.invalidate()
+                        } else start()
+                    }
+                }
             }
         }
         button.setOnTouchListener { _, event ->
@@ -1311,7 +1346,7 @@ class DictationInputMethod : InputMethodService() {
                         if (startRevision?.second != null && !isVoiceBlocked()) {
                             letters.showRecipientHint(owner.dictationModes())
                         }
-                        button.postDelayed(startHeld, letterMicHoldDelayMs(ViewConfiguration.getLongPressTimeout()))
+                        button.postDelayed(startHeld, holdDelay)
                     }
                 }
                 MotionEvent.ACTION_MOVE -> if (!inside(event, event.findPointerIndex(pointer))) cancelTouch()
@@ -1323,7 +1358,17 @@ class DictationInputMethod : InputMethodService() {
                             clearPress()
                             if (letters != null) {
                                 if (heldOnLetters) owner.releaseMicrophone(longPress = true)
-                                else if (sameEditor() && !letters.isInstructionMode) button.performClick()
+                                else if (sameEditor() && !letters.isInstructionMode) {
+                                    // If dispatch was delayed past the hold deadline, switching
+                                    // panels is still harmless, but don't latch the microphone.
+                                    if (!isLetterMicTap(pressedAt, event.eventTime, holdDelay)) startRevision = null
+                                    dispatchingLetterTap = true
+                                    try {
+                                        button.performClick()
+                                    } finally {
+                                        dispatchingLetterTap = false
+                                    }
+                                }
                             } else {
                                 val held = event.eventTime - pressedAt >= ViewConfiguration.getLongPressTimeout()
                                 owner.releaseMicrophone(held)

@@ -31,5 +31,13 @@
         android:id="@+id/switchLettersFirst"
         style="@style/AdvancedSettingsSwitch"
         android:text="@string/typing_letters" />
-    <TextView android:id="@+id/typingLettersHint" style="@style/AdvancedSettingsHint" />
+    <TextView android:id="@+id/typingLettersHint" style="@style/AdvancedSettingsHint"
+        android:text="@string/typing_letters_help" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchTapMic"
+        style="@style/AdvancedSettingsSwitch"
+        android:text="@string/tap_mic_record" />
+    <TextView android:id="@+id/tapMicHint" style="@style/AdvancedSettingsHint"
+        android:text="@string/qc_tap_record_mic" />
 </LinearLayout>

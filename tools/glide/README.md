@@ -17,8 +17,10 @@ suggestions start on the right. The best of three short suggestions
 stays in the middle.
 See [Arabic, Persian, Hindi and Simplified Chinese examples](LANGUAGES.md).
 
-Tap the microphone to open the voice panel. Holding it starts dictation
-using your current mode. Check the [recording destination](../../PRIVACY.md#on-device-dictation)
+Tap the microphone to open the voice panel. With **Tap microphone to start
+recording** enabled in **Keyboard and appearance**, the same tap opens the panel
+and starts recording immediately. You can also hold to dictate on the letter keyboard
+and release to finish. Check the [recording destination](../../PRIVACY.md#on-device-dictation)
 before using the microphone after an upgrade.
 
 - The next gesture inserts a leading space when needed, except in Chinese. Punctuation goes

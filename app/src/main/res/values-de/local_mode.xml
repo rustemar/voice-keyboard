@@ -7,6 +7,7 @@
     <string name="typing_letters_help">Wenn diese Option aus ist, öffnet sich die Tastatur mit der Diktieransicht.</string>
     <string name="typing_glide_help">Über die Buchstaben eines Wortes wischen. Die Sprachtaste gedrückt halten, um das Layout zu wechseln. ↝ kennzeichnet unterstützte Sprachen.</string>
     <string name="qc_hold_mic">Zum Öffnen der Diktieransicht auf das Mikrofon tippen. Zum Diktieren gedrückt halten, zum Beenden loslassen.</string>
+    <string name="qc_tap_record_mic">Tippen Sie auf das Mikrofon über den Buchstaben, um die Diktieransicht zu öffnen und sofort aufzunehmen. Halten Sie es gedrückt, um bis zum Loslassen aufzunehmen.</string>
     <string name="typing_voice_language_help">Zum Wechseln der Diktiersprache auf das Kürzel neben dem Mikrofon tippen. Gedrückt halten, um eine gespeicherte Kombination aus Sprache und Modell zu wählen.</string>
     <string name="typing_capitalize">Satzanfänge großschreiben</string>
     <string name="typing_capitalize_help">Gilt beim Tippen und Wischen. Mit der Umschalttaste änderst du die Großschreibung einmalig.</string>

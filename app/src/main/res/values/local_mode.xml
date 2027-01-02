@@ -7,6 +7,7 @@
     <string name="typing_letters_help">When off, the keyboard opens with the dictation panel.</string>
     <string name="typing_glide_help">Slide across letters to type a word. Hold the language key to switch layouts. The ↝ mark indicates support.</string>
     <string name="qc_hold_mic">Tap the microphone to open the voice panel. Hold to dictate, then release to finish.</string>
+    <string name="qc_tap_record_mic">Tap the mic above the letters to open the voice panel and start recording immediately. Hold to record until you release.</string>
     <string name="typing_voice_language_help">Tap the code beside the microphone to switch dictation languages. Hold it to choose a saved language and model.</string>
     <string name="typing_capitalize">Capitalize sentences</string>
     <string name="typing_capitalize_help">Start sentences with a capital letter when typing or swiping. Tap Shift once to change case.</string>

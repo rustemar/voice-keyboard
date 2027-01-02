@@ -7,6 +7,7 @@
     <string name="typing_letters_help">Se disattivi questa opzione, la tastiera si apre sul pannello di dettatura.</string>
     <string name="typing_glide_help">Scorri sulle lettere della parola. Tieni premuto il tasto della lingua per cambiare layout. ↝ indica le lingue supportate.</string>
     <string name="qc_hold_mic">Tocca il microfono per aprire il pannello di dettatura. Tienilo premuto per dettare e rilascialo per terminare.</string>
+    <string name="qc_tap_record_mic">Tocca il microfono sopra le lettere per aprire il pannello di dettatura e iniziare subito a registrare. Tienilo premuto per registrare fino al rilascio.</string>
     <string name="typing_voice_language_help">Tocca il codice accanto al microfono per cambiare la lingua di dettatura. Tienilo premuto per scegliere una combinazione salvata di lingua e modello.</string>
     <string name="typing_capitalize">Maiuscola a inizio frase</string>
     <string name="typing_capitalize_help">Funziona toccando e scorrendo sui tasti. Tocca Maiusc per cambiare temporaneamente le maiuscole.</string>

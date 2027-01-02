@@ -19,7 +19,7 @@ _Last updated 2027-01-01_
 
 ### Audio
 
-Tap or hold the microphone to start dictation. With auto-start enabled, opening the keyboard can start a recording. To discard a recording before sending it, tap **×** while recording. Hiding the keyboard can finish the recording and queue it for transcription.
+Tap or hold the microphone on the voice panel to start dictation. On the letter keyboard, a hold starts dictation. A tap opens the voice panel and starts recording only if **Tap microphone to start recording** is enabled. With auto-start enabled, opening the keyboard can start a recording. To discard a recording before sending it, tap **×** while recording. Hiding the keyboard can finish the recording and queue it for transcription.
 
 Voice Keyboard blocks recording in password fields. Termius marks its terminal as a visible password field to suppress suggestions. The keyboard allows dictation in that specific terminal view and still blocks it in Termius credential fields. Avoid dictating secrets in a terminal.
 
