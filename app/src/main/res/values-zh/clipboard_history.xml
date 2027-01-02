@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">剪贴板</string>
+    <string name="clipboard_history_tip">点按粘贴 · 长按编辑</string>
+    <string name="clipboard_history_empty">复制文本后即可在此查看。文本会保存在此设备上，直到您删除它。</string>
+    <string name="clipboard_history_clear">全部清除</string>
+    <string name="clipboard_history_confirm">删除所有已保存的片段？</string>
+    <string name="clipboard_history_more">显示较早的片段</string>
+    <string name="clipboard_history_error">无法访问剪贴板历史记录</string>
+    <string name="clipboard_history_edit">编辑片段</string>
+    <string name="clipboard_history_too_long">片段太长，无法保存</string>
+    <string name="clipboard_history_enable">保存剪贴板历史记录</string>
+    <string name="clipboard_history_privacy">复制的文本会保存在此设备上，直到您删除它。标记为敏感的片段将被跳过。</string>
+    <string name="clipboard_history_pause">暂停保存</string>
+    <string name="clipboard_history_resume">恢复保存</string>
+    <string name="clipboard_history_search">搜索剪贴板</string>
+    <string name="clipboard_history_no_matches">没有匹配的内容</string>
+</resources>

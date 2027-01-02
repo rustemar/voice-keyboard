@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Πρόχειρο</string>
+    <string name="clipboard_history_tip">Πατήστε για επικόλληση · Κρατήστε για επεξεργασία</string>
+    <string name="clipboard_history_empty">Αντιγράψτε κείμενο για να το δείτε εδώ. Αποθηκεύεται στη συσκευή μέχρι να το διαγράψετε.</string>
+    <string name="clipboard_history_clear">Εκκαθάριση όλων</string>
+    <string name="clipboard_history_confirm">Να διαγραφούν όλα τα αποθηκευμένα αποσπάσματα;</string>
+    <string name="clipboard_history_more">Εμφάνιση παλαιότερων αποσπασμάτων</string>
+    <string name="clipboard_history_error">Δεν ήταν δυνατή η πρόσβαση στο ιστορικό προχείρου</string>
+    <string name="clipboard_history_edit">Επεξεργασία αποσπάσματος</string>
+    <string name="clipboard_history_too_long">Το απόσπασμα είναι πολύ μεγάλο για αποθήκευση</string>
+    <string name="clipboard_history_enable">Αποθήκευση ιστορικού προχείρου</string>
+    <string name="clipboard_history_privacy">Το αντιγραμμένο κείμενο παραμένει στη συσκευή μέχρι να το διαγράψετε. Τα ευαίσθητα αποσπάσματα παραλείπονται.</string>
+    <string name="clipboard_history_pause">Παύση αποθήκευσης</string>
+    <string name="clipboard_history_resume">Συνέχιση αποθήκευσης</string>
+    <string name="clipboard_history_search">Αναζήτηση στο πρόχειρο</string>
+    <string name="clipboard_history_no_matches">Δεν βρέθηκαν αποτελέσματα</string>
+</resources>

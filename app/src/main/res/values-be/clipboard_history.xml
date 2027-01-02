@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Буфер абмену</string>
+    <string name="clipboard_history_tip">Націсніце для ўстаўкі · Утрымлівайце для рэдагавання</string>
+    <string name="clipboard_history_empty">Скапіруйце тэкст, каб убачыць яго тут. Ён захоўваецца на прыладзе, пакуль вы яго не выдаліце.</string>
+    <string name="clipboard_history_clear">Ачысціць усё</string>
+    <string name="clipboard_history_confirm">Выдаліць усе захаваныя фрагменты?</string>
+    <string name="clipboard_history_more">Паказаць старэйшыя фрагменты</string>
+    <string name="clipboard_history_error">Не ўдалося адкрыць гісторыю буфера</string>
+    <string name="clipboard_history_edit">Рэдагаваць фрагмент</string>
+    <string name="clipboard_history_too_long">Фрагмент занадта доўгі для захавання</string>
+    <string name="clipboard_history_enable">Захоўваць гісторыю буфера</string>
+    <string name="clipboard_history_privacy">Захоўваць скапіяваны тэкст на прыладзе да выдалення. Пазначаныя як адчувальныя фрагменты прапускаюцца.</string>
+    <string name="clipboard_history_pause">Прыпыніць захаванне</string>
+    <string name="clipboard_history_resume">Аднавіць захаванне</string>
+    <string name="clipboard_history_search">Пошук у буферы абмену</string>
+    <string name="clipboard_history_no_matches">Супадзенняў няма</string>
+</resources>

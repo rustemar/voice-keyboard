@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">클립보드</string>
+    <string name="clipboard_history_tip">탭하여 붙여넣기 · 길게 눌러 편집</string>
+    <string name="clipboard_history_empty">텍스트를 복사하면 여기에 표시됩니다. 삭제할 때까지 이 기기에 저장됩니다.</string>
+    <string name="clipboard_history_clear">모두 지우기</string>
+    <string name="clipboard_history_confirm">저장된 클립을 모두 삭제할까요?</string>
+    <string name="clipboard_history_more">이전 클립 보기</string>
+    <string name="clipboard_history_error">클립보드 기록에 접근할 수 없습니다</string>
+    <string name="clipboard_history_edit">클립 편집</string>
+    <string name="clipboard_history_too_long">클립이 너무 길어 저장할 수 없습니다</string>
+    <string name="clipboard_history_enable">클립보드 기록 저장</string>
+    <string name="clipboard_history_privacy">복사한 텍스트는 삭제할 때까지 이 기기에 저장됩니다. 민감한 항목으로 표시된 클립은 건너뜁니다.</string>
+    <string name="clipboard_history_pause">저장 일시 중지</string>
+    <string name="clipboard_history_resume">저장 재개</string>
+    <string name="clipboard_history_search">클립보드 검색</string>
+    <string name="clipboard_history_no_matches">일치하는 항목이 없습니다</string>
+</resources>

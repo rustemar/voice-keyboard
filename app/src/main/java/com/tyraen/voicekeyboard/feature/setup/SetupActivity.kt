@@ -242,6 +242,7 @@ class SetupActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        LocalTypingOptions.refreshClipboardHistory(this)
         refreshKeyboardStatus()
         if (!serverTestAllowed) capture?.let(::cancelTestRecording)
         guide?.refreshMode()

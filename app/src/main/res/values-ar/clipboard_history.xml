@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">الحافظة</string>
+    <string name="clipboard_history_tip">اضغط للصق · اضغط مطولاً للتعديل</string>
+    <string name="clipboard_history_empty">انسخ نصًا ليظهر هنا. يُحفظ على هذا الجهاز حتى تحذفه.</string>
+    <string name="clipboard_history_clear">مسح الكل</string>
+    <string name="clipboard_history_confirm">حذف كل المقاطع المحفوظة؟</string>
+    <string name="clipboard_history_more">إظهار المقاطع الأقدم</string>
+    <string name="clipboard_history_error">تعذر الوصول إلى سجل الحافظة</string>
+    <string name="clipboard_history_edit">تعديل المقطع</string>
+    <string name="clipboard_history_too_long">المقطع طويل جدًا للحفظ</string>
+    <string name="clipboard_history_enable">حفظ سجل الحافظة</string>
+    <string name="clipboard_history_privacy">يُحفظ النص المنسوخ على هذا الجهاز حتى تحذفه. تُتخطى المقاطع الموسومة بالحساسة.</string>
+    <string name="clipboard_history_pause">إيقاف الحفظ مؤقتًا</string>
+    <string name="clipboard_history_resume">استئناف الحفظ</string>
+    <string name="clipboard_history_search">البحث في الحافظة</string>
+    <string name="clipboard_history_no_matches">لا توجد نصوص مطابقة</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">Portapapeles</string>
+    <string name="clipboard_history_tip">Toca para pegar · Mantén pulsado para editar</string>
+    <string name="clipboard_history_empty">Copia texto para verlo aquí. Se guarda en este dispositivo hasta que lo elimines.</string>
+    <string name="clipboard_history_clear">Borrar todo</string>
+    <string name="clipboard_history_confirm">¿Eliminar todos los recortes guardados?</string>
+    <string name="clipboard_history_more">Mostrar recortes anteriores</string>
+    <string name="clipboard_history_error">No se pudo acceder al historial del portapapeles</string>
+    <string name="clipboard_history_edit">Editar recorte</string>
+    <string name="clipboard_history_too_long">El recorte es demasiado largo para guardarlo</string>
+    <string name="clipboard_history_enable">Guardar historial del portapapeles</string>
+    <string name="clipboard_history_privacy">Guarda el texto copiado en este dispositivo hasta que lo elimines. Se omiten los recortes marcados como sensibles.</string>
+    <string name="clipboard_history_pause">Pausar guardado</string>
+    <string name="clipboard_history_resume">Reanudar guardado</string>
+    <string name="clipboard_history_search">Buscar en el portapapeles</string>
+    <string name="clipboard_history_no_matches">No hay coincidencias</string>
+</resources>

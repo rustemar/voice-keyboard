@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_history_title">کلیپ‌بورد</string>
+    <string name="clipboard_history_tip">برای چسباندن بزنید · برای ویرایش نگه دارید</string>
+    <string name="clipboard_history_empty">متنی را کپی کنید تا اینجا ببینید. تا زمان حذف روی این دستگاه ذخیره می‌شود.</string>
+    <string name="clipboard_history_clear">پاک کردن همه</string>
+    <string name="clipboard_history_confirm">همه موارد ذخیره‌شده حذف شوند؟</string>
+    <string name="clipboard_history_more">نمایش موارد قدیمی‌تر</string>
+    <string name="clipboard_history_error">دسترسی به تاریخچه کلیپ‌بورد ممکن نشد</string>
+    <string name="clipboard_history_edit">ویرایش مورد</string>
+    <string name="clipboard_history_too_long">این مورد برای ذخیره بسیار طولانی است</string>
+    <string name="clipboard_history_enable">ذخیره تاریخچه کلیپ‌بورد</string>
+    <string name="clipboard_history_privacy">متن کپی‌شده تا زمان حذف روی این دستگاه می‌ماند. موارد علامت‌گذاری‌شده به‌عنوان حساس ذخیره نمی‌شوند.</string>
+    <string name="clipboard_history_pause">توقف موقت ذخیره</string>
+    <string name="clipboard_history_resume">ادامه ذخیره</string>
+    <string name="clipboard_history_search">جستجو در کلیپ‌بورد</string>
+    <string name="clipboard_history_no_matches">موردی پیدا نشد</string>
+</resources>

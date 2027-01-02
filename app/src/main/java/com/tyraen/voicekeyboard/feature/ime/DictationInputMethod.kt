@@ -97,6 +97,9 @@ class DictationInputMethod : InputMethodService() {
     private var autoSendCapture: AutoSendCapture? = null
     private var currentTheme: String = ""
     private var currentUiLanguage: String = ""
+    private val history by lazy { KeyboardClipboard(applicationContext) }
+    private var stopObservingClipboard: (() -> Unit)? = null
+    private var clipboardPanel: ClipboardPanel? = null
     private var clipboardListener: ClipboardManager.OnPrimaryClipChangedListener? = null
     private var clipboardInputViewStarted = false
     private var keyboardVisible = false
@@ -134,6 +137,16 @@ class DictationInputMethod : InputMethodService() {
         }
     }
 
+    override fun onCreate() {
+        super.onCreate()
+        stopObservingClipboard = history.observeEnabled {
+            refreshClipboardControls()
+            setupClipboardMonitor()
+            clipboardPanel?.refreshSavingState()
+        }
+        if (history.enabled) setupClipboardMonitor()
+    }
+
     override fun onCreateInputView(): View {
         DiagnosticLog.record(TAG, "onCreateInputView")
         return createInputView()
@@ -147,6 +160,7 @@ class DictationInputMethod : InputMethodService() {
     private fun createInputView(): View {
         choiceMenu?.dismiss()
         stopClipboardMonitor()
+        clipboardPanel = null
         invalidateAutoSend()
         finishHeldMicrophone()
         quickCorrectionPanel?.destroy()
@@ -222,7 +236,7 @@ class DictationInputMethod : InputMethodService() {
                 savedResultSinceShown = true
                 // A saved result must prevent auto-return even during the next recording.
                 if (keyboardVisible && orchestrator.currentPhase !is InputPhase.Capturing &&
-                    quickCorrectionPanel?.visible != true && textActionsPanel?.isVisible != true
+                    quickCorrectionPanel?.visible != true && textActionsPanel?.isVisible != true && clipboardPanel?.visible != true
                 ) {
                     pendingTranscriptsPanel?.reviewCommand(id)
                 }
@@ -353,6 +367,24 @@ class DictationInputMethod : InputMethodService() {
             onNotice = { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
         )
         quickCorrectionPanel?.let { letters ->
+            val browser = ClipboardPanel(view, history, letters, ::canBrowseClipboard) { text ->
+                beforeManualEdit()
+                if (isTerminalTarget()) keystrokes.insertTerminalText(text) else keystrokes.insertText(text)
+            }
+            clipboardPanel = browser
+            val open = {
+                if (history.configured && canBrowseClipboard()) {
+                    suspendAutomaticReturn()
+                    orchestrator.gracefulShutdown()
+                    browser.show()
+                } else Toast.makeText(this, R.string.qc_editor_unavailable, Toast.LENGTH_SHORT).show()
+            }
+            letters.onClipboard = open
+            view.findViewById<View>(R.id.btnClipboardHistory).apply {
+                ViewCompat.setTooltipText(this, contentDescription)
+                setOnClickListener { open() }
+            }
+
             if (BuildConfig.COMBINED_KEYBOARD) {
                 letters.showQueue(ServiceLocator.transcriptionQueue.pendingCount)
                 bindLanguageKey(letters.dictationKey)
@@ -366,6 +398,7 @@ class DictationInputMethod : InputMethodService() {
             }
         }
         refreshExperimentalControls()
+        refreshClipboardControls()
         return keyboard
     }
 
@@ -844,7 +877,11 @@ class DictationInputMethod : InputMethodService() {
     override fun onDestroy() {
         dictationPosition.reset()
         clipboardInputViewStarted = false
-        stopClipboardMonitor()
+        stopClipboardMonitor(destroy = true)
+        stopObservingClipboard?.invoke()
+        stopObservingClipboard = null
+        history.close()
+        clipboardPanel = null
         invalidateAutoSend()
         finishHeldMicrophone()
         super.onDestroy()
@@ -1065,7 +1102,7 @@ class DictationInputMethod : InputMethodService() {
         experimentsBar?.visibility = if (letters || actions) View.VISIBLE else View.GONE
         if (!letters && quickCorrectionPanel?.isInstructionMode != true) quickCorrectionPanel?.hide()
         if (!actions) {
-            if (quickCorrectionPanel?.isInstructionMode == true) quickCorrectionPanel?.hide()
+            if (quickCorrectionPanel?.isInstructionMode == true && quickCorrectionPanel?.isClipboardEdit != true) quickCorrectionPanel?.hide()
             textActionsPanel?.hide()
         }
     }
@@ -1155,27 +1192,44 @@ class DictationInputMethod : InputMethodService() {
         }
     }
 
+    private fun refreshClipboardControls() {
+        if (!::compactTerminalPanel.isInitialized) return
+        val available = history.configured
+        compactTerminalPanel.setClipboardHistoryAvailable(available)
+        quickCorrectionPanel?.clipboardHistoryAvailable = available
+    }
+
+    private fun canBrowseClipboard(): Boolean {
+        val info = currentInputEditorInfo ?: return false
+        return keyboardVisible && clipboardInputViewStarted && editorSessionToken != null &&
+            currentInputConnection != null && !info.packageName.isNullOrBlank() &&
+            ClipboardPreview.allowsText(info.inputType, info.imeOptions)
+    }
+
     private fun setupClipboardMonitor() {
-        if (!::panel.isInitialized || !keyboardVisible || !clipboardInputViewStarted) {
+        if (!history.enabled && (!::panel.isInitialized || !keyboardVisible || !clipboardInputViewStarted)) {
             stopClipboardMonitor()
             return
         }
         if (clipboardListener == null) {
             val clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-            val listener = ClipboardManager.OnPrimaryClipChangedListener { refreshClipboardBar() }
+            val listener = ClipboardManager.OnPrimaryClipChangedListener { refreshClipboardBar(changed = true) }
             try {
                 clipboard.addPrimaryClipChangedListener(listener)
                 clipboardListener = listener
             } catch (_: RuntimeException) {
-                panel.updateClipboard(null)
+                if (::panel.isInitialized) panel.updateClipboard(null)
                 return
             }
         }
         refreshClipboardBar()
     }
 
-    private fun stopClipboardMonitor() {
+    private fun stopClipboardMonitor(destroy: Boolean = false) {
+        clipboardPanel?.hide()
         if (::panel.isInitialized) panel.updateClipboard(null)
+        // A selected IME can receive copy events between editors. Never keep a service alive for this.
+        if (!destroy && history.enabled) return
         val listener = clipboardListener ?: return
         clipboardListener = null
         try {
@@ -1185,42 +1239,51 @@ class DictationInputMethod : InputMethodService() {
         }
     }
 
-    private fun refreshClipboardBar() {
-        if (clipboardListener == null || !keyboardVisible || !clipboardInputViewStarted) return
+    private fun refreshClipboardBar(changed: Boolean = false) {
+        if (clipboardListener == null) return
+        val showing = ::panel.isInitialized && keyboardVisible && clipboardInputViewStarted
+        if (!showing && (!changed || !history.enabled)) return
         val info = currentInputEditorInfo
-        if (editorSessionToken == null || currentInputConnection == null || info == null || info.packageName.isNullOrBlank()) {
-            panel.updateClipboard(null)
-            return
-        }
+        val privateField = editorSessionToken != null &&
+            (info == null || !ClipboardPreview.allowsText(info.inputType, info.imeOptions))
         val label = try {
-            clipboardLabel(info)
+            when {
+                privateField -> {
+                    if (changed && history.enabled) history.excludeCurrent()
+                    val clipboard = getSystemService(ClipboardManager::class.java)
+                    if (showing && clipboard?.hasPrimaryClip() == true) getString(android.R.string.paste) else null
+                }
+                showing && !canBrowseClipboard() -> null
+                else -> clipboardLabel(changed)
+            }
         } catch (_: RuntimeException) {
             null // Denied access or a malformed clip must also erase the previous preview.
         }
-        panel.updateClipboard(label)
+        if (showing) panel.updateClipboard(label)
     }
 
-    // The string key is inlined on older releases where apps may already send this extra.
     @android.annotation.SuppressLint("InlinedApi")
-    private fun ClipDescription.isSensitive() = extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true
+    private fun ClipDescription.previewable() = extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) != true &&
+        (hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) || hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML))
 
-    private fun clipboardLabel(info: EditorInfo): String? {
-        val clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
-        val paste = panel.clipboardBar.context.getString(android.R.string.paste)
-        if (!ClipboardPreview.allowsText(info.inputType, info.imeOptions)) {
-            return if (clipboard.hasPrimaryClip()) paste else null
+    private fun clipboardLabel(changed: Boolean): String? {
+        val clipboard = getSystemService(ClipboardManager::class.java) ?: return null
+        val paste = getString(android.R.string.paste)
+        val description = clipboard.primaryClipDescription ?: run {
+            if (changed && history.enabled && Build.VERSION.SDK_INT < 26 && !clipboard.hasPrimaryClip()) {
+                history.run({ observeEmpty() })
+            }
+            return null
         }
-        val description = clipboard.primaryClipDescription ?: return null
-        if (description.isSensitive() ||
-            !(description.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) ||
-                description.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML))
-        ) return paste
+        if (!description.previewable()) return paste
         val clip = clipboard.primaryClip ?: return null
         if (clip.itemCount == 0) return null
-        // The clip can change between the metadata and content reads. Recheck before accessing
-        // an item. Never resolve a clipboard URI in the background or render its spans.
-        val sensitive = clip.description.isSensitive()
-        return ClipboardPreview.text(sensitive) { clip.getItemAt(0).text } ?: paste
+        // The clip can change between reads. Never open a URI or retain any spans.
+        if (!clip.description.previewable()) return paste
+        val text = clip.getItemAt(0).text
+        val timestamp = if (Build.VERSION.SDK_INT >= 26) clip.description.timestamp.takeIf { it > 0 } else null
+        history.capture(text, timestamp, changed)
+        return ClipboardPreview.text(false) { text } ?: paste
     }
 
     private fun wirePostProcessingToggles() {

@@ -13,6 +13,8 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputConnectionWrapper
+import android.view.KeyEvent
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -86,6 +88,17 @@ class QuickCorrectionPanel(
     private val instructionHost = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val language = KeyButton(15f)
     private val close = ImageButton(context)
+    internal var onClipboard: (() -> Unit)? = null
+    internal var clipboardHistoryAvailable: Boolean = false
+        set(value) {
+            field = value
+            updateClipboardButton()
+        }
+    private val clipboard = ImageButton(context)
+    private val saveClip = ImageButton(context)
+    private var saveEdit: (() -> Unit)? = null
+    private var searchResults: View? = null
+    val isClipboardEdit get() = saveEdit != null || searchResults != null
     private val paste = ImageButton(context)
     private val more = ImageButton(context)
     private val header = LinearLayout(context).apply {
@@ -194,14 +207,22 @@ class QuickCorrectionPanel(
         header.addView(recordingLabel, LinearLayout.LayoutParams(0, -1, 1f))
         header.addView(draft, LinearLayout.LayoutParams(0, -1, 1f))
         header.addView(language, LinearLayout.LayoutParams(0, -1, 1f))
+        if (glide != null) header.addView(choices, LinearLayout.LayoutParams(0, -1, 1f))
         configureHeaderIcon(more, R.id.btnQuickCorrectionCharacters, R.drawable.ic_correction_more,
             R.string.qc_more_characters) { if (page == Page.CHARACTERS) render() else showCharacters() }
         if (glide != null) {
-            header.addView(choices, LinearLayout.LayoutParams(0, -1, 1f))
             switchLanguage.setBackgroundResource(R.drawable.correction_control_key)
             header.addView(switchLanguage, LinearLayout.LayoutParams(dp(48), -1).apply { marginStart = dp(4) })
+        }
+        // Only the weighted layout picker (or suggestions) yields space. Keep the
+        // language shortcut next to the microphone and the other keys in place.
+        configureHeaderIcon(clipboard, R.id.btnTypingClipboard, R.drawable.ic_paste,
+            R.string.clipboard_history_title) { onClipboard?.invoke() }
+        if (glide != null) {
             header.addView(dictationKey, LinearLayout.LayoutParams(dp(48), -1).apply { marginStart = dp(8) })
         }
+        configureHeaderIcon(saveClip, R.id.btnSaveClip, R.drawable.ic_save,
+            R.string.dictionary_save) { saveEdit?.invoke() }
         configureHeaderIcon(paste, R.id.btnQuickCorrectionPaste, R.drawable.ic_paste,
             android.R.string.paste) {
             if (!isInstructionMode) onEdit()
@@ -339,6 +360,7 @@ class QuickCorrectionPanel(
     private fun updateDictationControls() {
         val show = voiceCode != null && !isInstructionMode
         dictationKey.visibility = if (show) View.VISIBLE else View.GONE
+        updateLayoutPicker()
         if (glide == null || !visible || isInstructionMode) return
         // Language preferences can arrive after the initial render. Refresh the target with its label.
         val next = GlideLayouts.quickSwitch(layout.code, preferences.typingLayouts.previousCode,
@@ -447,7 +469,10 @@ class QuickCorrectionPanel(
         if (recording) return
         if (hintGrant == null) restoreHeader(words.isNotEmpty())
         // Long alternatives should remain readable even when the language selector takes space.
-        val cell = (header.width - close.width - switchLanguage.width -
+        val clipboardWidth = if (clipboard.visibility == View.VISIBLE) {
+            (clipboard.layoutParams as LinearLayout.LayoutParams).run { width + marginStart }
+        } else 0
+        val cell = (header.width - close.width - switchLanguage.width - clipboardWidth -
             (if (voiceCode == null) 0 else dictationKey.width) - dp(22)) / 3
         if (words.isEmpty()) return
         val measure = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = dp(14).toFloat() }
@@ -499,7 +524,7 @@ class QuickCorrectionPanel(
     }
 
     private fun instructionHeight(): Int = instructionEditor?.let { editor ->
-        maxOf(dp(80), editor.lineHeight * 2 + editor.compoundPaddingTop + editor.compoundPaddingBottom)
+        if (searchResults != null) dp(48) else maxOf(dp(80), editor.lineHeight * 2 + editor.compoundPaddingTop + editor.compoundPaddingBottom)
     } ?: 0
 
     private fun resize() {
@@ -519,6 +544,10 @@ class QuickCorrectionPanel(
             constrained = compactHeight,
             editorReserve = dp(if (fit) 64 else 96)
         )
+        val resultsHeight = if (searchResults == null) 0 else {
+            (available - headerHeight - instructionHeight() - keyHeight * 3).coerceIn(0, dp(116))
+        }
+        searchResults?.layoutParams?.height = resultsHeight
         val padding = overlay.paddingTop + overlay.paddingBottom
         val fittedHeight = if (fit) CorrectionKeyboardGeometry.fitAlphabetKeys(
             available, padding + headerHeight + (layout.rows.size + 1) * rowGap, keyHeight, dp(34), layout.rows.size
@@ -538,7 +567,7 @@ class QuickCorrectionPanel(
         }
         overlay.layoutParams = FrameLayout.LayoutParams(-1, CorrectionKeyboardGeometry.sheetHeight(
             header = headerHeight + rowGap,
-            instruction = instructionHeight(),
+            instruction = instructionHeight() + resultsHeight,
             keyRows = rows,
             keyHeight = fittedHeight,
             rowGap = rowGap,
@@ -549,9 +578,16 @@ class QuickCorrectionPanel(
     }
 
     /** Temporarily use the same keys for an instruction field without switching Android IMEs. */
-    fun showForInstruction(editor: EditText, onDone: () -> Unit) {
+    fun showForInstruction(
+        editor: EditText,
+        onSave: (() -> Unit)? = null,
+        results: View? = null,
+        onDone: () -> Unit
+    ) {
         if (destroyed) return
         hide()
+        saveEdit = onSave
+        searchResults = results
         instructionEditor = editor
         instructionParent = editor.parent as? ViewGroup
         instructionIndex = instructionParent?.indexOfChild(editor) ?: -1
@@ -562,11 +598,21 @@ class QuickCorrectionPanel(
             marginStart = dp(6)
             marginEnd = dp(6)
         })
+        if (results != null) instructionHost.addView(results, LinearLayout.LayoutParams(-1, 0))
         instructionDone = onDone
         editor.requestFocus()
-        instructionConnection = editor.onCreateInputConnection(EditorInfo().apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        val local = editor.onCreateInputConnection(EditorInfo().apply {
+            inputType = editor.inputType
         })
+        // A key event sent via the IME window can miss its embedded editor. Dispatch
+        // Backspace directly so selection, Unicode deletion and key repeat stay local.
+        instructionConnection = if (isClipboardEdit && local != null) {
+            object : InputConnectionWrapper(local, false) {
+                override fun sendKeyEvent(event: KeyEvent): Boolean =
+                    if (event.keyCode == KeyEvent.KEYCODE_DEL) editor.dispatchKeyEvent(event)
+                    else super.sendKeyEvent(event)
+            }
+        } else local
         show()
         editor.setSelection(editor.text.length)
     }
@@ -599,6 +645,9 @@ class QuickCorrectionPanel(
                 parent.addView(editor, instructionIndex.coerceIn(0, parent.childCount), instructionParams)
             }
         }
+        searchResults?.let { instructionHost.removeView(it) }
+        searchResults = null
+        saveEdit = null
         instructionEditor = null
         instructionConnection = null
         instructionParent = null
@@ -616,6 +665,22 @@ class QuickCorrectionPanel(
         root.removeView(overlay)
     }
 
+    private fun updateClipboardButton() {
+        clipboard.visibility = if (!isInstructionMode && clipboardHistoryAvailable) View.VISIBLE else View.GONE
+        updateLayoutPicker()
+    }
+
+    private fun updateLayoutPicker() {
+        // At 320 dp the five fixed keys leave just 48 dp for the layout name.
+        val compact = clipboard.visibility == View.VISIBLE && dictationKey.visibility == View.VISIBLE &&
+            context.resources.configuration.screenWidthDp < 384
+        if (compact == (language.compoundDrawablesRelative[2] == null)) return
+        language.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0,
+            if (compact) 0 else R.drawable.ic_section_expand, 0)
+        val padding = dp(if (compact) 2 else 8)
+        language.setPadding(padding, 0, padding, 0)
+    }
+
     private fun render() {
         letterKeys.clear()
         shiftKey = null
@@ -629,9 +694,12 @@ class QuickCorrectionPanel(
             close.setImageResource(if (isInstructionMode) R.drawable.ic_close else R.drawable.ic_mic)
             if (visible && !symbols && !isInstructionMode && preferences.gestureTyping && GlideLayouts.supports(layout.code)) glide.prepare(layout)
         }
-        paste.visibility = if (instructionEditor != null) View.VISIBLE else View.GONE
+        updateClipboardButton()
+        saveClip.visibility = if (saveEdit != null) View.VISIBLE else View.GONE
+        paste.visibility = if (isInstructionMode) View.VISIBLE else View.GONE
         more.visibility = if (!symbols && layout.extraCharacters.isNotEmpty()) View.VISIBLE else View.GONE
         close.contentDescription = context.getString(when {
+            isClipboardEdit -> android.R.string.cancel
             isInstructionMode -> R.string.qc_done
             BuildConfig.COMBINED_KEYBOARD -> R.string.qc_hold_mic
             else -> R.string.qc_return_to_voice
@@ -737,10 +805,11 @@ class QuickCorrectionPanel(
             bindSpaceSwitch(this)
         }
         val enter = iconButton(
-            if (instructionEditor != null) R.drawable.ic_action_done else R.drawable.ic_enter,
-            if (instructionEditor != null) R.string.qc_done else R.string.qc_enter
+            if (isInstructionMode && saveEdit == null) R.drawable.ic_action_done else R.drawable.ic_enter,
+            if (isInstructionMode && saveEdit == null) R.string.qc_done else R.string.qc_enter
         ) {
             when {
+                saveEdit != null -> commit("\n")
                 instructionEditor != null -> finishEditing()
                 else -> {
                     onEdit()

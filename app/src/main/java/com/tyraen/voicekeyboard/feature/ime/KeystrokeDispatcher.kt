@@ -76,9 +76,7 @@ class KeystrokeDispatcher(private val connectionProvider: () -> InputConnection?
         repeatRunnable = null
     }
 
-    fun insertText(text: String) {
-        withEditor { it.commitText(text, 1) }
-    }
+    fun insertText(text: String): Boolean = withEditor { it.commitText(text, 1) } == true
 
     /** Terminal editors may expose no cursor context. Never add whitespace or send a key. */
     internal fun insertTerminalText(text: String, position: DictationPosition? = null): Boolean {
