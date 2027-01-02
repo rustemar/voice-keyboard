@@ -1,0 +1,16 @@
+<resources>
+    <string name="settings_search_hint">Zoeken in instellingen</string>
+    <string name="search_auto_stop_terms">automatisch stoppen bij stilte stoppen na een pauze autostop stoppen met praten</string>
+    <string name="search_pause_terms">pauzeduur duur van de pauze lengte van de pauze stilte wachttijd time-out</string>
+    <string name="search_editing_terms">tekst bewerken tekstbewerking correcties fouten verbeteren proeflezen</string>
+    <string name="search_dictionary_terms">persoonlijk woordenboek eigen woordenlijst woordenschat namen</string>
+    <string name="search_record_start_terms">automatisch starten met opnemen bij openen van toetsenbord opname automatisch starten autostart</string>
+    <string name="search_auto_send_terms">automatisch berichten versturen na een pauze automatisch verzenden</string>
+    <string name="search_server_terms">serveradres adres van de server URL API eindpunt endpoint</string>
+    <string name="search_terminal_terms">terminal opdrachtregel shell controleren voor invoegen</string>
+    <string name="search_detection_terms">automatische taalherkenning taal automatisch detecteren taaldetectie</string>
+    <string name="search_formatting_terms">opmaak opmaakinstructies instructies voor spraakherkenning</string>
+    <string name="search_space_terms">spatie toevoegen na het dicteren spatiëring</string>
+    <string name="search_punctuation_terms">geen punt na één woord leestekens interpunctie punt aan het einde</string>
+    <string name="search_saved_buttons_terms">knoppen voor opgeslagen teksten</string>
+</resources>

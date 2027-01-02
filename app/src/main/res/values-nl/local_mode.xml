@@ -1,0 +1,15 @@
+<resources>
+    <string name="local_missing_model">Kies een model om op deze telefoon te dicteren</string>
+    <string name="local_idle">Offline · Tik op de microfoon of houd hem ingedrukt</string>
+    <string name="status_custom_server">Eigen server</string>
+    <string name="typing_glide">Vegen om te typen</string>
+    <string name="typing_letters">Eerst lettertoetsen tonen</string>
+    <string name="typing_letters_help">Als je dit uitschakelt, opent het toetsenbord met het dicteerpaneel.</string>
+    <string name="typing_glide_help">Veeg over de letters om een woord te typen. Houd de taaltoets ingedrukt om van indeling te wisselen. Bij indelingen met ↝ kun je vegen om te typen.</string>
+    <string name="qc_hold_mic">Tik op de microfoon om het dicteerpaneel te openen. Houd de microfoon ingedrukt om te dicteren en laat los om te stoppen.</string>
+    <string name="typing_voice_language_help">Tik op de code naast de microfoon om van dicteertaal te wisselen. Houd de code ingedrukt om een opgeslagen taal en het bijbehorende model te kiezen.</string>
+    <string name="typing_capitalize">Zinnen met een hoofdletter beginnen</string>
+    <string name="typing_capitalize_help">Begin zinnen met een hoofdletter als je typt of veegt. Tik één keer op Shift om te wisselen tussen hoofdletters en kleine letters.</string>
+    <string name="search_model_terms">offline op dit apparaat lokale spraakherkenning telefoon downloaden importeren taal</string>
+    <string name="search_glide_terms">vegen om te typen gebaren swipen glijden</string>
+</resources>

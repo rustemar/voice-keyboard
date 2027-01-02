@@ -1,0 +1,27 @@
+<resources>
+    <string name="wizard_model">Een model kiezen</string>
+    <string name="wizard_more">Meer modellen · %1$d</string>
+    <string name="wizard_selected">Geselecteerd · %1$s</string>
+    <string name="wizard_download">Downloaden · %1$d MB</string>
+    <string name="wizard_access">Spraakinvoer inschakelen</string>
+    <string name="wizard_local">Om te dicteren heb je toegang tot de microfoon nodig. Na de installatie blijven nieuwe opnamen op deze telefoon. Eerdere opnamen uit de servermodus kunnen nog worden geüpload.</string>
+    <string name="wizard_select">Voice Keyboard selecteren</string>
+    <string name="wizard_keyboard_selected">Voice Keyboard geselecteerd</string>
+    <string name="wizard_keyboard_hint">Zet de schakelaar naast Voice Keyboard aan en kom hier terug.</string>
+    <string name="wizard_finish_hint">Je modelkeuze wordt toegepast zodra je de installatie voltooit.</string>
+    <string name="wizard_skip_test">Snelheidstest overslaan</string>
+    <string name="wizard_modern_speed">Snelheid testen · %1$d modellen</string>
+    <string name="wizard_speed">Snelheid op deze telefoon · %1$.1f×</string>
+    <string name="wizard_manage">Modellen beheren</string>
+    <string name="wizard_remote">Je dicteert via een server. Ook als je een model downloadt, blijft de server je spraak herkennen.</string>
+    <string name="local_download_hint">Houd dit scherm open terwijl het model van Hugging Face wordt gedownload.</string>
+    <string name="quick_title">Offline dicteren</string>
+    <string name="quick_recommend">Voor je telefoon raden we het model %1$s van Hugging Face aan.</string>
+    <string name="quick_download">Downloaden en starten · %1$d MB</string>
+    <string name="quick_options">Andere opties</string>
+    <string name="quick_try">Je kunt nu in andere apps dicteren. Tik hier op de microfoon om het uit te proberen, zeg iets en tik daarna nogmaals op de microfoon.</string>
+    <string name="quick_busy">Stop de opname en wacht tot de tekst klaar is.</string>
+    <string name="quick_mic">Geef toegang tot de microfoon om te dicteren. Je opnamen blijven op deze telefoon.</string>
+    <string name="quick_server_notice">Als je later overschakelt naar een server, kan het toetsenbord opnamen en tips voor spraakherkenning naar die server sturen, ook op de achtergrond.</string>
+    <string name="quick_select">Kies Voice Keyboard in de lijst met toetsenborden.</string>
+</resources>

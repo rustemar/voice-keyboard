@@ -16,6 +16,14 @@ class QuickCorrectionAlternativesTest {
         assertTrue(alternatives("ru", "ф").isEmpty())
     }
 
+    @Test fun `Dutch long presses produce plain ij and both cases of accented vowels`() {
+        assertEquals(listOf("ij", "ï", "í", "î"), alternatives("nl", "i"))
+        assertEquals(listOf("IJ", "Ï", "Í", "Î"), alternatives("nl", "i", true))
+        assertEquals(listOf("é", "ë", "è", "ê"), alternatives("nl", "e"))
+        assertEquals(listOf("É", "Ë", "È", "Ê"), alternatives("nl", "e", true))
+        assertEquals(listOf("ü", "ú", "ù", "û"), alternatives("nl", "u"))
+    }
+
     @Test fun `Czech long presses cover the accent palette in both cases`() {
         val cs = QuickCorrectionLayouts.resolve("cs")!!
         val accents = "áčďéěíňóřšťúůýž"

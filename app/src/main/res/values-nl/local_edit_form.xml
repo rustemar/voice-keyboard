@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_pp_send">Lokaal gedicteerde tekst versturen</string>
+    <string name="local_pp_off">De tekst blijft op deze telefoon, tenzij je een server toestemming geeft om de tekst te bewerken.</string>
+    <string name="local_pp_on">Als je op deze telefoon dicteert, ontvangt %1$s de definitieve tekst en je instructie. De audio blijft op deze telefoon.</string>
+    <string name="local_pp_shared">Beide dicteermodi gebruiken dezelfde aanbieder van tekstverwerking, hetzelfde model en dezelfde instructie voor ‘Fouten corrigeren’.</string>
+    <string name="local_pp_review">Opslaan en inschakelen…</string>
+    <string name="local_pp_confirm">Tekst naar %1$s sturen?</string>
+    <string name="local_pp_disclosure">%1$s\n\nTelkens als je op deze telefoon dicteert, ontvangt deze dienst alleen de definitieve tekst en je instructie voor ‘Fouten corrigeren’. De audio blijft op deze telefoon. Als de bewerking mislukt, behoud je de oorspronkelijke tekst.</string>
+    <string name="local_pp_allow">Toestaan</string>
+    <string name="local_pp_reset">Als je deze wijzigingen opslaat, wordt tekstbewerking voor lokaal dicteren uitgeschakeld. Je kunt die functie apart weer inschakelen.</string>
+    <string name="local_edit_private">Audio en tekst blijven op deze telefoon</string>
+    <string name="local_edit_route">Audio op telefoon · Gedicteerde tekst → %1$s</string>
+    <string name="local_edit_target">Tekst → %1$s</string>
+    <string name="local_edit_stop">Geen tekst meer versturen</string>
+</resources>

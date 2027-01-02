@@ -1,0 +1,7 @@
+<resources>
+    <string name="simple_offline">Offline</string>
+    <string name="simple_server_hint">Gebruik een aanbieder of je eigen server.</string>
+    <string name="simple_ready">Klaar om te dicteren</string>
+    <string name="simple_switch_phone">Dicteren op de telefoon</string>
+    <string name="settings_additional_features">Extra functies</string>
+</resources>

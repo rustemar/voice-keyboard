@@ -14,6 +14,16 @@ class TranscriptionLocaleTest {
 
     // --- parseCodes ---
 
+    @Test fun `Dutch regional tags share the prompt and retain custom text`() {
+        val nl = TranscriptionLocale.resolve("nl")!!.defaultPrompt
+        val cs = TranscriptionLocale.resolve("cs")!!.defaultPrompt
+        assertEquals("Nederlands (nl)", TranscriptionLocale.longLabel("nl"))
+        assertEquals(nl, TranscriptionLocale.promptFor("nl-NL", cs))
+        assertEquals(nl, TranscriptionLocale.promptFor("NL_be", cs))
+        assertEquals(cs, TranscriptionLocale.promptFor("cs", nl))
+        assertEquals("IJsselmeer", TranscriptionLocale.promptFor("nl-BE", "IJsselmeer"))
+    }
+
     @Test fun `regional Czech uses the Czech built-in prompt and preserves custom text`() {
         val cs = TranscriptionLocale.resolve("cs")!!.defaultPrompt
         val en = TranscriptionLocale.resolve("en")!!.defaultPrompt
@@ -72,7 +82,7 @@ class TranscriptionLocaleTest {
     }
 
     @Test fun `codes outside the built-in catalog are kept`() {
-        assertEquals(listOf("uk", "nl"), TranscriptionLocale.parseCodes("uk, nl"))
+        assertEquals(listOf("uk", "sv"), TranscriptionLocale.parseCodes("uk, sv"))
     }
 
     @Test fun `formatCodes round-trips through parseCodes`() {
@@ -119,7 +129,7 @@ class TranscriptionLocaleTest {
 
     @Test fun `a built-in prompt survives switching to a language we have no default for`() {
         val russian = TranscriptionLocale.resolve("ru")!!.defaultPrompt
-        assertEquals(russian, TranscriptionLocale.promptFor("nl", russian))
+        assertEquals(russian, TranscriptionLocale.promptFor("sv", russian))
     }
 
     @Test fun `an empty prompt stays empty`() {
@@ -134,7 +144,7 @@ class TranscriptionLocaleTest {
 
     @Test fun `longLabel names known languages and passes unknown codes through`() {
         assertEquals("Русский (ru)", TranscriptionLocale.longLabel("ru"))
-        assertEquals("nl", TranscriptionLocale.longLabel("nl"))
+        assertEquals("sv", TranscriptionLocale.longLabel("sv"))
     }
 
     @Test fun `displayNameIn names the language in the interface language`() {

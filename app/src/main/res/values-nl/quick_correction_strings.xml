@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qc_beta_title">Toetsenbord voor snelle correcties</string>
+    <string name="qc_beta_hint">Voegt een toetsenbordknop toe aan het dicteerpaneel. Zo kun je een woord typen of corrigeren zonder van toetsenbord te wisselen.</string>
+    <string name="qc_open">Correctietoetsenbord openen</string>
+    <string name="qc_return_to_voice">Terug naar het dicteerpaneel</string>
+    <string name="qc_choose_layout">Indeling kiezen. Huidige indeling: %1$s</string>
+    <string name="qc_layouts">Toetsenbordindeling</string>
+    <string name="qc_layout_limits">Alleen rechtstreeks typen is mogelijk. Omzetting van invoer naar het Chinees, Japans of Koreaans is niet beschikbaar.</string>
+    <string name="qc_more_characters">Meer tekens</string>
+    <string name="qc_letters">Letters</string>
+    <string name="qc_symbols">Cijfers en symbolen</string>
+    <string name="qc_shift">Hoofdletters. Houd ingedrukt voor Caps Lock.</string>
+    <string name="qc_backspace">Backspace</string>
+    <string name="qc_space">Spatie</string>
+    <string name="qc_enter">Enter</string>
+    <string name="qc_done">Klaar</string>
+    <string name="qc_editor_unavailable">Het tekstveld is niet beschikbaar. Open het opnieuw en probeer het nog eens.</string>
+    <string name="qc_space_switch_hint">Spatie. Houd ingedrukt om van indeling te wisselen.</string>
+</resources>

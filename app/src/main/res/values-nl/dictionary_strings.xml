@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictionary_section_recognition">Tips voor spraakherkenning</string>
+    <string name="dictionary_section_postprocessing">Woordenlijst voor nabewerking</string>
+    <string name="dictionary_section_replacements">Lokale vervangingen</string>
+    <string name="dictionary_recognition_hint">Korte namen en termen die naar de aanbieder van spraakherkenning worden gestuurd. Deze lijst helpt ook bij de nabewerking. De limiet voor spraakherkenning blijft gelden.</string>
+    <string name="dictionary_postprocessing_hint">Deze extra namen en termen worden alleen naar de aanbieder van tekstverwerking gestuurd als je een verwerkingsmodus gebruikt. Ze tellen niet mee voor de limiet van de instructie voor spraakherkenning. Langere lijsten maken het verzoek groter en moeten binnen het contextvenster van je model passen.</string>
+    <string name="dictionary_postprocessing_input_hint">Eén naam of term per regel</string>
+    <string name="dictionary_postprocessing_counter">%1$d / %2$d tekens</string>
+    <string name="dictionary_save">Opslaan</string>
+    <string name="dictionary_replacements_hint">Je regels corrigeren hele woorden of woordgroepen in de herkende tekst, ongeacht hoofdletters en kleine letters. Ze worden één keer op je telefoon toegepast, vóór de eventuele nabewerking. De lijst met regels wordt niet naar de aanbieder van spraakherkenning gestuurd.</string>
+    <string name="dictionary_replacement_from">Herkende tekst</string>
+    <string name="dictionary_replacement_to">Vervangen door</string>
+    <string name="dictionary_replacement_add">Vervanging toevoegen</string>
+    <string name="dictionary_replacements_counter">Regels (%1$d) · Tekens (%2$d / %3$d)</string>
+    <string name="dictionary_remove_replacement">Vervanging verwijderen</string>
+    <string name="dictionary_replacement_invalid">Vul beide velden in met verschillende teksten zonder regeleinden.</string>
+    <string name="dictionary_replacement_limit">Te veel regels of tekens. Verwijder eerst enkele regels.</string>
+    <string name="dictionary_replacements_empty">Nog geen vervangingen. Voeg alleen correcties toe die je automatisch wilt laten uitvoeren.</string>
+    <string name="dictionary_unsaved_title">Wijzigingen in de woordenlijst opslaan?</string>
+    <string name="dictionary_unsaved_message">Je hebt wijzigingen in de woordenlijst voor nabewerking nog niet opgeslagen.</string>
+    <string name="dictionary_discard">Wijzigingen verwerpen</string>
+</resources>

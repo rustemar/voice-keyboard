@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stt_openrouter_model_summary">Model: %1$s</string>
+    <string name="stt_openrouter_choose_model">Model kiezen…</string>
+    <string name="stt_openrouter_custom_model">Ander model…</string>
+    <string name="stt_openrouter_model_hint">Gebruik de volledige model-ID van OpenRouter, inclusief het voorvoegsel van de aanbieder.</string>
+    <string name="stt_openrouter_models_link">Modellen voor spraakherkenning → OpenRouter</string>
+    <string name="stt_openrouter_key_link">API-sleutel voor OpenRouter → openrouter.ai</string>
+    <string name="stt_openrouter_prompt_notice">OpenRouter negeert de opmaakinstructie en de tips voor spraakherkenning.</string>
+</resources>

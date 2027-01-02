@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_actions_open">Tekstacties</string>
+    <string name="text_actions_beta_title">Acties voor geselecteerde tekst</string>
+    <string name="text_actions_beta_hint">Vertaal of corrigeer de geselecteerde tekst. Je tekstdienst ontvangt de selectie, instructies en tips uit het woordenboek via het netwerk. Je kunt de wijzigingen controleren voordat je ze toepast.</string>
+    <string name="text_actions_close">Tekstacties sluiten</string>
+    <string name="text_actions_instruction">Instructie voor tekstbewerking</string>
+    <string name="text_actions_instruction_hint">Maak dit bericht formeler.</string>
+    <string name="text_actions_select_first">Selecteer eerst tekst in de app.</string>
+    <string name="text_actions_too_long">Selecteer een kortere passage van maximaal 16.000 tekens.</string>
+    <string name="text_actions_unavailable">Tekstacties zijn niet beschikbaar in dit veld.</string>
+    <string name="text_actions_selection">Geselecteerde tekst</string>
+    <string name="text_actions_configure">Stel nabewerking in en schakel die in om tekstacties te gebruiken.</string>
+    <string name="text_actions_provider_notice">Als je een actie kiest, stuurt de app de selectie, instructies en tips uit het woordenboek via het netwerk naar je tekstdienst.</string>
+    <string name="text_actions_fix">Spelling en grammatica corrigeren</string>
+    <string name="text_actions_translate">Vertalen naar het %1$s</string>
+    <string name="text_actions_custom">Eigen instructie</string>
+    <string name="text_actions_type_instruction">Instructie typen</string>
+    <string name="text_actions_preview">Voorbeeld van het resultaat</string>
+    <string name="text_actions_processing">Selectie verwerken…</string>
+    <string name="text_actions_result">Resultaat</string>
+    <string name="text_actions_preview_hint">Controleer het resultaat. Sluit je dit voorbeeld zonder het resultaat toe te passen, dan wordt het bewaard in ‘Opgeslagen teksten’.</string>
+    <string name="text_actions_selection_changed">Het tekstveld, de tekst of de selectie is gewijzigd. Selecteer de oorspronkelijke passage opnieuw en start een nieuwe actie.</string>
+    <string name="text_actions_apply">Toepassen op selectie</string>
+    <string name="text_actions_copy">Resultaat kopiëren</string>
+    <string name="text_actions_save">Bewaren voor later</string>
+    <string name="text_actions_applied">De selectie is vervangen. Je kunt dit ongedaan maken zolang de ingevoegde passage geselecteerd en ongewijzigd blijft.</string>
+    <string name="text_actions_undo">Vervanging ongedaan maken</string>
+    <string name="text_actions_copied">Resultaat gekopieerd.</string>
+    <string name="text_actions_saved">Resultaat bewaard in ‘Opgeslagen teksten’.</string>
+    <string name="text_actions_save_failed">Kan het resultaat niet opslaan.</string>
+    <string name="text_actions_failed">Kan de selectie niet verwerken. Controleer je instellingen voor nabewerking en je verbinding.</string>
+    <string name="text_actions_open_settings">Instellingen voor nabewerking</string>
+</resources>

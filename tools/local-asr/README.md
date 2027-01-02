@@ -74,7 +74,7 @@ offers two writing systems each for Serbian, Uzbek and Chinese, giving
 78 choices in total. Other engines may choose the writing system themselves.
 The interface language and typing layout stay independent of dictation.
 
-The table shows the usual model order for the 19 interface languages.
+The table shows the usual model order for the 20 interface languages.
 For the additional languages and script variants, TinyASR comes first.
 Compatible automatic models follow in order of download size.
 The first model in each row is the usual suggestion. Setup prefers
@@ -88,6 +88,7 @@ and partial downloads.
 | German, Spanish, Portuguese | GigaAM Multilingual v2, Nano, Parakeet v3, TinyASR |
 | French | Parakeet v3, GigaAM Multilingual v2, Nano, TinyASR |
 | Italian | GigaAM Multilingual v2, TinyASR, Parakeet v3, Nano |
+| Dutch | TinyASR, Nano, GigaAM Multilingual v2, Parakeet v3 |
 | Polish | Nano, Parakeet v3, GigaAM Multilingual v2, TinyASR |
 | Greek | Nano, TinyASR, Parakeet v3 |
 | Japanese, Korean, Simplified Chinese, Arabic | Nano, TinyASR |

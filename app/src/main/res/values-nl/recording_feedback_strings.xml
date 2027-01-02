@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_recording_sounds">Opnamegeluiden</string>
+    <string name="settings_recording_sounds_hint">Speel een kort geluid af bij het starten en stoppen van een opname.</string>
+    <string name="settings_recording_sounds_preview">Geluiden beluisteren</string>
+    <string name="settings_microphone_haptics">Trillen bij microfoongebruik</string>
+    <string name="settings_microphone_haptics_hint">De telefoon trilt kort bij het starten en stoppen van een opname. De trilinstellingen van het systeem blijven van kracht.</string>
+</resources>

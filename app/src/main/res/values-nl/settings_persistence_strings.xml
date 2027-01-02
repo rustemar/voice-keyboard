@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_failed">Kan de instellingen niet opslaan. Probeer het opnieuw.</string>
+    <string name="settings_load_failed">Kan de instellingen niet laden.</string>
+    <string name="settings_load_retry">Opnieuw proberen</string>
+</resources>

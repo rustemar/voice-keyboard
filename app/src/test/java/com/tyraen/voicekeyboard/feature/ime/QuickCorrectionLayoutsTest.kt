@@ -11,6 +11,17 @@ class QuickCorrectionLayoutsTest {
         it.rows.flatten().joinToString("") + it.extraCharacters.joinToString("")
     }
 
+    @Test fun `Dutch QWERTY follows regional dictation choices and keeps saved layouts`() {
+        val nl = QuickCorrectionLayouts.initial(null, "nl")
+        assertEquals("nl", nl.code)
+        assertEquals("qwertyuiop", nl.rows.first().joinToString(""))
+        assertEquals("zxcvbnm", nl.rows.last().joinToString(""))
+        val ordered = QuickCorrectionLayouts.orderedForDictation(listOf("nl-NL", "nl_BE", "cs"))
+        assertEquals(listOf("nl", "cs"), ordered.take(2).map { it.code })
+        assertEquals("cs", QuickCorrectionLayouts.initial("cs", "nl").code)
+        for (c in "áàäâçéëèêïíîóöòôüúùû’") assertTrue("Dutch $c", c in characters("nl"))
+    }
+
     @Test fun `Czech uses QWERTZ for local and regional choices without replacing a saved layout`() {
         val cs = QuickCorrectionLayouts.initial(null, "cs")
         assertEquals("cs", cs.code)
@@ -41,7 +52,7 @@ class QuickCorrectionLayoutsTest {
 
     @Test fun `unsupported language engines are not presented as available layouts`() {
         val codes = QuickCorrectionLayouts.all.map { it.code }
-        assertEquals(16, codes.size)
+        assertEquals(17, codes.size)
         assertEquals(codes.size, codes.distinct().size)
         for (unsupported in listOf("zh", "ja", "ko")) assertFalse(codes.contains(unsupported))
     }

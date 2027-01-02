@@ -166,12 +166,12 @@ Customize the prompts for Fix, Shorten and Emoji. The modes share a temperature 
 
 Open **Other settings → Additional features** to manage these features.
 
-- **Keyboard for quick corrections** includes 16 direct typing layouts plus Simplified Chinese Pinyin. Use [gesture typing](#gesture-typing) on the six marked layouts. Pinyin gestures look up whole words or listed phrases. Tapping the Pinyin keys types Latin letters. For Japanese or Korean conversion, switch to your usual keyboard.
+- **Keyboard for quick corrections** includes 17 direct typing layouts plus Simplified Chinese Pinyin. Use [gesture typing](#gesture-typing) on the six marked layouts. Pinyin gestures look up whole words or listed phrases. Tapping the Pinyin keys types Latin letters. For Japanese or Korean conversion, switch to your usual keyboard.
 - In server mode, **Actions on selected text** let you proofread, translate or give a custom instruction. This requires a text provider and accepts selections up to 16,000 UTF-16 code units. Some characters, such as emoji, take more than one unit. Enter the instruction with the correction keys or paste it. Choosing an action sends the selection, instruction and reference vocabulary to your text provider. The keyboard checks [surrounding text](PRIVACY.md#optional-correction-tools) locally and excludes it from the request. Review the preview before applying it. **Apply to selection** and **Undo replacement** check that the editor, selection and surrounding text still match. Closing an unapplied preview keeps it in Saved texts.
 
 ### General
 
-- Choose from 19 interface languages. Pick a light, dark or automatic theme. Changing the interface language preserves your dictation languages and prompts.
+- Choose from 20 interface languages. Pick a light, dark or automatic theme. Changing the interface language preserves your dictation languages and prompts.
 - [Transfer your dictionary and settings](#transfer-your-dictionary-or-settings) between devices or Android users. The default export excludes API keys.
 - Use Voice Keyboard [alongside another keyboard](#using-it-with-another-keyboard) and return to it automatically after dictation.
 - In server mode, open **Try dictation** to test your connection with a recording. Tap **Stop & Transcribe** within one minute to send it. Leaving the test while recording discards the sample.
