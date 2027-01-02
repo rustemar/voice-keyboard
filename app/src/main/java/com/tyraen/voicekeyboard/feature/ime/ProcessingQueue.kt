@@ -236,6 +236,7 @@ class ProcessingQueue internal constructor(
     private val admissions = HashMap<String, Deferred<ParkedRecording?>>()
     private var processingJob: Job? = null
     private var isProcessing = false
+    internal val deliveringWorkId get() = activeItem?.workId
     private var activeItem: QueueItem? = null
     private var activePhase: ProcessingPhase? = null
     private var activeRoute: SpeechRoute? = null

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">Ζωντανό κείμενο στο ενεργό πεδίο</string>
+    <string name="live_field_help">Η εφαρμογή βλέπει το πρόχειρο πριν σταματήσετε. Σε μη υποστηριζόμενα πεδία εμφανίζεται στο πληκτρολόγιο.</string>
+</resources>

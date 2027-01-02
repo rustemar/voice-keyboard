@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">نمایش متن زنده در کادر فعال</string>
+    <string name="live_field_help">برنامه می‌تواند پیش‌نویس را پیش از توقف بخواند. در کادرهای ناسازگار پیش‌نمایش روی صفحه‌کلید است.</string>
+</resources>

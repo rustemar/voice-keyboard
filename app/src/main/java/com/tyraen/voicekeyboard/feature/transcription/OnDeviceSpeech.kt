@@ -10,6 +10,7 @@ interface OnDeviceSpeech : SpeechToTextClient {
     var localEnabled: Boolean
     val localModelTitle: String?
     val keyboardModelTitle: String? get() = localModelTitle
+    val liveFieldDraft: Boolean get() = false
     val supportsLiveDraft: Boolean get() = false
 
     /** Keep visible settings and keyboard windows in sync. The caller owns the subscription. */

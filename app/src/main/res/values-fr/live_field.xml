@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">Afficher le texte en direct dans le champ actif</string>
+    <string name="live_field_help">L’application peut lire le brouillon avant l’arrêt. Pour les champs incompatibles, il apparaît sur le clavier.</string>
+</resources>

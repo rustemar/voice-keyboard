@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">عرض النص المباشر في الحقل النشط</string>
+    <string name="live_field_help">يمكن للتطبيق قراءة المسودة قبل التوقف. تظهر المعاينة على لوحة المفاتيح في الحقول غير المدعومة.</string>
+</resources>

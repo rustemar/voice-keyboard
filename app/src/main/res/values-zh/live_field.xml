@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">在当前输入框实时显示文字</string>
+    <string name="live_field_help">停止录音前，应用就能读取草稿。不支持的输入框会改用键盘预览。</string>
+</resources>

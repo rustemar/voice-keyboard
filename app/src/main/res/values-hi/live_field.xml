@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">सक्रिय फ़ील्ड में लाइव टेक्स्ट दिखाएँ</string>
+    <string name="live_field_help">ऐप रुकने से पहले ड्राफ़्ट पढ़ सकता है। असमर्थित फ़ील्ड में ड्राफ़्ट कीबोर्ड पर दिखता है।</string>
+</resources>

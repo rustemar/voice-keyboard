@@ -48,6 +48,7 @@ class QuickCorrectionPanel(
     private val isTerminalTarget: () -> Boolean,
     private val onEnter: () -> Unit,
     private val onEdit: () -> Unit,
+    private val onLiveInsert: (String) -> Boolean,
     private val onShown: (Boolean) -> Unit,
     private val onNotice: (String) -> Unit
 ) {
@@ -743,7 +744,6 @@ class QuickCorrectionPanel(
             when {
                 instructionEditor != null -> finishEditing()
                 else -> {
-                    onEdit()
                     if (glide != null) glide.tap(onEnter) else onEnter()
                 }
             }
@@ -1002,7 +1002,6 @@ class QuickCorrectionPanel(
     }
 
     private fun commit(value: String) {
-        if (!isInstructionMode) onEdit()
         val keys = layout
         val letter = !symbols && value.any { it.lowercaseChar() != it.uppercaseChar() }
         val forced = letter && shift.forcedUpper
@@ -1011,7 +1010,11 @@ class QuickCorrectionPanel(
             // Resolve automatic case in input order, including taps queued behind a cold gesture.
             val upper = forced || (automatic && !text.startsWith(' ') && canReadContext() && sentenceStart())
             val inserted = try {
-                connection()?.commitText(keys.letter(text, upper), 1) == true
+                val typed = keys.letter(text, upper)
+                if (!isInstructionMode && onLiveInsert(typed)) true else {
+                    if (!isInstructionMode) onEdit()
+                    connection()?.commitText(typed, 1) == true
+                }
             } catch (_: RuntimeException) { false }
             if (!inserted) onNotice(context.getString(R.string.qc_editor_unavailable))
             if (!letter || !inserted) scheduleShift()

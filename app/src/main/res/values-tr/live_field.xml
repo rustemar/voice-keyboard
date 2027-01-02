@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">Canlı metni etkin alanda göster</string>
+    <string name="live_field_help">Uygulama, siz durmadan önce taslağı okuyabilir. Desteklenmeyen alanlarda önizleme klavyede görünür.</string>
+</resources>

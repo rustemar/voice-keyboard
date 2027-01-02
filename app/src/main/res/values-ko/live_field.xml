@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">현재 입력란에 실시간 텍스트 표시</string>
+    <string name="live_field_help">중지하기 전에 앱에서 초안을 읽을 수 있습니다. 지원하지 않는 입력란에서는 키보드에 표시됩니다.</string>
+</resources>

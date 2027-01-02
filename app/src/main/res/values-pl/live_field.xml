@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">Pokazuj tekst na żywo w aktywnym polu</string>
+    <string name="live_field_help">Aplikacja widzi wersję roboczą przed zakończeniem. W nieobsługiwanych polach podgląd pojawia się na klawiaturze.</string>
+</resources>

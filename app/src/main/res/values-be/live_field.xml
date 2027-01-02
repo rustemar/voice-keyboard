@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_field">Паказваць тэкст у актыўным полі</string>
+    <string name="live_field_help">Праграма бачыць чарнавік да спынення запісу. Калі поле не падтрымліваецца, тэкст з’явіцца на клавіятуры.</string>
+</resources>
